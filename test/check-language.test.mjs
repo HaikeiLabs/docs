@@ -120,6 +120,25 @@ test('exempts the course: front-matter const but still checks title and prose', 
   );
 });
 
+test('exempts the agentware: version field in front matter but still checks title and prose', () => {
+  const text =
+    '---\ntitle: The agentware lesson\nagentware: 0.18.1\n---\n\n' +
+    'agentware: 0.18.1 is prose here.\n';
+  assert.deepEqual(
+    findViolations(text).map((v) => v.line),
+    [2, 6],
+  );
+});
+
+test('a versioned lesson with agentware: <version> passes check:language', async () => {
+  await withTempFiles(
+    { 'lesson.md': '---\ntitle: Lesson\nagentware: 0.18.1\n---\n\nUse Agentware.\n' },
+    async (dir) => {
+      assert.deepEqual(await checkLanguage(dir), []);
+    },
+  );
+});
+
 test('a course hub page with course: agentware passes check:language', async () => {
   await withTempFiles(
     { 'index.md': '---\ntitle: Agentware course\ncourse: agentware\n---\n\nLearn Agentware.\n' },
