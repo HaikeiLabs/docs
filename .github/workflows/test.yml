@@ -19,6 +19,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # check:updated compares with the merge base of the PR's base branch.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -45,6 +48,10 @@ jobs:
 
       - name: Check course
         run: npm run check:course
+
+      - name: Check lesson dates
+        if: github.event_name == 'pull_request'
+        run: npm run check:updated -- origin/${{ github.base_ref }}
 
       - name: Build
         run: npm run build
