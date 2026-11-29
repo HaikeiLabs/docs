@@ -23,17 +23,20 @@ groups:
     from: skill-evals
   - label: Results and release
     from: reading-a-report
+# The hands-on eval builder in the Playground is coming soon. When it ships,
+# make it the primary finish link again: label "Build an eval in the
+# Playground", href https://playground.haikeilabs.com/evals.
 finish:
   primary:
-    label: Build an eval in the Playground
-    href: https://playground.haikeilabs.com/evals
-  secondary:
     label: How Haikei evals work
     href: /agentware/reference/how-haikei-evals-work
+  secondary:
+    label: Get started with Agentware
+    href: /agentware/getting-started/overview
 ---
 
 An eval gives an AI assistant a task and checks what it does. For an agent that calls tools, the most useful check is the decision itself: which tool it chose and which arguments it passed.
 
-These eight lessons follow one small support assistant. It looks up orders, refunds them and searches an FAQ. You'll write cases for it, grade them with plain code, test a skill's wording, compare models on the same cases, read a report and turn results into a release decision. The last lesson sends you to the Playground to build and export a suite of your own.
+These eight lessons follow one small support assistant. It looks up orders, refunds them and searches an FAQ. You'll write cases for it, grade them with plain code, test a skill's wording, compare models on the same cases, read a report and turn results into a release decision. The last lesson shows you how to write a suite file of your own and run it on your own model.
 
 Each lesson takes three to five minutes and ends with one question. You need to be able to read some Python and JSON. You don't need a model or an API key: every example uses recorded runs.
