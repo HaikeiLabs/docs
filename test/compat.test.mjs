@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { checkCompat, findVersionDrift, readCompatData, renderCompatBlock } from '../scripts/check-compat.mjs';
-import { parseCompatTable } from '../scripts/sync-compat.mjs';
+import { loadCompatData, parseCompatTable } from '../scripts/sync-compat.mjs';
 import { stripHtmlComments } from '../scripts/render.mjs';
 
 const data = {
@@ -80,4 +80,45 @@ test('the vendored copy matches the generated block in overview.md', async () =>
   const vendored = await readCompatData();
   const overview = await readFile(new URL('../content/agentware/build/overview.md', import.meta.url), 'utf8');
   assert.ok(overview.includes(renderCompatBlock(vendored)));
+});
+
+const README_TABLE = (rows) => [
+  '<!-- compat:begin -->',
+  '| agentware SDK | kei-proxy (minimum) | kei-cli (minimum) |',
+  '| --- | --- | --- |',
+  ...rows,
+  '<!-- compat:end -->',
+].join('\n');
+
+test('loadCompatData reads VERSION from --ref but the table from agentware main', async () => {
+  // A release tag is immutable, so a correction to its table only lands on main.
+  const files = {
+    'agentware-v0.18.1/VERSION': '0.18.1\n',
+    'agentware-v0.18.1/README.md': README_TABLE(['| 0.18.1 | v0.11.0 | 0.9.1 |']),
+    'main/VERSION': '0.18.0\n',
+    'main/README.md': README_TABLE(['| 0.18.1 | v0.11.0 | 0.6.0 |', '| 0.18.0 | v0.11.0 | 0.6.0 |']),
+  };
+  const fetched = [];
+  const fetchText = async (ref, file) => {
+    fetched.push(`${ref}/${file}`);
+    return files[`${ref}/${file}`];
+  };
+  const loaded = await loadCompatData({ ref: 'agentware-v0.18.1', fetchText });
+  assert.equal(loaded.version, '0.18.1');
+  assert.equal(loaded.source, 'HaikeiLabs/agentware@agentware-v0.18.1');
+  assert.equal(loaded.tableSource, 'HaikeiLabs/agentware@main');
+  assert.deepEqual(loaded.rows[0], { sdk: '0.18.1', keiProxy: 'v0.11.0', keiCli: '0.6.0' });
+  assert.deepEqual(fetched.sort(), ['agentware-v0.18.1/VERSION', 'main/README.md']);
+});
+
+test('loadCompatData fails when the table has no row for VERSION', async () => {
+  const fetchText = async (ref, file) => (file === 'VERSION' ? '0.19.0\n' : README_TABLE(['| 0.18.1 | v0.11.0 | 0.6.0 |']));
+  await assert.rejects(loadCompatData({ ref: 'agentware-v0.19.0', fetchText }), /0\.19\.0 has no row/);
+});
+
+test('the vendored 0.18.x rows name the released kei-cli 0.6.0, not the unreleased 0.9.1', async () => {
+  const vendored = await readCompatData();
+  for (const sdk of ['0.18.1', '0.18.0']) {
+    assert.deepEqual(vendored.rows.find((row) => row.sdk === sdk), { sdk, keiProxy: 'v0.11.0', keiCli: '0.6.0' });
+  }
 });

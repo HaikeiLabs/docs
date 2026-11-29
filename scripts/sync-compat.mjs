@@ -2,9 +2,18 @@
 // content/agentware/build/overview.md from agentware's VERSION file and the README
 // table between <!-- compat:begin --> and <!-- compat:end -->.
 //
-//   npm run sync:compat                         # fetch from HaikeiLabs/agentware main
-//   npm run sync:compat -- --ref v0.16.0        # fetch a tag or branch
-//   npm run sync:compat -- --from ../agentware  # read a local checkout (offline)
+// VERSION and the table come from different refs. VERSION comes from --ref (a
+// release tag such as agentware-v0.18.1, since main's VERSION can trail a patch
+// release cut from a release branch). The table always comes from --table-ref,
+// agentware main by default: a release tag is immutable, so a correction to its
+// table (for example the kei-cli minimum for 0.18.0 and 0.18.1, which a tag lists
+// as the never-released kei-cli 0.9.1) only ever lands on main. Main's table keeps
+// a row for every released version, so the sync fails if VERSION has no row there.
+//
+//   npm run sync:compat                                   # VERSION and table from main
+//   npm run sync:compat -- --ref agentware-v0.18.1        # VERSION from the tag, table from main
+//   npm run sync:compat -- --ref v0.16.0 --table-ref v0.16.0   # both from one ref
+//   npm run sync:compat -- --from ../agentware            # read a local checkout (offline)
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,22 +48,37 @@ async function fetchText(ref, file) {
 }
 
 function parseArgs(argv) {
-  const args = { ref: 'main', from: null };
+  const args = { ref: 'main', tableRef: 'main', from: null };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--ref') args.ref = argv[++i];
+    else if (argv[i] === '--table-ref') args.tableRef = argv[++i];
     else if (argv[i] === '--from') args.from = argv[++i];
     else throw new Error(`unknown argument: ${argv[i]}`);
   }
   return args;
 }
 
-export async function syncCompat({ ref = 'main', from = null } = {}) {
-  const read = from
-    ? (file) => readFile(path.join(from, file), 'utf8')
-    : (file) => fetchText(ref, file);
-  const version = (await read('VERSION')).trim();
+// Returns the compat data without writing anything. fetchText(ref, file) is
+// injectable for tests.
+export async function loadCompatData({ ref = 'main', tableRef = 'main', from = null, fetchText: fetchFile = fetchText } = {}) {
+  const readVersion = from ? () => readFile(path.join(from, 'VERSION'), 'utf8') : () => fetchFile(ref, 'VERSION');
+  const readTable = from ? () => readFile(path.join(from, 'README.md'), 'utf8') : () => fetchFile(tableRef, 'README.md');
+  const version = (await readVersion()).trim();
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`unexpected agentware VERSION: ${version}`);
-  const data = { source: from ? 'local agentware checkout' : `${REPO}@${ref}`, version, rows: parseCompatTable(await read('README.md')) };
+  const data = {
+    source: from ? 'local agentware checkout' : `${REPO}@${ref}`,
+    tableSource: from ? 'local agentware checkout' : `${REPO}@${tableRef}`,
+    version,
+    rows: parseCompatTable(await readTable()),
+  };
+  if (!data.rows.some((row) => row.sdk === version)) {
+    throw new Error(`agentware VERSION ${version} has no row in the compatibility table at ${data.tableSource}`);
+  }
+  return data;
+}
+
+export async function syncCompat(options = {}) {
+  const data = await loadCompatData(options);
   const block = renderCompatBlock(data);
   await writeFile(DATA_FILE, `${JSON.stringify(data, null, 2)}\n`);
   await writeFile(OVERVIEW_FILE, replaceCompatBlock(await readFile(OVERVIEW_FILE, 'utf8'), block));
@@ -63,5 +87,5 @@ export async function syncCompat({ ref = 'main', from = null } = {}) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const data = await syncCompat(parseArgs(process.argv.slice(2)));
-  console.log(`Synced agentware ${data.version} (${data.rows.length} compat rows) from ${data.source}.`);
+  console.log(`Synced agentware ${data.version} from ${data.source} (${data.rows.length} compat rows from ${data.tableSource}).`);
 }
