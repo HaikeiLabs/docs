@@ -43,7 +43,7 @@ test('each lesson gets its own pre-rendered page with one visible lesson and rea
     if (index < lessonIds.length - 1) assert.match(html, new RegExp(`<a href="/agentware/course/${lessonIds[index + 1]}/" rel="next"`));
     assert.match(html, new RegExp(`<a href="/agentware/course/${id}/"[^>]*aria-current="page"`), `${id}: rail marks the current lesson`);
     assert.doesNotMatch(html, /href="#(basics|steps|api|loop|runtime|gaps)"/, `${id}: no hash-only lesson links`);
-    assert.match(html, /<script type="module" src="\/assets\/course\/course.js"><\/script>/);
+    assert.match(html, /<script type="module" src="\/assets\/v\/[0-9a-f]{10}\/course\/course.js"><\/script>/);
   }
 }));
 

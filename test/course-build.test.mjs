@@ -38,7 +38,7 @@ test('both courses build with their own paths, lesson titles and widget data', a
       const html = await readFile(path.join(outputDir, id, 'course/api/index.html'), 'utf8');
       assert.match(html, new RegExp(`<title>API · ${title} course</title>`));
       assert.ok(html.includes(`href="/${id}/course/api/"`));
-      assert.ok(html.includes(`data-src="/${id}/course/data/compare-fixture.json"`));
+      assert.match(html, new RegExp(`data-src="/${id}/course/data/compare-fixture\\.json\\?v=[0-9a-f]{10}"`));
       assert.ok(await readFile(path.join(outputDir, id, 'course/data/compare-fixture.json')));
     }
   } finally { await rm(root, { recursive: true, force: true }); }
