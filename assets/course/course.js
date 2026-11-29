@@ -8,6 +8,13 @@ export function lessonUrlForHash(hash, ids, base = '/agentware/course/') {
   const owner = ids.filter(lessonId => id.startsWith(`${lessonId}-`)).sort((a, b) => b.length - a.length)[0];
   return owner ? `${base}${owner}/#${encodeURIComponent(id)}` : null;
 }
+// Assets are served from /assets/v/<hash>/ (immutable). Widgets resolve relative to this
+// module, so a page, course.js and every widget always come from the same version.
+export const widgetUrl = (name, base = import.meta.url) => new URL(`./widgets/${name}.js`, base).href;
+export const assetVersion = (url = import.meta.url) => new URL(url).pathname.match(/\/assets\/v\/([0-9a-f]+)\//)?.[1] ?? '';
+export const versionedDataUrl = (dataPath, name, version) => `${dataPath}${name}.json${version ? `?v=${version}` : ''}`;
+// A tab opened before a deploy points at the old version, which the new deploy may no longer serve.
+export const reloadNotice = 'This course was updated. Reload the page.';
 export function readProgress(storage) {
   try { const value = JSON.parse(storage.getItem('aw-course-done') || '[]'); return new Set(Array.isArray(value) ? value : []); } catch { return new Set(); }
 }
@@ -55,10 +62,17 @@ function initCourse(ids) {
   const quiz = current?.querySelector('.course-quiz');
   if (quiz && done.has(current.id)) markQuiz(quiz, quiz.querySelector(`[data-quiz-answer="${quiz.dataset.answer}"]`), true);
   const mountWidgets = async lesson => {
+    const dataPath = document.querySelector('[data-course-data]')?.dataset.courseData ?? '';
+    const version = assetVersion();
     for (const el of lesson.querySelectorAll('[data-widget]')) {
+      let module;
+      try { module = await import(widgetUrl(el.dataset.widget)); } catch (error) {
+        console.warn('Course widget unavailable', error);
+        el.textContent = reloadNotice; el.setAttribute('role', 'status');
+        continue;
+      }
       try {
-        const module = await import(`/assets/course/widgets/${el.dataset.widget}.js`);
-        const fetchData = async name => { const res = await fetch(`/agentware/course/data/${name}.json`); if (!res.ok) throw new Error(`Cannot load ${name}`); return res.json(); };
+        const fetchData = async name => { const res = await fetch(versionedDataUrl(dataPath, name, version)); if (!res.ok) throw new Error(`Cannot load ${name}`); return res.json(); };
         let data;
         if (el.dataset.src) { const res = await fetch(el.dataset.src); if (!res.ok) throw new Error('Cannot load widget data'); data = await res.json(); }
         else if (el.dataset.widget === 'debugger') data = { logs: await fetchData('logs'), debugger: await fetchData('debugger') };
