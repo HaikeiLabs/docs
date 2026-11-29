@@ -288,20 +288,23 @@ function structuredData(value) {
 // on the same version after a deploy. buildDocs sets this before it renders a page.
 let assetBase = '/assets';
 
-// Every file copied into the versioned tree, as [published path, source], sorted.
+// The brand stylesheet @imports Google Fonts; the docs self-host the faces instead
+// (assets/fonts/), so the build drops that import from its copy of brand.css.
+export function withoutGoogleFonts(css) {
+  return css.replace(/@import url\("https:\/\/fonts\.googleapis\.com\/[^"]*"\);\n?/g, '');
+}
+
+// Every file copied into the versioned tree, as [published path, bytes], sorted.
 async function versionedAssets(assetsDir, withCourse) {
-  const files = [
-    ['brand.css', path.join(repoRoot, 'node_modules/@haikeilabs/brand/dist/styles.flat.css')],
-    ['tokens.css', path.join(assetsDir, 'tokens.css')],
-    ['site.css', path.join(assetsDir, 'site.css')],
-    ['site.js', path.join(assetsDir, 'site.js')],
-  ];
-  if (withCourse) {
-    const course = path.join(assetsDir, 'course');
-    for (const entry of await readdir(course, { recursive: true, withFileTypes: true })) {
+  const brand = await readFile(path.join(repoRoot, 'node_modules/@haikeilabs/brand/dist/styles.flat.css'), 'utf8');
+  const files = [['brand.css', Buffer.from(withoutGoogleFonts(brand))]];
+  for (const name of ['tokens.css', 'site.css', 'site.js']) files.push([name, await readFile(path.join(assetsDir, name))]);
+  for (const dir of withCourse ? ['fonts', 'course'] : ['fonts']) {
+    const root = path.join(assetsDir, dir);
+    for (const entry of await readdir(root, { recursive: true, withFileTypes: true })) {
       if (!entry.isFile()) continue;
       const source = path.join(entry.parentPath ?? entry.path, entry.name);
-      files.push([`course/${path.relative(course, source).split(path.sep).join('/')}`, source]);
+      files.push([`${dir}/${path.relative(root, source).split(path.sep).join('/')}`, await readFile(source)]);
     }
   }
   return files.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
@@ -309,11 +312,11 @@ async function versionedAssets(assetsDir, withCourse) {
 
 // sha256 over each published path and its bytes, first 10 hex characters. The same
 // assets give the same hash, so a rebuild without asset changes keeps the cached URLs.
-export async function assetHash(files) {
+export function assetHash(files) {
   const hash = createHash('sha256');
-  for (const [name, source] of files) {
+  for (const [name, bytes] of files) {
     hash.update(`${name}\0`);
-    hash.update(await readFile(source));
+    hash.update(bytes);
     hash.update('\0');
   }
   return hash.digest('hex').slice(0, 10);
@@ -331,9 +334,9 @@ function layout(title, nav, content, { toc = '', mermaid = false, description = 
   <script>${themeInit}</script>
   ${ga4Snippet}
   <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+  <link rel="preload" href="${assetBase}/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${assetBase}/fonts/Inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${assetBase}/fonts/fonts.css">
   <link rel="stylesheet" href="${assetBase}/brand.css">
   <link rel="stylesheet" href="${assetBase}/tokens.css">
   <link rel="stylesheet" href="${assetBase}/site.css">
@@ -531,14 +534,14 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(path.join(outputDir, 'assets'), { recursive: true });
   const assets = await versionedAssets(assetsDir, courses.size > 0);
-  const version = await assetHash(assets);
+  const version = assetHash(assets);
   assetBase = `/assets/v/${version}`;
   // The same files also stay at their old unversioned paths (owner, 2026-11-28): outside
   // links may point there. Nothing the build emits references that copy.
-  for (const [name, source] of assets) {
+  for (const [name, bytes] of assets) {
     for (const target of [path.join(outputDir, 'assets/v', version, name), path.join(outputDir, 'assets', name)]) {
       await mkdir(path.dirname(target), { recursive: true });
-      await cp(source, target);
+      await writeFile(target, bytes);
     }
   }
   await cp(path.join(assetsDir, 'images'), path.join(outputDir, 'assets/images'), { recursive: true });
