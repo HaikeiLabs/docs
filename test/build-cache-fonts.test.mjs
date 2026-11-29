@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -82,3 +82,48 @@ test('brand.css keeps every rule except the Google Fonts @import', () => withBui
   assert.equal(built.length, source.replace(/@import url\("https:\/\/fonts\.googleapis\.com\/[^"]*"\);\n?/g, '').length);
   assert.match(built, /--font-sans: Inter,/);
 }));
+
+// The woff2 files are Latin subsets made by scripts/subset-fonts.sh; Google served
+// subsets of about 20-30 KB, so a full font (about 110 KB) is a first-view regression.
+// Hinted JetBrains Mono is the largest, at about 35.8 KiB.
+test('each woff2 is a subset of at most 36 KiB', async () => {
+  for (const [, , file] of faces) {
+    const { size } = await stat(path.join('assets/fonts', file));
+    assert.ok(size <= 36 * 1024, `${file}: ${size} bytes`);
+  }
+});
+
+// Parse the script's UNICODES list ("U+0000-00FF,U+2192,…") into code point ranges.
+async function subsetRanges() {
+  const script = await readFile('scripts/subset-fonts.sh', 'utf8');
+  const list = script.match(/^UNICODES="([^"]+)"/m)?.[1];
+  assert.ok(list, 'scripts/subset-fonts.sh defines UNICODES="…"');
+  return list.split(',').map(item => {
+    const [, from, to] = item.trim().match(/^U\+([0-9A-F]+)(?:-([0-9A-F]+))?$/i);
+    return [parseInt(from, 16), parseInt(to ?? from, 16)];
+  });
+}
+
+test('the subset keeps every non-ASCII character the site uses', async () => {
+  const ranges = await subsetRanges();
+  const sources = [];
+  for (const dir of ['content', 'assets', 'scripts', 'test/fixtures/course']) sources.push(...(await walk(dir)).filter(f => /\.(md|css|js|mjs|json)$/.test(f)));
+  const missing = new Map();
+  for (const file of sources) {
+    for (const char of await readFile(file, 'utf8')) {
+      const code = char.codePointAt(0);
+      if (code > 0x7e && !ranges.some(([from, to]) => code >= from && code <= to)) missing.set(char, file);
+    }
+  }
+  assert.deepEqual([...missing].map(([char, file]) => `U+${char.codePointAt(0).toString(16).toUpperCase()} ${char} (${file})`), []);
+});
+
+test('the subset script names its upstream sources and checksums', async () => {
+  const script = await readFile('scripts/subset-fonts.sh', 'utf8');
+  assert.match(script, /https:\/\/github\.com\/rsms\/inter\/releases\/download\/v4\.1\/Inter-4\.1\.zip/);
+  assert.match(script, /https:\/\/github\.com\/JetBrains\/JetBrainsMono\/releases\/download\/v2\.304\/JetBrainsMono-2\.304\.zip/);
+  assert.match(script, /9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e/);
+  assert.match(script, /6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf/);
+  assert.match(script, /--flavor=woff2/);
+  assert.match(script, /--layout-features='\*'/);
+});
