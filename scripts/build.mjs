@@ -456,13 +456,44 @@ function sitemapXml(manifest, extra = [], lastmod = new Map()) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${escapeHtml(`${docsUrl}${url}`)}</loc>${lastmod.has(url) ? `<lastmod>${lastmod.get(url)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
 }
 
-// Cloudflare Pages _headers: each raw .md copy names its HTML page as canonical
-// (Link header, C5), so search engines index the HTML page and not the copy.
-// Cloudflare Pages accepts at most 100 _headers rules.
-const maxHeaderRules = 100;
-function markdownCopyHeaders(pages) {
-  if (pages.length > maxHeaderRules) throw new Error(`_headers would need ${pages.length} rules; Cloudflare Pages allows ${maxHeaderRules}. Switch the .md copies to a single X-Robots-Tag: noindex rule.`);
-  return pages.map((page) => `/${page.relativePath}\n  Link: <${docsUrl}${pageHref(page)}>; rel="canonical"\n`).join('');
+// Cloudflare Pages _headers. Cache rules by asset type come first, then each raw .md
+// copy names its HTML page as canonical (Link header, C5), so search engines index
+// the HTML page and not the copy. Cloudflare Pages accepts at most 100 rules.
+//
+// Pages joins the values when several rules set the same header on one path, so no
+// two Cache-Control rules may match the same path. A splat (*) crosses slashes; a
+// :placeholder matches one path segment, which keeps the legacy rules off /assets/v/.
+// HTML, index.json and the .md copies get no rule and keep the Pages default
+// (public, max-age=0, must-revalidate), so a deploy is visible at once.
+export const maxHeaderRules = 100;
+const cacheControl = {
+  immutable: 'public, max-age=31536000, immutable',
+  legacy: 'public, max-age=300, stale-while-revalidate=86400',
+  images: 'public, max-age=86400, stale-while-revalidate=604800',
+  data: 'public, max-age=300, stale-while-revalidate=3600',
+  hourly: 'public, max-age=3600',
+};
+
+// assets: the versioned files as [published path, …]; their folders name the legacy rules.
+export function headersFile(pages, assets) {
+  const legacyDirs = [...new Set(assets.map(([name]) => path.posix.dirname(name)))].sort();
+  const cacheRules = [
+    ['/assets/v/*', cacheControl.immutable],
+    // The unversioned copies kept for outside links: short, so they follow deploys.
+    ...legacyDirs.map(dir => [`/assets/${dir === '.' ? '' : `${dir}/`}:file`, cacheControl.legacy]),
+    ['/assets/images/*', cacheControl.images],
+    ['/assets/social/*', cacheControl.images],
+    // Pages fetch course data with ?v=<asset hash>; the bare URL is at most 5 minutes stale.
+    ['/:course/course/data/*', cacheControl.data],
+    ['/sitemap.xml', cacheControl.hourly],
+    ['/robots.txt', cacheControl.hourly],
+  ];
+  const total = cacheRules.length + pages.length;
+  if (total > maxHeaderRules) throw new Error(`_headers would need ${total} rules (${cacheRules.length} cache rules and ${pages.length} Markdown copies); Cloudflare Pages allows ${maxHeaderRules}. Switch the .md copies to a single X-Robots-Tag: noindex rule.`);
+  return [
+    ...cacheRules.map(([pattern, value]) => `${pattern}\n  Cache-Control: ${value}\n`),
+    ...pages.map((page) => `/${page.relativePath}\n  Link: <${docsUrl}${pageHref(page)}>; rel="canonical"\n`),
+  ].join('');
 }
 
 export async function loadDocs(contentDir = path.join(repoRoot, 'content')) {
@@ -577,7 +608,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   await writeFile(path.join(outputDir, 'index.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   await writeFile(path.join(outputDir, 'sitemap.xml'), sitemapXml([...manifest, ...pages.filter(page => page.course === 'evals').map(page => ({ path: pageHref(page) }))], lessonPaths, lastmod));
   await writeFile(path.join(outputDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${docsUrl}/sitemap.xml\n`);
-  await writeFile(path.join(outputDir, '_headers'), markdownCopyHeaders(orderedPages(pages)));
+  await writeFile(path.join(outputDir, '_headers'), headersFile(orderedPages(pages), assets));
   const notFoundLinks = siteLinks(pages);
   const notFound = `<div class="not-found"><p class="eyebrow">404 · Page not found</p><h1>We couldn't find that page</h1><p>It may have moved when the docs were reorganized. Start from the docs home, or open one of the two ways to start.</p><a class="button-primary" href="/">Go to docs home</a><div class="not-found-links"><a href="${notFoundLinks.agentware}">Build your own agent <span aria-hidden="true">→</span></a><a href="${notFoundLinks.kei}">Bring the agent you use <span aria-hidden="true">→</span></a></div></div>`;
   await writeFile(path.join(outputDir, '404.html'), layout('Page not found', sidebar(pages, '', notFoundLinks), notFound, { description: 'Find your way back to Haikei documentation.', canonical: '/404', links: notFoundLinks, notFound: true }));
