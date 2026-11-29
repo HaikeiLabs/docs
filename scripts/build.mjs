@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -282,6 +283,45 @@ function structuredData(value) {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
+// CSS and JS are served from one content-hashed directory, /assets/v/<hash>/, cached
+// as immutable. One hash for the whole tree keeps a page, course.js and every widget
+// on the same version after a deploy. buildDocs sets this before it renders a page.
+let assetBase = '/assets';
+
+// The brand stylesheet @imports Google Fonts; the docs self-host the faces instead
+// (assets/fonts/), so the build drops that import from its copy of brand.css.
+export function withoutGoogleFonts(css) {
+  return css.replace(/@import url\("https:\/\/fonts\.googleapis\.com\/[^"]*"\);\n?/g, '');
+}
+
+// Every file copied into the versioned tree, as [published path, bytes], sorted.
+async function versionedAssets(assetsDir, withCourse) {
+  const brand = await readFile(path.join(repoRoot, 'node_modules/@haikeilabs/brand/dist/styles.flat.css'), 'utf8');
+  const files = [['brand.css', Buffer.from(withoutGoogleFonts(brand))]];
+  for (const name of ['tokens.css', 'site.css', 'site.js']) files.push([name, await readFile(path.join(assetsDir, name))]);
+  for (const dir of withCourse ? ['fonts', 'course'] : ['fonts']) {
+    const root = path.join(assetsDir, dir);
+    for (const entry of await readdir(root, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      const source = path.join(entry.parentPath ?? entry.path, entry.name);
+      files.push([`${dir}/${path.relative(root, source).split(path.sep).join('/')}`, await readFile(source)]);
+    }
+  }
+  return files.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+// sha256 over each published path and its bytes, first 10 hex characters. The same
+// assets give the same hash, so a rebuild without asset changes keeps the cached URLs.
+export function assetHash(files) {
+  const hash = createHash('sha256');
+  for (const [name, bytes] of files) {
+    hash.update(`${name}\0`);
+    hash.update(bytes);
+    hash.update('\0');
+  }
+  return hash.digest('hex').slice(0, 10);
+}
+
 function layout(title, nav, content, { toc = '', mermaid = false, description = homeDescription, canonical = '/', ogType = 'website', fullTitle = `${title} · ${siteName}`, links, currentPath = '', tutorial = '', notFound = false, variant = '', image, jsonLd } = {}) {
   return `<!doctype html>
 <html lang="en">
@@ -294,16 +334,16 @@ function layout(title, nav, content, { toc = '', mermaid = false, description = 
   <script>${themeInit}</script>
   ${ga4Snippet}
   <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
-  <link rel="stylesheet" href="/assets/brand.css">
-  <link rel="stylesheet" href="/assets/tokens.css">
-  <link rel="stylesheet" href="/assets/site.css">
-  ${variant === 'course' ? '<link rel="stylesheet" href="/assets/course/course.css">' : ''}
+  <link rel="preload" href="${assetBase}/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${assetBase}/fonts/Inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${assetBase}/fonts/fonts.css">
+  <link rel="stylesheet" href="${assetBase}/brand.css">
+  <link rel="stylesheet" href="${assetBase}/tokens.css">
+  <link rel="stylesheet" href="${assetBase}/site.css">
+  ${variant === 'course' ? `<link rel="stylesheet" href="${assetBase}/course/course.css">\n  <link rel="modulepreload" href="${assetBase}/course/course.js">` : ''}
   ${mermaid ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js" defer></script>' : ''}
-  <script src="/assets/site.js" defer></script>
-  ${variant === 'course' ? '<script type="module" src="/assets/course/course.js"></script>' : ''}
+  <script src="${assetBase}/site.js" defer></script>
+  ${variant === 'course' ? `<script type="module" src="${assetBase}/course/course.js"></script>` : ''}
 </head>
 <body${notFound ? ' class="not-found-page"' : ''}>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -372,9 +412,9 @@ function renderCourseHubPage(page, course, links) {
   return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: courseJsonLd(course) }) };
 }
 
-function renderLessonPage(page, course, lesson, links) {
+function renderLessonPage(page, course, lesson, links, assetVersion) {
   const meta = lessonMeta(lesson, course.config);
-  return { outputPath: `${meta.path.slice(1)}index.html`, html: layout(lesson.title, renderCourseRail(course, lesson.id), renderLesson(course, lesson), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: lessonJsonLd(course, lesson) }) };
+  return { outputPath: `${meta.path.slice(1)}index.html`, html: layout(lesson.title, renderCourseRail(course, lesson.id), renderLesson(course, lesson, { assetVersion }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: lessonJsonLd(course, lesson) }) };
 }
 
 // Two paths (C3a): build your own agent, or bring the agent you use. Both link /skills/.
@@ -419,13 +459,44 @@ function sitemapXml(manifest, extra = [], lastmod = new Map()) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${escapeHtml(`${docsUrl}${url}`)}</loc>${lastmod.has(url) ? `<lastmod>${lastmod.get(url)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
 }
 
-// Cloudflare Pages _headers: each raw .md copy names its HTML page as canonical
-// (Link header, C5), so search engines index the HTML page and not the copy.
-// Cloudflare Pages accepts at most 100 _headers rules.
-const maxHeaderRules = 100;
-function markdownCopyHeaders(pages) {
-  if (pages.length > maxHeaderRules) throw new Error(`_headers would need ${pages.length} rules; Cloudflare Pages allows ${maxHeaderRules}. Switch the .md copies to a single X-Robots-Tag: noindex rule.`);
-  return pages.map((page) => `/${page.relativePath}\n  Link: <${docsUrl}${pageHref(page)}>; rel="canonical"\n`).join('');
+// Cloudflare Pages _headers. Cache rules by asset type come first, then each raw .md
+// copy names its HTML page as canonical (Link header, C5), so search engines index
+// the HTML page and not the copy. Cloudflare Pages accepts at most 100 rules.
+//
+// Pages joins the values when several rules set the same header on one path, so no
+// two Cache-Control rules may match the same path. A splat (*) crosses slashes; a
+// :placeholder matches one path segment, which keeps the legacy rules off /assets/v/.
+// HTML, index.json and the .md copies get no rule and keep the Pages default
+// (public, max-age=0, must-revalidate), so a deploy is visible at once.
+export const maxHeaderRules = 100;
+const cacheControl = {
+  immutable: 'public, max-age=31536000, immutable',
+  legacy: 'public, max-age=300, stale-while-revalidate=86400',
+  images: 'public, max-age=86400, stale-while-revalidate=604800',
+  data: 'public, max-age=300, stale-while-revalidate=3600',
+  hourly: 'public, max-age=3600',
+};
+
+// assets: the versioned files as [published path, …]; their folders name the legacy rules.
+export function headersFile(pages, assets) {
+  const legacyDirs = [...new Set(assets.map(([name]) => path.posix.dirname(name)))].sort();
+  const cacheRules = [
+    ['/assets/v/*', cacheControl.immutable],
+    // The unversioned copies kept for outside links: short, so they follow deploys.
+    ...legacyDirs.map(dir => [`/assets/${dir === '.' ? '' : `${dir}/`}:file`, cacheControl.legacy]),
+    ['/assets/images/*', cacheControl.images],
+    ['/assets/social/*', cacheControl.images],
+    // Pages fetch course data with ?v=<asset hash>; the bare URL is at most 5 minutes stale.
+    ['/:course/course/data/*', cacheControl.data],
+    ['/sitemap.xml', cacheControl.hourly],
+    ['/robots.txt', cacheControl.hourly],
+  ];
+  const total = cacheRules.length + pages.length;
+  if (total > maxHeaderRules) throw new Error(`_headers would need ${total} rules (${cacheRules.length} cache rules and ${pages.length} Markdown copies); Cloudflare Pages allows ${maxHeaderRules}. Switch the .md copies to a single X-Robots-Tag: noindex rule.`);
+  return [
+    ...cacheRules.map(([pattern, value]) => `${pattern}\n  Cache-Control: ${value}\n`),
+    ...pages.map((page) => `/${page.relativePath}\n  Link: <${docsUrl}${pageHref(page)}>; rel="canonical"\n`),
+  ].join('');
 }
 
 export async function loadDocs(contentDir = path.join(repoRoot, 'content')) {
@@ -455,22 +526,33 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     if (course.hub.course !== config.id) throw new Error(`${dir}: expected course: ${config.id}`);
     courses.set(config.id, { course, dir });
     for (const warning of course.warnings) console.warn(formatWarning(warning));
+    // The course directory owns its hub page. With a fixture courseDir the content root
+    // may hold the real hub too; its front matter must not mix into the fixture course.
     const relativePath = `${config.id}/course/index.md`;
-    if (!pages.some(page => page.relativePath === relativePath)) pages.push(validatePage(relativePath, await readFile(path.join(dir, 'index.md'), 'utf8')));
+    const hub = validatePage(relativePath, await readFile(path.join(dir, 'index.md'), 'utf8'));
+    const existing = pages.findIndex(page => page.relativePath === relativePath);
+    if (existing === -1) pages.push(hub);
+    else pages[existing] = hub;
   }
   checkNavOrder(pages);
   await checkLinks(contentDir);
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(path.join(outputDir, 'assets'), { recursive: true });
-  await cp(path.join(repoRoot, 'node_modules/@haikeilabs/brand/dist/styles.flat.css'), path.join(outputDir, 'assets/brand.css'));
-  await cp(path.join(assetsDir, 'tokens.css'), path.join(outputDir, 'assets/tokens.css'));
-  await cp(path.join(assetsDir, 'site.css'), path.join(outputDir, 'assets/site.css'));
-  await cp(path.join(assetsDir, 'site.js'), path.join(outputDir, 'assets/site.js'));
+  const assets = await versionedAssets(assetsDir, courses.size > 0);
+  const version = assetHash(assets);
+  assetBase = `/assets/v/${version}`;
+  // The same files also stay at their old unversioned paths (owner, 2026-11-28): outside
+  // links may point there. Nothing the build emits references that copy.
+  for (const [name, bytes] of assets) {
+    for (const target of [path.join(outputDir, 'assets/v', version, name), path.join(outputDir, 'assets', name)]) {
+      await mkdir(path.dirname(target), { recursive: true });
+      await writeFile(target, bytes);
+    }
+  }
   await cp(path.join(assetsDir, 'images'), path.join(outputDir, 'assets/images'), { recursive: true });
   // The share card arrives from design-system; until then og:image points at the C5 path.
   if (existsSync(path.join(assetsDir, 'social'))) await cp(path.join(assetsDir, 'social'), path.join(outputDir, 'assets/social'), { recursive: true });
   const links = siteLinks(pages);
-  if (courses.size) await cp(path.join(assetsDir, 'course'), path.join(outputDir, 'assets/course'), { recursive: true });
   for (const { course, dir } of courses.values()) await cp(path.join(dir, 'data'), path.join(outputDir, course.config.dataPath.slice(1)), { recursive: true, filter: source => path.basename(source) !== 'manifest.json' });
   const lessonPaths = [];
   const lastmod = new Map();
@@ -482,7 +564,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
       result = renderCourseHubPage(page, course, links);
       if (newestUpdated(course.lessons)) lastmod.set(pageHref(page), newestUpdated(course.lessons));
       for (const lesson of course.lessons) {
-        const lessonPage = renderLessonPage(page, course, lesson, links);
+        const lessonPage = renderLessonPage(page, course, lesson, links, version);
         await mkdir(path.dirname(path.join(outputDir, lessonPage.outputPath)), { recursive: true });
         await writeFile(path.join(outputDir, lessonPage.outputPath), lessonPage.html);
         lessonPaths.push(lessonHref(lesson.id, course.config));
@@ -534,7 +616,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   await writeFile(path.join(outputDir, 'index.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   await writeFile(path.join(outputDir, 'sitemap.xml'), sitemapXml([...manifest, ...pages.filter(page => page.course === 'evals').map(page => ({ path: pageHref(page) }))], lessonPaths, lastmod));
   await writeFile(path.join(outputDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${docsUrl}/sitemap.xml\n`);
-  await writeFile(path.join(outputDir, '_headers'), markdownCopyHeaders(orderedPages(pages)));
+  await writeFile(path.join(outputDir, '_headers'), headersFile(orderedPages(pages), assets));
   const notFoundLinks = siteLinks(pages);
   const notFound = `<div class="not-found"><p class="eyebrow">404 · Page not found</p><h1>We couldn't find that page</h1><p>It may have moved when the docs were reorganized. Start from the docs home, or open one of the two ways to start.</p><a class="button-primary" href="/">Go to docs home</a><div class="not-found-links"><a href="${notFoundLinks.agentware}">Build your own agent <span aria-hidden="true">→</span></a><a href="${notFoundLinks.kei}">Bring the agent you use <span aria-hidden="true">→</span></a></div></div>`;
   await writeFile(path.join(outputDir, '404.html'), layout('Page not found', sidebar(pages, '', notFoundLinks), notFound, { description: 'Find your way back to Haikei documentation.', canonical: '/404', links: notFoundLinks, notFound: true }));
