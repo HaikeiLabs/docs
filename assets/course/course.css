@@ -30,7 +30,8 @@
    Widget rules set fonts with the `font` shorthand, which resets ligatures, so this selector
    outranks them (0,3,0) instead of relying on inheritance. */
 .course-layout .lesson :is(code, pre, kbd, samp, .mk, .course-mark, .widget, .widget *) { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
-.lesson > p, .lesson > h1 { max-width: 46rem; }
+/* Same measure as .prose (site.css): headings and paragraphs end on one right edge, on lessons and the hub. */
+.lesson > p, .lesson > h1, .course-hub > h1 { max-width: 46rem; }
 .course-quiz button[data-result="right"] { color: var(--kei-permit-ink); background: var(--kei-permit-bg); border-color: var(--kei-permit-line); }
 .course-quiz button[data-result="wrong"], .course-quiz button[data-result="wrong"]:hover { color: var(--color-muted); background: var(--color-ground); border-color: var(--color-line-strong); border-style: dashed; }
 .course-quiz button[data-result]::before { font: 500 .875em var(--font-mono); margin-right: .5rem; }
