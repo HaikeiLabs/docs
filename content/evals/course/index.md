@@ -23,16 +23,13 @@ groups:
     from: skill-evals
   - label: Results and release
     from: reading-a-report
-# The hands-on eval builder in the Playground is coming soon. When it ships,
-# make it the primary finish link again: label "Build an eval in the
-# Playground", href https://playground.haikeilabs.com/evals.
 finish:
   primary:
+    label: Build evals in the Playground
+    href: https://playground.haikeilabs.com/evals
+  secondary:
     label: How Haikei evals work
     href: /agentware/reference/how-haikei-evals-work
-  secondary:
-    label: Get started with Agentware
-    href: /agentware/getting-started/overview
 ---
 
 An eval gives an AI assistant a task and checks what it does. For an agent that calls tools, the most useful check is the decision itself: which tool it chose and which arguments it passed.

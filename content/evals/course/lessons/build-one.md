@@ -3,7 +3,7 @@ id: build-one
 num: 8
 title: "How do you build your own agent eval?"
 seo_title: "How do you build and export your own agent eval?"
-description: "Write your own agent eval suite as one JSON file and run it on your own model with the Agentware eval runner. A Playground eval builder is coming soon."
+description: "Write your own agent eval suite as one JSON file, build one for a practice agent in the Playground, and run it on your own model with the Agentware eval runner."
 mins: 4
 updated: 2026-11-29
 lede: "A suite is one JSON file: a system prompt, tools and cases. To run it on your own machine, you need the Agentware eval runner and a model profile."
@@ -25,7 +25,7 @@ Now you write your own cases. A suite is one `agentware.eval-suite.v1` file like
 
 To run the file on your machine, you need two things besides the file. The first is the Agentware eval runner, which calls the model, grades each case and exits 0, 1 or 2 like the gate in Lesson 7. Until the runner ships as a package, clone the Agentware repository and run `python -m evals.main` from its `python` folder. The second is a **model profile** that points at your own OpenAI-compatible model server. Keep the server's URL and key in environment variables, never in the suite file.
 
-A hands-on eval builder in the Haikei Playground is coming soon. You'll write cases for a practice agent there, run them and export the same kind of file.
+To try it first, open the [eval builder in the Haikei Playground](https://playground.haikeilabs.com/evals). You write cases for a practice support agent and run them. Then the builder runs your suite against mutants, copies of the agent with one small bug each, and shows which mutant your cases miss. When the suite catches them, export it as the same kind of file.
 
 ```json title="support-assistant.json" marks="2=1;5=2;6=3;23=4"
 {

@@ -23,11 +23,20 @@ test('the hub lists the eight lessons in order and finishes on the eval docs', (
   const hub = YAML.parse(fm);
   assert.equal(hub.course, 'evals');
   assert.deepEqual(hub.lessons, lessons);
-  // The Playground eval builder (/evals) is not live yet; it becomes the primary link when it ships.
-  assert.equal(hub.finish.primary.href, '/agentware/reference/how-haikei-evals-work');
-  assert.equal(hub.finish.secondary.href, '/agentware/getting-started/overview');
-  for (const href of [hub.finish.primary.href, hub.finish.secondary.href]) assert.ok(fs.existsSync(path.join('content', `${href.slice(1)}.md`)), href);
+  // The course ends in the Playground eval builder; the Agentware eval docs stay as the second link.
+  assert.equal(hub.finish.primary.href, 'https://playground.haikeilabs.com/evals');
+  assert.equal(hub.finish.primary.label, 'Build evals in the Playground');
+  assert.equal(hub.finish.secondary.href, '/agentware/reference/how-haikei-evals-work');
+  assert.ok(fs.existsSync(path.join('content', `${hub.finish.secondary.href.slice(1)}.md`)), hub.finish.secondary.href);
   assert.equal(lesson('build-one').finish, true);
+});
+
+test('lesson 8 sends learners to the live Playground builder', () => {
+  const l = lesson('build-one');
+  const text = `${l.description}\n${l.body}`;
+  assert.doesNotMatch(text, /coming soon/i);
+  assert.match(l.body, /playground\.haikeilabs\.com\/evals/);
+  assert.match(l.body, /mutant/i);
 });
 
 test('every lesson has 2 to 4 options and an answer in range', () => {
