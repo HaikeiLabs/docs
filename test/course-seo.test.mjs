@@ -16,18 +16,29 @@ function copyFixture() {
   fs.cpSync(fixture, dir, { recursive: true });
   return dir;
 }
+// The docs content without the real course, so the build reads the course pages
+// (hub included) only from the fixture's courseDir. Otherwise a real
+// content/agentware/course/index.md replaces the fixture hub page.
+function copyContentWithoutCourse() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'course-seo-content-'));
+  const course = path.join('content', 'agentware', 'course');
+  fs.cpSync('content', dir, { recursive: true, filter: (src) => path.relative(course, src).startsWith('..') });
+  return dir;
+}
 function edit(dir, file, fn) { const p = path.join(dir, file); fs.writeFileSync(p, fn(fs.readFileSync(p, 'utf8'))); }
 
 async function withCourseBuild(prepare, fn) {
   const courseDir = copyFixture();
+  const contentDir = copyContentWithoutCourse();
   const outputDir = await mkdtemp(path.join(os.tmpdir(), 'course-seo-build-'));
   try {
     prepare?.(courseDir);
-    await buildDocs({ outputDir, courseDir });
+    await buildDocs({ contentDir, outputDir, courseDir });
     await fn((file) => readFile(path.join(outputDir, file), 'utf8'));
   } finally {
     await rm(outputDir, { recursive: true, force: true });
     fs.rmSync(courseDir, { recursive: true, force: true });
+    fs.rmSync(contentDir, { recursive: true, force: true });
   }
 }
 const attr = (html, pattern) => html.match(pattern)?.[1];
