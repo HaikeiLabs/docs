@@ -11,7 +11,7 @@ const entries = [
 ];
 
 const open = async (page, data) => {
-  await page.route('**/agentware/course/data/gaps.json', route => route.fulfill({ json: data }));
+  await page.route('**/agentware/course/data/gaps.json*', route => route.fulfill({ json: data }));
   await page.goto('/agentware/course/#gaps');
   const widget = page.locator('[data-widget="gaps"]:visible');
   await expect(widget.locator('.gaps-card')).toHaveCount(gaps.length);

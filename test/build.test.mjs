@@ -380,7 +380,7 @@ test('build emits brand 0.8.0 CSS with amber risk tokens', async () => {
     assert.match(css, /--color-risk-ink:\s*#b45309/i);
     assert.match(css, /\.button-primary/);
     const html = await readFile(path.join(paths.outputDir, 'index.html'), 'utf8');
-    assert.match(html, /href="\/assets\/brand\.css"/);
+    assert.match(html, /href="\/assets\/v\/[0-9a-f]{10}\/brand\.css"/);
   } finally {
     await rm(paths.root, { recursive: true, force: true });
   }
