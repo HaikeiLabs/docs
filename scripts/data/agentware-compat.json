@@ -1,16 +1,17 @@
 {
   "source": "HaikeiLabs/agentware@agentware-v0.18.1",
+  "tableSource": "HaikeiLabs/agentware@main",
   "version": "0.18.1",
   "rows": [
     {
       "sdk": "0.18.1",
       "keiProxy": "v0.11.0",
-      "keiCli": "0.9.1"
+      "keiCli": "0.6.0"
     },
     {
       "sdk": "0.18.0",
       "keiProxy": "v0.11.0",
-      "keiCli": "0.9.1"
+      "keiCli": "0.6.0"
     },
     {
       "sdk": "0.17.0",
