@@ -59,3 +59,22 @@ test('the legacy unversioned copies still load', async ({ request }) => {
     expect((await request.get(`/assets/${file}`)).status(), file).toBe(200);
   }
 });
+
+test('the brand faces load from /assets/v/ and nothing asks Google Fonts', async ({ page }) => {
+  const google = [], fonts = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) google.push(url.href);
+    if (request.resourceType() === 'font') fonts.push(url.pathname);
+  });
+  await page.goto('/agentware/course/loop/');
+  await page.evaluate(() => document.fonts.ready);
+  const loaded = await page.evaluate(async () => {
+    await Promise.all(['400 16px Inter', '500 16px Inter', '600 16px Inter', '500 16px "JetBrains Mono"'].map(face => document.fonts.load(face)));
+    return [...document.fonts].filter(face => face.status === 'loaded').map(face => `${face.family.replace(/"/g, '')} ${face.weight}`).sort();
+  });
+  expect(loaded).toEqual(['Inter 400', 'Inter 500', 'Inter 600', 'JetBrains Mono 500']);
+  expect(google).toEqual([]);
+  expect(fonts.length).toBeGreaterThan(0);
+  for (const font of fonts) expect(font).toMatch(/^\/assets\/v\/[0-9a-f]{10}\/fonts\/[A-Za-z-]+\.woff2$/);
+});

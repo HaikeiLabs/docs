@@ -1,0 +1,34 @@
+/* Self-hosted brand faces (brand spec v0.2 §03): Inter 400/500/600 for text and
+   JetBrains Mono 500 for eyebrows, code and markers. The woff2 files are the
+   unmodified upstream releases, Inter 4.1 (rsms/inter) and JetBrains Mono 2.304
+   (JetBrains/JetBrainsMono), under the SIL Open Font License 1.1: see
+   Inter-LICENSE.txt and JetBrainsMono-OFL.txt next to this file. URLs are relative,
+   so the faces load from the same /assets/v/<hash>/ tree as this file. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./Inter-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./Inter-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./Inter-SemiBold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./JetBrainsMono-Medium.woff2') format('woff2');
+}
