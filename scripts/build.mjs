@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -282,6 +283,42 @@ function structuredData(value) {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
+// CSS and JS are served from one content-hashed directory, /assets/v/<hash>/, cached
+// as immutable. One hash for the whole tree keeps a page, course.js and every widget
+// on the same version after a deploy. buildDocs sets this before it renders a page.
+let assetBase = '/assets';
+
+// Every file copied into the versioned tree, as [published path, source], sorted.
+async function versionedAssets(assetsDir, withCourse) {
+  const files = [
+    ['brand.css', path.join(repoRoot, 'node_modules/@haikeilabs/brand/dist/styles.flat.css')],
+    ['tokens.css', path.join(assetsDir, 'tokens.css')],
+    ['site.css', path.join(assetsDir, 'site.css')],
+    ['site.js', path.join(assetsDir, 'site.js')],
+  ];
+  if (withCourse) {
+    const course = path.join(assetsDir, 'course');
+    for (const entry of await readdir(course, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      const source = path.join(entry.parentPath ?? entry.path, entry.name);
+      files.push([`course/${path.relative(course, source).split(path.sep).join('/')}`, source]);
+    }
+  }
+  return files.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+// sha256 over each published path and its bytes, first 10 hex characters. The same
+// assets give the same hash, so a rebuild without asset changes keeps the cached URLs.
+export async function assetHash(files) {
+  const hash = createHash('sha256');
+  for (const [name, source] of files) {
+    hash.update(`${name}\0`);
+    hash.update(await readFile(source));
+    hash.update('\0');
+  }
+  return hash.digest('hex').slice(0, 10);
+}
+
 function layout(title, nav, content, { toc = '', mermaid = false, description = homeDescription, canonical = '/', ogType = 'website', fullTitle = `${title} · ${siteName}`, links, currentPath = '', tutorial = '', notFound = false, variant = '', image, jsonLd } = {}) {
   return `<!doctype html>
 <html lang="en">
@@ -297,13 +334,13 @@ function layout(title, nav, content, { toc = '', mermaid = false, description = 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
-  <link rel="stylesheet" href="/assets/brand.css">
-  <link rel="stylesheet" href="/assets/tokens.css">
-  <link rel="stylesheet" href="/assets/site.css">
-  ${variant === 'course' ? '<link rel="stylesheet" href="/assets/course/course.css">' : ''}
+  <link rel="stylesheet" href="${assetBase}/brand.css">
+  <link rel="stylesheet" href="${assetBase}/tokens.css">
+  <link rel="stylesheet" href="${assetBase}/site.css">
+  ${variant === 'course' ? `<link rel="stylesheet" href="${assetBase}/course/course.css">\n  <link rel="modulepreload" href="${assetBase}/course/course.js">` : ''}
   ${mermaid ? '<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js" defer></script>' : ''}
-  <script src="/assets/site.js" defer></script>
-  ${variant === 'course' ? '<script type="module" src="/assets/course/course.js"></script>' : ''}
+  <script src="${assetBase}/site.js" defer></script>
+  ${variant === 'course' ? `<script type="module" src="${assetBase}/course/course.js"></script>` : ''}
 </head>
 <body${notFound ? ' class="not-found-page"' : ''}>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -372,9 +409,9 @@ function renderCourseHubPage(page, course, links) {
   return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: courseJsonLd(course) }) };
 }
 
-function renderLessonPage(page, course, lesson, links) {
+function renderLessonPage(page, course, lesson, links, assetVersion) {
   const meta = lessonMeta(lesson, course.config);
-  return { outputPath: `${meta.path.slice(1)}index.html`, html: layout(lesson.title, renderCourseRail(course, lesson.id), renderLesson(course, lesson), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: lessonJsonLd(course, lesson) }) };
+  return { outputPath: `${meta.path.slice(1)}index.html`, html: layout(lesson.title, renderCourseRail(course, lesson.id), renderLesson(course, lesson, { assetVersion }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: lessonJsonLd(course, lesson) }) };
 }
 
 // Two paths (C3a): build your own agent, or bring the agent you use. Both link /skills/.
@@ -462,15 +499,21 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   await checkLinks(contentDir);
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(path.join(outputDir, 'assets'), { recursive: true });
-  await cp(path.join(repoRoot, 'node_modules/@haikeilabs/brand/dist/styles.flat.css'), path.join(outputDir, 'assets/brand.css'));
-  await cp(path.join(assetsDir, 'tokens.css'), path.join(outputDir, 'assets/tokens.css'));
-  await cp(path.join(assetsDir, 'site.css'), path.join(outputDir, 'assets/site.css'));
-  await cp(path.join(assetsDir, 'site.js'), path.join(outputDir, 'assets/site.js'));
+  const assets = await versionedAssets(assetsDir, courses.size > 0);
+  const version = await assetHash(assets);
+  assetBase = `/assets/v/${version}`;
+  // The same files also stay at their old unversioned paths (owner, 2026-11-28): outside
+  // links may point there. Nothing the build emits references that copy.
+  for (const [name, source] of assets) {
+    for (const target of [path.join(outputDir, 'assets/v', version, name), path.join(outputDir, 'assets', name)]) {
+      await mkdir(path.dirname(target), { recursive: true });
+      await cp(source, target);
+    }
+  }
   await cp(path.join(assetsDir, 'images'), path.join(outputDir, 'assets/images'), { recursive: true });
   // The share card arrives from design-system; until then og:image points at the C5 path.
   if (existsSync(path.join(assetsDir, 'social'))) await cp(path.join(assetsDir, 'social'), path.join(outputDir, 'assets/social'), { recursive: true });
   const links = siteLinks(pages);
-  if (courses.size) await cp(path.join(assetsDir, 'course'), path.join(outputDir, 'assets/course'), { recursive: true });
   for (const { course, dir } of courses.values()) await cp(path.join(dir, 'data'), path.join(outputDir, course.config.dataPath.slice(1)), { recursive: true, filter: source => path.basename(source) !== 'manifest.json' });
   const lessonPaths = [];
   const lastmod = new Map();
@@ -482,7 +525,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
       result = renderCourseHubPage(page, course, links);
       if (newestUpdated(course.lessons)) lastmod.set(pageHref(page), newestUpdated(course.lessons));
       for (const lesson of course.lessons) {
-        const lessonPage = renderLessonPage(page, course, lesson, links);
+        const lessonPage = renderLessonPage(page, course, lesson, links, version);
         await mkdir(path.dirname(path.join(outputDir, lessonPage.outputPath)), { recursive: true });
         await writeFile(path.join(outputDir, lessonPage.outputPath), lessonPage.html);
         lessonPaths.push(lessonHref(lesson.id, course.config));
