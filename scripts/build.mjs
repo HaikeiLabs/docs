@@ -526,8 +526,13 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     if (course.hub.course !== config.id) throw new Error(`${dir}: expected course: ${config.id}`);
     courses.set(config.id, { course, dir });
     for (const warning of course.warnings) console.warn(formatWarning(warning));
+    // The course directory owns its hub page. With a fixture courseDir the content root
+    // may hold the real hub too; its front matter must not mix into the fixture course.
     const relativePath = `${config.id}/course/index.md`;
-    if (!pages.some(page => page.relativePath === relativePath)) pages.push(validatePage(relativePath, await readFile(path.join(dir, 'index.md'), 'utf8')));
+    const hub = validatePage(relativePath, await readFile(path.join(dir, 'index.md'), 'utf8'));
+    const existing = pages.findIndex(page => page.relativePath === relativePath);
+    if (existing === -1) pages.push(hub);
+    else pages[existing] = hub;
   }
   checkNavOrder(pages);
   await checkLinks(contentDir);
