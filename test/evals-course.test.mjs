@@ -18,12 +18,15 @@ test('the evals course validates', () => {
   assert.doesNotThrow(() => validateCourse(dir));
 });
 
-test('the hub lists the eight lessons in order and finishes in the Playground', () => {
+test('the hub lists the eight lessons in order and finishes on the eval docs', () => {
   const [, fm] = read('index.md').match(/^---\n([\s\S]*?)\n---/);
   const hub = YAML.parse(fm);
   assert.equal(hub.course, 'evals');
   assert.deepEqual(hub.lessons, lessons);
-  assert.match(hub.finish.primary.href, /^https:\/\/playground\.haikeilabs\.com\/evals$/);
+  // The Playground eval builder (/evals) is not live yet; it becomes the primary link when it ships.
+  assert.equal(hub.finish.primary.href, '/agentware/reference/how-haikei-evals-work');
+  assert.equal(hub.finish.secondary.href, '/agentware/getting-started/overview');
+  for (const href of [hub.finish.primary.href, hub.finish.secondary.href]) assert.ok(fs.existsSync(path.join('content', `${href.slice(1)}.md`)), href);
   assert.equal(lesson('build-one').finish, true);
 });
 
