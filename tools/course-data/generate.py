@@ -220,8 +220,11 @@ def dump(value) -> str:
 
 
 def run_script(name: str, cwd: Path) -> str:
+    # A deprecated SDK name (such as the old OpenAIFOrmatter alias) fails the run,
+    # so the course never shows code that warns.
     result = subprocess.run(
-        [sys.executable, str(HERE / name)], cwd=cwd, env=ENV, check=True, capture_output=True, text=True
+        [sys.executable, "-W", "error::DeprecationWarning", str(HERE / name)],
+        cwd=cwd, env=ENV, check=True, capture_output=True, text=True,
     )
     return result.stdout
 
@@ -289,7 +292,10 @@ def aw_templates(version: str) -> dict[str, str]:
 
     tabs = []
     for model in read_json(SOURCES / "build-time.json")["models"]:
-        fmt = captured["fmt_" + model["model"]]
+        # "formatter": "harmony" marks the opt-in tab: HarmonyFormatter constructed
+        # by hand, which get_formatter never returns.
+        opt_in = model.get("formatter") == "harmony"
+        fmt = captured["fmt_harmony" if opt_in else "fmt_" + model["model"]]
         defs = fmt["defs"]
         try:
             defs, lang = json.dumps(json.loads(defs), indent=2, ensure_ascii=False), "json"
@@ -299,8 +305,13 @@ def aw_templates(version: str) -> dict[str, str]:
             {
                 "id": model["id"],
                 "name": model["name"],
-                "sub": "→ " + fmt["family"],
-                "note": f'`get_formatter("{model["name"]}")` returns the **{fmt["family"]}** formatter.',
+                "sub": "→ " + fmt["family"] + (", opt-in" if opt_in else ""),
+                "note": (
+                    f'Opt-in: `get_formatter("{model["model"]}")` never returns this **{fmt["family"]}** formatter. '
+                    "Construct `HarmonyFormatter()` yourself when you send raw completions."
+                    if opt_in
+                    else f'`get_formatter("{model["name"]}")` returns the **{fmt["family"]}** formatter.'
+                ),
                 "src": f"Captured by running haikeilabs-agentware {version}",
                 "panes": [
                     {
@@ -319,14 +330,17 @@ def aw_templates(version: str) -> dict[str, str]:
             }
         )
 
-    gaps = [fill_captures(gap, captures(captured)) for gap in read_json(SOURCES / "gaps.json")]
-    # One reproduction per open gap, run by aw_templates.py against the installed SDK.
-    # Deleting a fixed gap from sources/gaps.json drops its reproduction too.
-    open_areas = {gap["area"] for gap in gaps}
+    source = read_json(SOURCES / "gaps.json")
+    gaps = [fill_captures(gap, captures(captured)) for gap in source["gaps"]]
+    # One reproduction per gap, run by aw_templates.py against the installed SDK:
+    # for each open gap, and for each fixed gap listed under "fixed", whose
+    # reproduction stays as a check that shows the fixed behavior. A gap in
+    # neither list drops its reproduction.
+    shown = {gap["area"] for gap in gaps} | set(source.get("fixed", []))
     entries = [
         {key: entry[key] for key in ("label", "code", "output")}
         for entry in captured["repro_entries"]
-        if entry["gap"] in open_areas
+        if entry["gap"] in shown
     ]
     data = {"gaps": gaps}
     if entries:

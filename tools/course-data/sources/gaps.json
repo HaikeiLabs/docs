@@ -1,16 +1,4 @@
-[
-  {
-    "area": "GPT-OSS",
-    "sev": "medium",
-    "wire": "Harmony channels",
-    "aw": "Mapped to the OpenAI JSON formatter",
-    "effect": "Works through chat completions. Raw mode isn't supported."
-  },
-  {
-    "area": "MiniMax",
-    "sev": "medium",
-    "wire": "<minimax:tool_call><invoke name=…>",
-    "aw": "Python and TypeScript use GenericFormatter. Go matches <tool_call><tool_name>.",
-    "effect": "Text-mode parsing misses real calls."
-  }
-]
+{
+  "gaps": [],
+  "fixed": ["GPT-OSS", "MiniMax"]
+}

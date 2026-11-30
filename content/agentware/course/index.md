@@ -38,4 +38,4 @@ Should you pack an umbrella for Tokyo? To answer with a weather report, a large 
 
 Start with a weather function small enough to read in one sitting. Follow its call through the OpenAI and Anthropic message formats, then see how a separate server can offer the same tool. In the debugger, step through the **agent loop**, the code that keeps asking the model what to do until it has an answer.
 
-The last three lessons show how Agentware describes tools to different models, checks requests before running them, and handles formats its text parser can miss. Each of the ten lessons takes four to twelve minutes and ends with one question. If you can read Python, you can start with the first example. The recordings let you follow every call without a model or an API key.
+The last three lessons show how Agentware describes tools to different models, checks requests before running them, and how to check that its text parser reads a model's tool calls. Each of the ten lessons takes four to twelve minutes and ends with one question. If you can read Python, you can start with the first example. The recordings let you follow every call without a model or an API key.

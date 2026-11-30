@@ -5,84 +5,84 @@
         "agentware": null,
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "80e2548e64be372ae497048f8bd5b1bd987be1a05631182ad62b2f9881d249d2"
+      "source_sha256": "7e65f2d1863d4dde64b3978a26bfd365bd5c68589eae0512876123b6e690e6d6"
     },
     "api-mcp.json": {
       "generated_with": {
         "agentware": null,
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "bacc46ac7572fdef724a3476bd7b9b88464e1d27c9ddfae63729d2d093bc394d"
+      "source_sha256": "7953322efabcc3c0186105373bd5161cfc5da46f232321c043584cb69bcb2655"
     },
     "compare-api.json": {
       "generated_with": {
         "agentware": null,
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "c8043b69c18795b0e897cc910e2ba1ae75af1eb45b15b85eadecf4e85aecd83a"
+      "source_sha256": "f644e4008025439b3fa06e961b6e6baf0858870b73cfe807ff3f843bf3ad0db3"
     },
     "compare-build-time.json": {
       "generated_with": {
-        "agentware": "0.18.1",
+        "agentware": "0.19.0",
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "a82addaa157b9d2b662447813f3f772ecbc030949131b28a0480706891eeeb04"
+      "source_sha256": "85c2a6ca1da48a86ef363dca31e2a01a83822000859e7a61f88437752d8a46f9"
     },
     "compare-reasoning-minimax.json": {
       "generated_with": {
         "agentware": null,
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "0397655f13f25b665b25c235bbfcab82b80e7e584c6b04752e28ecaf4fcaac1a"
+      "source_sha256": "fa8a9277cbfdf93284485201c63eacb843ef7cb74de7557635ed5f28dc50f18d"
     },
     "compare-reasoning.json": {
       "generated_with": {
         "agentware": null,
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "53ce629a613ee06d1aa88c671489eef0ee8f493ff6fe575b417121de63470ec5"
+      "source_sha256": "5062b5fcf5dcce9b3571c70c9b7bc42e2268165df9fb8c4a69c9ac969a24e057"
     },
     "compare-tags-more.json": {
       "generated_with": {
         "agentware": null,
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "e3a8c8c8ddae4635067c107878eb57c60b7336b8132151e53da18949e67cc286"
+      "source_sha256": "e82c5edfa041b368c519b66a717b7ff65195ede974b114a495836da52cc74118"
     },
     "compare-tags.json": {
       "generated_with": {
         "agentware": null,
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "053aebf2bed026badc531c1265af13b788bdf2fbcc13e8fc4906ea28f6743f26"
+      "source_sha256": "f8a760cb259a7d6507e1a691176f8b81b32e0bd51bef436b72a412303e4a1f1c"
     },
     "debugger.json": {
       "generated_with": {
         "agentware": null,
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "d03855590bcf137acf61e7c6df06e789618b1b7afe3f8ec15ec4ef020bff8a02"
+      "source_sha256": "68aae2f5451a526dcd8fbb517af463cef43032583d362596e1cffb310b504f2b"
     },
     "gaps.json": {
       "generated_with": {
-        "agentware": "0.18.1",
+        "agentware": "0.19.0",
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "aa07b86916d12935c35ca077c2d3cf57cf7960d4d0c655832d1fe89ca1c90bdd"
+      "source_sha256": "d38618a5e4e1552a1b0e83e128b300aac4b354bbb33db232f033586f117804b3"
     },
     "logs.json": {
       "generated_with": {
         "agentware": null,
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "762c82aa8f9c88c829459240497a1f26d9a9dd1757156438f95b992e529d1af3"
+      "source_sha256": "4cf0310a45418f48701fc99de883d1826cbc712c20cb1c553f6258d7053eac5b"
     },
     "runtime-trace.json": {
       "generated_with": {
-        "agentware": "0.18.1",
+        "agentware": "0.19.0",
         "generator": "generate.py 0.1.0"
       },
-      "source_sha256": "b94c8ce752166dadd0d40ea5d928f815b10e42ca2d256d9170114a83fccfddb4"
+      "source_sha256": "3389486aaca5a78e9074dddbd384e18eba0b3168fedcb7d26af2fe2692049124"
     }
   }
 }

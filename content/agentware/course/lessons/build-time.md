@@ -5,8 +5,9 @@ title: "How does Agentware format tools for each model?"
 seo_title: "How does Agentware format tools for each model?"
 description: "See how the Agentware SDK picks a tool-call formatter from the model name and writes your tools for Claude, Qwen3, GPT-OSS and MiniMax, with real output."
 mins: 4
-updated: 2026-11-27
-agentware: 0.18.1
+updated: 2026-11-29
+agentware: 0.19.0
+change_note: "MiniMax M2 now has its own formatter, and a new tab shows the opt-in `HarmonyFormatter()` for GPT-OSS."
 lede: "Agentware picks a formatter from the model name once, when you build the agent. The formatter writes your tools into the request, or into the prompt as text when the server can't parse tool calls."
 quiz:
   q: When does get_formatter(model_name) run?
@@ -41,6 +42,6 @@ text = fmt.format_tool_definitions(registry.all())
 
 Choose Qwen3 and look for `get_weather` inside the `<tools>` tags. Below the declaration, the formatter gives the model an example of how to ask for a function inside `<tool_call>` tags.
 
-Switch to Claude and find the same city argument under `input_schema`. GPT-OSS gets an OpenAI-style JSON declaration, and MiniMax M2 gets the generic JSON formatter in this version of the Python SDK. The second pane in each tab shows how that formatter writes the result after the lookup.
+Switch to Claude and find the same city argument under `input_schema`. By default GPT-OSS gets an OpenAI-style JSON declaration, which suits chat completions because the server applies Harmony. Harmony is opt-in: `get_formatter` never returns it, so for raw completions you construct `HarmonyFormatter()` yourself. Its tab shows the TypeScript-style `functions` namespace it writes. MiniMax M2 has its own formatter, which lists tools inside `<tools>` tags and asks for calls in `<minimax:tool_call>` tags. The second pane in each tab shows how that formatter writes the result after the lookup.
 
 [widget:compare data=compare-build-time]
