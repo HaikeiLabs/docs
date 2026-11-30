@@ -17,9 +17,9 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from .suite import to_agentware_v1, validate_v1
+from .suite import validate_v1
 
-GENERATOR = "evals-course-data 0.1.0"
+GENERATOR = "evals-course-data 0.2.0"
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 SOLUTION = Path("projects/agent-evals/chapters/ch06-ci-cd/solution")
@@ -86,7 +86,7 @@ SUITE_INPUTS = ["evals/support-agent.json"]
 
 
 def build_suite(sol: Solution) -> dict[str, Any]:
-    suite = to_agentware_v1(_read_json(sol.root / "evals" / "support-agent.json"))
+    suite = _read_json(sol.root / "evals" / "support-agent.json")
     validate_v1(suite)
     return suite
 
@@ -106,19 +106,14 @@ GRADER_TABS = [
 ]
 
 
-def _v1_failure(message: str) -> str:
-    # The tutorial runner names the v1 contains_all check "contains".
-    return message.replace("content.contains:", "content.contains_all:", 1)
-
-
 def build_graders(sol: Solution, suite: dict[str, Any]) -> dict[str, Any]:
     tutorial = sol.runner.load_suite(sol.root / "evals" / "support-agent.json")
     tabs = []
     for case_id, name, script, note in GRADER_TABS:
         case = next(c for c in suite["cases"] if c["id"] == case_id)
-        raw = next(c for c in tutorial["cases"] if c["id"].replace("_", "-") == case_id)
+        raw = next(c for c in tutorial["cases"] if c["id"] == case_id)
         result = sol.runner.run_case(raw, sol.scripted.ScriptedModel(getattr(sol.runner_tests, script)))
-        graded = {"id": case_id, "passed": result["passed"], "failures": [_v1_failure(f) for f in result["failures"]]}
+        graded = {"id": case_id, "passed": result["passed"], "failures": list(result["failures"])}
         tabs.append({
             "id": case_id, "name": name, "sub": "", "note": note, "src": "agent-evals ch02 runner",
             "panes": [

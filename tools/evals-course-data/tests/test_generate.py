@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from evals_course_data import build
-from evals_course_data.suite import CASE_ID_PATTERN, SuiteError, to_agentware_v1, validate_v1
+from evals_course_data.suite import CASE_ID_PATTERN, SuiteError, validate_v1
 
 REPO = Path(__file__).resolve().parents[3]
 DATA = REPO / "content" / "evals" / "course" / "data"
@@ -42,11 +42,10 @@ def test_suite_is_strict_agentware_v1(files: dict[str, object]) -> None:
     assert suite["cases"][0]["expect"]["content"] == {"contains_all": ["ORD-123"]}
 
 
-def test_tutorial_suite_is_not_v1_until_converted(solution: Path) -> None:
+def test_tutorial_suite_is_already_v1(solution: Path, files: dict[str, object]) -> None:
     raw = json.loads((solution / "evals" / "support-agent.json").read_text(encoding="utf-8"))
-    with pytest.raises(SuiteError):
-        validate_v1(raw)
-    validate_v1(to_agentware_v1(raw))
+    validate_v1(raw)
+    assert files["support-agent-suite.json"] == raw
 
 
 def test_validator_rejects_loader_errors() -> None:

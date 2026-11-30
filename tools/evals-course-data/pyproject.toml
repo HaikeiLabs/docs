@@ -1,6 +1,6 @@
 [project]
 name = "evals-course-data"
-version = "0.1.0"
+version = "0.2.0"
 description = "Generates the recorded data for the agent evals course on docs.haikeilabs.com"
 requires-python = ">=3.12"
 # The generator imports the tutorials solution project directly; it needs no

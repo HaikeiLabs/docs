@@ -3,37 +3,37 @@
     "compare-graders.json": {
       "generated_with": {
         "agentware": null,
-        "generator": "evals-course-data 0.1.0"
+        "generator": "evals-course-data 0.2.0"
       },
-      "source_sha256": "9bbf89f5b06ac40edb3584a4cfcbc2c4799c54ccc198a3e0764bd6adbb501bb6"
+      "source_sha256": "aa41a45782c7318fea6890394b4447d5a3d71d321f73cee425c088b69a6105da"
     },
     "compare-profiles.json": {
       "generated_with": {
         "agentware": null,
-        "generator": "evals-course-data 0.1.0"
+        "generator": "evals-course-data 0.2.0"
       },
-      "source_sha256": "5ce9ffb347245af26b819e0cd301e7ce2b35601c53ab97694c008d41bbbb5818"
+      "source_sha256": "29a6531a8251baf15ceecebdbcbbe4d33217024c1c4155a55e3deadf593ec6da"
     },
     "compare-reports.json": {
       "generated_with": {
         "agentware": null,
-        "generator": "evals-course-data 0.1.0"
+        "generator": "evals-course-data 0.2.0"
       },
-      "source_sha256": "ae73429f9494f38cc03fc98bac35528fdeadad7cc1312bc4bea7b481907e8ba1"
+      "source_sha256": "06c27a616bb8f9a782f98cb83dff0d025fa636d7409ebe80d4904307d343284c"
     },
     "compare-skill-runs.json": {
       "generated_with": {
         "agentware": null,
-        "generator": "evals-course-data 0.1.0"
+        "generator": "evals-course-data 0.2.0"
       },
-      "source_sha256": "57b29d2d1c2d8dd3c15594360bc3ddee3911f194cfd3b9cfc9666a54262cb2bb"
+      "source_sha256": "ddda0527319a694c117b84dd31c63f94987433cd9e775f05f0ced36b8723bbbb"
     },
     "support-agent-suite.json": {
       "generated_with": {
         "agentware": null,
-        "generator": "evals-course-data 0.1.0"
+        "generator": "evals-course-data 0.2.0"
       },
-      "source_sha256": "5002bfd9c59f46b8b45008eabf1c5266c9d117a9aabb4486343b2cdcfe7548cc"
+      "source_sha256": "bd327a376508a8b792aafc8e9121adfc6d067b8c221373cab80b057462a9de02"
     }
   }
 }
