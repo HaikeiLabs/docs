@@ -400,7 +400,7 @@ test('a lesson page reports one lesson view to GA4', async ({ page }) => {
     Object.defineProperty(window, 'haikeiAnalytics', { configurable: true, get: () => analytics, set: value => { analytics = { ...value, track: (name, params) => window.__events.push([name, params]) }; } });
   });
   await page.goto('/agentware/course/api/');
-  await expect.poll(() => page.evaluate(() => window.__events)).toEqual([['course_lesson_view', { lesson_id: 'api' }]]);
+  await expect.poll(() => page.evaluate(() => window.__events)).toEqual([['course_lesson_view', { course: 'agentware', lesson_id: 'api' }]]);
 });
 
 test('wide gaps code shows a scroll affordance at 390px', async ({ page }) => {

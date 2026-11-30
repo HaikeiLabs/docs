@@ -40,7 +40,9 @@ function initCourse(ids) {
   try { storage = window.localStorage; } catch { storage = null; }
   const done = readProgress(storage);
   const cleanups = [];
-  const track = (event, id) => window.haikeiAnalytics?.track(event, { lesson_id: id });
+  // course (agentware or evals) comes from the course rail, so each event names its course.
+  const course = document.querySelector('[data-course-lessons]')?.dataset.course ?? '';
+  const track = (event, id) => window.haikeiAnalytics?.track(event, { course, lesson_id: id });
   const progress = () => {
     document.querySelectorAll('[data-lesson-link]').forEach(link => {
       link.querySelector('[data-check]').textContent = done.has(link.dataset.lessonLink) ? '✓ ' : '';
