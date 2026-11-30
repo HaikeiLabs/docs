@@ -125,10 +125,11 @@ export function lessonJsonLd(course, lesson) {
 // The course rail on the hub and every lesson page. currentId is null on the hub.
 // data-course-lessons lists every lesson id, so progress counts lessons that are not on this page.
 // data-course-data names the course's data folder, for widgets without a data= file.
+// data-course is the course id (agentware or evals) that course lesson events send.
 export function renderCourseRail(course, currentId = null) {
   const current = id => (id === currentId ? ' aria-current="page"' : '');
   const links = course.lessons.map(lesson => `${course.hub.groups.filter(g => g.from === lesson.id).map(g => `<h2>${escapeHtml(g.label)}</h2>`).join('')}<a href="${lessonHref(lesson.id, course.config)}" data-lesson-link="${escapeHtml(lesson.id)}"${current(lesson.id)}><span data-check></span>${lesson.num}. ${escapeHtml(lesson.title)}</a>`).join('');
-  return `<aside class="sidebar course-rail" id="site-nav"><div class="menu-hint">Press <kbd>Esc</kbd> to close</div><nav aria-label="Course lessons" data-course-lessons="${escapeHtml(course.lessons.map(l => l.id).join(' '))}" data-course-data="${escapeHtml(course.config.dataPath)}"><p>Course progress: <span data-progress>0 of ${course.lessons.length}</span></p><p class="course-complete" data-course-complete hidden>Course complete</p><a href="${course.config.base}"${currentId ? '' : ' aria-current="page"'}>Course overview</a>${links}</nav></aside>`;
+  return `<aside class="sidebar course-rail" id="site-nav"><div class="menu-hint">Press <kbd>Esc</kbd> to close</div><nav aria-label="Course lessons" data-course="${escapeHtml(course.config.id)}" data-course-lessons="${escapeHtml(course.lessons.map(l => l.id).join(' '))}" data-course-data="${escapeHtml(course.config.dataPath)}"><p>Course progress: <span data-progress>0 of ${course.lessons.length}</span></p><p class="course-complete" data-course-complete hidden>Course complete</p><a href="${course.config.base}"${currentId ? '' : ' aria-current="page"'}>Course overview</a>${links}</nav></aside>`;
 }
 
 // The hub: course intro, a start link and every lesson grouped as in the rail. No lesson bodies.
