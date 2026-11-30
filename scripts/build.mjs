@@ -26,6 +26,8 @@ const navGroups = ['Start here', 'Get started', 'Make and maintain', 'Reference'
 // The sidebar shows Agentware first (its Start here group leads), then Kei.
 // Start here is always an Agentware group, whatever the page's product.
 // Research (content/research/) follows Kei.
+// Course hubs have question-style titles; the sidebar names them plainly.
+const courseNavLabels = { agentware: 'Course: tool calling from scratch', evals: 'Course: agent evals' };
 const navProducts = [['agentware', 'Agentware'], ['kei', 'Kei'], ['research', 'Research']];
 const maxDescriptionLength = 160;
 // C5 share card. design-system exports it; copy it into assets/social/ (no runtime fetch).
@@ -135,7 +137,7 @@ function navSections(pages) {
     label,
     group,
     pages: pages
-      .filter((page) => page.course !== 'evals' && navProduct(page) === product && page.nav_group === group)
+      .filter((page) => navProduct(page) === product && page.nav_group === group)
       .sort((a, b) => (a.nav_order ?? a.order ?? Number.MAX_SAFE_INTEGER) - (b.nav_order ?? b.order ?? Number.MAX_SAFE_INTEGER) || a.relativePath.localeCompare(b.relativePath)),
   }))).filter((section) => section.pages.length);
 }
@@ -164,7 +166,7 @@ function sidebar(pages, currentPath = '', links = siteLinks(pages)) {
   const groups = navSections(pages).map((section) => {
     const heading = section.product === product ? '' : `<div class="nav-product">${section.label}</div>`;
     product = section.product;
-    const entries = section.pages.map((page) => `<li><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(page.course === 'agentware' ? 'Course: tool calling from scratch' : page.title)}</a></li>`).join('');
+    const entries = section.pages.map((page) => `<li><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(courseNavLabels[page.course] ?? page.title)}</a></li>`).join('');
     return `${heading}<div class="nav-section">${section.group}</div><ul>${entries}</ul>`;
   }).join('');
   return `<aside class="sidebar" id="site-nav"><div class="menu-hint">Press <kbd>Esc</kbd> to close <span>Focus returns to Menu</span></div>${globalNav(links, currentPath, 'sidebar-global')}<nav aria-label="Documentation">${groups}</nav></aside>`;
@@ -177,6 +179,7 @@ function siteLinks(pages) {
   const keiStart = navSections(pages).find((section) => section.product === 'kei' && section.group === 'Get started')?.pages[0];
   const bring = has(bringYourAgentPath) ?? has('kei/get-started/sign-in.md') ?? keiStart;
   const tutorial = has(tutorialPath);
+  const course = has('agentware/course/index.md');
   return {
     agentware: '/agentware/build/overview',
     kei: bring ? pageHref(bring) : '/kei/get-started/sign-in',
@@ -184,6 +187,7 @@ function siteLinks(pages) {
     tutorial: tutorial
       ? { href: pageHref(tutorial), label: tutorial.title }
       : { href: '/tutorials/', label: 'Browse the tutorials' },
+    course: course && { href: pageHref(course), label: 'Take the tool-calling course' },
     skills: '/skills/',
     tutorials: '/tutorials/',
     // The Research tab appears once content/research/index.md exists.
@@ -430,6 +434,7 @@ function renderHome(pages) {
       text: 'Write tools and run the agent loop with Agentware in TypeScript, Go or Python, on any OpenAI-compatible model. You need a model API key, not a Kei account.',
       actions: [
         [links.agentware, 'Start the quickstart', 'docs-home-quickstart'],
+        links.course && [links.course.href, links.course.label],
         [links.tutorial.href, links.tutorial.label],
         [links.skills, 'Install Haikei Skills'],
       ],
@@ -614,7 +619,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   // Page manifest consumed by `kei docs` (HAI-735). Keep this shape stable.
   const manifest = orderedPages(pages).map((page) => ({ slug: pageSlug(page), title: page.title, path: pageHref(page), product: page.product }));
   await writeFile(path.join(outputDir, 'index.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-  await writeFile(path.join(outputDir, 'sitemap.xml'), sitemapXml([...manifest, ...pages.filter(page => page.course === 'evals').map(page => ({ path: pageHref(page) }))], lessonPaths, lastmod));
+  await writeFile(path.join(outputDir, 'sitemap.xml'), sitemapXml(manifest, lessonPaths, lastmod));
   await writeFile(path.join(outputDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${docsUrl}/sitemap.xml\n`);
   await writeFile(path.join(outputDir, '_headers'), headersFile(orderedPages(pages), assets));
   const notFoundLinks = siteLinks(pages);

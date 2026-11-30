@@ -4,7 +4,7 @@ title: Set up a TypeScript agent
 type: read-and-use
 product: agentware
 nav_group: Start here
-nav_order: 5
+nav_order: 7
 ---
 
 Add Kei policies to a TypeScript agent [harness](/kei/reference/glossary#harness) (the program that runs it and makes its tool calls). Kei policies are deterministic guardrails for the tool calls your agent can make. The SDK provides the `KeiProxySocketAuthorizeClient` and tool registration helpers.

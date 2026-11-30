@@ -4,7 +4,7 @@ description: Learn tool calling from scratch.
 type: read-and-use
 product: agentware
 nav_group: Start here
-nav_order: 9
+nav_order: 3
 course: agentware
 lessons:
   - basics

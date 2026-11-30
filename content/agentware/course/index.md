@@ -5,7 +5,7 @@ description: "Learn how LLM tool calling works: one Python function, the OpenAI 
 type: read-and-use
 product: agentware
 nav_group: Start here
-nav_order: 9
+nav_order: 3
 course: agentware
 lessons:
   - tool-call

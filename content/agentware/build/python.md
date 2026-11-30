@@ -4,7 +4,7 @@ title: Set up a Python agent
 type: read-and-use
 product: agentware
 nav_group: Start here
-nav_order: 7
+nav_order: 9
 ---
 
 Add Kei policies to a Python agent [harness](/kei/reference/glossary#harness) (the program that runs it and makes its tool calls). Kei policies are deterministic guardrails for the tool calls your agent can make. The SDK provides the `KeiProxySocketAuthorizeClient` and optional helper types for assembling a harness.

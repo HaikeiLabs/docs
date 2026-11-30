@@ -5,7 +5,7 @@ description: "Learn agent evals: write cases for tool calls, grade them with cod
 type: read-and-use
 product: agentware
 nav_group: Start here
-nav_order: 10
+nav_order: 4
 course: evals
 lessons:
   - what-to-evaluate

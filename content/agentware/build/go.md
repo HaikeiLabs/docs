@@ -4,7 +4,7 @@ description: "Add Kei policies to a Go agent with the runtimesocket client, whic
 type: read-and-use
 product: agentware
 nav_group: Start here
-nav_order: 6
+nav_order: 8
 ---
 
 Add Kei policies to a Go agent [harness](/kei/reference/glossary#harness) (the program that runs it and makes its tool calls) with the `runtimesocket` client. Kei policies are deterministic guardrails for the tool calls your agent can make: the socket client sends each tool call to `kei-proxy authorize` over the local Unix socket and returns the decision.
