@@ -5,7 +5,7 @@
       "name": "claude-sonnet-4-5",
       "sub": "→ anthropic",
       "note": "`get_formatter(\"claude-sonnet-4-5\")` returns the **anthropic** formatter.",
-      "src": "Captured by running haikeilabs-agentware 0.18.1",
+      "src": "Captured by running haikeilabs-agentware 0.19.0",
       "panes": [
         {
           "label": "Build time: tool definitions",
@@ -26,7 +26,7 @@
       "name": "Qwen/Qwen3-8B",
       "sub": "→ qwen",
       "note": "`get_formatter(\"Qwen/Qwen3-8B\")` returns the **qwen** formatter.",
-      "src": "Captured by running haikeilabs-agentware 0.18.1",
+      "src": "Captured by running haikeilabs-agentware 0.19.0",
       "panes": [
         {
           "label": "Build time: tool definitions",
@@ -47,7 +47,7 @@
       "name": "openai/gpt-oss-20b",
       "sub": "→ openai",
       "note": "`get_formatter(\"openai/gpt-oss-20b\")` returns the **openai** formatter.",
-      "src": "Captured by running haikeilabs-agentware 0.18.1",
+      "src": "Captured by running haikeilabs-agentware 0.19.0",
       "panes": [
         {
           "label": "Build time: tool definitions",
@@ -64,23 +64,44 @@
       ]
     },
     {
-      "id": "minimax-m2",
-      "name": "MiniMax-M2",
-      "sub": "→ generic",
-      "note": "`get_formatter(\"MiniMax-M2\")` returns the **generic** formatter.",
-      "src": "Captured by running haikeilabs-agentware 0.18.1",
+      "id": "gpt-oss-20b-harmony",
+      "name": "HarmonyFormatter()",
+      "sub": "→ gpt-oss, opt-in",
+      "note": "Opt-in: `get_formatter(\"openai/gpt-oss-20b\")` never returns this **gpt-oss** formatter. Construct `HarmonyFormatter()` yourself when you send raw completions.",
+      "src": "Captured by running haikeilabs-agentware 0.19.0",
       "panes": [
         {
           "label": "Build time: tool definitions",
           "file": "format_tool_definitions()",
-          "lang": "json",
-          "src": "[\n  {\n    \"type\": \"function\",\n    \"function\": {\n      \"name\": \"get_weather\",\n      \"description\": \"Get the current weather for a city.\",\n      \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"city\": {\n            \"type\": \"string\",\n            \"description\": \"City name, e.g. Tokyo\"\n          },\n          \"unit\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"celsius\",\n              \"fahrenheit\"\n            ]\n          }\n        },\n        \"required\": [\n          \"city\"\n        ]\n      }\n    }\n  }\n]"
+          "lang": "tokens",
+          "src": "# Tools\n\n## functions\n\nnamespace functions {\n\n// Get the current weather for a city.\ntype get_weather = (_: {\n// City name, e.g. Tokyo\ncity: string,\nunit?: \"celsius\" | \"fahrenheit\",\n}) => any;\n\n} // namespace functions"
         },
         {
           "label": "Runtime: tool result",
           "file": "format_tool_result()",
           "lang": "tokens",
-          "src": "{\"temp\": 22}"
+          "src": "<|start|>functions.get_weather to=assistant<|channel|>commentary<|message|>{\"temp\": 22}<|end|>"
+        }
+      ]
+    },
+    {
+      "id": "minimax-m2",
+      "name": "MiniMax-M2",
+      "sub": "→ minimax",
+      "note": "`get_formatter(\"MiniMax-M2\")` returns the **minimax** formatter.",
+      "src": "Captured by running haikeilabs-agentware 0.19.0",
+      "panes": [
+        {
+          "label": "Build time: tool definitions",
+          "file": "format_tool_definitions()",
+          "lang": "tokens",
+          "src": "# Tools\nYou may call one or more tools to assist with the user query.\nHere are the tools available in JSONSchema format:\n\n<tools>\n<tool>{\"description\":\"Get the current weather for a city.\",\"name\":\"get_weather\",\"parameters\":{\"properties\":{\"city\":{\"description\":\"City name, e.g. Tokyo\",\"type\":\"string\"},\"unit\":{\"enum\":[\"celsius\",\"fahrenheit\"],\"type\":\"string\"}},\"required\":[\"city\"],\"type\":\"object\"}}</tool>\n</tools>\n\nWhen making tool calls, use XML format to invoke tools and pass parameters:\n\n<minimax:tool_call>\n<invoke name=\"tool-name-1\">\n<parameter name=\"param-key-1\">param-value-1</parameter>\n<parameter name=\"param-key-2\">param-value-2</parameter>\n...\n</invoke>\n</minimax:tool_call>"
+        },
+        {
+          "label": "Runtime: tool result",
+          "file": "format_tool_result()",
+          "lang": "tokens",
+          "src": "<response>{\"temp\": 22}</response>"
         }
       ]
     }

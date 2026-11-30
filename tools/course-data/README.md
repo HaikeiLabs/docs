@@ -65,7 +65,7 @@ never write the SDK version in lesson prose.
 | `debugger.json` | 7 | `sources/debugger.json` (loop code and help text) plus the render and parse functions from `agent_loop_mock.py` |
 | `runtime-trace.json` | 9 | `runtime_trace.py`: a real Agentware run with a scripted model, plus the loop in `sources/runtime_loop.py` |
 | `compare-build-time.json` | 8 | `aw_templates.py`: real Agentware formatter output, for the models in `sources/build-time.json` |
-| `gaps.json` | 10 | `sources/gaps.json` plus output from `aw_templates.py`: fields written as `{"capture": "<key>"}` in the source, and `repro.entries`: one REPL reproduction per open gap, run against the installed SDK (an entry is dropped when its gap is deleted from the source); `repro.sdk_version` is the installed Agentware version |
+| `gaps.json` | 10 | `sources/gaps.json` plus output from `aw_templates.py`: fields written as `{"capture": "<key>"}` in the source, and `repro.entries`: one REPL reproduction per gap in the source's `gaps` (open) or `fixed` list, run against the installed SDK (an entry is dropped when its gap is in neither list); `repro.sdk_version` is the installed Agentware version |
 | `compare-*.json`, `api-*.json` (others) | 3 to 6 | copied from `sources/` |
 
 The file shapes are defined by `schemas/course/*.schema.json`.
@@ -79,7 +79,9 @@ from that release, so when a new release ships:
 2. Run the command above. `uv` updates `uv.lock`, which marks the SDK files as
    changed.
 3. Review the diff in `content/agentware/course/data/`. When a release fixes a
-   gap, delete that entry from `sources/gaps.json` and regenerate.
+   gap, move it from `gaps` to `fixed` in `sources/gaps.json` (its area name
+   only) and regenerate: lesson 10 keeps the reproduction as a check, and its
+   output now shows the fixed behavior. Delete the area from `fixed` to drop it.
 4. Set `agentware` and `updated` on lessons 8 to 10.
 
 To move one lesson first, run with `--lesson <id> --agentware <X.Y.Z>` and update

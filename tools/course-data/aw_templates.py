@@ -1,6 +1,6 @@
 import json
 from dataclasses import dataclass
-from haikeilabs.agentware.toolformat import get_formatter
+from haikeilabs.agentware.toolformat import HarmonyFormatter, OpenAIFormatter, get_formatter
 from haikeilabs.agentware.tools import Result, ToolRegistry
 from haikeilabs.agentware.prompts.generator import DefaultPromptGenerator
 from haikeilabs.agentware.reasoning import ReasoningAdapter
@@ -18,6 +18,12 @@ for m in ["claude-sonnet-4-5","Qwen/Qwen3-8B","openai/gpt-oss-20b","MiniMax-M2"]
     f=get_formatter(m)
     out["fmt_"+m]={"family":f.model_family(),"defs":f.format_tool_definitions([Weather()]),
       "result":f.format_tool_result("get_weather",Result(success=True,data='{"temp": 22}'),call_id="toolu_01A")}
+# GPT-OSS Harmony is opt-in: get_formatter keeps the OpenAI JSON formatter for
+# chat completions, and a raw-completions caller constructs HarmonyFormatter.
+assert type(get_formatter("openai/gpt-oss-20b")) is OpenAIFormatter
+h=HarmonyFormatter()
+out["fmt_harmony"]={"family":h.model_family(),"defs":h.format_tool_definitions([Weather()]),
+  "result":h.format_tool_result("get_weather",Result(success=True,data='{"temp": 22}'),call_id="toolu_01A")}
 q=get_formatter("qwen3")
 out["qwen_parse_official"]=str(q.parse_tool_calls('<tool_call>\n{"name": "get_weather", "arguments": {"city": "Tokyo"}}\n</tool_call>'))
 out["qwen_parse_aw"]=str(q.parse_tool_calls('<tool_call><tool name="get_weather">{"city": "Tokyo"}</tool></tool_call>'))
@@ -47,7 +53,7 @@ asyncio.run(run_inference([Message(role=Role.USER,content="Weather in Tokyo?")],
     InferenceConfig(client=RecordingBackend(),tool_specs=[spec],max_attempts=1),session_id="s"))
 call=RecordingBackend.calls[0]
 out["tools_sent"]={"tool_specs":[spec.name],"backend_received":call["tools"]}
-# Reproductions of the gaps still open, shown in lesson 10 as REPL transcripts.
+# Reproductions of the gaps, open or fixed, shown in lesson 10 as REPL transcripts.
 # Each code string is run as written: every line but the last is executed, the
 # last line is evaluated, and the output is its repr, as the Python REPL prints it.
 import ast
@@ -73,9 +79,9 @@ def repl(code,ns):
     exec(compile(tree,"<repro>","exec"),ns)
     return repr(eval(compile(ast.Expression(last.value),"<repro>","eval"),ns))
 REPROS=[
- ("GPT-OSS", "GPT-OSS: a Harmony tool call in text mode",
-  'fmt = get_formatter("openai/gpt-oss-20b")\n'
-  'fmt.parse_tool_calls(\'<|channel|>commentary to=functions.get_weather <|constrain|>json<|message|>{"city": "Tokyo"}<|call|>\')'),
+ ("GPT-OSS", "GPT-OSS: a Harmony tool call in text mode, default formatter and opt-in HarmonyFormatter",
+  'raw = \'<|channel|>commentary to=functions.get_weather <|constrain|>json<|message|>{"city": "Tokyo"}<|call|>\'\n'
+  'get_formatter("openai/gpt-oss-20b").parse_tool_calls(raw), HarmonyFormatter().parse_tool_calls(raw)'),
  ("MiniMax", "MiniMax: a real MiniMax M2 tool call",
   'fmt = get_formatter("MiniMax-M2")\n'
   'fmt.model_family(), fmt.parse_tool_calls(\'<minimax:tool_call><invoke name="get_weather"><parameter name="city">Tokyo</parameter></invoke></minimax:tool_call>\')'),
@@ -83,6 +89,6 @@ REPROS=[
   'executor.execute(ExecuteRequest(system_prompt="You are a weather assistant.", user_message="Weather in Tokyo?"))\n'
   'backend.seen[-1][-1].content'),
 ]
-ns={"get_formatter":get_formatter,"executor":executor,"backend":backend,"ExecuteRequest":ExecuteRequest}
+ns={"get_formatter":get_formatter,"HarmonyFormatter":HarmonyFormatter,"executor":executor,"backend":backend,"ExecuteRequest":ExecuteRequest}
 out["repro_entries"]=[{"gap":gap,"label":label,"code":code,"output":repl(code,dict(ns))} for gap,label,code in REPROS]
 print(json.dumps(out,indent=1))
