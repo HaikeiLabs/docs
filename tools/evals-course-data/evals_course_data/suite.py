@@ -1,15 +1,13 @@
-"""Make the tutorial suite a strict ``agentware.eval-suite.v1`` file.
+"""Check the tutorial suite against strict ``agentware.eval-suite.v1``.
 
-The tutorials' local runner reads a looser dialect of the format: case ids
-use underscores and the content check is called ``contains``. Agentware's
-strict loader (``python/src/evals/suite.py``) rejects both. The course shows
-the strict format, so ``to_agentware_v1`` renames those two things and
-nothing else, and ``validate_v1`` applies the loader's rules.
+The tutorials' ``support-agent.json`` is already a strict v1 file (kebab-case
+ids, ``contains_all``), validated by Agentware's strict loader
+(``python/src/evals/suite.py``). ``validate_v1`` applies the loader's rules
+so a regenerated course file cannot drift from them.
 """
 
 from __future__ import annotations
 
-import copy
 import re
 from typing import Any
 
@@ -26,18 +24,6 @@ CONTENT_KEYS = {"contains_all", "contains_any", "regex", "not_contains"}
 
 class SuiteError(ValueError):
     """The suite breaks a rule of Agentware's strict v1 loader."""
-
-
-def to_agentware_v1(tutorial_suite: dict[str, Any]) -> dict[str, Any]:
-    """Rename underscore case ids and ``content.contains`` to the v1 names."""
-    suite = copy.deepcopy(tutorial_suite)
-    for case in suite["cases"]:
-        case["id"] = case["id"].replace("_", "-")
-        content = case.get("expect", {}).get("content")
-        if content and "contains" in content:
-            content = {"contains_all": content.pop("contains"), **content}
-            case["expect"]["content"] = content
-    return suite
 
 
 def _unknown(value: dict[str, Any], allowed: set[str], where: str) -> None:

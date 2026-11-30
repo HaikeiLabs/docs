@@ -24,15 +24,12 @@ Add `--check` to report stale files without writing. Then run
 
 | Data file | Lesson | Made by |
 | --- | --- | --- |
-| `support-agent-suite.json` | 2, 8 | The tutorial suite `evals/support-agent.json`, made strict `agentware.eval-suite.v1`: case ids use `-` instead of `_`, and `content.contains` becomes `contains_all`. Nothing else changes. |
+| `support-agent-suite.json` | 2, 8 | The tutorial suite `evals/support-agent.json`, strict `agentware.eval-suite.v1`. Nothing changes. |
 | `compare-graders.json` | 3 | The tutorial runner (`runner.run_case`) on three cases, with the correct and wrong scripted models from `tests/test_runner.py` |
 | `compare-skill-runs.json` | 4 | The skill runner on the refund-policy skill, with the follow and ignore scripts from `tests/test_skill_runner.py` |
 | `compare-profiles.json` | 5 | `matrix.run_matrix` with the four profiles from `tests/test_matrix.py`, 3 repeats |
 | `compare-reports.json` | 6 | `results/example-main.json`, `results/example-pr.json` and `report.compare` |
 | `manifest.json` | — | One entry per file: the generator version and a sha256 over its inputs. `agentware` is null: none of this data comes from the Agentware SDK. |
-
-The tutorial runner names the `contains_all` check `contains`, so the
-generator renames that one word in the grader's failure messages too.
 
 ## Tests
 
