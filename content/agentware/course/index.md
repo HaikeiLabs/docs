@@ -30,8 +30,8 @@ finish:
     label: Python quick start
     href: /agentware/build/python
   secondary:
-    label: Playground
-    href: https://playground.haikeilabs.com
+    label: Build your agent
+    href: https://playground.haikeilabs.com/builder
 ---
 
 Should you pack an umbrella for Tokyo? To answer with a weather report, a large language model (LLM) can ask your program to look up the city. That request is a **tool call**. The model supplies the function name and arguments, your Python code runs the lookup, and you send the result back so the model can answer.
