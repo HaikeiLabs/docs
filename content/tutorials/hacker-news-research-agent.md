@@ -4,7 +4,7 @@ description: "Build a Hacker News research agent in TypeScript. No Kei account r
 type: read-and-use
 product: agentware
 nav_group: Start here
-nav_order: 3
+nav_order: 5
 language: typescript
 ---
 

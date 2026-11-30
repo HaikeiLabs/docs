@@ -4,7 +4,7 @@ title: Install Haikei Skills in Claude Code, Codex, Cursor, OpenCode or Pi
 type: reference
 product: kei
 nav_group: Start here
-nav_order: 4
+nav_order: 6
 ---
 
 # Install Haikei Skills in your coding assistant

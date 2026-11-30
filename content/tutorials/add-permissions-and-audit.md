@@ -4,7 +4,7 @@ description: "Add Kei policies to the Hacker News agent: deny a tool, read the a
 type: read-and-use
 product: agentware
 nav_group: Start here
-nav_order: 8
+nav_order: 10
 language: typescript
 ---
 
