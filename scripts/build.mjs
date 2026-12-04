@@ -474,6 +474,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
       const [event, label] = checkpoints[kind];
       return `<p class="tutorial-checkpoint"><button type="button" data-checkpoint="${event}" data-language="${escapeHtml(page.language ?? '')}">${label}</button><span aria-live="polite"></span></p>`;
     });
+  if (page.relativePath === 'tutorials/index.md') rendered = tutorialsIndexContent(links);
   }
   const pageLinks = `<a class="markdown-link" href="/${escapeHtml(page.relativePath)}">View as Markdown</a><a class="markdown-link" href="${repoUrl}/edit/main/content/${escapeHtml(page.relativePath)}">Edit on GitHub</a>`;
   const listing = page.relativePath === 'tutorials/index.md' ? tutorialList(pages) : '';
