@@ -243,7 +243,7 @@ test('Mermaid pages render diagram containers and load the pinned renderer while
   }
 });
 
-test('build publishes index.json: one {slug,title,path,product} per page in sidebar order, each with a Markdown twin', async () => {
+test('build publishes index.json with nav_title for renderer consumers, each page with a Markdown twin', async () => {
   const paths = await fixture();
   try {
     await mkdir(path.join(paths.contentDir, 'kei', 'get-started'), { recursive: true });
@@ -253,12 +253,12 @@ test('build publishes index.json: one {slug,title,path,product} per page in side
     await buildDocs({ ...paths, assetsDir });
     const index = JSON.parse(await readFile(path.join(paths.outputDir, 'index.json'), 'utf8'));
     assert.deepEqual(index, [
-      { slug: 'agentware/build/overview', title: 'Agentware', path: '/agentware/build/overview', product: 'agentware' },
-      { slug: 'kei/get-started/sign-in', title: 'Sign in to Kei', path: '/kei/get-started/sign-in', product: 'kei' },
-      { slug: 'kei/setup/runtime', title: 'Runtime', path: '/kei/setup/runtime', product: 'kei' },
+      { slug: 'agentware/build/overview', title: 'Agentware', path: '/agentware/build/overview', product: 'agentware', nav_title: 'Agentware' },
+      { slug: 'kei/get-started/sign-in', title: 'Sign in to Kei', path: '/kei/get-started/sign-in', product: 'kei', nav_title: 'Sign in to Kei' },
+      { slug: 'kei/setup/runtime', title: 'Runtime', path: '/kei/setup/runtime', product: 'kei', nav_title: 'Runtime' },
     ]);
     for (const entry of index) {
-      assert.deepEqual(Object.keys(entry), ['slug', 'title', 'path', 'product']);
+      assert.deepEqual(Object.keys(entry), ['slug', 'title', 'path', 'product', 'nav_title']);
       assert.equal((await stat(path.join(paths.outputDir, `${entry.path}.md`))).isFile(), true);
     }
   } finally {
