@@ -36,7 +36,9 @@ function renderItems(text, lesson, config, assetVersion = '') {
       const lang = fence[1].trim().split(/\s+/)[0];
       const title = fence[1].match(/\btitle="([^"]*)"/)?.[1] ?? lang;
       const marks = Object.fromEntries((fence[1].match(/\bmarks="([^"]*)"/)?.[1] ?? '').split(';').filter(Boolean).map(entry => { const at = entry.indexOf('='); return [entry.slice(0, at), entry.slice(at + 1)]; }));
-      const lines = fence[2].replace(/\n$/, '').split('\n').map((line, i) => `<span class="course-code-line">${marks[i + 1] ? `<span class="course-mark" data-mark="${escapeHtml(marks[i + 1])}">${escapeHtml(marks[i + 1])}</span>` : '<span class="course-mark-empty"></span>'}<span>${highlight(line, lang)}</span></span>`).join('');
+      const sourceLines = fence[2].replace(/\n$/, '').split('\n');
+      const indent = Math.min(...sourceLines.filter(line => line.trim()).map(line => line.match(/^\s*/)[0].length));
+      const lines = sourceLines.map((line, i) => `<span class="course-code-line">${marks[i + 1] ? `<span class="course-mark" data-mark="${escapeHtml(marks[i + 1])}">${escapeHtml(marks[i + 1])}</span>` : '<span class="course-mark-empty"></span>'}<span>${highlight(line.slice(indent), lang)}</span></span>`).join('');
       visual = `<div class="code-block"><div class="code-head"><span class="code-label is-file">${escapeHtml(title)}</span><button class="copy" type="button" aria-label="Copy ${escapeHtml(title)} code">Copy</button></div><pre tabindex="0"><code class="language-${escapeHtml(lang)}">${lines}</code></pre></div>`;
     } else if (widget) {
       const [, name, data] = widget; visual = `<div class="widget" data-widget="${name}" data-src="${data ? `${config.dataPath}${data}.json${assetVersion ? `?v=${assetVersion}` : ''}` : ''}">Interactive ${name} widget</div>`;
@@ -128,8 +130,13 @@ export function lessonJsonLd(course, lesson) {
 // data-course is the course id (agentware or evals) that course lesson events send.
 export function renderCourseRail(course, currentId = null) {
   const current = id => (id === currentId ? ' aria-current="page"' : '');
-  const links = course.lessons.map(lesson => `${course.hub.groups.filter(g => g.from === lesson.id).map(g => `<h2>${escapeHtml(g.label)}</h2>`).join('')}<a href="${lessonHref(lesson.id, course.config)}" data-lesson-link="${escapeHtml(lesson.id)}"${current(lesson.id)}><span data-check></span>${lesson.num}. ${escapeHtml(lesson.title)}</a>`).join('');
-  return `<div class="course-rail"><nav aria-label="Course lessons" data-course="${escapeHtml(course.config.id)}" data-course-lessons="${escapeHtml(course.lessons.map(l => l.id).join(' '))}" data-course-data="${escapeHtml(course.config.dataPath)}"><p>Course progress: <span data-progress>0 of ${course.lessons.length}</span></p><p class="course-complete" data-course-complete hidden>Course complete</p><details class="course-outline" open><summary>Course lessons</summary><a href="${course.config.base}"${currentId ? '' : ' aria-current="page"'}>Course overview</a>${links}</details></nav></div>`;
+  const groups = course.hub.groups.map((group, index) => {
+    const from = course.lessons.findIndex(lesson => lesson.id === group.from);
+    const to = course.hub.groups[index + 1] ? course.lessons.findIndex(lesson => lesson.id === course.hub.groups[index + 1].from) : course.lessons.length;
+    const items = course.lessons.slice(from, to).map(lesson => `<li><a href="${lessonHref(lesson.id, course.config)}" data-lesson-link="${escapeHtml(lesson.id)}"${current(lesson.id)}><span data-check></span>${lesson.num}. ${escapeHtml(lesson.title)}</a></li>`).join('');
+    return `<h2>${escapeHtml(group.label)}</h2><ol>${items}</ol>`;
+  }).join('');
+  return `<div class="course-rail"><nav aria-label="Course lessons" data-course="${escapeHtml(course.config.id)}" data-course-lessons="${escapeHtml(course.lessons.map(l => l.id).join(' '))}" data-course-data="${escapeHtml(course.config.dataPath)}"><p>Course progress: <span data-progress>0 of ${course.lessons.length}</span></p><p class="course-complete" data-course-complete hidden>Course complete</p><details class="course-outline" open><summary>Course lessons</summary><a href="${course.config.base}"${currentId ? '' : ' aria-current="page"'}>Course overview</a>${groups}</details></nav></div>`;
 }
 
 // The hub: course intro, a start link and every lesson grouped as in the rail. No lesson bodies.
