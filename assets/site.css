@@ -97,8 +97,8 @@ h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-he
 .prose .callout { border: 1px solid; border-radius: .75rem; color: var(--color-content); padding: .35rem 1.1rem; }
 .callout-note { border-color: var(--kei-permit-line); background: var(--kei-permit-bg); }
 .callout-note > p:first-child > strong:first-child { color: var(--kei-permit-ink); }
-.callout-warning { border-color: var(--kei-deny-line); background: var(--kei-deny-bg); }
-.callout-warning > p:first-child > strong:first-child { color: var(--kei-deny-ink); }
+.callout-warning { border-color: var(--color-risk-line); background: var(--color-risk-bg); }
+.callout-warning > p:first-child > strong:first-child { color: var(--color-risk-ink); }
 
 /* Code */
 .code-block { margin: 1.25rem 0; border: 1px solid var(--color-line); border-radius: .75rem; background: var(--color-surface); overflow: hidden; }
