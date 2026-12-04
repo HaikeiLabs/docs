@@ -29,6 +29,7 @@ const CONTRACT_OPERATIONS = {
   linear: ['linear.issues.get', 'linear.issues.create', 'linear.issues.search'],
   http_api: ['http_api.records.list', 'http_api.records.get'],
   database: ['database.query.run'],
+  notion: ['notion.search', 'notion.pages.get', 'notion.databases.query', 'notion.pages.create', 'notion.pages.update'],
 };
 
 // Connectors with a proto contract under proto/kei/connectors/.
@@ -43,6 +44,7 @@ const CONTRACTED_CONNECTORS = [
   'MySQL',
   'Microsoft SQL Server',
   'Snowflake',
+  'Notion',
 ];
 
 // Connectors in preview: documented, not creatable yet.
@@ -58,6 +60,7 @@ const USABLE_TODAY = [
   'Google Drive',
   'Gmail',
   'Generic MCP server',
+  'Notion',
 ];
 
 // Connectors whose operation contract has not landed yet.
@@ -65,7 +68,6 @@ const PLANNED_CONTRACT_CONNECTORS = [
   'Google Drive',
   'Gmail',
   'Generic MCP',
-  'Notion',
   'Omni',
   'Power BI',
   'Google Sheets',
@@ -182,6 +184,19 @@ test('auth page documents every credential model from the matrix', async () => {
     assert.ok(source.includes(term), `missing auth model ${term}`);
   }
   assert.match(source, /Kei policies/);
+});
+
+test('Notion runs on its integration token; per-user OAuth is planned', async () => {
+  const auth = await page('connectors/connector-auth.md');
+  const authRow = connectorRow(auth, 'Notion');
+  assert.ok(authRow, 'missing auth row for Notion');
+  assert.match(authRow[1], /`secret_ref`/);
+  assert.match(authRow[1], /`oauth` \(planned\)/);
+  assert.equal(authRow[2], 'Shared');
+  const catalog = await page('connectors/connector-catalog.md');
+  const row = connectorRow(catalog, 'Notion');
+  assert.match(row[2], /`secret_ref`/);
+  assert.doesNotMatch(row[2], /`oauth` or/);
 });
 
 test('auth page never publishes ticket ids or banned wording', async () => {

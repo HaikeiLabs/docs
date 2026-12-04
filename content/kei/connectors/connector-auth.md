@@ -73,7 +73,7 @@ The [Connector catalog](/kei/connectors/connector-catalog) carries the full row 
 | Generic database | `secret_ref` (DSN, read-only role) | Shared |
 | Snowflake | `service_principal_key` (key-pair JWT minted harness-side) | Shared |
 | Generic MCP server | `oauth` | Per user |
-| Notion | `oauth` or `secret_ref` | Per user; shared |
+| Notion | `secret_ref` (internal integration token); `oauth` (planned) | Shared |
 | Power BI | `oauth` (Entra on-behalf-of), moving to `kei_token_exchange` | Per user |
 | Gmail | `oauth` (tier 1, hard-coded SSO app) | Per user |
 | Postgres and Supabase | `secret_ref` (DSN, read-only role) | Shared |
