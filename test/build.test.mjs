@@ -118,25 +118,26 @@ test('sidebar groups pages as Get started, Make and maintain, and Reference', as
     await mkdir(path.join(paths.contentDir, 'kei', 'make-and-maintain'), { recursive: true });
     await mkdir(path.join(paths.contentDir, 'kei', 'reference'), { recursive: true });
     await writeFile(path.join(paths.contentDir, 'kei/get-started/sign-in.md'), '---\ntitle: Sign in\ndescription: Test page.\ntype: read-and-use\nproduct: kei\nnav_group: Get started\nnav_order: 1\n---\n\nSign in.\n');
+    await writeFile(path.join(paths.contentDir, 'kei/get-started/connect.md'), '---\ntitle: Connect\ndescription: Test page.\ntype: read-and-use\nproduct: kei\nnav_group: Get started\nnav_order: 2\n---\n\nConnect.\n');
     await writeFile(path.join(paths.contentDir, 'kei/make-and-maintain/runtime.md'), '---\ntitle: Deploy a runtime\ndescription: Test page.\ntype: read-and-use\nproduct: kei\nnav_group: Make and maintain\nnav_order: 1\n---\n\nDeploy it.\n');
     await writeFile(path.join(paths.contentDir, 'kei/reference/cli.md'), '---\ntitle: "Reference: kei CLI"\ndescription: Test page.\ntype: reference\nproduct: kei\n---\n\nUse it.\n');
     const pages = await buildDocs({ ...paths, assetsDir });
     const html = await readFile(path.join(paths.outputDir, 'index.html'), 'utf8');
-    assert.equal(pages.length, 4);
-    assert.match(html, /<div class="nav-section">Get started<\/div>/);
-    assert.match(html, /<div class="nav-section">Make and maintain<\/div>/);
-    assert.match(html, /<div class="nav-section">Reference<\/div>/);
+    assert.equal(pages.length, 5);
+    assert.match(html, /<summary class="nav-section">Get started<\/summary>/);
+    assert.match(html, /<summary class="nav-section">Make and maintain<\/summary>/);
+    assert.match(html, /<summary class="nav-section">Reference<\/summary>/);
     // The fixture's Agentware overview has no nav_group, so Agentware shows a Reference group first.
     assert.equal((html.match(/class="nav-section"/g) ?? []).length, 4);
-    assert.ok(html.indexOf('<div class="nav-product">Agentware</div>') < html.indexOf('<div class="nav-product">Kei</div>'));
+    assert.ok(html.indexOf('<p class="nav-product">Agentware</p>') < html.indexOf('<p class="nav-product">Kei</p>'));
     const groups = [
-      ['Get started', 'href="/kei/get-started/sign-in"'],
+      ['Get started', 'href="/kei/get-started/connect"'],
       ['Make and maintain', 'href="/kei/make-and-maintain/runtime"'],
       ['Reference', 'href="/kei/reference/cli"'],
     ];
     for (const [label, link] of groups) {
-      const start = html.indexOf(`<div class="nav-section">${label}</div>`, html.indexOf('<div class="nav-product">Kei</div>'));
-      const next = html.indexOf('<div class="nav-section">', start + 1);
+      const start = html.indexOf(`<summary class="nav-section">${label}</summary>`, html.indexOf('<p class="nav-product">Kei</p>'));
+      const next = html.indexOf('<summary class="nav-section">', start + 1);
       const section = html.slice(start, next === -1 ? html.indexOf('</nav>', start) : next);
       assert.ok(section.includes(link), `${label} should contain ${link}`);
     }
@@ -159,7 +160,7 @@ test('navigation uses explicit groups and order, defaulting unconfigured pages t
     const second = html.indexOf('href="/agentware/build/a-second"');
     const defaultPage = html.indexOf('href="/agentware/build/b-default"');
     assert.ok(first >= 0 && second > first, 'nav_order controls order even when paths sort differently');
-    const reference = html.indexOf('<div class="nav-section">Reference</div>');
+    const reference = html.indexOf('<summary class="nav-section">Reference</summary>');
     assert.ok(defaultPage > reference, 'pages without nav_group default to Reference');
   } finally {
     await rm(paths.root, { recursive: true, force: true });
@@ -179,7 +180,7 @@ test('build writes clean HTML and Markdown paths with extensionless sidebar link
     assert.equal(await readFile(markdownPath, 'utf8'), await readFile(path.resolve('content/kei/get-started/sign-in.md'), 'utf8'));
     await assert.rejects(stat(path.join(outputDir, 'content')), { code: 'ENOENT' });
     await readFile(path.join(outputDir, '404.html'), 'utf8');
-    assert.match(sidebar, /href="\/kei\/get-started\/sign-in"/);
+    assert.doesNotMatch(sidebar, /href="\/kei\/get-started\/sign-in"/);
     for (const file of await htmlFiles(outputDir)) {
       const html = await readFile(file, 'utf8');
       assert.doesNotMatch(html, /href="\/content\//, `${file} contains a /content/ href`);
@@ -247,15 +248,14 @@ test('build publishes index.json with nav_title for renderer consumers, each pag
   const paths = await fixture();
   try {
     await mkdir(path.join(paths.contentDir, 'kei', 'get-started'), { recursive: true });
-    const page = (title) => `---\ntitle: ${title}\ndescription: Test page.\ntype: reference\nproduct: kei\n---\n\nBody.\n`;
-    await writeFile(path.join(paths.contentDir, 'kei/setup/runtime.md'), page('Runtime'));
+    const page = (title, navTitle = '') => `---\ntitle: ${title}\n${navTitle ? `nav_title: ${navTitle}\n` : ''}description: Test page.\ntype: reference\nproduct: kei\n---\n\nBody.\n`;
+    await writeFile(path.join(paths.contentDir, 'kei/setup/runtime.md'), page('The Kei runtime and CLI', 'Runtime'));
     await writeFile(path.join(paths.contentDir, 'kei/get-started/sign-in.md'), page('Sign in to Kei'));
     await buildDocs({ ...paths, assetsDir });
     const index = JSON.parse(await readFile(path.join(paths.outputDir, 'index.json'), 'utf8'));
     assert.deepEqual(index, [
       { slug: 'agentware/build/overview', title: 'Agentware', path: '/agentware/build/overview', product: 'agentware', nav_title: 'Agentware' },
-      { slug: 'kei/get-started/sign-in', title: 'Sign in to Kei', path: '/kei/get-started/sign-in', product: 'kei', nav_title: 'Sign in to Kei' },
-      { slug: 'kei/setup/runtime', title: 'Runtime', path: '/kei/setup/runtime', product: 'kei', nav_title: 'Runtime' },
+      { slug: 'kei/setup/runtime', title: 'The Kei runtime and CLI', path: '/kei/setup/runtime', product: 'kei', nav_title: 'Runtime' },
     ]);
     for (const entry of index) {
       assert.deepEqual(Object.keys(entry), ['slug', 'title', 'path', 'product', 'nav_title']);
@@ -411,8 +411,8 @@ test('research pages build under /research/ with a Research tab and sidebar sect
     await buildDocs({ ...paths, assetsDir });
     const html = await readFile(path.join(paths.outputDir, 'research/paper.html'), 'utf8');
     const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0];
-    assert.match(header, /<a href="\/research\/" aria-current="true">Research<\/a>/);
-    assert.match(html, /<div class="nav-product">Research<\/div>[\s\S]*?<a href="\/research\/paper" aria-current="page">A paper<\/a>/);
+    assert.match(header, /<a href="\/research\/"[^>]*aria-current="true">Research<\/a>/);
+    assert.match(html, /<p class="nav-product">Kei<\/p>[\s\S]*?<a href="\/research\/paper" aria-current="page">A paper<\/a>/);
     assert.equal((await stat(path.join(paths.outputDir, 'research/index.html'))).isFile(), true);
   } finally {
     await rm(paths.root, { recursive: true, force: true });

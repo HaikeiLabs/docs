@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({}, testInfo) => {
+  test.skip(testInfo.project.name !== 'fixture', 'asset route cases use fixture-only content');
+});
+
 // Lesson pages load every CSS/JS file from one /assets/v/<hash>/ tree and widget data
 // with ?v=<hash>, in both courses, with no failed same-origin request.
 const courses = {
