@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({}, testInfo) => {
+  test.skip(testInfo.project.name !== 'fixture', 'version tests use the fixture course content');
+});
+
 // The content-versioning line under the lesson line. The fixture build reads the
 // fixture compat file (latest 0.3.0), so the behind-latest note is deterministic.
 for (const theme of ['light', 'dark']) {

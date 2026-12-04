@@ -2,6 +2,10 @@ import { test, expect } from '@playwright/test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
+test.beforeEach(async ({}, testInfo) => {
+  test.skip(testInfo.project.name !== 'fixture', 'course interaction tests use the fixture course content');
+});
+
 const lessons = [ ['basics', 'Basics'], ['steps', 'Steps'], ['api', 'API'], ['loop', 'Loop'], ['runtime', 'Runtime'], ['gaps', 'Gaps'] ];
 for (const theme of ['light', 'dark']) {
   test.describe(`${theme} theme`, () => {
@@ -353,7 +357,7 @@ test('the hub introduces the course and links every lesson page without renderin
   await expect(page.locator('.lesson')).toHaveCount(0);
   await expect(page.locator('main h1')).toHaveText('Agentware course');
   await expect(page.locator('main .tutorial-list a')).toHaveCount(lessons.length);
-  await page.getByRole('link', { name: 'Start the course' }).click();
+  await page.getByRole('link', { name: 'Start lesson 1' }).click();
   await expect(page).toHaveURL(/\/agentware\/course\/basics\/$/);
   await expect(page.locator('.lesson h1')).toHaveText('Basics');
   expect(errors).toEqual([]);
