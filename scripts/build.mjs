@@ -468,17 +468,18 @@ function renderPage(page, pages, links = siteLinks(pages)) {
     : '';
   const env = { appSource: `docs-${pageSlug(page).split('/').pop()}-console` };
   let rendered = markdown.render(stripHtmlComments(stripLeadingTitle(page.body)), env);
+  if (page.relativePath === 'tutorials/index.md') rendered = tutorialsIndexContent(links);
   if (tutorialSlug(page)) {
     const checkpoints = { run: ['tutorial_success', 'It ran'], tool: ['first_custom_tool', 'I added a tool'] };
     rendered = rendered.replace(/<p>\[checkpoint:(run|tool)\]<\/p>/g, (_, kind) => {
       const [event, label] = checkpoints[kind];
       return `<p class="tutorial-checkpoint"><button type="button" data-checkpoint="${event}" data-language="${escapeHtml(page.language ?? '')}">${label}</button><span aria-live="polite"></span></p>`;
     });
-  if (page.relativePath === 'tutorials/index.md') rendered = tutorialsIndexContent(links);
   }
   const pageLinks = `<a class="markdown-link" href="/${escapeHtml(page.relativePath)}">View as Markdown</a><a class="markdown-link" href="${repoUrl}/edit/main/content/${escapeHtml(page.relativePath)}">Edit on GitHub</a>`;
   const listing = page.relativePath === 'tutorials/index.md' ? tutorialList(pages) : '';
-  const body = `<div class="title-row"><h1>${escapeHtml(page.title.replace(/ \| Agentware$/, ''))}</h1><div class="page-links">${pageLinks}</div></div>${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
+  const displayTitle = page.relativePath === 'tutorials/index.md' ? 'Tutorials and courses' : page.title.replace(/ \| Agentware$/, '');
+  const body = `<div class="title-row"><h1>${escapeHtml(displayTitle)}</h1><div class="page-links">${pageLinks}</div></div>${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
   const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
   return { outputPath, html: layout(page.title, sidebar(pages, page.relativePath, links), body, { toc: renderToc(env.toc), mermaid: rendered.includes('class="mermaid"'), description: page.description.trim(), canonical: pageHref(page), ogType: 'article', fullTitle, links, currentPath: page.relativePath, tutorial: tutorialSlug(page), jsonLd: pageStructuredData(page) }) };
 }

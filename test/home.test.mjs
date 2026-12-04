@@ -157,7 +157,7 @@ test('tutorials: content/tutorials/<slug>.md builds /tutorials/<slug>, index.md 
   assert.match(index, /<h1>Tutorials and courses<\/h1>/);
   assert.match(index, /<ul class="tutorial-list">[\s\S]*href="\/tutorials\/hacker-news-research-agent"[\s\S]*<\/ul>/);
   assert.equal((await stat(path.join(paths.outputDir, 'tutorials/index.md'))).isFile(), true);
-  assert.match(index, /href="\/tutorials\/index\.md" data-page-action="view_markdown">View as Markdown/);
+  assert.match(index, /href="\/tutorials\/index\.md">View as Markdown/);
   const manifest = JSON.parse(await read(paths, 'index.json'));
   assert.ok(manifest.some((entry) => entry.slug === 'tutorials' && entry.path === '/tutorials/'));
   assert.ok(manifest.some((entry) => entry.slug === 'tutorials/hacker-news-research-agent' && entry.path === '/tutorials/hacker-news-research-agent'));

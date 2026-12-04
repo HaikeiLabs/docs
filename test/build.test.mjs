@@ -205,7 +205,7 @@ test('built pages ship theme-init before stylesheets, header links, TOC and page
     const html = await readFile(path.join(paths.outputDir, 'kei/setup/a.html'), 'utf8');
     assert.ok(html.indexOf("haikei-theme") < html.indexOf('rel="stylesheet"'));
     assert.match(html, /href="https:\/\/github\.com\/HaikeiLabs\/docs\/edit\/main\/content\/kei\/setup\/a\.md">Edit on GitHub/);
-    assert.match(html, /href="\/kei\/setup\/a\.md" data-page-action="view_markdown">View as Markdown/);
+    assert.match(html, /href="\/kei\/setup\/a\.md">View as Markdown/);
     const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0];
     assert.match(header, /href="https:\/\/haikeilabs\.com"/);
     assert.match(header, /href="https:\/\/app\.haikeilabs\.com\/\?source=docs-header-console&amp;utm_source=docs&amp;utm_medium=docs&amp;utm_campaign=evergreen">Console</);
