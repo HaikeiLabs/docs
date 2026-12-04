@@ -26,7 +26,7 @@ test('the Learn sidebar lists courses and links the tutorials index', async () =
     assert.match(nav, /<a href="\/agentware\/course\/">Intro to tool calls<\/a>/, file);
     assert.match(nav, /<a href="\/tutorials\/add-permissions-and-audit">Build an agent you can trust<\/a>/, file);
     assert.match(nav, /<a href="\/evals\/course\/">Evaluate an AI agent<\/a>/, file);
-    assert.match(nav, /Try the Playground/, file);
+    assert.match(nav, /href="https:\/\/playground\.haikeilabs\.com\/\?source=docs-sidebar-learn-playground" data-placement="docs-sidebar-learn-playground">Try the Playground/, file);
     assert.equal((nav.match(/Install Haikei Skills/g) ?? []).length, 1, `${file}: skills appears once`);
   }
 });
@@ -47,8 +47,32 @@ test('the learning index lists courses before the hands-on tutorial listing', as
   const hn = position(prose, '/tutorials/hacker-news-research-agent');
   assert.ok(tool >= 0 && trust > tool && evals > trust, 'the courses are linked in the mockup order');
   assert.ok(hn > evals, 'hands-on tutorials follow the courses');
-  assert.ok(position(prose, 'https://playground.haikeilabs.com/') >= 0, 'the Playground is linked');
+  for (const path of ['/builder/task', '/evals', '/policy', '/play']) {
+    assert.match(prose, new RegExp(`href="https://playground\\.haikeilabs\\.com${path.replaceAll('/', '\\/')}\\?source=docs-learn-playground-[a-z-]+"`));
+  }
   assert.match(prose, /<ul class="tutorial-list">/, 'the tutorial listing stays');
+});
+
+test('course hubs and tutorials have matching Playground cards with attributed tool and home links', async () => {
+  const pages = [
+    ['agentware/course/index.html', 'docs-course-agentware-playground', '/builder/task'],
+    ['evals/course/index.html', 'docs-course-evals-playground', '/evals'],
+    ['tutorials/add-permissions-and-audit.html', 'docs-tutorial-trust-playground', '/policy'],
+    ['tutorials/hacker-news-research-agent.html', 'docs-tutorial-hacker-news-playground', '/builder/task'],
+  ];
+  for (const [file, placement, path] of pages) {
+    const html = await read(file);
+    assert.match(html, new RegExp(`href="https://playground\\.haikeilabs\\.com${path.replaceAll('/', '\\/')}\\?source=${placement}" data-placement="${placement}"`), file);
+    assert.match(html, new RegExp(`href="https://playground\\.haikeilabs\\.com/\\?source=${placement}-home" data-placement="${placement}-home">Playground home`), file);
+    assert.ok(html.indexOf('class="playground-card"') > html.indexOf('</article>') || file.startsWith('tutorials/'), `${file}: card follows the course intro`);
+  }
+});
+
+test('final course lessons expose an attributed Playground next step', async () => {
+  const agentware = await read('agentware/course/gaps/index.html');
+  const evals = await read('evals/course/build-one/index.html');
+  assert.match(agentware, /class="course-playground-next" href="https:\/\/playground\.haikeilabs\.com\/builder\/task\?source=docs-lesson-last-playground" data-placement="docs-lesson-last-playground">Next: try it in the Playground/);
+  assert.match(evals, /class="course-playground-next" href="https:\/\/playground\.haikeilabs\.com\/evals\?source=docs-lesson-last-playground" data-placement="docs-lesson-last-playground">Next: try it in the Playground/);
 });
 
 test('the docs home gives a course CTA and links to all tutorials and courses', async () => {

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import { newestUpdated, readLatestAgentware } from './course-version.mjs';
 import { defaultCompatFile, formatWarning } from './course-validate.mjs';
-import { courseConfigs, courseJsonLd, lessonHref, lessonJsonLd, lessonMeta, loadCourse, renderCourseHub, renderCourseRail, renderLesson } from './course.mjs';
+import { courseConfigs, courseJsonLd, lessonHref, lessonJsonLd, lessonMeta, loadCourse, playgroundHref, renderCourseHub, renderCourseRail, renderLesson, renderPlaygroundCard } from './course.mjs';
 import { createMarkdown, escapeHtml, neighbours, renderToc, stripHtmlComments, stripLeadingTitle } from './render.mjs';
 import { checkBuiltRoutes, checkLinks } from './check-links.mjs';
 
@@ -20,6 +20,13 @@ export const GA4_MEASUREMENT_ID = 'G-EV3X1G9P73';
 const discordUrl = 'https://discord.gg/g6QaTYWXDa';
 const repoUrl = 'https://github.com/HaikeiLabs/docs';
 const githubUrl = 'https://github.com/HaikeiLabs';
+const playgroundCards = {
+  'agentware/course/index.md': { path: '/builder/task', tool: 'Agent builder', placement: 'docs-course-agentware-playground', description: 'Build an agent that can call a tool, starting from the weather example in this course.' },
+  'evals/course/index.md': { path: '/evals', tool: 'Eval builder', placement: 'docs-course-evals-playground', description: 'Write and run an evaluation suite for the support agent from this course.' },
+  'tutorials/add-permissions-and-audit.md': { path: '/policy', tool: 'Policy playground', placement: 'docs-tutorial-trust-playground', description: 'Try allow and deny rules on a tool call before you wire policies into your agent.' },
+  'tutorials/hacker-news-research-agent.md': { path: '/builder/task', tool: 'Agent builder', placement: 'docs-tutorial-hacker-news-playground', description: 'Build an agent that reads today’s top Hacker News stories and answers questions about them.' },
+};
+const playgroundCardFor = page => playgroundCards[page.relativePath] ? renderPlaygroundCard(playgroundCards[page.relativePath]) : '';
 const allowedTypes = new Set(['read-and-use', 'make-and-maintain', 'reference']);
 const allowedProducts = new Set(['kei', 'agentware']);
 const navGroups = ['Start here', 'Get started', 'Make and maintain', 'Reference'];
@@ -199,7 +206,8 @@ function sidebar(pages, currentPath = '', links = siteLinks(pages), courseRail =
     if (!currentSections.length) return '';
     const groups = currentSections.map((section) => {
       const entries = section.pages.map((page) => `<li><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(navTitle(page))}</a></li>`).join('');
-      const playground = section.product === 'learn' && section.group === 'Courses' ? '<li><a href="https://playground.haikeilabs.com/">Try the Playground</a></li>' : '';
+      const playgroundPlacement = 'docs-sidebar-learn-playground';
+      const playground = section.product === 'learn' && section.group === 'Courses' ? `<li><a href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground</a></li>` : '';
       return `<details class="nav-group"${section.pages.some((page) => page.relativePath === currentPath) ? ' open' : ''}><summary class="nav-section">${section.group}</summary><ul>${entries}${playground}</ul></details>`;
     }).join('');
     return `<div class="nav-product-tree" data-nav-tree="${product}"${product !== currentProduct ? ' hidden' : ''}><p class="nav-product">${label}</p>${groups}</div>`;
@@ -247,6 +255,7 @@ function globalNav(links, currentPath, className = 'global-nav') {
   const item = (key, href, label, extra = '') => `<a href="${href}"${['tutorials', 'agentware', 'kei', 'skills'].includes(key) ? ` data-placement="docs-header-${key}"` : ''}${extra}${key === current ? ' aria-current="true"' : ''}>${label}</a>`;
   return `<nav class="${className}" aria-label="Site">${[
     item('tutorials', links.tutorials, 'Learn'),
+    item('playground', playgroundHref('/', 'docs-topbar-playground'), 'Playground ↗', ' data-placement="docs-topbar-playground" target="_blank" rel="noopener noreferrer"'),
     item('agentware', links.agentware, 'Agentware'),
     item('kei', links.kei, 'Kei'),
     item('skills', links.skills, 'Skills'),
@@ -421,6 +430,7 @@ function layout(title, nav, content, { toc = '', mermaid = false, description = 
     <a class="brand" href="${siteUrl}" aria-label="Haikei Labs home">${logoMark}<span class="wordmark">Haikei Labs</span></a>
     <a class="docs-label" href="/">Docs</a>
     ${globalNav(links, currentPath)}
+    <a class="mobile-playground-link" href="${escapeHtml(playgroundHref('/', 'docs-topbar-playground'))}" data-placement="docs-topbar-playground">Playground ↗</a>
     <span class="header-spacer"></span>
     ${searchControl()}
     <a class="header-link" href="${escapeHtml(appLink(`${consoleUrl}/`, 'docs-header-console'))}">Console</a>
@@ -453,7 +463,16 @@ function tutorialsIndexContent(links) {
     links.trustCourse && [links.trustCourse.href, '2. Build an agent you can trust', 'Build a Hacker News research agent, block a tool before it runs, read the audit record, then hand the rules to Kei. About 35 minutes.'],
     links.evalsCourse && [links.evalsCourse.href, '3. Evaluate an AI agent', 'Write cases and expectations, grade a scripted model offline, then compare model profiles.'],
   ].filter(Boolean).map(([href, title, description]) => `<li><a href="${href}"><strong>${title}</strong><span>${description}</span></a></li>`).join('');
-  return `<p>Each tutorial builds one working agent and proves one kind of control: what it can see, whether its work is good enough, or what it may do in your name. Start offline; add Kei when you’re ready.</p><p class="callout callout-note"><strong>Two minutes first?</strong> Try to break an agent in the Playground, then come back and build one that holds. <a href="https://playground.haikeilabs.com/" data-placement="docs-learn-playground">Open the Playground ↗</a></p><h2>Courses</h2><ul class="tutorial-list">${rows}</ul><h2>Tutorials</h2><p>New to Agentware? Read <a href="/agentware/build/overview">Build on Agentware</a> first, and <a href="/skills/">install Haikei Skills</a> so your coding assistant can help with each step.</p>`;
+  const playgroundTools = [
+    ['/builder/task', 'Agent builder', 'Build an agent where the tool-calling course leaves off.', 'agent-builder'],
+    ['/evals', 'Eval builder', 'Write and run an eval suite for an agent.', 'eval-builder'],
+    ['/policy', 'Policy playground', 'Try allow and deny rules on an agent’s tool calls.', 'policy-playground'],
+    ['/play', 'Break My Guardrails', 'Play the game and try to break an agent’s guardrails.', 'break-my-guardrails'],
+  ].map(([pathname, label, description, key]) => {
+    const placement = `docs-learn-playground-${key}`;
+    return `<li><a href="${escapeHtml(playgroundHref(pathname, placement))}" data-placement="${placement}">${label} ↗</a><span>${description}</span></li>`;
+  }).join('');
+  return `<p>Each tutorial builds one working agent and proves one kind of control: what it can see, whether its work is good enough, or what it may do in your name. Start offline; add Kei when you’re ready.</p><section class="callout callout-note playground-tools"><strong>Try a tool in the Playground</strong><ul>${playgroundTools}</ul></section><h2>Courses</h2><ul class="tutorial-list">${rows}</ul><h2>Tutorials</h2><p>New to Agentware? Read <a href="/agentware/build/overview">Build on Agentware</a> first, and <a href="/skills/">install Haikei Skills</a> so your coding assistant can help with each step.</p>`;
 }
 
 // tutorial_start (C4) fires on a tutorial page, not the tutorials index.
@@ -475,6 +494,8 @@ function renderPage(page, pages, links = siteLinks(pages)) {
   const env = { appSource: `docs-${pageSlug(page).split('/').pop()}-console` };
   let rendered = markdown.render(stripHtmlComments(stripLeadingTitle(page.body)), env);
   if (page.relativePath === 'tutorials/index.md') rendered = tutorialsIndexContent(links);
+  const playgroundCard = playgroundCardFor(page);
+  if (playgroundCard) rendered = rendered.replace(/(<p(?:\s[^>]*)?>[\s\S]*?<\/p>)/, match => `${match}${playgroundCard}`);
   if (tutorialSlug(page)) {
     const checkpoints = { run: ['tutorial_success', 'It ran'], tool: ['first_custom_tool', 'I added a tool'] };
     rendered = rendered.replace(/<p>\[checkpoint:(run|tool)\]<\/p>/g, (_, kind) => {
@@ -496,7 +517,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
 function renderCourseHubPage(page, course, links) {
   const intro = markdown.render(stripHtmlComments(stripLeadingTitle(page.body)), { appSource: 'docs-course-console' });
   const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
-  return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(page, courseJsonLd(course)) }) };
+  return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro, playgroundCardFor(page)), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(page, courseJsonLd(course)) }) };
 }
 
 function renderLessonPage(page, course, lesson, links, assetVersion) {
@@ -536,7 +557,7 @@ function renderHome(pages) {
     links.course && [links.course.href, 'Course · 50 min', 'Intro to tool calls', 'docs-home-learn-tool-calling'],
     links.trustCourse && [links.trustCourse.href, 'Course · 35 min', 'Build an agent you can trust', 'docs-home-learn-trust'],
     links.evalsCourse && [links.evalsCourse.href, 'Course · 8 lessons', 'How do you evaluate an AI agent?', 'docs-home-learn-evals'],
-    ['https://playground.haikeilabs.com/', 'Playground · 2 min', 'Try to break an agent', 'docs-home-playground'],
+    [playgroundHref('/play', 'docs-home-playground-game'), 'Playground · 2 min', 'Try to break an agent', 'docs-home-playground-game'],
   ].filter(Boolean).map(([href, meta, title, placement]) => `<a href="${href}" data-placement="${placement}"><span>${meta}</span><b>${title}</b></a>`).join('');
   const orientation = `<div class="home-orientation"><div><b>Agentware</b><span>The open-source SDK for building agents in TypeScript, Go or Python.</span></div><div><b>Kei</b><span>Policies and audit for the agents you run: allow or deny each tool call, and keep the record.</span></div><div><b>Haikei Skills</b><span>Instructions that teach your coding assistant to use both.</span></div></div>`;
   const body = `<h1>Haikei docs</h1><p class="home-intro">Build your own agent, put guardrails on the agent you already use, and check what they did.</p>${searchControl('home-search', 'Search the docs: policies, connectors, tool calls…')}<section class="home-orient-section" aria-label="Products">${orientation}</section><h2 class="home-section-title">Two ways to start</h2><div class="path-grid">${cards}</div><h2 class="home-section-title">Learn by doing</h2><div class="learn-grid">${learnCards}</div><p class="home-all-tutorials"><a href="${links.tutorials}" data-placement="docs-home-all-tutorials">All tutorials and courses →</a></p>${research}`;
