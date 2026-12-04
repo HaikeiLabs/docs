@@ -1,4 +1,5 @@
 ---
+seo_title: Set up a local Kei runtime for Agentware
 title: Set up a local Kei runtime for an Agentware SDK harness
 description: "Connect a Go, Python, or TypeScript agent to a local kei-proxy daemon. Credentials, payloads, and content stay in your environment."
 type: read-and-use

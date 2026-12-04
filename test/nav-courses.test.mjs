@@ -23,7 +23,7 @@ test('the Learn sidebar lists courses and links the tutorials index', async () =
   for (const file of ['index.html', 'tutorials/index.html', 'agentware/build/overview.html', 'kei/reference/cli.html']) {
     const nav = sidebarOf(await read(file));
     assert.match(nav, /<a href="\/tutorials\/"(?: aria-current="page")?>All tutorials and courses<\/a>/, file);
-    assert.match(nav, /<a href="\/agentware\/course\/">Tool calling from scratch<\/a>/, file);
+    assert.match(nav, /<a href="\/agentware\/course\/">Intro to tool calls<\/a>/, file);
     assert.match(nav, /<a href="\/tutorials\/add-permissions-and-audit">Build an agent you can trust<\/a>/, file);
     assert.match(nav, /<a href="\/evals\/course\/">Evaluate an AI agent<\/a>/, file);
     assert.match(nav, /Try the Playground/, file);

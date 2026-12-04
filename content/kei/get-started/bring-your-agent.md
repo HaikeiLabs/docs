@@ -1,4 +1,5 @@
 ---
+seo_title: "Bring your agent: first allow and deny with Kei"
 title: "Bring the agent you use: first allowed and denied call with Kei"
 description: "Connect Claude Code or Codex to Kei, add one allow and one deny policy, then watch Kei allow one command, deny another, and record both."
 type: read-and-use

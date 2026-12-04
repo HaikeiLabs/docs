@@ -1,4 +1,5 @@
 ---
+seo_title: Where policy decisions happen and how they are enforced
 title: "Where policy decisions happen—and where they are enforced"
 description: "Where policy decisions happen and where they are enforced: PDPs, PEPs, and how Kei enforces policy for coding agents and connectors."
 type: reference
