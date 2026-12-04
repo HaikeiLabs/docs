@@ -10,6 +10,19 @@ export const courseConfigs = {
   evals: { id: 'evals', base: '/evals/course/', titleSuffix: 'Evals course', dataPath: '/evals/course/data/' },
 };
 
+export function playgroundHref(pathname, source) {
+  const url = new URL(pathname, 'https://playground.haikeilabs.com');
+  url.searchParams.set('source', source);
+  return url.href;
+}
+
+export function renderPlaygroundCard({ path, tool, placement, description }) {
+  const toolHref = playgroundHref(path, placement);
+  const homePlacement = `${placement}-home`;
+  const homeHref = playgroundHref('/', homePlacement);
+  return `<section class="playground-card" aria-labelledby="playground-card-title"><p class="eyebrow">Playground</p><h2 id="playground-card-title">Try it in the Playground</h2><p>${escapeHtml(description)}</p><div class="playground-card-links"><a class="button-primary" href="${escapeHtml(toolHref)}" data-placement="${escapeHtml(placement)}">Open the ${escapeHtml(tool)} ↗</a><a href="${escapeHtml(homeHref)}" data-placement="${escapeHtml(homePlacement)}">Playground home ↗</a></div></section>`;
+}
+
 // latest: the vendored current Agentware release, for the behind-latest note and warnings.
 export function loadCourse(dir, { latest } = {}) {
   const { hub, warnings } = checkCourse(dir, { latest });
@@ -140,7 +153,7 @@ export function renderCourseRail(course, currentId = null) {
 }
 
 // The hub: course intro, a start link and every lesson grouped as in the rail. No lesson bodies.
-export function renderCourseHub(course, introHtml) {
+export function renderCourseHub(course, introHtml, playgroundCard = '') {
   const minutes = course.lessons.reduce((sum, lesson) => sum + lesson.mins, 0);
   const groups = course.hub.groups.map((group, index) => {
     const from = course.lessons.findIndex(l => l.id === group.from);
@@ -148,7 +161,7 @@ export function renderCourseHub(course, introHtml) {
     const items = course.lessons.slice(from, to).map(lesson => `<li><a href="${lessonHref(lesson.id, course.config)}" data-lesson-link="${escapeHtml(lesson.id)}"><strong><span data-check></span>${lesson.num}. ${escapeHtml(lesson.title)}</strong><span>${escapeHtml(plainText(lesson.lede))} · ${lesson.mins} min</span></a></li>`).join('');
     return `<h2>${escapeHtml(group.label)}</h2><ul class="tutorial-list">${items}</ul>`;
   }).join('');
-  return `<div class="course-hub" data-course-hub><p class="eyebrow"><span>Course · ${course.lessons.length} lessons · ${minutes} min${newestUpdated(course.lessons) ? ` · Updated ${time(newestUpdated(course.lessons))}` : ''}</span></p><h1>${escapeHtml(course.hub.title)}</h1><article class="prose">${introHtml}</article><p><a class="button-primary" href="${lessonHref(course.lessons[0].id, course.config)}">Start lesson 1</a></p><div class="prose">${groups}</div></div>`;
+  return `<div class="course-hub" data-course-hub><p class="eyebrow"><span>Course · ${course.lessons.length} lessons · ${minutes} min${newestUpdated(course.lessons) ? ` · Updated ${time(newestUpdated(course.lessons))}` : ''}</span></p><h1>${escapeHtml(course.hub.title)}</h1><article class="prose">${introHtml}</article>${playgroundCard}<p><a class="button-primary" href="${lessonHref(course.lessons[0].id, course.config)}">Start lesson 1</a></p><div class="prose">${groups}</div></div>`;
 }
 
 // One lesson page: the lesson server-rendered and visible, prev/next as real links.
@@ -161,6 +174,13 @@ export function renderLesson(course, lesson, { assetVersion = '' } = {}) {
   const quiz = `<fieldset class="course-quiz" data-answer="${lesson.quiz.a}"><legend>${escapeHtml(lesson.quiz.q)}</legend>${lesson.quiz.opts.map((option, i) => `<button type="button" data-quiz-answer="${i}">${escapeHtml(option)}</button>`).join('')}<p data-feedback aria-live="polite" data-why="${escapeHtml(lesson.quiz.why)}"></p>${complete}</fieldset>`;
   const previous = course.lessons[index - 1], next = course.lessons[index + 1];
   const nav = `<nav class="course-pager" aria-label="Lesson navigation">${previous ? `<a href="${lessonHref(previous.id, course.config)}" rel="prev">Previous: ${escapeHtml(previous.title)}</a>` : '<span></span>'}${next ? `<a href="${lessonHref(next.id, course.config)}" rel="next">Next: ${escapeHtml(next.title)}</a>` : ''}</nav>`;
-  const finish = lesson.finish ? `<div class="course-finish"><a class="button-primary" href="${escapeHtml(course.hub.finish.primary.href)}">${escapeHtml(course.hub.finish.primary.label)}</a><a href="${escapeHtml(course.hub.finish.secondary.href)}">${escapeHtml(course.hub.finish.secondary.label)}</a></div>` : '';
+  const finishLink = (item, index) => {
+    const isPlayground = item.href.startsWith('https://playground.haikeilabs.com/');
+    const placement = 'docs-lesson-last-playground';
+    const href = isPlayground ? playgroundHref(new URL(item.href).pathname, placement) : item.href;
+    return `<a${index === 0 ? ' class="button-primary"' : ''} href="${escapeHtml(href)}"${isPlayground ? ` data-placement="${placement}"` : ''}>${escapeHtml(item.label)}</a>`;
+  };
+  const finalPlaygroundPath = course.config.id === 'evals' ? '/evals' : '/builder/task';
+  const finish = lesson.finish ? `<div class="course-finish">${[course.hub.finish.primary, course.hub.finish.secondary].map(finishLink).join('')}<a class="course-playground-next" href="${escapeHtml(playgroundHref(finalPlaygroundPath, 'docs-lesson-last-playground'))}" data-placement="docs-lesson-last-playground">Next: try it in the Playground ↗</a></div>` : '';
   return `<section class="lesson" id="${escapeHtml(lesson.id)}"><p>Lesson ${lesson.num} of ${course.lessons.length} · ${lesson.mins} min</p>${renderLessonVersion(lesson, course.latest)}<h1>${escapeHtml(lesson.title)}</h1><p>${createMarkdown().renderInline(lesson.lede)}</p><article class="prose">${renderItems(steps, lesson, course.config, assetVersion)}${reference ? `<details class="course-reference"><summary>Reference</summary>${renderItems(reference, lesson, course.config, assetVersion)}</details>` : ''}${quiz}${finish}${nav}</article></section>`;
 }

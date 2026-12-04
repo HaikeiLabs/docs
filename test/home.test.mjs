@@ -125,7 +125,7 @@ test('nav_order must be unique within a sidebar group', () => withSite({
   await assert.rejects(buildDocs(paths), /Kei · Get started: nav_order 2 is used by .*bring-your-agent\.md and .*connect\.md/);
 }));
 
-test('global nav on every page: Learn, Agentware, Kei, Skills, GitHub, Discord', () => withSite({}, async (paths) => {
+test('global nav on every page: Learn, Playground, Agentware, Kei, Skills, GitHub, Discord', () => withSite({}, async (paths) => {
   await buildDocs(paths);
   for (const file of ['index.html', 'kei/reference/cli.html', 'tutorials/index.html', 'skills/index.html']) {
     const html = await read(paths, file);
@@ -134,6 +134,7 @@ test('global nav on every page: Learn, Agentware, Kei, Skills, GitHub, Discord',
     const links = [...nav.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((match) => [match[1], match[2].replace(/<[^>]+>/g, '').trim()]);
     assert.deepEqual(links, [
       ['/tutorials/', 'Learn'],
+      ['https://playground.haikeilabs.com/?source=docs-topbar-playground', 'Playground ↗'],
       ['/agentware/build/overview', 'Agentware'],
       ['/kei/get-started/sign-in', 'Kei'],
       ['/skills/', 'Skills'],
