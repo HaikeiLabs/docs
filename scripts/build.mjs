@@ -732,6 +732,9 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     '/tutorials/build-a-protected-agent/ /tutorials/add-permissions-and-audit 301',
     '/tutorials/hacker-news-research-agent /tutorials/build-an-agent-you-can-trust/ 301',
     '/tutorials/add-permissions-and-audit /tutorials/build-an-agent-you-can-trust/ 301',
+    // Moved Kei reference pages.
+    '/kei/get-started/install-skills /skills/ 301',
+    '/kei/reference/agentware-sdk /agentware/build/overview 301',
     '/kei/reference/whitepaper-policy-decision-and-enforcement /research/policy-decision-and-enforcement 301',
     '/kei/reference/whitepaper-policy-decision-and-enforcement.md /research/policy-decision-and-enforcement.md 301',
     // The Principal Model v1.1 text is published as written; its banner links repository

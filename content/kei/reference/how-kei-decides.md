@@ -9,7 +9,7 @@ nav_order: 10
 
 # How Kei decides
 
-This page describes how Kei evaluates policies against a request. It is the single reference for policy precedence. All other pages that mention precedence link here.
+Kei supplies the permission checks for covered actions: coding-agent commands rendered into native permissions, connector operations, and Agentware tool calls. The coding agent applies its native permissions; the runtime decides connector and Agentware calls. A deny always wins. With no match, connector and Agentware calls fail closed; desktop commands use the harness's own permission mode.
 
 ## Decision model
 
