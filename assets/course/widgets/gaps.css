@@ -4,7 +4,7 @@
 .gaps-card { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: .5rem 1.25rem; min-width: 0; padding: 1rem; border: 1px solid var(--color-line); border-radius: .5rem; background: var(--color-surface); }
 .gaps-title { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
 .gaps-severity { padding: 0 .5rem; border: 1px solid var(--color-line-strong); border-radius: 999px; color: var(--color-muted); font: 500 .6875rem/1.6 'JetBrains Mono', monospace; letter-spacing: .06em; }
-.gaps-severity.is-high { background: var(--kei-deny-bg); border-color: var(--kei-deny-line); color: var(--kei-deny-ink); }
+.gaps-severity.is-high { background: var(--color-risk-bg); border-color: var(--color-risk-line); color: var(--color-risk-ink); }
 .gaps-card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .875rem; min-width: 0; margin: 0; font-size: .875rem; line-height: 1.6; }
 .gaps-card dt { color: var(--color-muted); font: 500 .6875rem/2 'JetBrains Mono', monospace; text-transform: uppercase; }
 .gaps-card dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }

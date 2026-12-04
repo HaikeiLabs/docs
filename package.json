@@ -22,7 +22,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@haikeilabs/brand": "file:vendor/haikeilabs-brand-0.8.0.tgz",
+    "@haikeilabs/brand": "file:vendor/haikeilabs-brand-0.10.1.tgz",
     "ajv": "^8.20.0",
     "markdown-it": "^14.1.0",
     "yaml": "^2.8.1"
