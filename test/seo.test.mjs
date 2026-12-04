@@ -81,6 +81,26 @@ test('a rendered page carries canonical, description, Open Graph and Twitter tag
   assert.match(html, new RegExp(`<meta name="twitter:image" content="${shareCard}">`));
 }));
 
+test('rendered guides include TechArticle, BreadcrumbList and Organization JSON-LD', () => withBuild({}, async (paths) => {
+  await buildDocs({ ...paths, assetsDir });
+  const html = await readFile(path.join(paths.outputDir, 'kei/setup/example.html'), 'utf8');
+  const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
+  assert.deepEqual(schemas.map((schema) => schema['@type']), ['TechArticle', 'BreadcrumbList', 'Organization']);
+  assert.equal(schemas[1].itemListElement.at(-1).item, `${docs}/kei/setup/example`);
+}));
+
+test('tutorial pages use HowTo and llms.txt lists every sitemap route', () => withBuild({
+  'tutorials/example.md': '---\ntitle: Tutorial example\ndescription: Follow a short example.\ntype: read-and-use\nproduct: agentware\n---\n\n## Step one\n\nDo the thing.\n',
+}, async (paths) => {
+  await buildDocs({ ...paths, assetsDir });
+  const html = await readFile(path.join(paths.outputDir, 'tutorials/example.html'), 'utf8');
+  const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
+  assert.equal(schemas[0]['@type'], 'HowTo');
+  const urls = [...(await readFile(path.join(paths.outputDir, 'sitemap.xml'), 'utf8')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
+  const llms = await readFile(path.join(paths.outputDir, 'llms.txt'), 'utf8');
+  for (const url of urls) assert.ok(llms.includes(`](${url})`), `${url} is listed in llms.txt`);
+}));
+
 test('the docs home is an og:type website pointing at the root URL', () => withBuild({}, async (paths) => {
   await buildDocs({ ...paths, assetsDir });
   const html = head(await readFile(path.join(paths.outputDir, 'index.html'), 'utf8'));

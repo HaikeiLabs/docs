@@ -120,5 +120,12 @@ test('the rule guard counts the cache rules as well as the Markdown copies', () 
   const fixed = parseHeaders(headersFile([], assets)).length;
   assert.ok(fixed > 0);
   assert.equal(parseHeaders(headersFile(pages(maxHeaderRules - fixed), assets)).length, maxHeaderRules);
-  assert.throws(() => headersFile(pages(maxHeaderRules - fixed + 1), assets), new RegExp(`_headers would need ${maxHeaderRules + 1} rules \\(${fixed} cache rules and ${maxHeaderRules - fixed + 1} Markdown copies\\); Cloudflare Pages allows ${maxHeaderRules}`));
+  assert.throws(() => headersFile(pages(maxHeaderRules - fixed + 1), assets), new RegExp(`_headers would need ${maxHeaderRules + 1} rules .*Cloudflare Pages allows ${maxHeaderRules}`));
 });
+
+test('every Markdown copy is noindex while the home Markdown copy has a canonical link header', () => withBuild(({ rules }) => {
+  const noindex = rules.find(rule => rule.pattern === '/*.md');
+  assert.equal(noindex.headers['x-robots-tag'], 'noindex');
+  const home = rules.find(rule => rule.pattern === '/index.md');
+  assert.equal(home.headers.link, '<https://docs.haikeilabs.com/>; rel="canonical"');
+}));

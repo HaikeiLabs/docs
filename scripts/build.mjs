@@ -73,6 +73,7 @@ function validatePage(relativePath, raw) {
   if (!allowedProducts.has(data.product)) throw new Error(`${relativePath}: product must be kei or agentware`);
   if (data.nav_group !== undefined && !navGroups.includes(data.nav_group)) throw new Error(`${relativePath}: nav_group must be Start here, Get started, Make and maintain, or Reference`);
   if (data.seo_title !== undefined && (typeof data.seo_title !== 'string' || !data.seo_title.trim())) throw new Error(`${relativePath}: seo_title must be a non-empty string`);
+  if (data.nav_title !== undefined && (typeof data.nav_title !== 'string' || !data.nav_title.trim())) throw new Error(`${relativePath}: nav_title must be a non-empty string`);
   if (data.nav_order !== undefined && (!Number.isInteger(data.nav_order) || data.nav_order < 0)) throw new Error(`${relativePath}: nav_order must be a non-negative integer`);
   const parts = relativePath.split('/');
   // Product-root hub pages (content/<product>/<slug>.md) are allowed alongside section pages.
@@ -91,7 +92,7 @@ function validatePage(relativePath, raw) {
     throw new Error(`${relativePath}: validated must be a real YYYY-MM-DD date and validated_with must match kei vX.Y.Z`);
   }
   if (data.order !== undefined && !(Number.isInteger(data.order) && data.order > 0)) throw new Error(`${relativePath}: order must be a positive integer`);
-  return { ...data, seo_title: data.seo_title?.trim(), nav_group: data.nav_group ?? 'Reference', nav_order: data.nav_order, validated, validated_with: validatedWith, body: parsed.content, relativePath };
+  return { ...data, seo_title: data.seo_title?.trim(), nav_title: data.nav_title?.trim(), nav_group: data.nav_group ?? 'Reference', nav_order: data.nav_order, validated, validated_with: validatedWith, body: parsed.content, relativePath };
 }
 
 async function markdownFiles(directory, root = directory) {
@@ -122,6 +123,13 @@ function pageOutputPath(page) {
 
 function pageSlug(page) {
   return pageHref(page).slice(1).replace(/\/$/, '');
+}
+
+function navTitle(page) {
+  if (page.relativePath === 'tutorials/index.md') return 'All tutorials and courses';
+  if (page.relativePath === 'tutorials/add-permissions-and-audit.md') return 'Build an agent you can trust';
+  if (page.relativePath === 'kei/get-started/bring-your-agent.md') return 'Bring the agent you use';
+  return page.nav_title ?? courseNavLabels[page.course] ?? page.title.replace(/ \| .+$/, '');
 }
 
 function navProduct(page) {
@@ -287,6 +295,27 @@ function structuredData(value) {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
+function breadcrumbJsonLd(page) {
+  const current = pageHref(page);
+  const items = [{ name: 'Docs home', item: `${docsUrl}/` }];
+  if (current !== '/') items.push({ name: page.nav_title ?? page.title.replace(/ \| .+$/, ''), item: `${docsUrl}${current}` });
+  return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((entry, index) => ({ '@type': 'ListItem', position: index + 1, name: entry.name, item: entry.item })) };
+}
+
+function pageStructuredData(page, contentData) {
+  const primary = contentData ?? (page.relativePath.startsWith('tutorials/')
+    ? { '@context': 'https://schema.org', '@type': 'HowTo', name: page.title, description: page.description.trim() }
+    : { '@context': 'https://schema.org', '@type': 'TechArticle', headline: page.title, description: page.description.trim(), url: `${docsUrl}${pageHref(page)}`, author: { '@type': 'Organization', name: 'Haikei Labs' } });
+  return [primary, breadcrumbJsonLd(page)];
+}
+
+const organizationJsonLd = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Haikei Labs', url: `${siteUrl}/` };
+
+function jsonLdScripts(value) {
+  const schemas = value ? (Array.isArray(value) ? value : [value]) : [];
+  return [...schemas, organizationJsonLd].map((schema) => `<script type="application/ld+json">${structuredData(schema)}</script>`).join('\n  ');
+}
+
 // CSS and JS are served from one content-hashed directory, /assets/v/<hash>/, cached
 // as immutable. One hash for the whole tree keeps a page, course.js and every widget
 // on the same version after a deploy. buildDocs sets this before it renders a page.
@@ -334,7 +363,7 @@ function layout(title, nav, content, { toc = '', mermaid = false, description = 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(fullTitle)}</title>
   ${seoHead({ title: fullTitle, description, canonical, ogType, image })}
-  ${jsonLd ? `<script type="application/ld+json">${structuredData(jsonLd)}</script>` : ''}
+  ${jsonLdScripts(jsonLd)}
   <script>${themeInit}</script>
   ${ga4Snippet}
   <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
@@ -404,7 +433,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
   const listing = page.relativePath === 'tutorials/index.md' ? tutorialList(pages) : '';
   const body = `<div class="title-row"><h1>${escapeHtml(page.title.replace(/ \| Agentware$/, ''))}</h1><div class="page-links">${pageLinks}</div></div>${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
   const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
-  return { outputPath, html: layout(page.title, sidebar(pages, page.relativePath, links), body, { toc: renderToc(env.toc), mermaid: rendered.includes('class="mermaid"'), description: page.description.trim(), canonical: pageHref(page), ogType: 'article', fullTitle, links, currentPath: page.relativePath, tutorial: tutorialSlug(page) }) };
+  return { outputPath, html: layout(page.title, sidebar(pages, page.relativePath, links), body, { toc: renderToc(env.toc), mermaid: rendered.includes('class="mermaid"'), description: page.description.trim(), canonical: pageHref(page), ogType: 'article', fullTitle, links, currentPath: page.relativePath, tutorial: tutorialSlug(page), jsonLd: pageStructuredData(page) }) };
 }
 
 // Course (owner, 2026-11-25): the hub at /agentware/course/ plus one indexable page per
@@ -413,12 +442,13 @@ function renderPage(page, pages, links = siteLinks(pages)) {
 function renderCourseHubPage(page, course, links) {
   const intro = markdown.render(stripHtmlComments(stripLeadingTitle(page.body)), { appSource: 'docs-course-console' });
   const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
-  return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: courseJsonLd(course) }) };
+  return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(page, courseJsonLd(course)) }) };
 }
 
 function renderLessonPage(page, course, lesson, links, assetVersion) {
   const meta = lessonMeta(lesson, course.config);
-  return { outputPath: `${meta.path.slice(1)}index.html`, html: layout(lesson.title, renderCourseRail(course, lesson.id), renderLesson(course, lesson, { assetVersion }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: lessonJsonLd(course, lesson) }) };
+  const lessonPage = { ...page, title: lesson.title, nav_title: lesson.title, description: meta.description, relativePath: `${course.config.id}/course/${lesson.id}/index.md` };
+  return { outputPath: `${meta.path.slice(1)}index.html`, html: layout(lesson.title, renderCourseRail(course, lesson.id), renderLesson(course, lesson, { assetVersion }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(lessonPage, lessonJsonLd(course, lesson)) }) };
 }
 
 // Two paths (C3a): build your own agent, or bring the agent you use. Both link /skills/.
@@ -464,14 +494,19 @@ function sitemapXml(manifest, extra = [], lastmod = new Map()) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${escapeHtml(`${docsUrl}${url}`)}</loc>${lastmod.has(url) ? `<lastmod>${lastmod.get(url)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
 }
 
-// Cloudflare Pages _headers. Cache rules by asset type come first, then each raw .md
-// copy names its HTML page as canonical (Link header, C5), so search engines index
+export function llmsText(manifest, extra = []) {
+  const pages = [{ title: 'Haikei documentation', path: '/' }, ...manifest, ...extra.map((url) => ({ title: url.split('/').filter(Boolean).at(-1)?.replace(/-/g, ' ') ?? 'Course lesson', path: url }))];
+  return `# Haikei Labs documentation\n\nGuides for building and using AI agents with Agentware, Haikei Skills, and Kei.\n\n${pages.map(({ title, path: url }) => `- [${title}](${docsUrl}${url})`).join('\n')}\n`;
+}
+
+// Cloudflare Pages _headers. Cache rules by asset type come first, then one shared noindex
+// rule and each raw .md copy names its HTML page as canonical (Link header, C5).
 // the HTML page and not the copy. Cloudflare Pages accepts at most 100 rules.
 //
 // Pages joins the values when several rules set the same header on one path, so no
 // two Cache-Control rules may match the same path. A splat (*) crosses slashes; a
 // :placeholder matches one path segment, which keeps the legacy rules off /assets/v/.
-// HTML, index.json and the .md copies get no rule and keep the Pages default
+// HTML and index.json get no cache rule and keep the Pages default
 // (public, max-age=0, must-revalidate), so a deploy is visible at once.
 export const maxHeaderRules = 100;
 const cacheControl = {
@@ -496,11 +531,13 @@ export function headersFile(pages, assets) {
     ['/sitemap.xml', cacheControl.hourly],
     ['/robots.txt', cacheControl.hourly],
   ];
-  const total = cacheRules.length + pages.length;
-  if (total > maxHeaderRules) throw new Error(`_headers would need ${total} rules (${cacheRules.length} cache rules and ${pages.length} Markdown copies); Cloudflare Pages allows ${maxHeaderRules}. Switch the .md copies to a single X-Robots-Tag: noindex rule.`);
+  const total = cacheRules.length + 1 + pages.length + 1;
+  if (total > maxHeaderRules) throw new Error(`_headers would need ${total} rules (${cacheRules.length} cache rules, 1 Markdown noindex rule, ${pages.length} Markdown canonical rules and 1 home Markdown canonical rule); Cloudflare Pages allows ${maxHeaderRules}.`);
   return [
     ...cacheRules.map(([pattern, value]) => `${pattern}\n  Cache-Control: ${value}\n`),
+    '/*.md\n  X-Robots-Tag: noindex\n',
     ...pages.map((page) => `/${page.relativePath}\n  Link: <${docsUrl}${pageHref(page)}>; rel="canonical"\n`),
+    `/index.md\n  Link: <${docsUrl}/>; rel="canonical"\n`,
   ].join('');
 }
 
@@ -618,8 +655,14 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   await writeFile(path.join(outputDir, 'index.html'), renderHome(pages));
   // Page manifest consumed by `kei docs` (HAI-735). Keep this shape stable.
   const manifest = orderedPages(pages).map((page) => ({ slug: pageSlug(page), title: page.title, path: pageHref(page), product: page.product }));
+  for (const entry of manifest) {
+    const page = pages.find((candidate) => pageHref(candidate) === entry.path);
+    entry.nav_title = navTitle(page);
+  }
   await writeFile(path.join(outputDir, 'index.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   await writeFile(path.join(outputDir, 'sitemap.xml'), sitemapXml(manifest, lessonPaths, lastmod));
+  await writeFile(path.join(outputDir, 'llms.txt'), llmsText(manifest, lessonPaths));
+  await writeFile(path.join(outputDir, 'index.md'), `# Haikei documentation\n\nThere are two ways to start: build your own agent with [Agentware](${docsUrl}/agentware/build/overview), or bring the coding agent you use and add [Kei](${docsUrl}/kei/get-started/bring-your-agent) policies. Browse [all tutorials and courses](${docsUrl}/tutorials/), [Haikei Skills](${docsUrl}/skills/), and [Research](${docsUrl}/research/).\n`);
   await writeFile(path.join(outputDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${docsUrl}/sitemap.xml\n`);
   await writeFile(path.join(outputDir, '_headers'), headersFile(orderedPages(pages), assets));
   const notFoundLinks = siteLinks(pages);
