@@ -8,7 +8,7 @@ nav_group: Reference
 
 ## Agent
 
-An LLM configuration that a harness runs, including its model, instructions, and tools.
+On the Agents page and in the API, an **agent** is a configured agent: a named configuration with a model profile, group membership, and policies. One runtime can run many configured agents, and each configured agent has its own ID. On the dashboard, “agent” means one running session; each time a configured agent runs, that run is counted there.
 
 ## Agentware
 
@@ -21,6 +21,10 @@ The record Kei writes for every protected tool call: who invoked the agent, the 
 ## Coding agent
 
 A coding assistant such as Claude Code, Codex, Cursor, OpenCode, or Pi that an engineer runs to change code with tools. A coding agent is a harness built for writing code; the site's "Bring your own coding agent" path means connecting one of these to Kei.
+
+## Dual identity
+
+The workload identity of a running service and the delegated identity of the person it acts for. Kei records whose authority was used when a supported action runs on a person's behalf.
 
 ## Connector
 
@@ -46,13 +50,25 @@ The model proposes answers or tool calls; the agent is the loop that decides, ca
 
 The platform that protects agents: shared permissions, identity, audit, and data protection for every tool call, enforced by a runtime in your environment.
 
+## Inference adapter
+
+A component that normalizes model-provider calls while the agent retains control of its loop, tool execution, and policy decisions.
+
 ## Kei policies
 
 Deterministic guardrails on the tool calls an agent can make, enforced by the Kei runtime (kei-proxy).
 
-## Runtime (kei-proxy)
+## Runtime
 
-The kei-proxy process in your environment. It decides each protected call locally and fails closed when no policy matches.
+The installed Kei binary in your environment. The runtime ID is the same as the installation ID: a stable UUID for that deployment. One runtime can run many configured agents. The process run ID changes when kei-proxy restarts and is not the runtime ID. See [Tenant-side runtime](/kei/runtime/tenant-runtime) and [Sovereignty posture](/kei/reference/sovereignty-posture).
+
+## Sovereign AI
+
+Software that puts the terms of the AI exchange into practice: data, AI and agent sovereignty, each with controls you set and records you can check.
+
+## Sovereignty posture
+
+What a team can show today about who can act, where rules are enforced, and what happens when a dependency fails. See [Sovereignty posture](/kei/reference/sovereignty-posture).
 
 ## Tool call
 
@@ -61,6 +77,10 @@ An action an agent takes through a tool, such as reading a file or calling an AP
 ## Tool-call boundary
 
 The single point where every tool call passes through Agentware, so it can be checked against policy and recorded.
+
+## Execution loop
+
+The agent's cycle of deciding, calling a tool, observing the result, then continuing or stopping. The model proposes; the loop controls progress and recovery.
 
 ## Workspace
 
