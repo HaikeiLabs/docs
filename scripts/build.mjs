@@ -461,6 +461,12 @@ function tutorialSlug(page) {
   return page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md' ? pageSlug(page).split('/').pop() : '';
 }
 
+function pageActions(page) {
+  const markdownUrl = `/${page.relativePath}`;
+  const prompt = `Read the Haikei docs page “${page.title}” at ${docsUrl}${markdownUrl} and use it to help me with my setup. Ask me what I’m building and which agents I run before you suggest changes. Cite the section you rely on.`;
+  return `<div class="title-row"><h1>${escapeHtml(page.title)}</h1><div class="page-links"><button class="markdown-link page-action" type="button" data-page-action="copy_markdown" data-markdown-url="${escapeHtml(markdownUrl)}">Copy Markdown</button><a class="markdown-link page-action" href="${escapeHtml(markdownUrl)}" data-page-action="view_markdown">View as Markdown</a><button class="markdown-link page-action" type="button" data-page-action="copy_prompt" data-prompt="${escapeHtml(prompt)}">Copy prompt</button><a class="markdown-link" href="${repoUrl}/edit/main/content/${escapeHtml(page.relativePath)}">Edit on GitHub</a><span class="page-action-status" role="status" aria-live="polite"></span></div></div>`;
+}
+
 function renderPage(page, pages, links = siteLinks(pages)) {
   const outputPath = pageOutputPath(page);
   const validation = page.validated && page.validated_with
@@ -476,10 +482,10 @@ function renderPage(page, pages, links = siteLinks(pages)) {
       return `<p class="tutorial-checkpoint"><button type="button" data-checkpoint="${event}" data-language="${escapeHtml(page.language ?? '')}">${label}</button><span aria-live="polite"></span></p>`;
     });
   }
-  const pageLinks = `<a class="markdown-link" href="/${escapeHtml(page.relativePath)}">View as Markdown</a><a class="markdown-link" href="${repoUrl}/edit/main/content/${escapeHtml(page.relativePath)}">Edit on GitHub</a>`;
   const listing = page.relativePath === 'tutorials/index.md' ? tutorialList(pages) : '';
   const displayTitle = page.relativePath === 'tutorials/index.md' ? 'Tutorials and courses' : page.title.replace(/ \| Agentware$/, '');
-  const body = `<div class="title-row"><h1>${escapeHtml(displayTitle)}</h1><div class="page-links">${pageLinks}</div></div>${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
+  const actionsPage = { ...page, title: displayTitle };
+  const body = `${pageActions(actionsPage)}${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
   const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
   return { outputPath, html: layout(page.title, sidebar(pages, page.relativePath, links), body, { toc: renderToc(env.toc), mermaid: rendered.includes('class="mermaid"'), description: page.description.trim(), canonical: pageHref(page), ogType: 'article', fullTitle, links, currentPath: page.relativePath, tutorial: tutorialSlug(page), jsonLd: pageStructuredData(page) }) };
 }
