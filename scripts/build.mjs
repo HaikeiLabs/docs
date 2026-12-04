@@ -30,14 +30,14 @@ const foldedKeiSteps = new Set([
   'kei/get-started/prove-it.md',
   'kei/get-started/sign-in.md',
 ]);
-const courseNavLabels = { agentware: 'Tool calling from scratch', evals: 'Evaluate an AI agent' };
+const courseNavLabels = { agentware: 'Intro to tool calls', evals: 'Evaluate an AI agent' };
 const navProducts = [['learn', 'Learn'], ['agentware', 'Agentware'], ['kei', 'Kei']];
 const maxDescriptionLength = 160;
 // C5 share card. design-system exports it; copy it into assets/social/ (no runtime fetch).
 const shareCardPath = '/assets/social/share-docs-1200x627.png';
 const shareCard = { path: shareCardPath, width: 1200, height: 627, alt: 'Haikei Labs docs. Build, use and protect AI agents.' };
 // The course share card: assets/images/course-og.svg, rendered by scripts/course-og.mjs.
-const courseCard = { path: '/assets/images/course-og.png', width: 1200, height: 630, alt: 'Agentware course: how LLM tool calls work, from scratch. Haikei Labs.' };
+const courseCard = { path: '/assets/images/course-og.png', width: 1200, height: 630, alt: 'Agentware course: Intro to tool calls. Haikei Labs.' };
 const siteName = 'Haikei docs';
 // Docs home head and H1: the p-docs row of the PAGES table (study.txt 1116).
 const homeTitle = 'Haikei docs: build, use and protect AI agents';
@@ -449,7 +449,7 @@ function tutorialList(pages) {
 
 function tutorialsIndexContent(links) {
   const rows = [
-    links.course && [links.course.href, '1. Tool calling from scratch', 'Ten short lessons, from a plain function to a running agent loop, with step-through code and a debugger. No account or API key. About 50 minutes.'],
+    links.course && [links.course.href, '1. Intro to tool calls', 'Ten short lessons, from a plain function to a running agent loop, with step-through code and a debugger. No account or API key. About 50 minutes.'],
     links.trustCourse && [links.trustCourse.href, '2. Build an agent you can trust', 'Build a Hacker News research agent, block a tool before it runs, read the audit record, then hand the rules to Kei. About 35 minutes.'],
     links.evalsCourse && [links.evalsCourse.href, '3. Evaluate an AI agent', 'Write cases and expectations, grade a scripted model offline, then compare model profiles.'],
   ].filter(Boolean).map(([href, title, description]) => `<li><a href="${href}"><strong>${title}</strong><span>${description}</span></a></li>`).join('');
@@ -533,7 +533,7 @@ function renderHome(pages) {
   ].join('');
   const research = links.research ? `<p class="home-research">Background reading: <a href="${links.research}">Research</a> has the Haikei Labs white papers on Kei policy architecture, with every published version.</p>` : '';
   const learnCards = [
-    links.course && [links.course.href, 'Course · 50 min', 'Tool calling from scratch', 'docs-home-learn-tool-calling'],
+    links.course && [links.course.href, 'Course · 50 min', 'Intro to tool calls', 'docs-home-learn-tool-calling'],
     links.trustCourse && [links.trustCourse.href, 'Course · 35 min', 'Build an agent you can trust', 'docs-home-learn-trust'],
     links.evalsCourse && [links.evalsCourse.href, 'Course · 8 lessons', 'How do you evaluate an AI agent?', 'docs-home-learn-evals'],
     ['https://playground.haikeilabs.com/', 'Playground · 2 min', 'Try to break an agent', 'docs-home-playground'],

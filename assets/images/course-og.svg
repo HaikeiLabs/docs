@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Agentware course: How do LLM tool calls work? Haikei Labs">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Agentware course: Intro to tool calls. Haikei Labs">
   <!-- Course share card. Layout, mark and colors from @haikeilabs/brand assets/social/card-template.svg
        (ink ground, emerald accent only, Inter 400/600, JetBrains Mono 500). Rendered to course-og.png
        by scripts/course-og.mjs; re-run it after editing this file. -->
@@ -12,8 +12,8 @@
   <circle cx="111" cy="111" r="5.5" fill="#07110d"/>
   <text x="188" y="119" fill="#f6f8f6" font-family="Inter" font-weight="600" font-size="46">Haikei Labs</text>
   <text x="52" y="282" fill="#6ee7b7" font-family="JetBrains Mono" font-weight="500" font-size="26" letter-spacing="2">AGENTWARE COURSE</text>
-  <text x="52" y="370" fill="#f6f8f6" font-family="Inter" font-weight="600" font-size="72" letter-spacing="-1.5">How do LLM tool calls work?</text>
-  <text x="52" y="438" fill="#a3b1aa" font-family="Inter" font-weight="400" font-size="34">Tool calling from scratch, in ten short lessons.</text>
+  <text x="52" y="370" fill="#f6f8f6" font-family="Inter" font-weight="600" font-size="72" letter-spacing="-1.5">Intro to tool calls</text>
+  <text x="52" y="438" fill="#a3b1aa" font-family="Inter" font-weight="400" font-size="34">Ten short lessons, from your first tool to an agent loop.</text>
   <rect x="52" y="500" width="76" height="5" fill="#6ee7b7"/>
   <text x="52" y="566" fill="#a3b1aa" font-family="JetBrains Mono" font-weight="500" font-size="24">docs.haikeilabs.com/agentware/course</text>
 </svg>

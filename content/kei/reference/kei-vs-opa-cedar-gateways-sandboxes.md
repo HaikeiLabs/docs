@@ -1,4 +1,5 @@
 ---
+seo_title: Kei compared with OPA, Cedar, MCP gateways and sandboxes
 title: Kei compared with OPA, Cedar, MCP gateways and sandboxes
 description: "How Kei relates to Open Policy Agent, Cedar, MCP gateways and sandboxes: what each decides, where it runs, and how to use them together."
 type: reference

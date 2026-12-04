@@ -8,7 +8,7 @@ for (const viewport of [{ name: '1440', width: 1440, height: 1000 }, { name: '37
   for (const view of [
     { path: '/', title: 'Haikei docs' },
     { path: '/tutorials/', title: 'Tutorials and courses' },
-    { path: '/agentware/course/', title: 'How do LLM tool calls work?' },
+    { path: '/agentware/course/', title: 'Intro to tool calls' },
   ]) {
     test(`${view.path} matches the docs shell at ${viewport.name}px`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });

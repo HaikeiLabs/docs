@@ -1,6 +1,6 @@
 ---
 title: "The Principal Model v1.1 (October 2026)"
-seo_title: "The Principal Model: User-Delegated ABAC for Agentic AI Systems, v1.1 (2026-10-07)"
+seo_title: "The Principal Model v1.1 (2026-10-07)"
 description: "The last revision of the Principal Model white paper on user-delegated ABAC for AI agents, as of 2026-10-07. Historical; superseded."
 type: reference
 product: kei
@@ -26,7 +26,7 @@ Also available as a [PDF](https://haikeilabs.com/whitepapers/principal-model-v1-
 
 <!-- verbatim:begin -->
 
-# The Principal Model: User-Delegated Attribute-Based Access Control for Agentic AI Systems
+## The Principal Model: User-Delegated Attribute-Based Access Control for Agentic AI Systems
 
 > **Historical draft.** This paper predates the current tenant-side policy
 > architecture and contains superseded component descriptions. For the current

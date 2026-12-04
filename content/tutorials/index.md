@@ -14,7 +14,7 @@ Start with a course if you want to know how agents work. Go straight to a tutori
 
 ## Courses
 
-[Tool calling from scratch](/agentware/course/) shows how a model asks your code to run a function. You follow one weather tool through the OpenAI and Anthropic APIs, chat templates and MCP, then step through a full agent loop. It has ten lessons and takes under an hour. If you can read Python, you can start.
+[Intro to tool calls](/agentware/course/) shows how a model asks your code to run a function. You follow one weather tool through the OpenAI and Anthropic APIs, chat templates and MCP, then step through a full agent loop. It has ten lessons and takes under an hour. If you can read Python, you can start.
 
 [Agent evals](/evals/course/) shows how to check what an agent does. You write cases for a small support assistant, grade them with plain code, compare models and turn the results into a release decision. It has eight lessons and takes about 40 minutes. You need to read some Python and JSON.
 
