@@ -16,6 +16,12 @@ You already use Claude Code or Codex. In one sitting, you will connect it to Kei
 
 It takes about 15 minutes. No tutorial and no code.
 
+## Choose an integration
+
+Kei supports Claude Code, Codex, OpenCode, Pi, Open WebUI, and agents built with the Agentware SDK. Claude Code, Codex, and OpenCode use native permission settings plus an audit hook; Pi and Open WebUI use their own integrations; Agentware calls are checked by the Kei runtime before execution. Start with [harness setup](/kei/connect-your-harness/harness-setup) for a harness-specific path. If you need a workflow, identity model, or tool surface of your own, build an agent with [Agentware](/agentware/build/overview).
+
+One runtime installation can serve multiple harnesses and sessions on the same machine. Registering a capability describes what an integration can do; it does not grant access by itself. Kei policies still decide whether a protected operation is allowed.
+
 ## Before you start
 
 - A Kei organization where you are an owner or admin. Only an owner or admin can approve `kei login`. If you are not one, ask an admin to [sign you in to Kei](/kei/get-started/sign-in) or to run steps 1, 2 and 4 for you.
