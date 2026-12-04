@@ -20,7 +20,7 @@ export function renderPlaygroundCard({ path, tool, placement, description }) {
   const toolHref = playgroundHref(path, placement);
   const homePlacement = `${placement}-home`;
   const homeHref = playgroundHref('/', homePlacement);
-  return `<section class="playground-card" aria-labelledby="playground-card-title"><p class="eyebrow">Playground</p><h2 id="playground-card-title">Try it in the Playground</h2><p>${escapeHtml(description)}</p><div class="playground-card-links"><a class="button-primary" href="${escapeHtml(toolHref)}" data-placement="${escapeHtml(placement)}">Open the ${escapeHtml(tool)} ↗</a><a href="${escapeHtml(homeHref)}" data-placement="${escapeHtml(homePlacement)}">Playground home ↗</a></div></section>`;
+  return `<section class="playground-card" aria-labelledby="playground-card-title"><p class="playground-eyebrow">Playground</p><h2 id="playground-card-title">Try it in the Playground</h2><p>${escapeHtml(description)}</p><div class="playground-card-links"><a class="button-primary" href="${escapeHtml(toolHref)}" data-placement="${escapeHtml(placement)}">Open the ${escapeHtml(tool)} ↗</a><a href="${escapeHtml(homeHref)}" data-placement="${escapeHtml(homePlacement)}">Playground home ↗</a></div></section>`;
 }
 
 // latest: the vendored current Agentware release, for the behind-latest note and warnings.
