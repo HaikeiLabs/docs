@@ -60,7 +60,7 @@ test('docs home: PAGES title, H1 and description, two path cards in order', () =
   assert.match(cards[0], /<h2[^>]*>Build your own agent<\/h2>/);
   assert.match(cards[1], /<h2[^>]*>Bring the agent you use<\/h2>/);
   const build = hrefs(cards[0]);
-  assert.deepEqual(build, ['/tutorials/add-permissions-and-audit']);
+  assert.deepEqual(build, ['/agentware/build/overview']);
   const bring = hrefs(cards[1]);
   assert.deepEqual(bring, ['/kei/get-started/bring-your-agent']);
 }));
@@ -68,7 +68,7 @@ test('docs home: PAGES title, H1 and description, two path cards in order', () =
 test('docs home: Agentware path opens Tutorial 2 in the docs shell', () => withSite({}, async (paths) => {
   await buildDocs(paths);
   const html = await read(paths, 'index.html');
-  assert.match(html, /<a class="path-primary button-primary" href="\/tutorials\/add-permissions-and-audit" data-placement="docs-home-agentware">Start the course →<\/a>/);
+  assert.match(html, /<a class="path-primary button-primary" href="\/agentware\/build\/overview" data-placement="docs-home-agentware">Start the course →<\/a>/);
 }));
 
 test('docs home: one line links the Research section once it exists', () => withSite({
@@ -95,7 +95,7 @@ test('docs home: until peer pages land, cards fall back to pages that exist', ()
   await buildDocs(paths);
   const html = await read(paths, 'index.html');
   const cards = [...html.matchAll(/<section class="path-card"[\s\S]*?<\/section>/g)].map((match) => match[0]);
-  assert.deepEqual(hrefs(cards[0]), ['/tutorials/add-permissions-and-audit']);
+  assert.deepEqual(hrefs(cards[0]), ['/agentware/build/overview']);
   assert.deepEqual(hrefs(cards[1]), ['/kei/get-started/sign-in']);
 }));
 
@@ -156,12 +156,12 @@ test('tutorials: content/tutorials/<slug>.md builds /tutorials/<slug>, index.md 
   assert.match(index, new RegExp(`<link rel="canonical" href="${docs}/tutorials/">`));
   assert.match(index, /<title>Agentware tutorials: build task-specific AI agents<\/title>/);
   assert.match(index, /<h1>Tutorials and courses<\/h1>/);
-  assert.match(index, /<ul class="tutorial-list">[\s\S]*href="\/tutorials\/hacker-news-research-agent"[\s\S]*<\/ul>/);
+  assert.doesNotMatch(index, /href="\/tutorials\/hacker-news-research-agent"/);
   assert.equal((await stat(path.join(paths.outputDir, 'tutorials/index.md'))).isFile(), true);
   assert.match(index, /href="\/tutorials\/index\.md" data-page-action="view_markdown">View as Markdown/);
   const manifest = JSON.parse(await read(paths, 'index.json'));
   assert.ok(manifest.some((entry) => entry.slug === 'tutorials' && entry.path === '/tutorials/'));
-  assert.ok(manifest.some((entry) => entry.slug === 'tutorials/hacker-news-research-agent' && entry.path === '/tutorials/hacker-news-research-agent'));
+  assert.ok(!manifest.some((entry) => ['tutorials/hacker-news-research-agent', 'tutorials/add-permissions-and-audit'].includes(entry.slug)));
   const headers = await read(paths, '_headers');
   assert.match(headers, new RegExp(`^/tutorials/index\\.md\\n  Link: <${docs}/tutorials/>; rel="canonical"$`, 'm'));
   assert.match(await read(paths, 'sitemap.xml'), new RegExp(`<loc>${docs}/tutorials/</loc>`));

@@ -8,6 +8,7 @@ import { compareVersions, formatDate, newestUpdated } from './course-version.mjs
 export const courseConfigs = {
   agentware: { id: 'agentware', base: '/agentware/course/', titleSuffix: 'Agentware course', dataPath: '/agentware/course/data/' },
   evals: { id: 'evals', base: '/evals/course/', titleSuffix: 'Evals course', dataPath: '/evals/course/data/' },
+  agent: { id: 'agent', contentPath: 'tutorials/agent-course', base: '/tutorials/build-an-agent-you-can-trust/', titleSuffix: 'Agent course', dataPath: '/tutorials/build-an-agent-you-can-trust/data/' },
 };
 
 export function playgroundHref(pathname, source) {
@@ -140,7 +141,7 @@ export function lessonJsonLd(course, lesson) {
 // The course rail on the hub and every lesson page. currentId is null on the hub.
 // data-course-lessons lists every lesson id, so progress counts lessons that are not on this page.
 // data-course-data names the course's data folder, for widgets without a data= file.
-// data-course is the course id (agentware or evals) that course lesson events send.
+// data-course is the course id (agentware, evals or agent) that lesson events send.
 export function renderCourseRail(course, currentId = null) {
   const current = id => (id === currentId ? ' aria-current="page"' : '');
   const groups = course.hub.groups.map((group, index) => {
@@ -180,7 +181,7 @@ export function renderLesson(course, lesson, { assetVersion = '' } = {}) {
     const href = isPlayground ? playgroundHref(new URL(item.href).pathname, placement) : item.href;
     return `<a${index === 0 ? ' class="button-primary"' : ''} href="${escapeHtml(href)}"${isPlayground ? ` data-placement="${placement}"` : ''}>${escapeHtml(item.label)}</a>`;
   };
-  const finalPlaygroundPath = course.config.id === 'evals' ? '/evals' : '/builder/task';
+  const finalPlaygroundPath = course.config.id === 'evals' ? '/evals' : course.config.id === 'agent' ? '/policy' : '/builder/task';
   const finish = lesson.finish ? `<div class="course-finish">${[course.hub.finish.primary, course.hub.finish.secondary].map(finishLink).join('')}<a class="course-playground-next" href="${escapeHtml(playgroundHref(finalPlaygroundPath, 'docs-lesson-last-playground'))}" data-placement="docs-lesson-last-playground">Next: try it in the Playground ↗</a></div>` : '';
   return `<section class="lesson" id="${escapeHtml(lesson.id)}"><p>Lesson ${lesson.num} of ${course.lessons.length} · ${lesson.mins} min</p>${renderLessonVersion(lesson, course.latest)}<h1>${escapeHtml(lesson.title)}</h1><p>${createMarkdown().renderInline(lesson.lede)}</p><article class="prose">${renderItems(steps, lesson, course.config, assetVersion)}${reference ? `<details class="course-reference"><summary>Reference</summary>${renderItems(reference, lesson, course.config, assetVersion)}</details>` : ''}${quiz}${finish}${nav}</article></section>`;
 }
