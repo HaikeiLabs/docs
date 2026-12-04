@@ -216,6 +216,31 @@
     if (confirmation) confirmation.textContent = 'Nice.';
   });
 
+  document.addEventListener('click', function (event) {
+    var action = event.target.closest && event.target.closest('[data-page-action]');
+    if (!action) return;
+    track('docs_page_action', { action: action.getAttribute('data-page-action'), path: location.pathname });
+    if (action.getAttribute('data-page-action') === 'view_markdown') return;
+    event.preventDefault();
+    var status = action.closest('.page-links').querySelector('.page-action-status');
+    var text = action.getAttribute('data-prompt');
+    if (action.getAttribute('data-page-action') === 'copy_markdown') {
+      text = fetch(action.getAttribute('data-markdown-url')).then(function (response) {
+        if (!response.ok) throw new Error('Markdown unavailable');
+        return response.text();
+      });
+    }
+    Promise.resolve(text).then(function (value) {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      return navigator.clipboard.writeText(value);
+    }).then(function () {
+      status.textContent = 'Copied.';
+      setTimeout(function () { status.textContent = ''; }, 1600);
+    }).catch(function () {
+      status.textContent = 'Copy unavailable in this browser.';
+    });
+  });
+
   // tutorial_start: once the reader scrolls past the "Before you start" heading.
   var tutorialMain = document.querySelector('main[data-tutorial]');
   var start = tutorialMain && tutorialMain.querySelector('#before-you-start');

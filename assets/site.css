@@ -71,8 +71,10 @@ a:hover { color: var(--color-accent-hover); }
 .content { grid-column: 2; min-width: 0; padding: 2.5rem 0 3.5rem; }
 .title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; margin-bottom: .75rem; max-width: 46rem; }
 h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
-.page-links { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: .1rem; margin-top: .5rem; }
+.page-links { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .35rem .85rem; margin-top: .5rem; }
 .markdown-link { font-size: .8125rem; white-space: nowrap; }
+.page-action { appearance: none; padding: 0; border: 0; background: transparent; color: var(--color-link, #047857); font: inherit; font-size: .8125rem; text-decoration: underline; text-underline-offset: .16em; cursor: pointer; }
+.page-action-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .validated { margin: 0 0 1.5rem; color: var(--color-muted); font: 500 .75rem/1.5 var(--font-mono); }
 .prose { max-width: 46rem; }
 .prose > :first-child { margin-top: 0; }
@@ -195,7 +197,7 @@ h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-he
   .sidebar { position: static; max-height: none; padding: 1rem 0; border-bottom: 1px solid var(--color-line); }
   .content { padding: 1.5rem 0 3rem; }
   .title-row { display: block; }
-  .page-links { flex-direction: row; gap: 1rem; margin-top: .6rem; }
+  .page-links { justify-content: flex-start; gap: .35rem .85rem; margin-top: .6rem; }
   .pager { grid-template-columns: 1fr; }
   .pager-next { grid-column: 1; }
   .prose h2 { font-size: 1.35rem; }
