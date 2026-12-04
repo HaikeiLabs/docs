@@ -311,6 +311,8 @@ test('_redirects 301s moved Agentware and tutorial pages to their new homes', as
       '/agentware/languages /agentware/reference/languages 301',
       '/agentware/languages/go /agentware/build/go 301',
       '/tutorials/build-a-protected-agent /tutorials/add-permissions-and-audit 301',
+      '/tutorials/hacker-news-research-agent /tutorials/build-an-agent-you-can-trust/ 301',
+      '/tutorials/add-permissions-and-audit /tutorials/build-an-agent-you-can-trust/ 301',
     ]) assert.ok(redirects.includes(`${line}\n`), `missing redirect: ${line}`);
   } finally {
     await rm(paths.root, { recursive: true, force: true });

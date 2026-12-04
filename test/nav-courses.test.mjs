@@ -24,7 +24,7 @@ test('the Learn sidebar lists courses and links the tutorials index', async () =
     const nav = sidebarOf(await read(file));
     assert.match(nav, /<a href="\/tutorials\/"(?: aria-current="page")?>All tutorials and courses<\/a>/, file);
     assert.match(nav, /<a href="\/agentware\/course\/">Intro to tool calls<\/a>/, file);
-    assert.match(nav, /<a href="\/tutorials\/add-permissions-and-audit">Build an agent you can trust<\/a>/, file);
+    assert.match(nav, /<a href="\/tutorials\/build-an-agent-you-can-trust\/">Build an agent you can trust<\/a>/, file);
     assert.match(nav, /<a href="\/evals\/course\/">Evaluate an AI agent<\/a>/, file);
     assert.match(nav, /href="https:\/\/playground\.haikeilabs\.com\/\?source=docs-sidebar-learn-playground" data-placement="docs-sidebar-learn-playground">Try the Playground/, file);
     assert.equal((nav.match(/Install Haikei Skills/g) ?? []).length, 1, `${file}: skills appears once`);
@@ -38,15 +38,29 @@ test('index.json and the sitemap list the evals course hub once', async () => {
   assert.equal(sitemap.match(/<loc>[^<]*\/evals\/course\/<\/loc>/g).length, 1);
 });
 
+test('Tutorial 2 builds a course hub and eight lesson routes with the agent event id', async () => {
+  const hub = await read('tutorials/build-an-agent-you-can-trust/index.html');
+  assert.match(hub, /data-course-hub/);
+  assert.match(hub, /data-course="agent"/);
+  const ids = ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool'];
+  for (const id of ids) {
+    const lesson = await read(`tutorials/build-an-agent-you-can-trust/${id}/index.html`);
+    assert.match(lesson, /data-course="agent"/);
+    assert.match(lesson, new RegExp(`href="/tutorials/build-an-agent-you-can-trust/${id}/"`));
+  }
+  const sitemap = await read('sitemap.xml');
+  assert.equal(sitemap.match(/<loc>[^<]*\/tutorials\/build-an-agent-you-can-trust\//g).length, 9);
+});
+
 test('the learning index lists courses before the hands-on tutorial listing', async () => {
   const html = await read('tutorials/index.html');
   const prose = html.match(/<article class="prose">([\s\S]*?)<\/article>/)[1];
   const tool = position(prose, '/agentware/course/');
-  const trust = position(prose, '/tutorials/add-permissions-and-audit');
+  const trust = position(prose, '/tutorials/build-an-agent-you-can-trust/');
   const evals = position(prose, '/evals/course/');
   const hn = position(prose, '/tutorials/hacker-news-research-agent');
   assert.ok(tool >= 0 && trust > tool && evals > trust, 'the courses are linked in the mockup order');
-  assert.ok(hn > evals, 'hands-on tutorials follow the courses');
+  assert.ok(hn === -1, 'the retired one-page tutorials are not listed');
   for (const path of ['/builder/task', '/evals', '/policy', '/play']) {
     assert.match(prose, new RegExp(`href="https://playground\\.haikeilabs\\.com${path.replaceAll('/', '\\/')}\\?source=docs-learn-playground-[a-z-]+"`));
   }
@@ -57,8 +71,7 @@ test('course hubs and tutorials have matching Playground cards with attributed t
   const pages = [
     ['agentware/course/index.html', 'docs-course-agentware-playground', '/builder/task'],
     ['evals/course/index.html', 'docs-course-evals-playground', '/evals'],
-    ['tutorials/add-permissions-and-audit.html', 'docs-tutorial-trust-playground', '/policy'],
-    ['tutorials/hacker-news-research-agent.html', 'docs-tutorial-hacker-news-playground', '/builder/task'],
+    ['tutorials/build-an-agent-you-can-trust/index.html', 'docs-course-agent-playground', '/policy'],
   ];
   for (const [file, placement, path] of pages) {
     const html = await read(file);
@@ -77,7 +90,7 @@ test('final course lessons expose an attributed Playground next step', async () 
 
 test('the docs home gives a course CTA and links to all tutorials and courses', async () => {
   const card = (await read('index.html')).match(/<section class="path-card" data-path="build"[\s\S]*?<\/section>/)[0];
-  const course = position(card, '/tutorials/add-permissions-and-audit');
+  const course = position(card, '/tutorials/build-an-agent-you-can-trust/');
   assert.ok(course > 0);
   assert.match(card, /data-placement="docs-home-agentware"/);
   assert.match(await read('index.html'), /data-placement="docs-home-all-tutorials"/);

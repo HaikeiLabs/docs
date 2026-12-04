@@ -30,10 +30,18 @@ function headerMatches(pattern, pathname) {
 }
 
 const headers = await loadHeaders();
+const redirects = (await readFile(path.join(root, '_redirects'), 'utf8').catch(() => ''))
+  .split(/\r?\n/).map(line => line.trim().split(/\s+/)).filter(parts => parts.length >= 3 && /^3\d\d$/.test(parts[2]));
 
 createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    const redirect = redirects.find(([from]) => from === pathname);
+    if (redirect) {
+      response.writeHead(Number(redirect[2]), { location: redirect[1] });
+      response.end();
+      return;
+    }
     const relative = pathname.endsWith('/') ? `${pathname.slice(1)}index.html` : pathname.slice(1);
     let file = path.resolve(root, relative);
     if (!path.extname(file)) file = `${file}.html`;

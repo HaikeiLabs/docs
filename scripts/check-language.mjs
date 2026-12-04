@@ -8,7 +8,7 @@
 // flagged. Lowercase agentware is allowed in URLs and paths: preceded by
 // / - _ . or followed by / (haikeilabs.com/agentware, agentware/README.md),
 // in the frontmatter product: value (an enum: product: agentware), and in
-// the front-matter course: value (a const: course: agentware) and the
+// the front-matter course id and the
 // front-matter agentware: version field (agentware: 0.18.1), front matter only.
 // title/description stay checked.
 import { readdir, readFile } from 'node:fs/promises';
@@ -64,7 +64,7 @@ export function stripCode(source) {
       // The frontmatter product: value is an enum (product: agentware),
       // not prose. Blank it like code; title/description stay checked.
       .replace(/^(\s*product:\s*)(.*)$/, blankValue);
-    // The course hub's course: value is a schema const (course: agentware).
+    // The course hub's course: value is a schema id.
     // Blank it in front matter only; a "course:" line in prose stays checked.
     if (frontMatter) stripped = stripped.replace(/^(\s*course:\s*)(.*)$/, blankValue);
     // The lesson's agentware: field is a schema key holding a release version

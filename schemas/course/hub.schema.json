@@ -36,7 +36,7 @@
       "type": "integer"
     },
     "course": {
-      "enum": ["agentware", "evals"]
+      "enum": ["agentware", "evals", "agent"]
     },
     "lessons": {
       "type": "array",
