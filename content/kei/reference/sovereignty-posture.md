@@ -41,7 +41,7 @@ The runtime keeps the policy bundle it holds and continues making decisions. A b
 | --- | --- |
 | Enforcing rules already on your machines | Keeps working with the held bundle for up to 12 hours after its last refresh, then fails closed. |
 | Changing rules | Waits. New or edited policies reach runtimes when Haikei is back. |
-| Model profile changes | Waits. Profiles are delivered to runtimes by Kei; changes apply after the runtime receives the updated profile. |
+| Model profile changes | Waits. Profiles are delivered to runtimes by Kei; changes apply after the runtime receives the updated profile. See [Model profiles](/kei/runtime/model-profiles). |
 | Acting on a person's behalf | **To confirm (#14):** which operations need online identity delegation. |
 | Audit records | **To confirm (#15):** whether decisions made offline are kept and sent later. |
 
