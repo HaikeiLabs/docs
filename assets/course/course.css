@@ -1,6 +1,11 @@
 .layout.course-layout { grid-template-columns: 16rem minmax(0, 1fr); }
-.course-rail nav { display: grid; gap: .5rem; }
-.course-rail h2 { font-size: .875rem; margin: 1rem 0 0; }
+.course-rail nav { display: block; }
+.course-outline { display: grid; gap: .35rem; }
+.course-outline summary { margin-bottom: .25rem; cursor: pointer; }
+.course-outline h2 { font-size: .8125rem; margin: .75rem 0 .2rem; }
+.course-outline ol { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; }
+.course-outline li { min-width: 0; }
+.course-outline li a { display: block; padding: .2rem 0; line-height: 1.5; }
 .course-rail a { color: var(--color-muted); text-decoration: none; }
 .course-rail a[aria-current] { color: var(--color-accent-text); font-weight: 600; }
 .lesson { min-width: 0; }
@@ -12,9 +17,10 @@
 .prose .course-step h2 { margin-top: 0; padding-top: 0; border-top: 0; }
 .course-step.has-widget { grid-template-columns: minmax(0, 1fr); }
 .course-step .code-block { margin: 0; }
-.course-code-line { display: grid; grid-template-columns: 4.5rem max-content; gap: .5rem; min-width: max-content; }
+.course-code-line { display: grid; grid-template-columns: 4.5rem max-content; gap: .5rem; min-width: max-content; align-items: start; white-space: pre; }
+.course-code-line > span:last-child { white-space: pre; }
 .course-mark, .mk { font: 500 .75rem var(--font-mono); color: var(--kei-permit-ink); background: var(--kei-permit-bg); border-radius: var(--course-radius); padding: .12rem .35rem; }
-.course-mark { justify-self: start; }
+.course-mark { justify-self: start; align-self: start; }
 .course-reference { border-top: 1px solid var(--color-line); padding: 1rem 0; }
 .course-reference summary { cursor: pointer; font-weight: 600; }
 .course-quiz { border: 1px solid var(--color-line); border-radius: var(--course-radius); padding: 1rem; display: grid; gap: .5rem; }
@@ -25,7 +31,7 @@
 .course-pager, .course-finish { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
 @media (max-width: 860px) { .course-step { grid-template-columns: minmax(0, 1fr); } }
 .course-code-line.is-highlighted { background: var(--course-hl-line); }
-.course-rail nav > p, .lesson > p:first-child { font: 500 .875rem/1.5 var(--font-mono); }
+.lesson > p:first-child { font: 500 .875rem/1.5 var(--font-mono); }
 /* Token text must render literally: JetBrains Mono ligatures turn <|im_start|> into arrow glyphs.
    Widget rules set fonts with the `font` shorthand, which resets ligatures, so this selector
    outranks them (0,3,0) instead of relying on inheritance. */

@@ -17,9 +17,10 @@ test('fixture builds the hub and one page per lesson', async () => {
   } finally { await rm(outputDir, { recursive: true, force: true }); }
 });
 
-test('course progress and lesson eyebrow use the mono role at weight 500', async () => {
+test('course progress uses sidebar typography while the lesson eyebrow uses the mono role', async () => {
   const css = await readFile('assets/course/course.css', 'utf8');
-  assert.match(css, /\.course-rail nav > p\s*,\s*\.lesson > p:first-child\s*\{[^}]*font(?:-weight)?:\s*500[^}]*var\(--font-mono\)/s);
+  assert.doesNotMatch(css, /\.course-rail nav > p\s*\{[^}]*font(?:-weight)?:[^}]*var\(--font-mono\)/s);
+  assert.match(css, /\.lesson > p:first-child\s*\{[^}]*font(?:-weight)?:\s*500[^}]*var\(--font-mono\)/s);
 });
 
 test('both courses build with their own paths, lesson titles and widget data', async () => {
