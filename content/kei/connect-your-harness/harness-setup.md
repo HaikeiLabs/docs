@@ -108,13 +108,28 @@ Install the skills and the Pi adapter on the same machine as the `kei-proxy` run
 
 ```sh
 pi install git:github.com/HaikeiLabs/skills
-pi install git:github.com/HaikeiLabs/kei-lime-pi
+
+( set -e
+  version=0.1.4
+  dir="$HOME/.local/share/kei-lime-pi/$version"
+  file="haikeilabs-kei-lime-pi-$version.tgz"
+  url="https://kei-cli-releases.s3.us-east-1.amazonaws.com/kei-lime-pi/$version"
+  mkdir -p "$dir"
+  cd "$dir"
+  curl -fsSLO "$url/$file"
+  curl -fsSLO "$url/$file.sha256"
+  shasum -a 256 -c "$file.sha256"
+  tar -xzf "$file" --strip-components=1
+  pi install "$dir" )
+
 pi list
 ```
 
-Use `pi install -l` before either package to keep it in the current project's `.pi/settings.json`; otherwise Pi installs it in user settings. Restart Pi or run `/reload`. Review extensions before installing: they execute with the user's full system permissions.
+The adapter is a release download, and the commands check its checksum before installing it. Pi loads the adapter from that folder, so keep the folder.
 
-Pair Pi with a local runtime using [CLI authentication and runtime setup](/kei/get-started/connect-this-machine). The unmatched behavior requires `kei-proxy` 0.3.7 or later with the owner-only Unix socket enabled. Update the Pi extension with `pi update git:github.com/HaikeiLabs/kei-lime-pi`; plain `pi update` updates Pi itself, not the extension. Pi calls the local runtime through that socket.
+Use `pi install -l` for either package to keep it in the current project's `.pi/settings.json`; otherwise Pi installs it in user settings. For the adapter, run `pi install -l "$HOME/.local/share/kei-lime-pi/<VERSION>"` from the project folder instead of the last command in the parentheses. Restart Pi or run `/reload`. Review extensions before installing: they execute with the user's full system permissions.
+
+Pair Pi with a local runtime using [CLI authentication and runtime setup](/kei/get-started/connect-this-machine). The unmatched behavior requires `kei-proxy` 0.3.7 or later with the owner-only Unix socket enabled. To update the adapter, run `pi remove "$HOME/.local/share/kei-lime-pi/<OLD_VERSION>"`, then run the install commands with the new version; `pi update` does not update it. Pi calls the local runtime through that socket.
 
 The adapter gates Pi's built-in `read`, `write`, `edit`, and `bash` calls. Kei permits and denies are enforced. When no Kei policy matches a built-in call, the extension defers to Pi's own native decision, the same way Claude Code, Codex, and OpenCode fall back to their own permissions. Explicit denies, unsupported shell syntax, and unreachable or malformed runtime responses still block. The adapter has no tool that calls Kei connectors. It does not currently implement `web_search` or `search_wiki` in Pi. For those tools, a Pi-side executor and matching runtime registration are required. See the public [`kei-pi-setup` skill](https://github.com/HaikeiLabs/skills/tree/main/skills/kei-pi-setup) for Pi-specific troubleshooting and verification.
 
