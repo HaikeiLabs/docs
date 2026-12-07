@@ -131,7 +131,72 @@ Use `pi install -l` for either package to keep it in the current project's `.pi/
 
 Pair Pi with a local runtime using [CLI authentication and runtime setup](/kei/get-started/connect-this-machine). The unmatched behavior requires `kei-proxy` 0.3.7 or later with the owner-only Unix socket enabled. To update the adapter, run `pi remove "$HOME/.local/share/kei-lime-pi/<OLD_VERSION>"`, then run the install commands with the new version; `pi update` does not update it. Pi calls the local runtime through that socket.
 
-The adapter gates Pi's built-in `read`, `write`, `edit`, and `bash` calls. Kei permits and denies are enforced. When no Kei policy matches a built-in call, the extension defers to Pi's own native decision, the same way Claude Code, Codex, and OpenCode fall back to their own permissions. Explicit denies, unsupported shell syntax, and unreachable or malformed runtime responses still block. The adapter has no tool that calls Kei connectors. It does not currently implement `web_search` or `search_wiki` in Pi. For those tools, a Pi-side executor and matching runtime registration are required. See the public [`kei-pi-setup` skill](https://github.com/HaikeiLabs/skills/tree/main/skills/kei-pi-setup) for Pi-specific troubleshooting and verification.
+The adapter gates Pi's built-in `read`, `write`, `edit`, and `bash` calls. Kei permits and denies are enforced. When no Kei policy matches a built-in call, the extension defers to Pi's own native decision, the same way Claude Code, Codex, and OpenCode fall back to their own permissions. Explicit denies, unsupported shell syntax, and unreachable or malformed runtime responses still block. The adapter has no tool that calls Kei connectors; to use one, see [Use a per-user connector from Pi](#pi-connector). It does not currently implement `web_search` or `search_wiki` in Pi. For those tools, a Pi-side executor and matching runtime registration are required. See the public [`kei-pi-setup` skill](https://github.com/HaikeiLabs/skills/tree/main/skills/kei-pi-setup) for Pi-specific troubleshooting and verification.
+
+#### Use a per-user connector from Pi {#pi-connector}
+
+With a per-user connector, such as Gmail, each person approves access to their own account. Pi reaches it through a command-line tool that you write with [Agentware](/agentware/getting-started/overview) and that Pi runs with `bash`. The tool asks `kei-proxy` for a decision and the provider credential. Pi gets only the tool's output.
+
+You need the organization owner or admin role, `kei-proxy` on the machine that runs Pi, and a tool with a [tool manifest](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-v3.md). These steps give the agent its own installation; see [One credential for the machine, or one per agent](/kei/get-started/connect-this-machine#shared-or-separate).
+
+The same person must do steps 1 and 2. The installation acts for whoever created its current credential, and it can use only that person's connected account.
+
+1. Sign in, then create the connector and connect your account, as described in [OAuth connectors (per-user)](/kei/connectors/grant-a-connector#oauth-per-user):
+
+   ```sh
+   kei login
+   kei connectors create --provider gmail --name <CONNECTOR_NAME> --account-model per_user --workspace <WORKSPACE>
+   kei connectors connect <CONNECTOR_ID> --workspace <WORKSPACE>
+   ```
+
+2. Create the installation, then write its credential straight into an owner-only file outside any repository:
+
+   ```sh
+   kei bot init --platform cli --name <INSTALLATION_NAME> --agent <AGENT_ID> --workspace <WORKSPACE>
+
+   ( umask 077
+     mkdir -p "$HOME/.config/kei-agents/<AGENT_NAME>"
+     { printf 'KEI_RUNTIME_TOKEN='
+       kei bot credential --installation <INSTALLATION_ID> --workspace <WORKSPACE>
+     } > "$HOME/.config/kei-agents/<AGENT_NAME>/proxy.env" )
+   ```
+
+3. Register the tool and start `kei-proxy`. The parentheses keep the credential out of the shell you start Pi from:
+
+   ```sh
+   ( dir="$HOME/.config/kei-agents/<AGENT_NAME>"
+     set -a
+     . "$dir/proxy.env"
+     KEI_RUNTIME_CONTROL_PLANE_URL=<CONTROL_PLANE_URL>
+     KEI_RUNTIME_SOCKET_PATH="$dir/kei.sock"
+     KEI_RUNTIME_STATE_DIR="$dir/state"
+     KEI_PROXY_LISTEN_ADDR=127.0.0.1:<FREE_PORT>
+     KEI_CREDENTIAL_RELEASE=identity
+     set +a
+     KEI_TOOL_MANIFEST=<PATH_TO_TOOL_MANIFEST> kei-proxy runtime bootstrap &&
+       exec kei-proxy serve )
+   ```
+
+   Read the bootstrap output. It can succeed even when the tool was not registered; a line that starts with `runtime bootstrap: tool manifest:` or `runtime bootstrap: tool sync:` means registration failed. `KEI_CREDENTIAL_RELEASE=identity` lets `kei-proxy` hand connector credentials to tools. The separate socket, state directory, and port keep this `kei-proxy` apart from any other on the machine.
+
+4. In another terminal, start Pi with the same socket path and without the credential:
+
+   ```sh
+   KEI_RUNTIME_SOCKET_PATH="$HOME/.config/kei-agents/<AGENT_NAME>/kei.sock" pi
+   ```
+
+5. Give yourself access to the tool. Create a group, add the person who did steps 1 and 2, and permit the tool by name. Name the connector too:
+
+   ```sh
+   kei groups create --name <GROUP_NAME> --workspace <WORKSPACE>
+   kei users resolve --email <YOUR_EMAIL>
+   kei groups members add <GROUP_ID> <USER_ID> --workspace <WORKSPACE>
+   kei policy create --workspace <WORKSPACE> --group <GROUP_NAME> --allow tool:<TOOL_NAME> --connector <CONNECTOR_ID>
+   ```
+
+   `groups members add` takes the group ID that `groups create` prints and the user ID that `users resolve` prints. `<TOOL_NAME>` is the tool's `name` in the manifest. Without the connector, the tool call is allowed but gets no credential; see [Name the connector when you grant a harness tool](/kei/connectors/grant-a-connector#name-the-connector-when-you-grant-a-harness-tool).
+
+Connecting the account and registering the tool grant no access. Only the policy in step 5 does.
 
 ### If you see Not ready
 
