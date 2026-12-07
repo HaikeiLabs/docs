@@ -69,6 +69,39 @@ For a separate credential, pipe it into your secret manager or an owner-only fil
 
 > **Warning:** Never put the credential in a chat, an agent prompt, git, a command argument, or Pi's environment. Anyone who has it can call Kei as that installation.
 
+### Keep it out of an OpenShell sandbox {#openshell}
+
+If your agent runs in an [OpenShell](https://github.com/ai-openshell/openshell) sandbox, the real credential can stay outside it. You store the credential in an OpenShell provider. Inside the sandbox, `kei-proxy` has only a placeholder, a piece of text that stands for the credential and is useless to Kei.
+
+```mermaid
+flowchart LR
+  subgraph S["Sandbox"]
+    P["Pi and its tools<br/>no credential, no placeholder"] -->|"local socket"| K["kei-proxy<br/>placeholder only"]
+  end
+  subgraph O["OpenShell, outside the sandbox"]
+    X["OpenShell proxy<br/>swaps in the real credential"]
+    V["Provider<br/>real credential"] --> X
+  end
+  K -->|"request with placeholder"| X
+  X -->|"allowed Kei endpoints only"| C["Kei"]
+```
+
+1. `kei-proxy` sends its request to Kei with the placeholder in the `Authorization` header.
+2. OpenShell checks the request against the sandbox's network policy and the provider's list of endpoints. Only if both allow it does OpenShell replace the placeholder with the real credential.
+3. Kei receives the real credential. The sandbox never does.
+
+Two parts of this depend on your setup:
+
+- **Start Pi without the placeholder.** OpenShell sets it in `KEI_RUNTIME_TOKEN`. Pass that variable to `kei-proxy` only, together with `KEI_RUNTIME_TOKEN_SOURCE=openshell`, and start Pi with a clean environment.
+- **Let only `kei-proxy` reach Kei.** The swap depends on the endpoint, not on which program sends the request. The network policy must allow no other program in the sandbox to reach the Kei host.
+
+#### What this does not protect
+
+This setup stops the runtime credential from being copied out of the sandbox. It does not make the agent trustworthy:
+
+- **A tricked agent can still use its access.** While the sandbox runs, an agent misled by an email or a web page can ask for anything its policy rules allow. Any process in the sandbox that runs as the same user as `kei-proxy` can ask too. Keep the rules narrow.
+- **Tools still receive provider tokens.** A tool that is allowed to call an OAuth connector, such as Gmail, gets a short-lived provider token inside the sandbox. The provider's scopes limit what the token can do, and the network policy limits where the sandbox can send it. Request read-only scopes when reading is enough, and allow only the provider endpoints the tool needs.
+
 ### If it leaks {#credential-leaked}
 
 Replace it right away. Rotation stops the old credential immediately, so the runtime is offline until it has the new one:
