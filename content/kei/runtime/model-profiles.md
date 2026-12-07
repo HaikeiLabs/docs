@@ -25,3 +25,7 @@ In the console, open **Agents → Model profiles** and create a profile. Choose 
 The runtime receives model-profile changes from Kei, so a change waits while Kei is unavailable. After the runtime receives the new profile, the agent uses its endpoint, default model, and API format. Its policies, group membership, workflow, and connectors remain the same. Run one allowed and one denied action after switching to check that the same policy rules still apply.
 
 See [What depends on Haikei](/kei/reference/sovereignty-posture#what-depends-on-haikei) for the full dependency picture.
+
+## Provider keys
+
+When you enter a provider key, Kei stores it in the configured credential store and encrypts it for delivery to the runtime. The model profile keeps a reference to the credential. If you use a key already held in your cloud secret manager, Kei stores its reference and delivers the key from that store to the runtime.

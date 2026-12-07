@@ -31,10 +31,20 @@ Your sovereignty posture is what your team can show today about who can act, whe
 
 ## What depends on Haikei
 
-The runtime keeps the policy bundle it holds and continues making decisions. A bundle is valid for 12 hours after its last refresh, and refresh is attempted at 6 hours. If it expires without renewal, the runtime fails closed.
-
 | Control | If Haikei is unavailable |
 | --- | --- |
-| Enforcing rules already on your machines | Keeps working with the held bundle for up to 12 hours after its last refresh, then fails closed. |
-| Changing rules | Waits. New or edited policies reach runtimes when Haikei is back. |
-| Model profile changes | Waits. Profiles are delivered to runtimes by Kei; changes apply after the runtime receives the updated profile. See [Model profiles](/kei/runtime/model-profiles). |
+| Enforcing cached policies | After 300 seconds without a successful refresh, a bundle is stale. A v1 bundle remains enforced until `not_after`, 12 hours after issue. A v2 bundle also carries a subject snapshot trusted for at most 60 seconds; calls that need a fresh person identity deny when that snapshot becomes stale. At `not_after`, every decision denies. |
+| Changing policies or model profiles | These changes need Kei. Existing settings remain until a runtime receives an update. |
+| Acting as a person | Calls that need live identity resolution deny when Kei cannot resolve the person. Calls that do not use a person identity can be decided from the cached bundle. |
+| Sending audit records | The runtime stores audit records in a local spool and retries delivery when it can reach Kei. The spool is limited to 100 MiB; when full, it deletes the oldest records, including records not yet sent. |
+| Coding-agent native rules | Rules already rendered into a coding agent's native configuration remain there when Kei is unavailable or a bundle expires. They are not refreshed by Kei until the runtime can sync again. |
+
+## What it takes to leave
+
+An organization owner or admin can download workspace policies from **Policies → Policies as JSON → Download**. The file is HuJSON. This is a read-only workspace snapshot; there is no CLI policy export command.
+
+An organization owner or admin can download a workspace's audit history from **Audit → Download full history** as CSV or JSON. Audit records are retained for a configured period, which defaults to 30 days. If audit arguments were encrypted with your public key, the export contains ciphertext; only someone with the matching private key can decrypt it.
+
+Delete each runtime installation in Kei to revoke its credential, then run `kei runtime service uninstall` on its machine to stop and remove the service. Uninstalling the service does not erase the runtime's local state or audit spool; remove local files separately if you no longer need them.
+
+Kei does not currently provide a supported way for a customer to delete an organization.
