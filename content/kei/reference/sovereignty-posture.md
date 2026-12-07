@@ -36,7 +36,7 @@ Your sovereignty posture is what your team can show today about who can act, whe
 | Enforcing cached policies | After 300 seconds without a successful refresh, a bundle is stale. A v1 bundle remains enforced until `not_after`, 12 hours after issue. A v2 bundle also carries a subject snapshot trusted for at most 60 seconds; calls that need a fresh person identity deny when that snapshot becomes stale. At `not_after`, every decision denies. |
 | Changing policies or model profiles | These changes need Kei. Existing settings remain until a runtime receives an update. |
 | Acting as a person | Calls that need live identity resolution deny when Kei cannot resolve the person. Calls that do not use a person identity can be decided from the cached bundle. |
-| Sending audit records | The runtime stores audit records in a local spool and retries delivery when it can reach Kei. The spool is limited to 100 MiB; when full, it deletes the oldest records, including records not yet sent. |
+| Sending audit records | The runtime stores audit records in a local spool and retries delivery when it can reach Kei. The spool has a default 100 MiB cap; when full, it deletes the oldest records, including records not yet sent. |
 | Coding-agent native rules | Rules already rendered into a coding agent's native configuration remain there when Kei is unavailable or a bundle expires. They are not refreshed by Kei until the runtime can sync again. |
 
 ## What it takes to leave
