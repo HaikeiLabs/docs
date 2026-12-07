@@ -28,4 +28,4 @@ See [What depends on Haikei](/kei/reference/sovereignty-posture#what-depends-on-
 
 ## Provider keys
 
-The console does not save a provider key typed into a model profile. Use `kei model-profiles` to deliver a key: the CLI encrypts it for the runtime, which stores and reads it from your configured credential store. For a key already in your cloud secret manager, Kei sends the secret's location; the runtime reads the key from your store.
+You can give a model profile a provider key in two ways. Paste a key in the console or pass it to the kei CLI: it is encrypted for your runtime, which writes it to your credential store. Or name a secret that is already in your store: Kei keeps only its location, and the key is read from your store with your own cloud access.
