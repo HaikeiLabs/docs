@@ -33,11 +33,10 @@ Your sovereignty posture is what your team can show today about who can act, whe
 
 | Control | If Haikei is unavailable |
 | --- | --- |
-| Enforcing cached policies | After 300 seconds without a successful refresh, a bundle is stale. A v1 bundle remains enforced until `not_after`, 12 hours after issue. A v2 bundle also carries a subject snapshot trusted for at most 60 seconds; calls that need a fresh person identity deny when that snapshot becomes stale. At `not_after`, every decision denies. |
+| Enforcing cached policies | A runtime keeps deciding with the policy bundle it holds until the bundle expires, 12 hours after it was issued. After expiry, it denies decisions. |
 | Changing policies or model profiles | These changes need Kei. Existing settings remain until a runtime receives an update. |
-| Acting as a person | Calls that need live identity resolution deny when Kei cannot resolve the person. Calls that do not use a person identity can be decided from the cached bundle. |
-| Sending audit records | The runtime stores audit records in a local spool and retries delivery when it can reach Kei. The spool has a default 100 MiB cap; when full, it deletes the oldest records, including records not yet sent. |
-| Coding-agent native rules | Rules already rendered into a coding agent's native configuration remain there when Kei is unavailable or a bundle expires. They are not refreshed by Kei until the runtime can sync again. |
+| Acting as a person | Policy decisions use the runtime's local session and cached bundle. A new user session can resolve a linked person from the bundle. Loading that person's credentials, or looking up a connector credential that is not already cached, needs a live call to Kei. |
+| Sending audit records | Decision records are kept in a local spool and retried when the runtime can reach Kei. The default spool cap is 100 MiB. When it needs space, the runtime removes the oldest segments, including unsent records. |
 
 ## What it takes to leave
 
@@ -47,4 +46,4 @@ An organization owner or admin can download a workspace's audit history from **A
 
 Delete each runtime installation in Kei to revoke its credential, then run `kei runtime service uninstall` on its machine to stop and remove the service. Uninstalling the service does not erase the runtime's local state or audit spool; remove local files separately if you no longer need them.
 
-Kei does not currently provide a supported way for a customer to delete an organization.
+Before you ask us to delete your organization, export your policies and audit records and remove your runtimes. To delete your organization, [contact us](https://haikeilabs.com/team#contact).
