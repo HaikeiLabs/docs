@@ -165,7 +165,7 @@ When several policies match, any matching deny wins over every allow. See [How K
 
 Some harness tools run their own code and ask the runtime for a connector's credential, for example a `get_users` tool that reads users from a MySQL database. A grant on such a tool must name the connector whose credential the tool may receive.
 
-The rule, enforced by the Kei runtime (`kei-proxy`) from its next release:
+The rule, enforced by the Kei runtime (`kei-proxy`) 0.10.0 and later:
 
 - The runtime releases a connector's credential only when the allow that permitted the call names that connector.
 - A tool-only grant, one that names no connector, still allows the tool call. It releases no credential, so the release is denied with the reason code `connector_not_named`.
@@ -192,7 +192,7 @@ kei policy create --workspace my-workspace --group db-readers --allow tool:get_u
 - If `--connector` matches no connector in the workspace, the command fails and creates nothing.
 - `--connector` and `--no-connector` work only with `--allow tool:NAME`. On a deny or any other target they are a usage error, because narrowing a deny to one connector would weaken it.
 
-`--connector` and `--no-connector` are available from the next kei CLI release. Check `kei policy create --help` on your installed version.
+`--connector` and `--no-connector` need kei v0.5.0 or later. Run `kei --version` to check, and `kei upgrade` to update.
 
 #### In the console
 
