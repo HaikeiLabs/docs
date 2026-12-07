@@ -9,6 +9,7 @@
   "scripts": {
     "check:frontmatter": "node scripts/check-frontmatter.mjs",
     "check:language": "node scripts/check-language.mjs",
+    "check:internal-notes": "node scripts/check-internal-notes.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:sitemap": "node scripts/check-sitemap.mjs",
     "check:compat": "node scripts/check-compat.mjs",

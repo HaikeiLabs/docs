@@ -170,7 +170,7 @@ No group grant reaches this agent yet
 
 **Fix:** Open **Policies** in the console and create or edit an allow policy whose **Subject** is set to a group that **you** belong to. For example, if you are in `Engineering`, set the subject to `group:Engineering`. Make sure the policy is enabled.
 
-To confirm your group membership:
+Check your group membership:
 
 ```sh
 kei groups list --workspace <workspace-name>
