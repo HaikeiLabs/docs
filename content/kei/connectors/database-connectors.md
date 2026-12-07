@@ -275,7 +275,7 @@ kei policy create \
   --connector analytics-ro
 ```
 
-A grant on the tool without `--connector` still allows the call, but the DSN release is denied with `connector_not_named`. When the workspace has only one connector, the CLI names it for you. `--connector` is available from the next kei CLI release. See [Name the connector when you grant a harness tool](/kei/connectors/grant-a-connector#name-the-connector-when-you-grant-a-harness-tool).
+A grant on the tool without `--connector` still allows the call, but the DSN release is denied with `connector_not_named`. When the workspace has only one connector, the CLI names it for you. `--connector` needs kei v0.5.0 or later. See [Name the connector when you grant a harness tool](/kei/connectors/grant-a-connector#name-the-connector-when-you-grant-a-harness-tool).
 
 Time-bound access grants cannot name a connector yet, so they release no DSN. For temporary access, add the person to a group whose grant names the connector, and remove them afterwards. See [Grant a connector](/kei/connectors/grant-a-connector) and [How Kei decides](/kei/reference/how-kei-decides).
 

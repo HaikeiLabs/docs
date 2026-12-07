@@ -62,6 +62,10 @@ Deterministic guardrails on the tool calls an agent can make, enforced by the Ke
 
 The installed Kei binary in your environment. The runtime ID is the same as the installation ID: a stable UUID for that deployment. One runtime can run many configured agents. The process run ID changes when kei-proxy restarts and is not the runtime ID. See [Tenant-side runtime](/kei/runtime/tenant-runtime) and [Sovereignty posture](/kei/reference/sovereignty-posture).
 
+## Runtime credential
+
+The token that identifies one runtime installation to Kei, like an ID badge. It is not a signing key, a provider login, or a permission. See [What the runtime credential is](/kei/get-started/connect-this-machine#runtime-credential).
+
 ## Sovereign AI
 
 Software that puts the terms of the AI exchange into practice: data, AI and agent sovereignty, each with controls you set and records you can check.

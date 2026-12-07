@@ -143,16 +143,16 @@ kei runtime bootstrap
 
 **Fix:** Get the token from one of these sources:
 
-- **Console setup wizard.** Open the console, navigate to the setup page for your runtime installation, and find the credential in **Step 3**. The credential is shown once — copy it and pipe it into `kei setup`.
-- **Organization owner or admin.** Ask an organization owner or admin to run `kei bot credential` and pipe the output to your secret manager, or to share the token through your approved secure channel.
-- **Your agent (if you have one).** If your agent has been granted access to the credential store, ask it to pipe the token into `kei setup`.
+- **Console setup wizard.** Open the console, navigate to the setup page for your runtime installation, and find the credential in **Step 3**. The credential is shown once — copy it straight into your secret manager.
+- **Organization owner or admin.** Ask an organization owner or admin to run `kei bot credential` and pipe the output to your secret manager.
 
-When you have the token, pipe it to avoid shell history and terminal echo:
+Then run `kei setup` and paste the token at the prompt, which does not show it. To avoid pasting, pipe it from your secret manager. Pass `--control-plane-url` when you pipe; without it, `kei setup` reads the first line as the URL, not the token:
 
 ```sh
-# Replace <token> with the actual credential; or use your secret manager
-echo "<token>" | kei setup
+<your secret manager's read command> | kei setup --control-plane-url <CONTROL_PLANE_URL>
 ```
+
+See [What the runtime credential is](/kei/get-started/connect-this-machine#runtime-credential).
 
 > **Warning:** Never paste a runtime token into a chat prompt, source control, or command argument that appears in shell history.
 
