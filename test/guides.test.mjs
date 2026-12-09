@@ -90,6 +90,7 @@ export const guides = [
     title: 'Catch skill regressions',
     product: 'agentware',
     headings: [
+      'Quickstart',
       'When to rerun your evals',
       'Profiles for each model',
       'A workflow with a model matrix',

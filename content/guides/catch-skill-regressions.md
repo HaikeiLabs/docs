@@ -10,6 +10,18 @@ An agent that passed its evals last week can fail them today without anyone touc
 
 <!-- TODO(learn-dallin): link the kei-eval-ci Haikei Skill (being written by the skills-evals worker) once it is published. -->
 
+## Quickstart
+
+Rerun the same suites against every model you support, one model at a time, and compare. This assumes your suites are in `evals/suites/` and each model has a profile in `evals/model-profiles.yaml` (see [Profiles for each model](#profiles-for-each-model)), with each profile's base URL variable set:
+
+```sh
+for profile in my-model workers-ai-glm; do
+  uvx --from "haikeilabs-agentware[evals]" agentware-evals --suite evals/suites --profiles evals/model-profiles.yaml --model-profile "$profile" --out "eval-out/$profile" --threshold 0.9
+done
+```
+
+Each model gets its own `eval-out/<profile>/benchmark.md`. A case that passes on one model and fails on another is drift; a case that fails on every model points at the prompt, a skill or a tool description. To run this on every pull request and every night, use [the workflow below](#a-workflow-with-a-model-matrix).
+
 ## When to rerun your evals
 
 | What changed | Why it can break the agent | What to run |
