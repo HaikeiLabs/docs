@@ -133,6 +133,34 @@ test('site.js: copy classification', async () => {
   assert.equal(classifyCopy('kei login', '', '/p'), null);
 });
 
+test('site.js: quickstart copies identify installation targets', async () => {
+  const { classifyCopy } = await siteAnalytics();
+  for (const [command, kind, target] of [
+    ['curl -fsSL https://example.com/install.sh?token=secret | sh', 'install_script', 'example.com/install.sh'],
+    ['git clone https://github.com/HaikeiLabs/docs.git', 'git_clone', 'HaikeiLabs/docs'],
+    ['git clone git@github.com:HaikeiLabs/docs.git', 'git_clone', 'HaikeiLabs/docs'],
+    ['gh repo clone HaikeiLabs/docs', 'git_clone', 'HaikeiLabs/docs'],
+    ['docker pull ghcr.io/haikeilabs/kei:latest@sha256:abc123', 'docker_pull', 'ghcr.io/haikeilabs/kei:latest'],
+    ['podman pull ubuntu:latest', 'docker_pull', 'ubuntu:latest'],
+  ]) assert.deepEqual(classifyCopy(command, '', '/'), { name: 'quickstart_copy', params: { kind, target } }, command);
+  assert.equal(classifyCopy('curl https://example.com/other.sh', '', '/'), null);
+});
+
+test('outbound GitHub clicks include a repo only for repository URLs', async () => {
+  const source = await readFile(path.join(assetsDir, 'site.js'), 'utf8');
+  const listeners = [];
+  const element = () => ({ addEventListener() {}, setAttribute() {}, querySelector: () => null, dataset: {} });
+  const document = { documentElement: { dataset: {} }, body: { classList: { toggle() {} } }, querySelector: () => element(), querySelectorAll: () => [], addEventListener: (type, fn) => { if (type === 'click') listeners.push(fn); } };
+  const events = [];
+  const window = { gtag: (...args) => events.push(JSON.parse(JSON.stringify(args))) };
+  vm.runInNewContext(source, { window, document, location: {}, navigator: {}, setTimeout, URL });
+  for (const href of ['https://github.com/HaikeiLabs/docs/issues/1', 'https://github.com/HaikeiLabs']) {
+    const link = { href, closest: () => null, hasAttribute: () => false };
+    listeners.forEach(fn => fn({ target: { closest: selector => selector === 'a[href]' ? link : null } }));
+  }
+  assert.deepEqual(events, [['event', 'outbound_click', { destination: 'github', repo: 'HaikeiLabs/docs' }], ['event', 'outbound_click', { destination: 'github' }]]);
+});
+
 test('site.js: outbound destination classification', async () => {
   const { outboundDestination } = await siteAnalytics();
   assert.equal(outboundDestination('https://github.com/HaikeiLabs'), 'github');
