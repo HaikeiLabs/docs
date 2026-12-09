@@ -6,7 +6,7 @@ product: agentware
 section: guides
 ---
 
-A general coding agent can do almost anything, which is the problem when you want it to do one job reliably. A harness you build for that job carries only the tools the job needs, runs the same code every time, and is something you can put limits on and test. This guide explains the trade-off, then compares building on Pi with starting from a blank file. If the words harness, agent and Kei are new, read [How Kei fits your harness](/guides/how-kei-fits-your-harness/) first.
+A general coding agent can do almost anything. That is just bloat when you need it to do one thing and do it well. A harness you build for that job carries only the tools the job needs, runs the same code every time, and is something you can put limits on and test. This guide explains the trade-off, then compares building on Pi with starting from a blank file. If the words harness, agent and Kei are new, read [How Kei fits your harness](/guides/how-kei-fits-your-harness/) first.
 
 ## Fewer tools, less room to go wrong
 
