@@ -82,8 +82,18 @@ test('guide front matter joins the Learn index and sidebar', async () => {
     assert.match(index, /href="\/guides\/example\/"[^>]*><strong>Example guide<\/strong>/);
     assert.match(sidebarOf(guide), /<summary class="nav-section">Guides<\/summary>/);
     assert.match(guide, /data-nav-tree="learn"(?! hidden)/);
+    assert.match(guide, /Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use/);
+    assert.match(guide, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your harness/);
   } finally {
     await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('Build, course hubs and lessons introduce Kei', async () => {
+  for (const file of ['agentware/build/overview.html', 'agentware/course/index.html', 'evals/course/index.html', 'tutorials/build-an-agent-you-can-trust/index.html', 'agentware/course/tool-call/index.html', 'evals/course/what-to-evaluate/index.html', 'tutorials/build-an-agent-you-can-trust/setup/index.html']) {
+    const html = await read(file);
+    assert.match(html, /Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use/ , file);
+    assert.match(html, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your harness/, file);
   }
 });
 

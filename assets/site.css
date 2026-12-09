@@ -160,6 +160,8 @@ h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-he
 .playground-card-links .button-primary:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }
 .playground-tools { max-width: 46rem; }
 .playground-tools ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1.25rem; margin: .75rem 0 0; padding: 0; list-style: none; }
+.kei-introduction { margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface); }
+.kei-introduction p { margin: 0 0 .5rem; }
 .prose .playground-tools li + li { margin-top: 0; }
 .playground-tools li a { display: inline-block; font-weight: 600; }
 .playground-tools li span { display: block; color: var(--color-muted); font-size: .875rem; line-height: 1.45; }

@@ -7,7 +7,7 @@ import YAML from 'yaml';
 import { newestUpdated, readLatestAgentware } from './course-version.mjs';
 import { defaultCompatFile, formatWarning } from './course-validate.mjs';
 import { courseConfigs, courseJsonLd, lessonHref, lessonJsonLd, lessonMeta, loadCourse, playgroundHref, renderCourseHub, renderCourseRail, renderLesson, renderPlaygroundCard } from './course.mjs';
-import { createMarkdown, escapeHtml, neighbours, renderToc, stripHtmlComments, stripLeadingTitle } from './render.mjs';
+import { createMarkdown, escapeHtml, neighbours, renderKeiIntroduction, renderToc, stripHtmlComments, stripLeadingTitle } from './render.mjs';
 import { checkBuiltRoutes, checkLinks } from './check-links.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -499,6 +499,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
   if (page.relativePath === 'tutorials/index.md') rendered = tutorialsIndexContent(links);
   const playgroundCard = playgroundCardFor(page);
   if (playgroundCard) rendered = rendered.replace(/(<p(?:\s[^>]*)?>[\s\S]*?<\/p>)/, match => `${match}${playgroundCard}`);
+  if (page.relativePath === 'agentware/build/overview.md' || page.section === 'guides' || page.relativePath.startsWith('guides/') || (page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md')) rendered = `${renderKeiIntroduction()}${rendered}`;
   if (tutorialSlug(page)) {
     const checkpoints = { run: ['tutorial_success', 'It ran'], tool: ['first_custom_tool', 'I added a tool'] };
     rendered = rendered.replace(/<p>\[checkpoint:(run|tool)\]<\/p>/g, (_, kind) => {
