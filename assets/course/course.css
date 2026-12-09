@@ -3,9 +3,8 @@
 .course-outline { display: grid; gap: .35rem; }
 .course-outline summary { margin-bottom: .25rem; cursor: pointer; }
 .course-outline h2 { font-size: .8125rem; margin: .75rem 0 .2rem; }
-.course-outline ol { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; }
-.course-outline li { min-width: 0; }
-.course-outline li a { display: block; padding: .2rem 0; line-height: 1.5; }
+.course-outline ol { display: grid; gap: .15rem; margin: 0; padding-left: 1.5rem; list-style: decimal; }
+.course-outline li { min-width: 0; padding: .2rem 0; line-height: 1.5; }
 .course-rail a { color: var(--color-muted); text-decoration: none; }
 .course-rail a[aria-current] { color: var(--color-accent-text); font-weight: 600; }
 .lesson { min-width: 0; }
@@ -16,6 +15,8 @@
 .course-step > * { min-width: 0; }
 .prose .course-step h2 { margin-top: 0; padding-top: 0; border-top: 0; }
 .course-step.has-widget { grid-template-columns: minmax(0, 1fr); }
+/* Give the first lesson's introduction and examples the full reading width. */
+#tool-call .course-step { grid-template-columns: minmax(0, 1fr); }
 .course-step .code-block { margin: 0; }
 .course-code-line { display: grid; grid-template-columns: 4.5rem max-content; gap: .5rem; min-width: max-content; align-items: start; white-space: pre; }
 .course-code-line > span:last-child { white-space: pre; }

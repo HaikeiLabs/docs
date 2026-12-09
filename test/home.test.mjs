@@ -106,14 +106,14 @@ test('sidebar: Learn comes first, then Agentware and Kei product trees', () => w
   assert.deepEqual(products, ['Learn', 'Agentware', 'Kei']);
   const sections = [...sidebar.matchAll(/<summary class="nav-section">([^<]+)<\/summary>/g)].map((match) => match[1]);
   assert.ok(sections.includes('Courses'));
-  const startHere = sidebar.slice(sidebar.indexOf('>Start here<'), sidebar.indexOf('>Make and maintain<'));
+  const startHere = sidebar.slice(sidebar.indexOf('>Quickstart<'), sidebar.indexOf('>Make and maintain<'));
   assert.deepEqual([...startHere.matchAll(/<li><a href="([^"]+)"/g)].map((match) => match[1]), [
     '/agentware/build/overview',
     '/skills/',
     '/agentware/build/typescript',
     '/agentware/build/go',
   ]);
-  assert.ok(sidebar.indexOf('>Start here<') < sidebar.indexOf('<p class="nav-product">Kei</p>'));
+  assert.ok(sidebar.indexOf('>Quickstart<') < sidebar.indexOf('<p class="nav-product">Kei</p>'));
   // index.json and prev/next follow the same order.
   const manifest = JSON.parse(await read(paths, 'index.json'));
   assert.equal(manifest[0].path, '/tutorials/');

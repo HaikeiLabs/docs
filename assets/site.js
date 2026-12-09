@@ -8,6 +8,20 @@
   }
   // The build sets data-assistant on skills commands; the -a flag is the fallback.
   function classifyCopy(text, assistant, page) {
+    var match = text.match(/\bcurl\b[^\n]*?\bhttps?:\/\/[^\s'"|]+/);
+    if (match) {
+      try {
+        var script = new URL(match[0].match(/https?:\/\/[^\s'"|]+/)[0]);
+        if (/\/install\.sh$/.test(script.pathname)) return { name: 'quickstart_copy', params: { kind: 'install_script', target: script.hostname + script.pathname } };
+      } catch (e) {}
+    }
+    match = text.match(/\b(?:git\s+clone|gh\s+repo\s+clone)\s+(?:--?[^\s]+\s+)*([^\s'";|]+)/);
+    if (match) {
+      var clone = match[1].replace(/^https?:\/\/[^/]+\//, '').replace(/^ssh:\/\/[^/]+\//, '').replace(/^[^@\s]+@[^:]+:/, '').replace(/\.git\/?$/, '').replace(/\/$/, '');
+      if (/^[\w.-]+\/[\w.-]+$/.test(clone)) return { name: 'quickstart_copy', params: { kind: 'git_clone', target: clone } };
+    }
+    match = text.match(/\b(?:docker|podman)\s+pull\s+([^\s'";|]+)/);
+    if (match) return { name: 'quickstart_copy', params: { kind: 'docker_pull', target: match[1].split('@')[0] } };
     if (/\bskills add\b/.test(text)) {
       var flag = text.match(/\s-a\s+([\w-]+)/);
       return { name: 'skills_command_copy', params: { assistant: assistant || (flag ? flag[1] : 'auto'), page: page } };
@@ -24,6 +38,14 @@
     if (host === 'discord.gg' || host === 'discord.com' || host.slice(-12) === '.discord.com') return 'discord';
     if (host === 'substack.com' || host.slice(-13) === '.substack.com') return 'substack';
     return null;
+  }
+  function githubRepo(href) {
+    try {
+      var url = new URL(href);
+      if (url.hostname !== 'github.com') return '';
+      var parts = url.pathname.split('/').filter(Boolean);
+      return parts.length >= 2 ? parts[0] + '/' + parts[1].replace(/\.git$/, '') : '';
+    } catch (e) { return ''; }
   }
   window.haikeiAnalytics = { track: track, classifyCopy: classifyCopy, outboundDestination: outboundDestination };
 
@@ -203,7 +225,12 @@
       track('path_choice', { path: link.pathname, placement: link.getAttribute('data-placement') });
     }
     var destination = outboundDestination(link.href);
-    if (destination) track('outbound_click', { destination: destination });
+    if (destination) {
+      var outbound = { destination: destination };
+      var repo = destination === 'github' && githubRepo(link.href);
+      if (repo) outbound.repo = repo;
+      track('outbound_click', outbound);
+    }
   });
 
   document.addEventListener('click', function (event) {

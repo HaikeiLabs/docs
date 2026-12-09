@@ -37,7 +37,10 @@ test('course Playground cards and the top bar link to their attributed tools on 
       await page.screenshot({ path: path.resolve(`e2e/screenshots/docs-playground-paths-${course.name}-${width}.png`), fullPage: width < 800 });
 
       await page.goto(course.last);
-      await expect(page.locator('.course-playground-next')).toHaveAttribute('href', `https://playground.haikeilabs.com/${course.tool}?source=docs-lesson-last-playground`);
+      const lessonTool = { agentware: 'loop', evals: 'evals', agent: 'builder' }[course.name];
+      const lessonCard = page.locator('.lesson .playground-card');
+      await expect(lessonCard.locator('a[data-placement="docs-lesson-playground"]')).toHaveAttribute('href', `https://playground.haikeilabs.com/${lessonTool}?source=docs-lesson-playground`);
+      await lessonCard.screenshot({ path: path.resolve(`e2e/screenshots/lesson-playground-${course.name}-${width}.png`) });
     }
   }
 });
