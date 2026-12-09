@@ -6,6 +6,7 @@ import path from 'node:path';
 // playground link to; keep in step with test/guides.test.mjs.
 const guides = [
   { slug: 'how-kei-fits-your-harness', title: 'How Kei fits your harness' },
+  { slug: 'why-build-your-own-harness', title: 'Why build your own harness?' },
 ];
 
 for (const guide of guides) {
@@ -15,7 +16,7 @@ for (const guide of guides) {
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('h1')).toHaveText(guide.title);
-    await expect(page).toHaveTitle(new RegExp(guide.title));
+    await expect(page).toHaveTitle(new RegExp(guide.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
 
     // No broken internal links in the guide body.
