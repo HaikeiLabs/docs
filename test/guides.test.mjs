@@ -76,6 +76,7 @@ export const guides = [
     title: 'How to run exported evals',
     product: 'agentware',
     headings: [
+      'Quickstart',
       'What the export contains',
       'Run it on your machine',
       'Use a Kei model profile',
