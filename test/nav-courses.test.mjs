@@ -111,11 +111,18 @@ test('course hubs and tutorials have matching Playground cards with attributed t
   }
 });
 
-test('final course lessons expose an attributed Playground next step', async () => {
-  const agentware = await read('agentware/course/gaps/index.html');
-  const evals = await read('evals/course/build-one/index.html');
-  assert.match(agentware, /class="course-playground-next" href="https:\/\/playground\.haikeilabs\.com\/builder\/task\?source=docs-lesson-last-playground" data-placement="docs-lesson-last-playground">Next: try it in the Playground/);
-  assert.match(evals, /class="course-playground-next" href="https:\/\/playground\.haikeilabs\.com\/evals\?source=docs-lesson-last-playground" data-placement="docs-lesson-last-playground">Next: try it in the Playground/);
+test('every lesson links to its course playground', async () => {
+  for (const [dir, ids, target] of [
+    ['agentware/course', ['tool-call', 'schema', 'api', 'tags', 'reasoning', 'mcp', 'loop', 'build-time', 'runtime', 'gaps'], '/loop'],
+    ['evals/course', ['what-to-evaluate', 'a-case', 'graders', 'skill-evals', 'same-cases-many-models', 'reading-a-report', 'release-gate', 'build-one'], '/evals'],
+    ['tutorials/build-an-agent-you-can-trust', ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool'], '/builder'],
+  ]) {
+    for (const id of ids) {
+      const html = await read(`${dir}/${id}/index.html`);
+      assert.match(html, /class="playground-card"/, `${dir}/${id}`);
+      assert.ok(html.includes(`https://playground.haikeilabs.com${target}?source=docs-lesson-playground`), `${dir}/${id} target`);
+    }
+  }
 });
 
 test('the docs home gives a course CTA and links to all tutorials and courses', async () => {

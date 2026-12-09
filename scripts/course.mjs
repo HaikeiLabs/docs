@@ -11,6 +11,13 @@ export const courseConfigs = {
   agent: { id: 'agent', contentPath: 'tutorials/agent-course', base: '/tutorials/build-an-agent-you-can-trust/', titleSuffix: 'Agent course', dataPath: '/tutorials/build-an-agent-you-can-trust/data/' },
 };
 
+// TODO(learn-dallin): confirm /loop is live.
+const lessonPlaygrounds = {
+  agentware: { path: '/loop', tool: 'agent loop visualizer', description: 'Explore an agent loop in the Playground.' },
+  evals: { path: '/evals', tool: 'eval builder', description: 'Try an evaluation in the Playground.' },
+  agent: { path: '/builder', tool: 'agent builder', description: 'Build an agent in the Playground.' },
+};
+
 export function playgroundHref(pathname, source) {
   const url = new URL(pathname, 'https://playground.haikeilabs.com');
   url.searchParams.set('source', source);
@@ -181,7 +188,7 @@ export function renderLesson(course, lesson, { assetVersion = '' } = {}) {
     const href = isPlayground ? playgroundHref(new URL(item.href).pathname, placement) : item.href;
     return `<a${index === 0 ? ' class="button-primary"' : ''} href="${escapeHtml(href)}"${isPlayground ? ` data-placement="${placement}"` : ''}>${escapeHtml(item.label)}</a>`;
   };
-  const finalPlaygroundPath = course.config.id === 'evals' ? '/evals' : course.config.id === 'agent' ? '/policy' : '/builder/task';
-  const finish = lesson.finish ? `<div class="course-finish">${[course.hub.finish.primary, course.hub.finish.secondary].map(finishLink).join('')}<a class="course-playground-next" href="${escapeHtml(playgroundHref(finalPlaygroundPath, 'docs-lesson-last-playground'))}" data-placement="docs-lesson-last-playground">Next: try it in the Playground ↗</a></div>` : '';
-  return `<section class="lesson" id="${escapeHtml(lesson.id)}"><p>Lesson ${lesson.num} of ${course.lessons.length} · ${lesson.mins} min</p>${renderLessonVersion(lesson, course.latest)}<h1>${escapeHtml(lesson.title)}</h1>${renderKeiIntroduction()}<p>${createMarkdown().renderInline(lesson.lede)}</p><article class="prose">${renderItems(steps, lesson, course.config, assetVersion)}${reference ? `<details class="course-reference"><summary>Reference</summary>${renderItems(reference, lesson, course.config, assetVersion)}</details>` : ''}${quiz}${finish}${nav}</article></section>`;
+  const finish = lesson.finish ? `<div class="course-finish">${[course.hub.finish.primary, course.hub.finish.secondary].map(finishLink).join('')}</div>` : '';
+  const playground = renderPlaygroundCard({ ...lessonPlaygrounds[course.config.id], placement: 'docs-lesson-playground' });
+  return `<section class="lesson" id="${escapeHtml(lesson.id)}"><p>Lesson ${lesson.num} of ${course.lessons.length} · ${lesson.mins} min</p>${renderLessonVersion(lesson, course.latest)}<h1>${escapeHtml(lesson.title)}</h1>${renderKeiIntroduction()}<p>${createMarkdown().renderInline(lesson.lede)}</p><article class="prose">${renderItems(steps, lesson, course.config, assetVersion)}${reference ? `<details class="course-reference"><summary>Reference</summary>${renderItems(reference, lesson, course.config, assetVersion)}</details>` : ''}${quiz}${finish}${playground}${nav}</article></section>`;
 }
