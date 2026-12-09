@@ -71,6 +71,20 @@ export const guides = [
       'Next steps',
     ],
   },
+  {
+    slug: 'run-exported-evals',
+    title: 'How to run exported evals',
+    product: 'agentware',
+    headings: [
+      'Quickstart',
+      'What the export contains',
+      'Run it on your machine',
+      'Use a Kei model profile',
+      'Run it from Pi',
+      'Run it in CI',
+      'Next steps',
+    ],
+  },
 ];
 
 // Words and patterns a public page must not carry: internal hosts, tickets,
