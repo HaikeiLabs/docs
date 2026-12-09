@@ -42,6 +42,20 @@ export const guides = [
       'Next steps',
     ],
   },
+  {
+    slug: 'tool-call-middleware',
+    title: 'Agentware tool-call middleware',
+    product: 'agentware',
+    headings: [
+      'Every family writes tool calls differently',
+      'Write the tool once',
+      'Pick a formatter once',
+      'Every call comes back in one shape',
+      'Reasoning is kept apart from the answer',
+      'Why one shape matters',
+      'Next steps',
+    ],
+  },
 ];
 
 // Words and patterns a public page must not carry: internal hosts, tickets,
@@ -103,6 +117,18 @@ for (const guide of guides) {
     // Every open question is a marked TODO in an HTML comment, never in rendered prose.
     assert.ok(!/TODO/.test(text), 'TODOs belong in <!-- TODO(learn-dallin): ... --> comments');
     for (const todo of raw.matchAll(/TODO\b[^\n]*/g)) assert.match(todo[0], /^TODO\(learn-dallin\): /);
+  });
+}
+
+// Course lessons that point readers to a guide.
+const courseCallouts = [
+  { lesson: 'agentware/course/lessons/build-time.md', href: '/guides/tool-call-middleware/' },
+];
+
+for (const { lesson, href } of courseCallouts) {
+  test(`${lesson} links to ${href}`, async () => {
+    const raw = await readFile(new URL(lesson, contentDir), 'utf8');
+    assert.ok(raw.includes(`](${href})`), `${lesson} has no link to ${href}`);
   });
 }
 

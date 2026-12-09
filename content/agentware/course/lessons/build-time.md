@@ -44,4 +44,6 @@ Choose Qwen3 and look for `get_weather` inside the `<tools>` tags. Below the dec
 
 Switch to Claude and find the same city argument under `input_schema`. By default GPT-OSS gets an OpenAI-style JSON declaration, which suits chat completions because the server applies Harmony. Harmony is opt-in: `get_formatter` never returns it, so for raw completions you construct `HarmonyFormatter()` yourself. Its tab shows the TypeScript-style `functions` namespace it writes. MiniMax M2 has its own formatter, which lists tools inside `<tools>` tags and asks for calls in `<minimax:tool_call>` tags. The second pane in each tab shows how that formatter writes the result after the lookup.
 
+Every family's calls come back to your loop in one shape: an id, a tool name and the arguments as a dictionary. For how that works end to end, read the [Agentware tool-call middleware guide](/guides/tool-call-middleware/).
+
 [widget:compare data=compare-build-time]
