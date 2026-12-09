@@ -82,6 +82,19 @@ export const guides = [
       'Next steps',
     ],
   },
+  {
+    slug: 'catch-skill-regressions',
+    title: 'Catch skill regressions',
+    product: 'agentware',
+    headings: [
+      'When to rerun your evals',
+      'Profiles for each model',
+      'A workflow with a model matrix',
+      'Choose where it runs',
+      'Read a drop',
+      'Next steps',
+    ],
+  },
 ];
 
 // Words and patterns a public page must not carry: internal hosts, tickets,

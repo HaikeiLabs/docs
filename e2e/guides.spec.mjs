@@ -10,6 +10,7 @@ const guides = [
   { slug: 'tool-call-middleware', title: 'Agentware tool-call middleware' },
   { slug: 'why-deterministic-evals', title: 'Why deterministic evals' },
   { slug: 'run-exported-evals', title: 'How to run exported evals' },
+  { slug: 'catch-skill-regressions', title: 'Catch skill regressions' },
 ];
 
 for (const guide of guides) {
