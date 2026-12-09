@@ -47,6 +47,7 @@ export const guides = [
     title: 'Agentware tool-call middleware',
     product: 'agentware',
     headings: [
+      'Quickstart',
       'Every family writes tool calls differently',
       'Write the tool once',
       'Pick a formatter once',
@@ -61,6 +62,7 @@ export const guides = [
     title: 'Why deterministic evals',
     product: 'agentware',
     headings: [
+      'Quickstart',
       'An eval is a table test',
       'Why not ask a model to grade?',
       'What a case can check',
