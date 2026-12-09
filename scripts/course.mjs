@@ -147,8 +147,8 @@ export function renderCourseRail(course, currentId = null) {
   const groups = course.hub.groups.map((group, index) => {
     const from = course.lessons.findIndex(lesson => lesson.id === group.from);
     const to = course.hub.groups[index + 1] ? course.lessons.findIndex(lesson => lesson.id === course.hub.groups[index + 1].from) : course.lessons.length;
-    const items = course.lessons.slice(from, to).map(lesson => `<li><a href="${lessonHref(lesson.id, course.config)}" data-lesson-link="${escapeHtml(lesson.id)}"${current(lesson.id)}><span data-check></span>${lesson.num}. ${escapeHtml(lesson.title)}</a></li>`).join('');
-    return `<h2>${escapeHtml(group.label)}</h2><ol>${items}</ol>`;
+    const items = course.lessons.slice(from, to).map(lesson => `<li><a href="${lessonHref(lesson.id, course.config)}" data-lesson-link="${escapeHtml(lesson.id)}"${current(lesson.id)}><span data-check></span>${escapeHtml(lesson.title)}</a></li>`).join('');
+    return `<h2>${escapeHtml(group.label)}</h2><ol start="${course.lessons[from].num}">${items}</ol>`;
   }).join('');
   return `<div class="course-rail"><nav aria-label="Course lessons" data-course="${escapeHtml(course.config.id)}" data-course-lessons="${escapeHtml(course.lessons.map(l => l.id).join(' '))}" data-course-data="${escapeHtml(course.config.dataPath)}"><p>Course progress: <span data-progress>0 of ${course.lessons.length}</span></p><p class="course-complete" data-course-complete hidden>Course complete</p><details class="course-outline" open><summary>Course lessons</summary><a href="${course.config.base}"${currentId ? '' : ' aria-current="page"'}>Course overview</a>${groups}</details></nav></div>`;
 }
