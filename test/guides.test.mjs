@@ -47,6 +47,7 @@ export const guides = [
     title: 'Agentware tool-call middleware',
     product: 'agentware',
     headings: [
+      'Quickstart',
       'Every family writes tool calls differently',
       'Write the tool once',
       'Pick a formatter once',
