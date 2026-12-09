@@ -161,7 +161,7 @@ export function renderCourseRail(course, currentId = null) {
 }
 
 // The hub: course intro, a start link and every lesson grouped as in the rail. No lesson bodies.
-export function renderCourseHub(course, introHtml, playgroundCard = '') {
+export function renderCourseHub(course, introHtml, playgroundCard = '', titleActions = `<h1>${escapeHtml(course.hub.title)}</h1>`) {
   const minutes = course.lessons.reduce((sum, lesson) => sum + lesson.mins, 0);
   const groups = course.hub.groups.map((group, index) => {
     const from = course.lessons.findIndex(l => l.id === group.from);
@@ -169,13 +169,13 @@ export function renderCourseHub(course, introHtml, playgroundCard = '') {
     const items = course.lessons.slice(from, to).map(lesson => `<li><a href="${lessonHref(lesson.id, course.config)}" data-lesson-link="${escapeHtml(lesson.id)}"><strong><span data-check></span>${lesson.num}. ${escapeHtml(lesson.title)}</strong><span>${escapeHtml(plainText(lesson.lede))} · ${lesson.mins} min</span></a></li>`).join('');
     return `<h2>${escapeHtml(group.label)}</h2><ul class="tutorial-list">${items}</ul>`;
   }).join('');
-  return `<div class="course-hub" data-course-hub><p class="eyebrow"><span>Course · ${course.lessons.length} lessons · ${minutes} min${newestUpdated(course.lessons) ? ` · Updated ${time(newestUpdated(course.lessons))}` : ''}</span></p><h1>${escapeHtml(course.hub.title)}</h1>${renderKeiIntroduction()}<article class="prose">${introHtml}</article>${playgroundCard}<p><a class="button-primary" href="${lessonHref(course.lessons[0].id, course.config)}">Start lesson 1</a></p><div class="prose">${groups}</div></div>`;
+  return `<div class="course-hub" data-course-hub><p class="eyebrow"><span>Course · ${course.lessons.length} lessons · ${minutes} min${newestUpdated(course.lessons) ? ` · Updated ${time(newestUpdated(course.lessons))}` : ''}</span></p>${titleActions}${renderKeiIntroduction()}<article class="prose">${introHtml}</article>${playgroundCard}<p><a class="button-primary" href="${lessonHref(course.lessons[0].id, course.config)}">Start lesson 1</a></p><div class="prose">${groups}</div></div>`;
 }
 
 // One lesson page: the lesson server-rendered and visible, prev/next as real links.
 // assetVersion: the build's asset hash. Widget data URLs carry it as ?v=, so each
 // deploy gets a fresh browser cache key and new widget code never reads old JSON.
-export function renderLesson(course, lesson, { assetVersion = '' } = {}) {
+export function renderLesson(course, lesson, { assetVersion = '', titleActions = `<h1>${escapeHtml(lesson.title)}</h1>` } = {}) {
   const index = course.lessons.indexOf(lesson);
   const [steps, reference] = lesson.body.split(/^# Reference\s*$/m);
   const complete = `<p class="course-complete" data-course-complete role="status" hidden>Course complete: you finished all ${course.lessons.length} lessons.</p>`;
@@ -190,5 +190,5 @@ export function renderLesson(course, lesson, { assetVersion = '' } = {}) {
   };
   const finish = lesson.finish ? `<div class="course-finish">${[course.hub.finish.primary, course.hub.finish.secondary].map(finishLink).join('')}</div>` : '';
   const playground = renderPlaygroundCard({ ...lessonPlaygrounds[course.config.id], placement: 'docs-lesson-playground' });
-  return `<section class="lesson" id="${escapeHtml(lesson.id)}"><p>Lesson ${lesson.num} of ${course.lessons.length} · ${lesson.mins} min</p>${renderLessonVersion(lesson, course.latest)}<h1>${escapeHtml(lesson.title)}</h1>${renderKeiIntroduction()}<p>${createMarkdown().renderInline(lesson.lede)}</p><article class="prose">${renderItems(steps, lesson, course.config, assetVersion)}${reference ? `<details class="course-reference"><summary>Reference</summary>${renderItems(reference, lesson, course.config, assetVersion)}</details>` : ''}${quiz}${finish}${playground}${nav}</article></section>`;
+  return `<section class="lesson" id="${escapeHtml(lesson.id)}"><p>Lesson ${lesson.num} of ${course.lessons.length} · ${lesson.mins} min</p>${renderLessonVersion(lesson, course.latest)}${titleActions}${renderKeiIntroduction()}<p>${createMarkdown().renderInline(lesson.lede)}</p><article class="prose">${renderItems(steps, lesson, course.config, assetVersion)}${reference ? `<details class="course-reference"><summary>Reference</summary>${renderItems(reference, lesson, course.config, assetVersion)}</details>` : ''}${quiz}${finish}${playground}${nav}</article></section>`;
 }

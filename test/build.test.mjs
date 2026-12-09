@@ -124,14 +124,14 @@ test('sidebar groups pages as Get started, Make and maintain, and Reference', as
     const pages = await buildDocs({ ...paths, assetsDir });
     const html = await readFile(path.join(paths.outputDir, 'index.html'), 'utf8');
     assert.equal(pages.length, 5);
-    assert.match(html, /<summary class="nav-section">Get started<\/summary>/);
+    assert.match(html, /<summary class="nav-section">Kei quickstart<\/summary>/);
     assert.match(html, /<summary class="nav-section">Make and maintain<\/summary>/);
     assert.match(html, /<summary class="nav-section">Reference<\/summary>/);
     // The fixture's Agentware overview has no nav_group, so Agentware shows a Reference group first.
     assert.equal((html.match(/class="nav-section"/g) ?? []).length, 4);
     assert.ok(html.indexOf('<p class="nav-product">Agentware</p>') < html.indexOf('<p class="nav-product">Kei</p>'));
     const groups = [
-      ['Get started', 'href="/kei/get-started/connect"'],
+      ['Kei quickstart', 'href="/kei/get-started/connect"'],
       ['Make and maintain', 'href="/kei/make-and-maintain/runtime"'],
       ['Reference', 'href="/kei/reference/cli"'],
     ];
@@ -256,7 +256,7 @@ test('build publishes index.json with nav_title for renderer consumers, each pag
     await buildDocs({ ...paths, assetsDir });
     const index = JSON.parse(await readFile(path.join(paths.outputDir, 'index.json'), 'utf8'));
     assert.deepEqual(index, [
-      { slug: 'agentware/build/overview', title: 'Agentware', path: '/agentware/build/overview', product: 'agentware', nav_title: 'Agentware' },
+      { slug: 'agentware/build/overview', title: 'Agentware', path: '/agentware/build/overview', product: 'agentware', nav_title: 'Agentware quickstart' },
       { slug: 'kei/setup/runtime', title: 'The Kei runtime and CLI', path: '/kei/setup/runtime', product: 'kei', nav_title: 'Runtime' },
     ]);
     for (const entry of index) {

@@ -125,6 +125,21 @@ test('every lesson links to its course playground', async () => {
   }
 });
 
+test('course pages expose their source Markdown and quickstart redirects', async () => {
+  for (const [htmlFile, markdownFile] of [
+    ['agentware/course/index.html', 'agentware/course/index.md'],
+    ['agentware/course/tool-call/index.html', 'agentware/course/lessons/tool-call.md'],
+    ['evals/course/what-to-evaluate/index.html', 'evals/course/lessons/what-to-evaluate.md'],
+    ['tutorials/build-an-agent-you-can-trust/setup/index.html', 'tutorials/agent-course/lessons/setup.md'],
+  ]) {
+    assert.ok((await read(markdownFile)).length > 0, markdownFile);
+    assert.ok((await read(htmlFile)).includes(`href="/${markdownFile}" data-page-action="view_markdown"`), htmlFile);
+  }
+  const redirects = await read('_redirects');
+  assert.match(redirects, /^\/agentware\/build\/quickstart \/agentware\/build\/overview 301$/m);
+  assert.match(redirects, /^\/kei\/quickstart \/kei\/get-started\/bring-your-agent 301$/m);
+});
+
 test('the docs home gives a course CTA and links to all tutorials and courses', async () => {
   const card = (await read('index.html')).match(/<section class="path-card" data-path="build"[\s\S]*?<\/section>/)[0];
   const course = position(card, '/tutorials/build-an-agent-you-can-trust/');
