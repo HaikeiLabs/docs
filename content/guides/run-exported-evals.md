@@ -8,6 +8,18 @@ section: guides
 
 The Playground eval builder exports your suite as files you can run anywhere with `agentware-evals`, the open-source runner in Agentware. This guide shows how to run them against your own model on your machine, through a Kei model profile, from Pi, and in CI. For what a suite checks and why, read [Why deterministic evals](/guides/why-deterministic-evals/).
 
+## Quickstart
+
+Put the three exported files in one folder. In `model-profiles.yaml`, set `model` to the name your server serves, then point the profile at your OpenAI-compatible endpoint and run one case, then the suite:
+
+```sh
+export MY_MODEL_BASE_URL="http://localhost:8000/v1"
+uvx --from "haikeilabs-agentware[evals]" agentware-evals --suite suite.json --profiles model-profiles.yaml --model-profile my-model --out ./eval-out --threshold 0.9 --case <case-id>
+uvx --from "haikeilabs-agentware[evals]" agentware-evals --suite suite.json --profiles model-profiles.yaml --model-profile my-model --out ./eval-out --threshold 0.9
+```
+
+Exit code `0` means the suite passed, `1` means it scored below 0.9, and `2` means nothing was scored, for example because the endpoint did not answer. Each failed case and its reason are in `eval-out/benchmark.md`. The sections below explain each step.
+
 ## What the export contains
 
 In the eval builder, open the export panel. It shows three files, each with **Copy** and **Download**. Put all three in one folder.
