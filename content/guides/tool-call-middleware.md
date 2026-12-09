@@ -6,7 +6,7 @@ product: agentware
 section: guides
 ---
 
-Claude, Qwen, DeepSeek, GLM, MiniMax and GPT-OSS each expect tools described their own way and send tool calls back in their own way. If your harness talks to more than one of them, or you want to switch models later, you would otherwise write a parser per family. Agentware does that work: you declare each tool once, Agentware writes it in the format the model expects, and every tool call comes back to your loop in the same shape. The [Intro to tool calls course](/agentware/course/) shows the formats side by side; this guide explains how the pieces fit.
+Each model family, such as OpenAI GPT, Anthropic Claude, Qwen, DeepSeek, GLM, MiniMax and GPT-OSS, expects tools described its own way and sends tool calls back in its own way. If your harness talks to more than one model family, or you want to switch models later, you would otherwise write a parser per model family. Agentware does that work: you declare each tool once, Agentware writes it in the format the model expects, and every tool call comes back to your loop in the same shape. The [Intro to tool calls course](/agentware/course/) shows the formats side by side; this guide explains how the pieces fit.
 
 ## Quickstart
 
