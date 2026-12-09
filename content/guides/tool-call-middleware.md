@@ -8,6 +8,36 @@ section: guides
 
 Claude, Qwen, DeepSeek, GLM, MiniMax and GPT-OSS each expect tools described their own way and send tool calls back in their own way. If your harness talks to more than one of them, or you want to switch models later, you would otherwise write a parser per family. Agentware does that work: you declare each tool once, Agentware writes it in the format the model expects, and every tool call comes back to your loop in the same shape. The [Intro to tool calls course](/agentware/course/) shows the formats side by side; this guide explains how the pieces fit.
 
+## Quickstart
+
+You need [uv](https://docs.astral.sh/uv/). No model or API key is needed: the script parses two replies written the way Qwen and Claude write tool calls. Save it as `quickstart.py`:
+
+```python
+from haikeilabs.agentware.toolformat import get_formatter
+
+replies = {
+    "Qwen/Qwen3-8B": '<tool_call>{"name": "get_weather", "arguments": {"city": "Tokyo"}}</tool_call>',
+    "claude-sonnet": '{"type": "tool_use", "id": "toolu_1", "name": "get_weather", "input": {"city": "Tokyo"}}',
+}
+for model, reply in replies.items():
+    fmt = get_formatter(model)
+    for call in fmt.parse_tool_calls(reply):
+        print(f"{fmt.model_family():<10} {call.name} {call.args}")
+```
+
+Run it:
+
+```sh
+uv run --with haikeilabs-agentware python quickstart.py
+```
+
+Two formats come back as one shape:
+
+```text
+qwen       get_weather {'city': 'Tokyo'}
+anthropic  get_weather {'city': 'Tokyo'}
+```
+
 ## Every family writes tool calls differently
 
 Most hosted APIs and OpenAI-compatible servers return structured `tool_calls`, but the details still differ, and a server that cannot parse a model's tool calls leaves them in the reply text, in the model's own tags.
