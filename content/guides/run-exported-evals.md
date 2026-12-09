@@ -137,7 +137,7 @@ jobs:
           path: eval-out/
 ```
 
-Store the base URL and key as repository secrets. GitHub does not pass secrets to workflows triggered by pull requests from forks, so those runs fail with exit code `2` rather than scoring anything. The model endpoint must be reachable from the runner; a model on your own network needs a self-hosted runner.
+Store the base URL and key as repository secrets. GitHub does not pass secrets to workflows triggered by pull requests from forks, so those runs fail with exit code `2` rather than scoring anything. The model endpoint must be reachable from the runner; a model on your own network needs a self-hosted runner. To run the suite against several models, on a schedule, see [Catch skill regressions](/guides/catch-skill-regressions/).
 
 ## Next steps
 
