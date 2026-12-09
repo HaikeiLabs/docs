@@ -3,7 +3,7 @@
 // and the docs home names the tool-calling course before the Hacker News tutorial.
 import { test, before, after } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { buildDocs } from '../scripts/build.mjs';
@@ -55,16 +55,36 @@ test('Tutorial 2 builds a course hub and eight lesson routes with the agent even
 test('the learning index lists courses before the hands-on tutorial listing', async () => {
   const html = await read('tutorials/index.html');
   const prose = html.match(/<article class="prose">([\s\S]*?)<\/article>/)[1];
+  assert.match(prose, /<h2>Guides<\/h2>/);
+  assert.doesNotMatch(prose, /<h2>Tutorials<\/h2>/);
   const tool = position(prose, '/agentware/course/');
   const trust = position(prose, '/tutorials/build-an-agent-you-can-trust/');
   const evals = position(prose, '/evals/course/');
   const hn = position(prose, '/tutorials/hacker-news-research-agent');
   assert.ok(tool >= 0 && trust > tool && evals > trust, 'the courses are linked in the mockup order');
-  assert.ok(hn === -1, 'the retired one-page tutorials are not listed');
+  assert.ok(hn > evals, 'tutorial pages appear in the guides list');
   for (const path of ['/builder/task', '/evals', '/policy', '/play']) {
     assert.match(prose, new RegExp(`href="https://playground\\.haikeilabs\\.com${path.replaceAll('/', '\\/')}\\?source=docs-learn-playground-[a-z-]+"`));
   }
   assert.match(prose, /<ul class="tutorial-list">/, 'the tutorial listing stays');
+});
+
+test('guide front matter joins the Learn index and sidebar', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'learn-guides-'));
+  try {
+    const contentDir = path.join(root, 'content');
+    await cp('content', contentDir, { recursive: true });
+    await mkdir(path.join(contentDir, 'guides'), { recursive: true });
+    await writeFile(path.join(contentDir, 'guides/example.md'), '---\ntitle: Example guide\ndescription: An example guide.\ntype: read-and-use\nproduct: kei\nsection: guides\n---\n\n# Example guide\n\nGuide text.\n');
+    await buildDocs({ contentDir, outputDir: path.join(root, 'dist') });
+    const index = await readFile(path.join(root, 'dist/tutorials/index.html'), 'utf8');
+    const guide = await readFile(path.join(root, 'dist/guides/example/index.html'), 'utf8');
+    assert.match(index, /href="\/guides\/example\/"[^>]*><strong>Example guide<\/strong>/);
+    assert.match(sidebarOf(guide), /<summary class="nav-section">Guides<\/summary>/);
+    assert.match(guide, /data-nav-tree="learn"(?! hidden)/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test('course hubs and tutorials have matching Playground cards with attributed tool and home links', async () => {

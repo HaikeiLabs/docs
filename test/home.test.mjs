@@ -155,13 +155,13 @@ test('tutorials: content/tutorials/<slug>.md builds /tutorials/<slug>, index.md 
   const index = await read(paths, 'tutorials/index.html');
   assert.match(index, new RegExp(`<link rel="canonical" href="${docs}/tutorials/">`));
   assert.match(index, /<title>Agentware tutorials: build task-specific AI agents<\/title>/);
-  assert.match(index, /<h1>Tutorials and courses<\/h1>/);
-  assert.doesNotMatch(index, /href="\/tutorials\/hacker-news-research-agent"/);
+  assert.match(index, /<h1>Learn<\/h1>/);
+  assert.match(index, /href="\/tutorials\/hacker-news-research-agent"/);
   assert.equal((await stat(path.join(paths.outputDir, 'tutorials/index.md'))).isFile(), true);
   assert.match(index, /href="\/tutorials\/index\.md" data-page-action="view_markdown">View as Markdown/);
   const manifest = JSON.parse(await read(paths, 'index.json'));
   assert.ok(manifest.some((entry) => entry.slug === 'tutorials' && entry.path === '/tutorials/'));
-  assert.ok(!manifest.some((entry) => ['tutorials/hacker-news-research-agent', 'tutorials/add-permissions-and-audit'].includes(entry.slug)));
+  assert.ok(manifest.some((entry) => entry.slug === 'tutorials/hacker-news-research-agent'));
   const headers = await read(paths, '_headers');
   assert.match(headers, new RegExp(`^/tutorials/index\\.md\\n  Link: <${docs}/tutorials/>; rel="canonical"$`, 'm'));
   assert.match(await read(paths, 'sitemap.xml'), new RegExp(`<loc>${docs}/tutorials/</loc>`));

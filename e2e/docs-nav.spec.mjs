@@ -7,7 +7,7 @@ test.beforeEach(async ({}, testInfo) => {
 for (const viewport of [{ name: '1440', width: 1440, height: 1000 }, { name: '375', width: 375, height: 812 }]) {
   for (const view of [
     { path: '/', title: 'Haikei docs' },
-    { path: '/tutorials/', title: 'Tutorials and courses' },
+    { path: '/tutorials/', title: 'Learn' },
     { path: '/agentware/course/', title: 'Intro to tool calls' },
   ]) {
     test(`${view.path} matches the docs shell at ${viewport.name}px`, async ({ page }) => {
