@@ -28,6 +28,7 @@ One row per connector with an operation contract. The operations link to the pro
 | MySQL | database | `secret_ref` (DSN, read-only user) | [database.query.run](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/database/v1/query.proto) with `DIALECT_MYSQL` | Template live in the catalog; create steps arrive in the next kei CLI release | No | Available |
 | Microsoft SQL Server | database | `secret_ref` (DSN, read-only login) | [database.query.run](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/database/v1/query.proto) with `DIALECT_MSSQL` | Template live in the catalog; create steps arrive in the next kei CLI release | No | Available |
 | Snowflake | database | `service_principal_key` (key-pair JWT minted harness-side) | [database.query.run](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/database/v1/query.proto) with `DIALECT_SNOWFLAKE` | Harness-side JWT helper in Agentware; template in review | Preview | Available |
+| Notion | native | `secret_ref` (internal integration token); per-user `oauth` planned | [notion.search](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/notion/v1/search.proto), [notion.pages.get](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/notion/v1/pages.proto), [notion.databases.query](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/notion/v1/databases.proto), [notion.pages.create](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/notion/v1/pages.proto), [notion.pages.update](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/notion/v1/pages.proto) | Five operations; request and response fixtures unmarshal in Go, Python, TypeScript, and Rust. Every request pins the `Notion-Version: 2022-06-28` header | Yes | Available |
 
 The pilot gate covers ten operations across four contracts: GitHub, Linear, the generic HTTP API, and the database contract, which every database engine above shares through its dialect. Each operation has a synthetic request and a synthetic response fixture. The runtime unmarshal is lenient — a new provider key does not break a release — while a strict drift check reads the same fixtures and fails when a provider payload no longer fits the declared shape.
 
@@ -40,7 +41,6 @@ These connectors have no operation contract yet; their contracts are planned.
 | Google Drive | native | `oauth` (per user, shared, or domain delegation) | Yes | Planned |
 | Gmail | native | `oauth` (tier 1, hard-coded SSO app) | Yes | Planned |
 | Generic MCP server | mcp | `oauth` | Yes | Planned |
-| Notion | native | `oauth` or `secret_ref` | No | Planned |
 | Omni | native | planned, TBD | No | Planned |
 | Power BI | native | `oauth` (Entra on-behalf-of), moving to `kei_token_exchange` | No | Planned |
 | Google Sheets | native | planned, TBD | No | Planned |
