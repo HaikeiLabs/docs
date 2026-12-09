@@ -62,6 +62,7 @@ export const guides = [
     title: 'Why deterministic evals',
     product: 'agentware',
     headings: [
+      'Quickstart',
       'An eval is a table test',
       'Why not ask a model to grade?',
       'What a case can check',
