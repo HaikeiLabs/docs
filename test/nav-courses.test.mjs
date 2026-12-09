@@ -74,7 +74,7 @@ test('guide front matter joins the Learn index and sidebar', async () => {
   try {
     const contentDir = path.join(root, 'content');
     await cp('content', contentDir, { recursive: true });
-    await mkdir(path.join(contentDir, 'guides'));
+    await mkdir(path.join(contentDir, 'guides'), { recursive: true });
     await writeFile(path.join(contentDir, 'guides/example.md'), '---\ntitle: Example guide\ndescription: An example guide.\ntype: read-and-use\nproduct: kei\nsection: guides\n---\n\n# Example guide\n\nGuide text.\n');
     await buildDocs({ contentDir, outputDir: path.join(root, 'dist') });
     const index = await readFile(path.join(root, 'dist/tutorials/index.html'), 'utf8');
