@@ -29,6 +29,19 @@ export const guides = [
       'Next steps',
     ],
   },
+  {
+    slug: 'why-build-your-own-harness',
+    title: 'Why build your own harness?',
+    product: 'agentware',
+    headings: [
+      'Fewer tools, less room to go wrong',
+      'Saved functions run the same way every time',
+      'Fewer tokens on every turn',
+      'Why MCP and a shell are hard to limit',
+      'Pi or a blank file',
+      'Next steps',
+    ],
+  },
 ];
 
 // Words and patterns a public page must not carry: internal hosts, tickets,
