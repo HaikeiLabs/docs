@@ -9,6 +9,7 @@ const guides = [
   { slug: 'why-build-your-own-harness', title: 'Why build your own harness?' },
   { slug: 'tool-call-middleware', title: 'Agentware tool-call middleware' },
   { slug: 'why-deterministic-evals', title: 'Why deterministic evals' },
+  { slug: 'run-exported-evals', title: 'How to run exported evals' },
 ];
 
 for (const guide of guides) {
