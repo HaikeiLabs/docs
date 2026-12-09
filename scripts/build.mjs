@@ -93,7 +93,7 @@ function validatePage(relativePath, raw) {
   if (parts[0] === 'agentware' && data.product !== 'agentware') throw new Error(`${relativePath}: agentware pages require product: agentware`);
   if (parts[0] === 'tutorials' && parts.length !== 2 && relativePath !== 'tutorials/agent-course/index.md') throw new Error(`${relativePath}: tutorials must use content/tutorials/<slug>.md`);
   if (parts[0] === 'research' && parts.length !== 2) throw new Error(`${relativePath}: research pages must use content/research/<slug>.md`);
-  if (!['kei', 'agentware', 'evals', 'tutorials', 'research'].includes(parts[0]) && relativePath !== 'skills.md') throw new Error(`${relativePath}: use content/kei, content/agentware, content/evals, content/tutorials, content/research, or content/skills.md`);
+  if (!['kei', 'agentware', 'evals', 'tutorials', 'guides', 'research'].includes(parts[0]) && relativePath !== 'skills.md') throw new Error(`${relativePath}: unsupported content directory`);
 
   const validated = isoDate(data.validated);
   const validatedWith = typeof data.validated_with === 'string' ? data.validated_with.trim() : '';
@@ -123,6 +123,7 @@ const folderPages = new Set(['skills.md']);
 function pageHref(page) {
   if (page.course && courseConfigs[page.course]) return courseConfigs[page.course].base;
   if (page.relativePath.endsWith('/index.md')) return `/${page.relativePath.slice(0, -'index.md'.length)}`;
+  if (page.relativePath.startsWith('guides/')) return `/${page.relativePath.replace(/\.md$/, '')}/`;
   if (folderPages.has(page.relativePath)) return `/${page.relativePath.replace(/\.md$/, '')}/`;
   return `/${page.relativePath.replace(/\.md$/, '')}`;
 }
@@ -145,7 +146,7 @@ function navTitle(page) {
 }
 
 function navProduct(page) {
-  if (page.relativePath.startsWith('tutorials/') || page.relativePath.startsWith('evals/course/') || page.relativePath.startsWith('agentware/course/')) return 'learn';
+  if (page.section === 'guides' || page.relativePath.startsWith('guides/') || page.relativePath.startsWith('tutorials/') || page.relativePath.startsWith('evals/course/') || page.relativePath.startsWith('agentware/course/')) return 'learn';
   if (page.relativePath.startsWith('research/')) return 'kei';
   return page.nav_group === 'Start here' || page.product === 'agentware' ? 'agentware' : 'kei';
 }
@@ -164,10 +165,9 @@ function navSections(pages) {
       pages: [tutorialsIndex, courses.find((page) => page.course === 'agentware'), trustTutorial, courses.find((page) => page.course === 'evals')].filter(Boolean),
     });
   }
-  const retiredTutorials = new Set(['tutorials/hacker-news-research-agent.md', 'tutorials/add-permissions-and-audit.md']);
-  const tutorialPages = learn.filter((page) => page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md' && page !== trustTutorial && !retiredTutorials.has(page.relativePath))
+  const tutorialPages = learn.filter((page) => (page.relativePath.startsWith('tutorials/') || page.relativePath.startsWith('guides/') || page.section === 'guides') && page.relativePath !== 'tutorials/index.md' && page !== trustTutorial)
     .sort((a, b) => a.relativePath.localeCompare(b.relativePath));
-  if (tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Tutorials', pages: tutorialPages });
+  if (tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Guides', pages: tutorialPages });
   for (const [product, label] of navProducts.slice(1)) {
     for (const group of navGroups) {
       const sectionPages = pages.filter((page) => navProduct(page) === product && page.nav_group === group && page.relativePath !== 'kei/get-started/install-skills.md'
@@ -201,7 +201,7 @@ function checkNavOrder(pages) {
 }
 
 function sidebar(pages, currentPath = '', links = siteLinks(pages), courseRail = '') {
-  const currentProduct = currentPath.startsWith('tutorials/') || currentPath.startsWith('agentware/course/') || currentPath.startsWith('evals/course/') || currentPath === '' ? 'learn' : currentPath.startsWith('agentware/') ? 'agentware' : 'kei';
+  const currentProduct = pages.find(page => page.relativePath === currentPath && navProduct(page) === 'learn') || currentPath.startsWith('tutorials/') || currentPath.startsWith('guides/') || currentPath.startsWith('agentware/course/') || currentPath.startsWith('evals/course/') || currentPath === '' ? 'learn' : currentPath.startsWith('agentware/') ? 'agentware' : 'kei';
   const sections = navSections(pages);
   const products = navProducts.map(([key, label]) => `<button type="button" class="nav-product-tab" data-nav-product="${key}" aria-pressed="${key === currentProduct}">${label}</button>`).join('');
   const trees = navProducts.map(([product, label]) => {
@@ -249,7 +249,7 @@ function siteLinks(pages) {
 function navSection(currentPath) {
   if (currentPath === '') return 'home';
   if (currentPath === 'skills.md') return 'skills';
-  if (currentPath.startsWith('tutorials/') || currentPath.startsWith('agentware/course/') || currentPath.startsWith('evals/course/')) return 'tutorials';
+  if (currentPath.startsWith('guides/') || currentPath.startsWith('tutorials/') || currentPath.startsWith('agentware/course/') || currentPath.startsWith('evals/course/')) return 'tutorials';
   return currentPath.split('/')[0];
 }
 
@@ -455,8 +455,7 @@ function pager(ordered, page) {
 }
 
 function tutorialList(pages) {
-  const retiredTutorials = new Set(['tutorials/hacker-news-research-agent.md', 'tutorials/add-permissions-and-audit.md']);
-  const tutorials = pages.filter((entry) => entry.relativePath.startsWith('tutorials/') && entry.relativePath !== 'tutorials/index.md' && !entry.course && !retiredTutorials.has(entry.relativePath)).sort((a, b) => a.relativePath.localeCompare(b.relativePath));
+  const tutorials = pages.filter((entry) => (entry.relativePath.startsWith('tutorials/') || entry.relativePath.startsWith('guides/') || entry.section === 'guides') && entry.relativePath !== 'tutorials/index.md' && !entry.course).sort((a, b) => a.relativePath.localeCompare(b.relativePath));
   if (!tutorials.length) return '';
   return `<ul class="tutorial-list">${tutorials.map((entry) => `<li><a href="${pageHref(entry)}"><strong>${escapeHtml(entry.title)}</strong><span>${escapeHtml(entry.description.trim())}</span></a></li>`).join('')}</ul>`;
 }
@@ -476,7 +475,7 @@ function tutorialsIndexContent(links) {
     const placement = `docs-learn-playground-${key}`;
     return `<li><a href="${escapeHtml(playgroundHref(pathname, placement))}" data-placement="${placement}">${label} ↗</a><span>${description}</span></li>`;
   }).join('');
-  return `<p>Each tutorial builds one working agent and proves one kind of control: what it can see, whether its work is good enough, or what it may do in your name. Start offline; add Kei when you’re ready.</p><section class="callout callout-note playground-tools"><strong>Try a tool in the Playground</strong><ul>${playgroundTools}</ul></section><h2>Courses</h2><ul class="tutorial-list">${rows}</ul><h2>Tutorials</h2><p>New to Agentware? Read <a href="/agentware/build/overview">Build on Agentware</a> first, and <a href="/skills/">install Haikei Skills</a> so your coding assistant can help with each step.</p>`;
+  return `<p>Explore courses and guides for building and protecting agents.</p><section class="callout callout-note playground-tools"><strong>Try a tool in the Playground</strong><ul>${playgroundTools}</ul></section><h2>Courses</h2><ul class="tutorial-list">${rows}</ul><h2>Guides</h2>`;
 }
 
 // tutorial_start (C4) fires on a tutorial page, not the tutorials index.
@@ -508,7 +507,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
     });
   }
   const listing = page.relativePath === 'tutorials/index.md' ? tutorialList(pages) : '';
-  const displayTitle = page.relativePath === 'tutorials/index.md' ? 'Tutorials and courses' : page.title.replace(/ \| Agentware$/, '');
+  const displayTitle = page.relativePath === 'tutorials/index.md' ? 'Learn' : page.title.replace(/ \| Agentware$/, '');
   const actionsPage = { ...page, title: displayTitle };
   const body = `${pageActions(actionsPage)}${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
   const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
