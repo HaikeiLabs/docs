@@ -82,8 +82,18 @@ test('guide front matter joins the Learn index and sidebar', async () => {
     assert.match(index, /href="\/guides\/example\/"[^>]*><strong>Example guide<\/strong>/);
     assert.match(sidebarOf(guide), /<summary class="nav-section">Guides<\/summary>/);
     assert.match(guide, /data-nav-tree="learn"(?! hidden)/);
+    assert.match(guide, /Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use/);
+    assert.match(guide, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your harness/);
   } finally {
     await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('Build, course hubs and lessons introduce Kei', async () => {
+  for (const file of ['agentware/build/overview.html', 'agentware/course/index.html', 'evals/course/index.html', 'tutorials/build-an-agent-you-can-trust/index.html', 'agentware/course/tool-call/index.html', 'evals/course/what-to-evaluate/index.html', 'tutorials/build-an-agent-you-can-trust/setup/index.html']) {
+    const html = await read(file);
+    assert.match(html, /Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use/ , file);
+    assert.match(html, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your harness/, file);
   }
 });
 
@@ -101,11 +111,33 @@ test('course hubs and tutorials have matching Playground cards with attributed t
   }
 });
 
-test('final course lessons expose an attributed Playground next step', async () => {
-  const agentware = await read('agentware/course/gaps/index.html');
-  const evals = await read('evals/course/build-one/index.html');
-  assert.match(agentware, /class="course-playground-next" href="https:\/\/playground\.haikeilabs\.com\/builder\/task\?source=docs-lesson-last-playground" data-placement="docs-lesson-last-playground">Next: try it in the Playground/);
-  assert.match(evals, /class="course-playground-next" href="https:\/\/playground\.haikeilabs\.com\/evals\?source=docs-lesson-last-playground" data-placement="docs-lesson-last-playground">Next: try it in the Playground/);
+test('every lesson links to its course playground', async () => {
+  for (const [dir, ids, target] of [
+    ['agentware/course', ['tool-call', 'schema', 'api', 'tags', 'reasoning', 'mcp', 'loop', 'build-time', 'runtime', 'gaps'], '/loop'],
+    ['evals/course', ['what-to-evaluate', 'a-case', 'graders', 'skill-evals', 'same-cases-many-models', 'reading-a-report', 'release-gate', 'build-one'], '/evals'],
+    ['tutorials/build-an-agent-you-can-trust', ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool'], '/builder'],
+  ]) {
+    for (const id of ids) {
+      const html = await read(`${dir}/${id}/index.html`);
+      assert.match(html, /class="playground-card"/, `${dir}/${id}`);
+      assert.ok(html.includes(`https://playground.haikeilabs.com${target}?source=docs-lesson-playground`), `${dir}/${id} target`);
+    }
+  }
+});
+
+test('course pages expose their source Markdown and quickstart redirects', async () => {
+  for (const [htmlFile, markdownFile] of [
+    ['agentware/course/index.html', 'agentware/course/index.md'],
+    ['agentware/course/tool-call/index.html', 'agentware/course/lessons/tool-call.md'],
+    ['evals/course/what-to-evaluate/index.html', 'evals/course/lessons/what-to-evaluate.md'],
+    ['tutorials/build-an-agent-you-can-trust/setup/index.html', 'tutorials/agent-course/lessons/setup.md'],
+  ]) {
+    assert.ok((await read(markdownFile)).length > 0, markdownFile);
+    assert.ok((await read(htmlFile)).includes(`href="/${markdownFile}" data-page-action="view_markdown"`), htmlFile);
+  }
+  const redirects = await read('_redirects');
+  assert.match(redirects, /^\/agentware\/build\/quickstart \/agentware\/build\/overview 301$/m);
+  assert.match(redirects, /^\/kei\/quickstart \/kei\/get-started\/bring-your-agent 301$/m);
 });
 
 test('the docs home gives a course CTA and links to all tutorials and courses', async () => {

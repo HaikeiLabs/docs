@@ -7,7 +7,7 @@ import YAML from 'yaml';
 import { newestUpdated, readLatestAgentware } from './course-version.mjs';
 import { defaultCompatFile, formatWarning } from './course-validate.mjs';
 import { courseConfigs, courseJsonLd, lessonHref, lessonJsonLd, lessonMeta, loadCourse, playgroundHref, renderCourseHub, renderCourseRail, renderLesson, renderPlaygroundCard } from './course.mjs';
-import { createMarkdown, escapeHtml, neighbours, renderToc, stripHtmlComments, stripLeadingTitle } from './render.mjs';
+import { createMarkdown, escapeHtml, neighbours, renderKeiIntroduction, renderToc, stripHtmlComments, stripLeadingTitle } from './render.mjs';
 import { checkBuiltRoutes, checkLinks } from './check-links.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -139,6 +139,7 @@ function pageSlug(page) {
 }
 
 function navTitle(page) {
+  if (page.relativePath === 'agentware/build/overview.md') return 'Agentware quickstart';
   if (page.relativePath === 'tutorials/index.md') return 'All tutorials and courses';
   if (page.relativePath === 'tutorials/add-permissions-and-audit.md') return 'Build an agent you can trust';
   if (page.relativePath === 'kei/get-started/bring-your-agent.md') return 'Bring the agent you use';
@@ -211,7 +212,8 @@ function sidebar(pages, currentPath = '', links = siteLinks(pages), courseRail =
       const entries = section.pages.map((page) => `<li><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(navTitle(page))}</a></li>`).join('');
       const playgroundPlacement = 'docs-sidebar-learn-playground';
       const playground = section.product === 'learn' && section.group === 'Courses' ? `<li><a href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground</a></li>` : '';
-      return `<details class="nav-group"${section.pages.some((page) => page.relativePath === currentPath) ? ' open' : ''}><summary class="nav-section">${section.group}</summary><ul>${entries}${playground}</ul></details>`;
+      const groupLabel = section.product === 'agentware' && section.group === 'Start here' ? 'Quickstart' : section.product === 'kei' && section.group === 'Get started' ? 'Kei quickstart' : section.group;
+      return `<details class="nav-group"${section.pages.some((page) => page.relativePath === currentPath) ? ' open' : ''}><summary class="nav-section">${groupLabel}</summary><ul>${entries}${playground}</ul></details>`;
     }).join('');
     return `<div class="nav-product-tree" data-nav-tree="${product}"${product !== currentProduct ? ' hidden' : ''}><p class="nav-product">${label}</p>${groups}</div>`;
   }).join('');
@@ -483,9 +485,9 @@ function tutorialSlug(page) {
   return page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md' ? pageSlug(page).split('/').pop() : '';
 }
 
-function pageActions(page) {
+function pageActions(page, { lesson = false } = {}) {
   const markdownUrl = `/${page.relativePath}`;
-  const prompt = `Read the Haikei docs page “${page.title}” at ${docsUrl}${markdownUrl} and use it to help me with my setup. Ask me what I’m building and which agents I run before you suggest changes. Cite the section you rely on.`;
+  const prompt = lesson ? `Read the Haikei lesson “${page.title}” at ${docsUrl}${markdownUrl} and help me understand and apply it. Ask about my experience and explain the examples, citing the lesson.` : `Read the Haikei docs page “${page.title}” at ${docsUrl}${markdownUrl} and use it to help me with my setup. Ask me what I’m building and which agents I run before you suggest changes. Cite the section you rely on.`;
   return `<div class="title-row"><h1>${escapeHtml(page.title)}</h1><div class="page-links"><button class="markdown-link page-action" type="button" data-page-action="copy_markdown" data-markdown-url="${escapeHtml(markdownUrl)}">Copy Markdown</button><a class="markdown-link page-action" href="${escapeHtml(markdownUrl)}" data-page-action="view_markdown">View as Markdown</a><button class="markdown-link page-action" type="button" data-page-action="copy_prompt" data-prompt="${escapeHtml(prompt)}">Copy prompt</button><a class="markdown-link" href="${repoUrl}/edit/main/content/${escapeHtml(page.relativePath)}">Edit on GitHub</a><span class="page-action-status" role="status" aria-live="polite"></span></div></div>`;
 }
 
@@ -499,6 +501,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
   if (page.relativePath === 'tutorials/index.md') rendered = tutorialsIndexContent(links);
   const playgroundCard = playgroundCardFor(page);
   if (playgroundCard) rendered = rendered.replace(/(<p(?:\s[^>]*)?>[\s\S]*?<\/p>)/, match => `${match}${playgroundCard}`);
+  if (page.relativePath === 'agentware/build/overview.md' || page.section === 'guides' || page.relativePath.startsWith('guides/') || (page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md')) rendered = `${renderKeiIntroduction()}${rendered}`;
   if (tutorialSlug(page)) {
     const checkpoints = { run: ['tutorial_success', 'It ran'], tool: ['first_custom_tool', 'I added a tool'] };
     rendered = rendered.replace(/<p>\[checkpoint:(run|tool)\]<\/p>/g, (_, kind) => {
@@ -520,13 +523,14 @@ function renderPage(page, pages, links = siteLinks(pages)) {
 function renderCourseHubPage(page, course, links) {
   const intro = markdown.render(stripHtmlComments(stripLeadingTitle(page.body)), { appSource: 'docs-course-console' });
   const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
-  return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro, playgroundCardFor(page)), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(page, courseJsonLd(course)) }) };
+  return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro, playgroundCardFor(page), pageActions(page)), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(page, courseJsonLd(course)) }) };
 }
 
 function renderLessonPage(page, course, lesson, links, assetVersion) {
   const meta = lessonMeta(lesson, course.config);
   const lessonPage = { ...page, title: lesson.title, nav_title: lesson.title, description: meta.description, relativePath: `${course.config.id}/course/${lesson.id}/index.md` };
-  return { outputPath: `${meta.path.slice(1)}index.html`, html: layout(lesson.title, renderCourseRail(course, lesson.id), renderLesson(course, lesson, { assetVersion }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(lessonPage, lessonJsonLd(course, lesson)) }) };
+  const sourcePage = { ...lessonPage, relativePath: `${course.config.contentPath ?? `${course.config.id}/course`}/lessons/${lesson.id}.md` };
+  return { outputPath: `${meta.path.slice(1)}index.html`, html: layout(lesson.title, renderCourseRail(course, lesson.id), renderLesson(course, lesson, { assetVersion, titleActions: pageActions(sourcePage, { lesson: true }) }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(lessonPage, lessonJsonLd(course, lesson)) }) };
 }
 
 // Two paths (C3a): build your own agent, or bring the agent you use. Both link /skills/.
@@ -694,6 +698,9 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
         const lessonPage = renderLessonPage(page, course, lesson, links, version);
         await mkdir(path.dirname(path.join(outputDir, lessonPage.outputPath)), { recursive: true });
         await writeFile(path.join(outputDir, lessonPage.outputPath), lessonPage.html);
+        const lessonSource = `${course.config.contentPath ?? `${course.config.id}/course`}/lessons/${lesson.id}.md`;
+        await mkdir(path.dirname(path.join(outputDir, lessonSource)), { recursive: true });
+        await cp(path.join(entry.dir, 'lessons', `${lesson.id}.md`), path.join(outputDir, lessonSource));
         lessonPaths.push(lessonHref(lesson.id, course.config));
         if (lesson.updated) lastmod.set(lessonHref(lesson.id, course.config), lesson.updated);
       }
@@ -716,6 +723,8 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   // One canonical URL for the Agentware section (C3): every alias 301s to the overview.
   // Cloudflare Pages applies _redirects before static assets; the index.html copies
   // remain as a fallback and carry the overview's canonical link.
+  const keiQuickstart = navSections(pages).find(section => section.product === 'kei' && section.group === 'Get started')?.pages[0];
+  const keiQuickstartHref = keiQuickstart ? pageHref(keiQuickstart) : '/kei/get-started/sign-in';
   await writeFile(path.join(outputDir, '_redirects'), [
     '/agentware /agentware/build/overview 301',
     '/agentware/ /agentware/build/overview 301',
@@ -723,6 +732,8 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     '/agentware/build/ /agentware/build/overview 301',
     '/agentware/build/quickstart /agentware/build/overview 301',
     '/agentware/build/quickstart/ /agentware/build/overview 301',
+    `/kei/quickstart ${keiQuickstartHref} 301`,
+    `/kei/quickstart/ ${keiQuickstartHref} 301`,
     // Moved pages keep their old addresses working.
     '/agentware/languages/ /agentware/reference/languages 301',
     '/agentware/languages /agentware/reference/languages 301',
