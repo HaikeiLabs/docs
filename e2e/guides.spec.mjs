@@ -8,6 +8,7 @@ const guides = [
   { slug: 'how-kei-fits-your-harness', title: 'How Kei fits your harness' },
   { slug: 'why-build-your-own-harness', title: 'Why build your own harness?' },
   { slug: 'tool-call-middleware', title: 'Agentware tool-call middleware' },
+  { slug: 'why-deterministic-evals', title: 'Why deterministic evals' },
 ];
 
 for (const guide of guides) {

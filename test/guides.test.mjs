@@ -57,6 +57,20 @@ export const guides = [
       'Next steps',
     ],
   },
+  {
+    slug: 'why-deterministic-evals',
+    title: 'Why deterministic evals',
+    product: 'agentware',
+    headings: [
+      'Quickstart',
+      'An eval is a table test',
+      'Why not ask a model to grade?',
+      'What a case can check',
+      'Example: a code-review agent',
+      'Repeats and a pass rate',
+      'Next steps',
+    ],
+  },
 ];
 
 // Words and patterns a public page must not carry: internal hosts, tickets,
