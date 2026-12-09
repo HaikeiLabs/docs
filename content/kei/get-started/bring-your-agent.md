@@ -1,4 +1,5 @@
 ---
+seo_title: "Bring your agent: first allow and deny with Kei"
 title: "Bring the agent you use: first allowed and denied call with Kei"
 description: "Connect Claude Code or Codex to Kei, add one allow and one deny policy, then watch Kei allow one command, deny another, and record both."
 type: read-and-use
@@ -14,6 +15,12 @@ validated_with: kei v0.3.6
 You already use Claude Code or Codex. In one sitting, you will connect it to Kei, add two Kei policies, and watch Kei allow one command and deny another. Kei policies are deterministic guardrails for the tool calls your agent can make. Allow `kubectl get`. Never allow `git push --force`.
 
 It takes about 15 minutes. No tutorial and no code.
+
+## Choose an integration
+
+Kei supports Claude Code, Codex, OpenCode, Pi, Open WebUI, and agents built with the Agentware SDK. Claude Code, Codex, and OpenCode use native permission settings plus an audit hook; Pi and Open WebUI use their own integrations; Agentware calls are checked by the Kei runtime before execution. Start with [harness setup](/kei/connect-your-harness/harness-setup) for a harness-specific path. If you need a workflow, identity model, or tool surface of your own, build an agent with [Agentware](/agentware/build/overview).
+
+One runtime installation can serve multiple harnesses and sessions on the same machine. Registering a capability describes what an integration can do; it does not grant access by itself. Kei policies still decide whether a protected operation is allowed.
 
 ## Before you start
 

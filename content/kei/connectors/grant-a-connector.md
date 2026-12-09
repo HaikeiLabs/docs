@@ -81,9 +81,22 @@ The connector slug is derived from `--name` (or from `--label` when using `--tem
 
 After creation, configure how the connector authenticates.
 
-### OAuth connectors (per-user)
+### OAuth connectors (per-user) {#oauth-per-user}
 
 Each user signs in from their harness or with the Kei CLI. Open the connector in the console, choose **Connect**, and complete the OAuth flow.
+
+With the CLI, create the connector with `--account-model per_user`, then connect your own account:
+
+```bash
+kei connectors create --provider gmail --name my-gmail --account-model per_user --workspace my-workspace
+kei connectors connect <CONNECTOR_ID> --workspace my-workspace
+```
+
+- **Use the connector ID.** `connect` accepts only the ID, although its help in kei v0.6.9 says `NAME`. `create` prints it as `Connector instance ID`, and `kei connectors list --workspace my-workspace` shows it later.
+- **Without a terminal, add `--yes` to `create`.** A script or an agent cannot answer the confirmation, so the command exits without creating anything. Check the workspace and who gets access first: by default, everyone in the workspace may use the connector.
+- **If `create` reports `credential store not ready`,** kei v0.6.9 is checking for a [credential store](/kei/runtime/secret-manager), even though Kei holds the OAuth tokens for this kind of connector.
+- **Choose the right Google account.** Your browser may be signed in to several. Pick the account the agent should read. When the connection succeeds, the CLI prints the account's email address if the provider returned one; check it.
+- **Google may say it hasn't verified the app.** Check that you opened the link that `kei connectors connect` printed and that the permissions match what you expect. If anything looks wrong, stop and ask your Kei administrator. Your Google Workspace administrator can also block the app.
 
 ### Opaque reference connectors (http\_api, skills\_repo)
 
@@ -152,7 +165,7 @@ When several policies match, any matching deny wins over every allow. See [How K
 
 Some harness tools run their own code and ask the runtime for a connector's credential, for example a `get_users` tool that reads users from a MySQL database. A grant on such a tool must name the connector whose credential the tool may receive.
 
-The rule, enforced by the Kei runtime (`kei-proxy`) from its next release:
+The rule, enforced by the Kei runtime (`kei-proxy`) 0.10.0 and later:
 
 - The runtime releases a connector's credential only when the allow that permitted the call names that connector.
 - A tool-only grant, one that names no connector, still allows the tool call. It releases no credential, so the release is denied with the reason code `connector_not_named`.
@@ -179,7 +192,7 @@ kei policy create --workspace my-workspace --group db-readers --allow tool:get_u
 - If `--connector` matches no connector in the workspace, the command fails and creates nothing.
 - `--connector` and `--no-connector` work only with `--allow tool:NAME`. On a deny or any other target they are a usage error, because narrowing a deny to one connector would weaken it.
 
-`--connector` and `--no-connector` are available from the next kei CLI release. Check `kei policy create --help` on your installed version.
+`--connector` and `--no-connector` need kei v0.5.0 or later. Run `kei --version` to check, and `kei upgrade` to update.
 
 #### In the console
 

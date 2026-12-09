@@ -21,6 +21,7 @@ function sourceTarget(destination, relativePath) {
   const pageRoute = `/${relativePath.replace(/\.md$/, '')}`;
   const url = new URL(destination, `https://docs.haikeilabs.com${pageRoute}`);
   let pathname = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+  if (pathname.replace(/\/$/, '') === 'tutorials/build-an-agent-you-can-trust') return 'tutorials/agent-course/index.md';
   if (['agentware', 'agentware/build', 'agentware/build/quickstart'].includes(pathname.replace(/\/$/, ''))) return 'agentware/build/overview.md';
   if (pathname.startsWith('content/')) pathname = pathname.slice('content/'.length);
   pathname = pathname.replace(/\.html$/, '').replace(/\/$/, '');

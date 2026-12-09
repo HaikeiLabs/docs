@@ -46,6 +46,15 @@ flowchart TD
 - `kei harness sync` translates the bundle into native permissions for the installed harnesses.
 - The runtime evaluates group, user, and `autogroup:member` policy sources for protected calls. For desktop command policies, a `group:` source renders when it matches one of the bundle subject's groups, and a `user:` source renders when it matches that subject. A non-matching source is skipped; policies for user and group sources are not rendered for other subjects. `autogroup:member` resolves at runtime for every organization member and is never stored. Automatic re-sync is planned, as shown by the dotted arrow.
 
+## What happens on a protected call
+
+1. An admin writes a policy in Kei. Kei versions it and distributes the bundle to the runtime in the environment where the agent runs.
+2. For desktop coding-agent commands, `kei harness sync` renders eligible rules into the harness's native permissions. For connector and Agentware calls, the integration sends the request to the runtime.
+3. The desktop harness makes its own allow, deny, or ask decision. For connector and Agentware calls, the runtime returns allow or deny before the operation executes.
+4. The audit hook reports desktop activity and its native outcome. The runtime records its own authorization decisions. Both paths keep the caller and requested tool in the audit trail.
+
+An allowed connector call is performed by its integration in your environment; Kei authorizes it but does not take custody of the provider payload or result. See [Connector authentication](/kei/connectors/connector-auth) and [Audit logs](/kei/audit/logs).
+
 ## Bring your own editor
 
 ```mermaid

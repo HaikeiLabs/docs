@@ -17,6 +17,7 @@ const site = {
   'agentware/build/overview.md': page({ title: 'Build on Agentware', product: 'agentware', nav: 'nav_group: Start here\nnav_order: 1\n' }),
   'tutorials/index.md': page({ title: 'Build an agent that does a real job', product: 'agentware', nav: 'nav_group: Start here\nnav_order: 2\n', extra: 'seo_title: "Agentware tutorials: build task-specific AI agents"\n' }),
   'tutorials/hacker-news-research-agent.md': page({ title: 'Build a Hacker News research agent', product: 'agentware', nav: 'nav_group: Start here\nnav_order: 3\n' }),
+  'tutorials/add-permissions-and-audit.md': page({ title: 'Build an agent you can trust', product: 'agentware' }),
   'skills.md': page({ title: 'Install Haikei Skills in Claude Code, Codex, Cursor, OpenCode or Pi', nav: 'nav_group: Start here\nnav_order: 4\n' }),
   'agentware/build/typescript.md': page({ title: 'Set up a TypeScript harness', product: 'agentware', nav: 'nav_group: Start here\nnav_order: 5\n' }),
   'agentware/build/go.md': page({ title: 'Set up a Go harness', product: 'agentware', nav: 'nav_group: Start here\nnav_order: 6\n' }),
@@ -53,21 +54,21 @@ test('docs home: PAGES title, H1 and description, two path cards in order', () =
   assert.match(html, /<meta property="og:title" content="Haikei docs: build, use and protect AI agents">/);
   assert.match(html, /<meta name="description" content="Guides for Agentware, Haikei Skills and Kei: build an AI agent, use it with your coding assistant, and add permissions and audit\.">/);
   assert.equal((html.match(/<h1>/g) ?? []).length, 1);
-  assert.match(html, /<h1>Haikei documentation<\/h1>/);
+  assert.match(html, /<h1>Haikei docs<\/h1>/);
   const cards = [...html.matchAll(/<section class="path-card"[\s\S]*?<\/section>/g)].map((match) => match[0]);
   assert.equal(cards.length, 2);
   assert.match(cards[0], /<h2[^>]*>Build your own agent<\/h2>/);
   assert.match(cards[1], /<h2[^>]*>Bring the agent you use<\/h2>/);
   const build = hrefs(cards[0]);
-  assert.deepEqual(build, ['/agentware/build/overview', '/tutorials/hacker-news-research-agent', '/skills/']);
+  assert.deepEqual(build, ['/agentware/build/overview']);
   const bring = hrefs(cards[1]);
-  assert.deepEqual(bring, ['/kei/reference/glossary#harness', '/kei/get-started/bring-your-agent', '/skills/']);
+  assert.deepEqual(bring, ['/kei/get-started/bring-your-agent']);
 }));
 
-test('docs home: quickstart CTA links to the canonical quickstart', () => withSite({}, async (paths) => {
+test('docs home: Agentware path opens Tutorial 2 in the docs shell', () => withSite({}, async (paths) => {
   await buildDocs(paths);
   const html = await read(paths, 'index.html');
-  assert.match(html, /<a class="path-primary button-primary" href="\/agentware\/build\/overview" data-placement="docs-home-quickstart">Start the quickstart<\/a>/);
+  assert.match(html, /<a class="path-primary button-primary" href="\/agentware\/build\/overview" data-placement="docs-home-agentware">Start the course →<\/a>/);
 }));
 
 test('docs home: one line links the Research section once it exists', () => withSite({
@@ -75,7 +76,7 @@ test('docs home: one line links the Research section once it exists', () => with
 }, async (paths) => {
   await buildDocs(paths);
   const html = await read(paths, 'index.html');
-  const main = html.match(/<h1>Haikei documentation<\/h1>[\s\S]*?<\/main>/)[0];
+  const main = html.match(/<h1>Haikei docs<\/h1>[\s\S]*?<\/main>/)[0];
   const line = main.match(/<p class="home-research">[\s\S]*?<\/p>/);
   assert.ok(line, 'home page has a Research line');
   assert.deepEqual(hrefs(line[0]), ['/research/']);
@@ -94,30 +95,28 @@ test('docs home: until peer pages land, cards fall back to pages that exist', ()
   await buildDocs(paths);
   const html = await read(paths, 'index.html');
   const cards = [...html.matchAll(/<section class="path-card"[\s\S]*?<\/section>/g)].map((match) => match[0]);
-  assert.deepEqual(hrefs(cards[0]), ['/agentware/build/overview', '/tutorials/', '/skills/']);
-  assert.deepEqual(hrefs(cards[1]), ['/kei/reference/glossary#harness', '/kei/get-started/sign-in', '/skills/']);
+  assert.deepEqual(hrefs(cards[0]), ['/agentware/build/overview']);
+  assert.deepEqual(hrefs(cards[1]), ['/kei/get-started/sign-in']);
 }));
 
-test('sidebar: the Agentware Start here group comes first, then Kei', () => withSite({}, async (paths) => {
+test('sidebar: Learn comes first, then Agentware and Kei product trees', () => withSite({}, async (paths) => {
   await buildDocs(paths);
   const sidebar = sidebarOf(await read(paths, 'kei/reference/cli.html'));
-  const products = [...sidebar.matchAll(/<div class="nav-product">([^<]+)<\/div>/g)].map((match) => match[1]);
-  assert.deepEqual(products, ['Agentware', 'Kei']);
-  const sections = [...sidebar.matchAll(/<div class="nav-section">([^<]+)<\/div>/g)].map((match) => match[1]);
-  assert.deepEqual(sections, ['Start here', 'Make and maintain', 'Get started', 'Reference']);
+  const products = [...sidebar.matchAll(/<p class="nav-product">([^<]+)<\/p>/g)].map((match) => match[1]);
+  assert.deepEqual(products, ['Learn', 'Agentware', 'Kei']);
+  const sections = [...sidebar.matchAll(/<summary class="nav-section">([^<]+)<\/summary>/g)].map((match) => match[1]);
+  assert.ok(sections.includes('Courses'));
   const startHere = sidebar.slice(sidebar.indexOf('>Start here<'), sidebar.indexOf('>Make and maintain<'));
   assert.deepEqual([...startHere.matchAll(/<li><a href="([^"]+)"/g)].map((match) => match[1]), [
     '/agentware/build/overview',
-    '/tutorials/',
-    '/tutorials/hacker-news-research-agent',
     '/skills/',
     '/agentware/build/typescript',
     '/agentware/build/go',
   ]);
-  assert.ok(sidebar.indexOf('>Start here<') < sidebar.indexOf('<div class="nav-product">Kei</div>'));
+  assert.ok(sidebar.indexOf('>Start here<') < sidebar.indexOf('<p class="nav-product">Kei</p>'));
   // index.json and prev/next follow the same order.
   const manifest = JSON.parse(await read(paths, 'index.json'));
-  assert.deepEqual(manifest.slice(0, 3).map((entry) => entry.path), ['/agentware/build/overview', '/tutorials/', '/tutorials/hacker-news-research-agent']);
+  assert.equal(manifest[0].path, '/tutorials/');
 }));
 
 test('nav_order must be unique within a sidebar group', () => withSite({
@@ -126,7 +125,7 @@ test('nav_order must be unique within a sidebar group', () => withSite({
   await assert.rejects(buildDocs(paths), /Kei · Get started: nav_order 2 is used by .*bring-your-agent\.md and .*connect\.md/);
 }));
 
-test('global nav on every page: Docs home, Agentware, Kei, Skills, Tutorials, GitHub, Discord', () => withSite({}, async (paths) => {
+test('global nav on every page: Learn, Playground, Agentware, Kei, Skills, GitHub, Discord', () => withSite({}, async (paths) => {
   await buildDocs(paths);
   for (const file of ['index.html', 'kei/reference/cli.html', 'tutorials/index.html', 'skills/index.html']) {
     const html = await read(paths, file);
@@ -134,17 +133,17 @@ test('global nav on every page: Docs home, Agentware, Kei, Skills, Tutorials, Gi
     assert.ok(nav, `${file} has a global nav`);
     const links = [...nav.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((match) => [match[1], match[2].replace(/<[^>]+>/g, '').trim()]);
     assert.deepEqual(links, [
-      ['/', 'Docs home'],
+      ['/tutorials/', 'Learn'],
+      ['https://playground.haikeilabs.com/?source=docs-topbar-playground', 'Playground ↗'],
       ['/agentware/build/overview', 'Agentware'],
-      ['/kei/get-started/bring-your-agent', 'Kei'],
+      ['/kei/get-started/sign-in', 'Kei'],
       ['/skills/', 'Skills'],
-      ['/tutorials/', 'Tutorials'],
       ['https://github.com/HaikeiLabs', 'GitHub'],
       ['https://discord.gg/g6QaTYWXDa', 'Discord'],
     ]);
   }
   const cli = await read(paths, 'kei/reference/cli.html');
-  assert.match(cli.match(/<nav class="global-nav"[\s\S]*?<\/nav>/)[0], /href="\/kei\/get-started\/bring-your-agent" aria-current="true">Kei/);
+  assert.match(cli.match(/<nav class="global-nav"[\s\S]*?<\/nav>/)[0], /href="\/kei\/get-started\/sign-in"[^>]*aria-current="true">Kei/);
 }));
 
 test('tutorials: content/tutorials/<slug>.md builds /tutorials/<slug>, index.md builds /tutorials/', () => withSite({
@@ -156,13 +155,13 @@ test('tutorials: content/tutorials/<slug>.md builds /tutorials/<slug>, index.md 
   const index = await read(paths, 'tutorials/index.html');
   assert.match(index, new RegExp(`<link rel="canonical" href="${docs}/tutorials/">`));
   assert.match(index, /<title>Agentware tutorials: build task-specific AI agents<\/title>/);
-  assert.match(index, /<h1>Build an agent that does a real job<\/h1>/);
-  assert.match(index, /<ul class="tutorial-list">[\s\S]*href="\/tutorials\/hacker-news-research-agent"[\s\S]*<\/ul>/);
+  assert.match(index, /<h1>Tutorials and courses<\/h1>/);
+  assert.doesNotMatch(index, /href="\/tutorials\/hacker-news-research-agent"/);
   assert.equal((await stat(path.join(paths.outputDir, 'tutorials/index.md'))).isFile(), true);
-  assert.match(index, /href="\/tutorials\/index\.md">View as Markdown/);
+  assert.match(index, /href="\/tutorials\/index\.md" data-page-action="view_markdown">View as Markdown/);
   const manifest = JSON.parse(await read(paths, 'index.json'));
   assert.ok(manifest.some((entry) => entry.slug === 'tutorials' && entry.path === '/tutorials/'));
-  assert.ok(manifest.some((entry) => entry.slug === 'tutorials/hacker-news-research-agent' && entry.path === '/tutorials/hacker-news-research-agent'));
+  assert.ok(!manifest.some((entry) => ['tutorials/hacker-news-research-agent', 'tutorials/add-permissions-and-audit'].includes(entry.slug)));
   const headers = await read(paths, '_headers');
   assert.match(headers, new RegExp(`^/tutorials/index\\.md\\n  Link: <${docs}/tutorials/>; rel="canonical"$`, 'm'));
   assert.match(await read(paths, 'sitemap.xml'), new RegExp(`<loc>${docs}/tutorials/</loc>`));
@@ -220,11 +219,11 @@ test('real content: Install Haikei Skills continues to the next step, not the pr
   }
 });
 
-test('entry pages define harness and label language setups as agents', async () => {
+test('home paths use the mockup labels and entry pages define harness', async () => {
   const build = await readFile(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
   const entry = await readFile(new URL('../content/kei/get-started/connect-your-agent.md', import.meta.url), 'utf8');
-  assert.match(build, /Your coding agent/);
-  assert.match(build, /harness<\/a> \(the program that runs it and makes its tool calls\)/);
+  assert.match(build, /eyebrow: 'Kei'/);
+  assert.match(build, /Claude Code, Codex, OpenCode, Pi or Open WebUI\. Connect it, add a policy, and see one allow and one deny\./);
   assert.match(entry, /\[harness\]\([^)]*glossary[^)]*\).*program that runs/i);
   for (const language of ['typescript', 'go', 'python']) {
     const page = await readFile(new URL(`../content/agentware/build/${language}.md`, import.meta.url), 'utf8');

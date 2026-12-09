@@ -9,7 +9,7 @@ nav_order: 45
 
 # Connectors, explained
 
-A connector is a bridge between Kei and an external service — GitHub, Linear, Google Drive, a homegrown CRM API, or a remote MCP server. Connectors let agents read and write data through protected tool calls. Kei authorizes each call; the harness (Claude Code, Codex, the Agentware SDK) performs the actual request.
+Kei lets you decide which business systems an agent can reach. Connector payloads and credentials stay in your tenant-side runtime; Kei holds the connector registration and the rules. Today, this works with the connectors in the [catalog](/kei/connectors/connector-catalog).
 
 See the [Connector catalog](/kei/connectors/connector-catalog) for the full list of connectors, their kinds, and their status, and [Connector authentication](/kei/connectors/connector-auth) for how each credential model works.
 

@@ -9,6 +9,8 @@ nav_order: 47
 
 # Connector authentication
 
+An agent can act as itself or as the person using it. When it acts for a person, Kei applies that person's permissions to supported actions and the audit log records whose authority was used.
+
 A connector's credential decides which account a call runs as. Kei keeps the credential out of your harness: it decides whether a call is allowed, and only on allow does it release the credential for that session. Authentication and authorization are separate questions — the credential model selects the account, while Kei policies decide whether the call is permitted at all.
 
 This page explains the credential models Kei supports or is building. For which connector uses which model, see the [Connector catalog](/kei/connectors/connector-catalog).

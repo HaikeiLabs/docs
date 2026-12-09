@@ -74,6 +74,96 @@
     nav.textContent = open ? 'Close menu' : 'Menu';
   });
 
+  document.querySelectorAll('[data-nav-product]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var product = button.getAttribute('data-nav-product');
+      document.querySelectorAll('[data-nav-product]').forEach(function (tab) {
+        tab.setAttribute('aria-pressed', String(tab === button));
+      });
+      document.querySelectorAll('[data-nav-tree]').forEach(function (tree) {
+        tree.hidden = tree.getAttribute('data-nav-tree') !== product;
+      });
+    });
+  });
+
+  // Search the published page manifest. Never send the query text to analytics.
+  var searchIndex;
+  var searchRequest;
+  function loadSearchIndex() {
+    if (!searchRequest) searchRequest = fetch('/index.json').then(function (response) {
+      if (!response.ok) throw new Error('Search index unavailable');
+      return response.json();
+    }).then(function (entries) { searchIndex = entries; return entries; });
+    return searchRequest;
+  }
+  function setupSearch(box) {
+    var input = box.querySelector('[data-search-box]');
+    var results = box.querySelector('.search-results');
+    var activeIndex = -1;
+    var timer;
+    function hide() {
+      results.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      activeIndex = -1;
+    }
+    function show(entries) {
+      results.replaceChildren();
+      entries.forEach(function (entry, index) {
+        var item = document.createElement('li');
+        item.setAttribute('role', 'option');
+        var link = document.createElement('a');
+        link.href = entry.path;
+        link.textContent = entry.nav_title || entry.title;
+        var category = document.createElement('span');
+        category.className = 'search-result-category';
+        category.textContent = entry.product;
+        item.append(link, category);
+        link.addEventListener('mouseenter', function () { activeIndex = index; markActive(); });
+        results.append(item);
+      });
+      results.hidden = entries.length === 0;
+      input.setAttribute('aria-expanded', String(entries.length > 0));
+      activeIndex = -1;
+    }
+    function markActive() {
+      Array.prototype.forEach.call(results.querySelectorAll('a'), function (link, index) {
+        link.setAttribute('aria-selected', String(index === activeIndex));
+        if (index === activeIndex) link.scrollIntoView({ block: 'nearest' });
+      });
+    }
+    input.addEventListener('input', function () {
+      var query = input.value.trim().toLowerCase();
+      clearTimeout(timer);
+      if (!query) { hide(); return; }
+      loadSearchIndex().then(function (entries) {
+        var matches = entries.filter(function (entry) {
+          return (entry.nav_title + ' ' + entry.title + ' ' + entry.product).toLowerCase().includes(query);
+        }).slice(0, 8);
+        show(matches);
+        timer = setTimeout(function () {
+          window.haikeiAnalytics.track('docs_search', { query_length: input.value.length, result_count: matches.length });
+        }, 250);
+      }).catch(hide);
+    });
+    input.addEventListener('keydown', function (event) {
+      var links = results.querySelectorAll('a');
+      if (event.key === 'ArrowDown' && links.length) {
+        event.preventDefault(); activeIndex = (activeIndex + 1) % links.length; markActive();
+      } else if (event.key === 'ArrowUp' && links.length) {
+        event.preventDefault(); activeIndex = activeIndex <= 0 ? links.length - 1 : activeIndex - 1; markActive();
+      } else if (event.key === 'Enter' && activeIndex >= 0 && links[activeIndex]) {
+        event.preventDefault(); links[activeIndex].click();
+      } else if (event.key === 'Escape') hide();
+    });
+    document.addEventListener('click', function (event) { if (!box.contains(event.target)) hide(); });
+  }
+  document.querySelectorAll('.docs-search').forEach(setupSearch);
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    var input = document.querySelector('.header-search [data-search-box]');
+    if (input) { event.preventDefault(); input.focus(); }
+  });
+
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && document.body.classList.contains('nav-open')) {
       document.body.classList.remove('nav-open');
@@ -109,6 +199,8 @@
       var placement = link.getAttribute('data-placement');
       if (placement) params.placement = placement;
       track('path_choice', params);
+    } else if (link.hasAttribute('data-placement')) {
+      track('path_choice', { path: link.pathname, placement: link.getAttribute('data-placement') });
     }
     var destination = outboundDestination(link.href);
     if (destination) track('outbound_click', { destination: destination });
@@ -122,6 +214,31 @@
     track(button.getAttribute('data-checkpoint'), { tutorial: main.getAttribute('data-tutorial'), language: button.getAttribute('data-language') });
     var confirmation = button.nextElementSibling;
     if (confirmation) confirmation.textContent = 'Nice.';
+  });
+
+  document.addEventListener('click', function (event) {
+    var action = event.target.closest && event.target.closest('[data-page-action]');
+    if (!action) return;
+    track('docs_page_action', { action: action.getAttribute('data-page-action'), path: location.pathname });
+    if (action.getAttribute('data-page-action') === 'view_markdown') return;
+    event.preventDefault();
+    var status = action.closest('.page-links').querySelector('.page-action-status');
+    var text = action.getAttribute('data-prompt');
+    if (action.getAttribute('data-page-action') === 'copy_markdown') {
+      text = fetch(action.getAttribute('data-markdown-url')).then(function (response) {
+        if (!response.ok) throw new Error('Markdown unavailable');
+        return response.text();
+      });
+    }
+    Promise.resolve(text).then(function (value) {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+      return navigator.clipboard.writeText(value);
+    }).then(function () {
+      status.textContent = 'Copied.';
+      setTimeout(function () { status.textContent = ''; }, 1600);
+    }).catch(function () {
+      status.textContent = 'Copy unavailable in this browser.';
+    });
   });
 
   // tutorial_start: once the reader scrolls past the "Before you start" heading.
