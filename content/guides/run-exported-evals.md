@@ -22,9 +22,7 @@ Exit code `0` means the suite passed, `1` means it scored below 0.9, and `2` mea
 
 ## What the export contains
 
-In the eval builder, open the export panel. It shows three files, each with **Copy** and **Download**. Put all three in one folder.
-
-<!-- TODO(learn-dallin): name the export button once the Playground relabel ("Download as test file (.json)") ships; the guide does not quote a label until then. -->
+In the eval builder, select **Download as test file (.json)** to open the export panel. It shows three files, each with **Copy** and **Download**. Put all three in one folder.
 
 | File | What it is |
 | --- | --- |

@@ -8,7 +8,13 @@ section: guides
 
 An agent that passed its evals last week can fail them today without anyone touching its code. A skill was reworded, the harness updated itself, or the model behind an endpoint changed. Evals catch this only if they run when those things change. This guide lists when to rerun, then gives a GitHub Actions workflow that runs one suite against several models, and the places it can run. If you have not written a suite yet, start with [Why deterministic evals](/guides/why-deterministic-evals/) and [How to run exported evals](/guides/run-exported-evals/).
 
-<!-- TODO(learn-dallin): link the kei-eval-ci Haikei Skill (being written by the skills-evals worker) once it is published. -->
+A coding agent can set this up for you with the [`kei-eval-ci` Haikei Skill](https://github.com/HaikeiLabs/skills/tree/main/skills/kei-eval-ci). Install it with the `haikei` router skill:
+
+```sh
+npx skills add HaikeiLabs/skills --skill haikei --skill kei-eval-ci -a claude-code -y
+```
+
+Replace `claude-code` with `codex`, `cursor`, `opencode`, or `pi`. For other ways to install, see [Install Haikei Skills in your coding assistant](/skills/).
 
 ## Quickstart
 
