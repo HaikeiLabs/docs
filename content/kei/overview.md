@@ -9,7 +9,12 @@ product: kei
 
 Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use: no separate router in your infrastructure.
 
-Kei is a framework for engineers building agents. You keep your harness and your model. Kei does not run your agent loop and does not replace your harness: it decides which tool calls are allowed, tells the harness which model to use, and records what happened. A fixed rule engine makes each decision, not a model.
+Agents are a black box, but yours don't have to be. Kei is a framework for engineers building agents inside their company. It lets you build and deploy agents you can trust: guardrails around outcomes, unauthorized actions blocked before they run, only the models your administrators approved, and agents and skills that are easy to distribute across the company.
+<!-- TODO: no docs page yet describes distributing agents and skills across a company; link it once one exists. -->
+
+Evals, guardrails and audit logs are what make an agent trustworthy. [Evals](/evals/course/) check that its results are good enough. Guardrails decide each tool call before it runs, with a fixed rule engine, not a model. Audit logs record who started the task, which tool it called and whether that call was allowed. Model hosting is the AI sovereignty part: a model profile names the endpoint, so you decide which model runs and where, including a model you host yourself. See [Sovereignty posture](/kei/reference/sovereignty-posture).
+
+You keep your harness and your model. Kei does not run your agent loop and does not replace your harness: it decides which tool calls are allowed, tells the harness which model to use, and records what happened.
 
 ## The main pieces
 
