@@ -31,7 +31,16 @@ node tools/discovery-audit/browse.mjs where        # current URL + steps used (f
 
 State lives in `$BROWSE_STATE` (default `./.browse-state.json`); every command
 appends `{step, cmd, url, ts}` to `$AUDIT_LOG` (default `./audit-log.jsonl`).
-Headless Chromium at 1440x900.
+`run.sh` sets both per task, so tasks and runs never share a session or a step
+count. Headless Chromium at 1440x900.
+
+`links` and `click` only see elements a person could click: visible, enabled
+links, buttons and `<summary>` toggles. A link inside a closed sidebar group or
+a hidden mobile nav is not listed, and `click <text>` never picks such a copy
+over the visible one. A click that does not navigate (a header menu, a sidebar
+group) succeeds, stays on the page, lists the links that appeared, and is
+replayed on the next command so those links can be clicked. A click that fails
+in the browser exits 1 with the reason and leaves the session where it was.
 
 ## Run one task
 
