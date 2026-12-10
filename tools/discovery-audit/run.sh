@@ -40,7 +40,8 @@ fi
 
 fm() {
   awk 'NR==1 && $0=="---" { infm=1; next } infm && $0=="---" { exit } infm { print }' "$task_file" \
-    | sed -n "s/^$1: //p" | head -1
+    | sed -n "s/^$1: //p" | head -1 \
+    | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\\(.*\\)'\$/\\1/"
 }
 
 task_body="$(awk '/^---$/{c++; next} c>=2 {print}' "$task_file")"
@@ -97,6 +98,12 @@ fi
 message="$(printf 'Task: %s\n\nPersona:\n%s\n\nStart URL (the only URL you may open): %s\nGoal: %s\nSuccess: %s\nStep budget: %s browse steps (where is free).\nBrowse CLI: node %s/browse.mjs <command>\nBROWSE_STATE and AUDIT_LOG are already set; do not change them.\n' "$task" "$task_body" "$start" "$goal" "$criterion" "$max_steps" "$here")"
 
 # --- run the auditor ---------------------------------------------------------
+
+# Each task gets its own browse session and step log. Without these, browse
+# falls back to ./.browse-state.json in the working directory, shared by every
+# task and run.
+export BROWSE_STATE="$state"
+export AUDIT_LOG="$log"
 
 echo "running task $task (start: $start, budget: $max_steps steps)"
 set +e
