@@ -19,6 +19,9 @@ const VIEWPORT = { width: 1440, height: 900 };
 const MAX_LINKS = 80;
 const MAX_TEXT_LINES = 60;
 const HISTORY_CAP = 50;
+// How long a click may take to start a navigation or open a tab before it is
+// treated as an in-page action (a menu, a tab, a disclosure).
+const NAVIGATION_GRACE_MS = 3000;
 
 const USAGE = `browse — one-step headless browser for discovery audits
 
@@ -28,7 +31,8 @@ Commands:
   open <url>     navigate to a URL (http/https) and print the page summary
   text           title, h1-h3 outline and the first ${MAX_TEXT_LINES} lines of visible text
   links          numbered visible links and buttons (max ${MAX_LINKS})
-  click <n|text> follow link/button number n, or match text (case-insensitive)
+  click <n|text> follow link/button number n, or match text (case-insensitive);
+                 a click that opens a menu stays on the page and lists what appeared
   back           go back to the previous page
   find <text>    does the page contain the text; prints matching lines
   where          current URL and step count
@@ -40,16 +44,20 @@ Env:
 class UsageError extends Error {}
 
 function loadState() {
-  if (!existsSync(STATE_FILE)) return { url: null, history: [], step: 0 };
+  const empty = { url: null, history: [], step: 0, reveal: [] };
+  if (!existsSync(STATE_FILE)) return empty;
   try {
     const parsed = JSON.parse(readFileSync(STATE_FILE, 'utf8'));
     return {
       url: typeof parsed.url === 'string' ? parsed.url : null,
       history: Array.isArray(parsed.history) ? parsed.history : [],
       step: Number.isInteger(parsed.step) ? parsed.step : 0,
+      // Texts of in-page clicks (menus opened) on the current URL, replayed
+      // after every reload so the next command sees the same page.
+      reveal: Array.isArray(parsed.reveal) ? parsed.reveal : [],
     };
   } catch {
-    return { url: null, history: [], step: 0 };
+    return empty;
   }
 }
 
@@ -80,30 +88,45 @@ async function goto(page, url) {
 }
 
 // The numbering used by `links` and `click <n>` comes from one shared snapshot:
-// visible <a href> and <button> elements in DOM order. rawIndex is the
-// element's index among ALL a[href]/button elements so a later invocation can
-// resolve the same element with page.locator(...).nth(rawIndex).
+// visible, enabled <a href>, <button> and <summary> elements in DOM order. Each listed
+// element is tagged with data-browse-id so `click` acts on exactly the element
+// it matched, never on a hidden copy with the same text (a closed sidebar
+// group, a mobile nav).
 async function collectEntries(page) {
   return page.evaluate(() => {
     const visible = (el) => {
       const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return false;
+      // checkVisibility also catches content inside a closed <details>, which
+      // keeps a layout box but is never rendered.
+      if (
+        typeof el.checkVisibility === 'function' &&
+        !el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })
+      ) {
+        return false;
+      }
       const style = getComputedStyle(el);
-      return (
-        rect.width > 0 &&
-        rect.height > 0 &&
-        style.visibility !== 'hidden' &&
-        style.display !== 'none'
-      );
+      return style.visibility !== 'hidden' && style.display !== 'none';
     };
+    const enabled = (el) =>
+      !el.disabled &&
+      !el.matches(':disabled') &&
+      el.getAttribute('aria-disabled') !== 'true' &&
+      !el.closest('[inert]');
     const textOf = (el) =>
       (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     const out = [];
-    document.querySelectorAll('a[href], button').forEach((el, rawIndex) => {
-      if (!visible(el)) return;
+    document.querySelectorAll('[data-browse-id]').forEach((el) => el.removeAttribute('data-browse-id'));
+    // <summary> opens a collapsed group (a docs sidebar section), so it is a
+    // button for the auditor too.
+    document.querySelectorAll('a[href], button, summary').forEach((el) => {
+      if (!visible(el) || !enabled(el)) return;
       const text = textOf(el);
       if (!text) return;
+      const id = String(out.length);
+      el.setAttribute('data-browse-id', id);
       out.push({
-        rawIndex,
+        id,
         kind: el.tagName === 'A' ? 'link' : 'button',
         text,
         href:
@@ -114,6 +137,28 @@ async function collectEntries(page) {
     });
     return out;
   });
+}
+
+function matchEntry(entries, arg) {
+  if (/^\d+$/.test(arg)) return entries[Number(arg) - 1];
+  const needle = arg.toLowerCase();
+  return (
+    entries.find((e) => e.text.toLowerCase() === needle) ??
+    entries.find((e) => e.text.toLowerCase().includes(needle))
+  );
+}
+
+const entryKey = (e) => `${e.kind}|${e.text}|${e.href ?? ''}`;
+
+// Re-open the menus an earlier invocation opened on this URL. Best effort: a
+// menu that is gone just stays closed.
+async function replayReveals(page, reveal) {
+  for (const text of reveal) {
+    const entry = (await collectEntries(page)).find((e) => e.text === text);
+    if (!entry) continue;
+    await page.locator(`[data-browse-id="${entry.id}"]`).click({ timeout: 2000 }).catch(() => {});
+    await page.waitForTimeout(150);
+  }
 }
 
 function formatLinks(entries) {
@@ -163,6 +208,7 @@ async function run({ cmd, arg }) {
   const argvText = [cmd, arg].filter(Boolean).join(' ');
 
   const finish = (url, out, exitCode = 0) => {
+    if (url !== state.url) state.reveal = [];
     state.url = url;
     state.step += 1;
     saveState(state);
@@ -193,6 +239,7 @@ async function run({ cmd, arg }) {
     try {
       await goto(page, url);
       state.history = [...state.history, state.url].filter(Boolean).slice(-HISTORY_CAP);
+      state.reveal = [];
       finish(page.url(), `${await pageSummary(page)}\n\nnext: browse text · browse links · browse find <text>`);
     } finally {
       await browser.close();
@@ -209,6 +256,7 @@ async function run({ cmd, arg }) {
     try {
       await goto(page, previous);
       state.history = state.history.slice(0, -1);
+      state.reveal = [];
       finish(page.url(), `${await pageSummary(page)}\n\nnext: browse text · browse links · browse find <text>`);
     } finally {
       await browser.close();
@@ -219,6 +267,7 @@ async function run({ cmd, arg }) {
   const { browser, context, page } = await launch();
   try {
     await goto(page, state.url);
+    await replayReveals(page, state.reveal);
 
     if (cmd === 'text') {
       const { outline, body } = await pageText(page);
@@ -248,42 +297,61 @@ async function run({ cmd, arg }) {
     if (cmd === 'click') {
       if (!arg) throw new UsageError('click needs a number or text — usage: browse click <n|text>');
       const entries = await collectEntries(page);
-      let entry;
-      if (/^\d+$/.test(arg)) {
-        entry = entries[Number(arg) - 1];
-        if (!entry) {
-          fail(
-            `no link or button numbered ${arg} on this page (${entries.length} visible) — run: browse links`,
-          );
-        }
-      } else {
-        const needle = arg.toLowerCase();
-        entry =
-          entries.find((e) => e.text.toLowerCase() === needle) ??
-          entries.find((e) => e.text.toLowerCase().includes(needle));
-        if (!entry) {
-          fail(`no link or button matching "${arg}" on this page (${entries.length} visible) — run: browse links`);
-        }
+      const entry = matchEntry(entries, arg);
+      if (!entry) {
+        fail(
+          /^\d+$/.test(arg)
+            ? `no link or button numbered ${arg} on this page (${entries.length} visible) — run: browse links`
+            : `no link or button matching "${arg}" on this page (${entries.length} visible) — run: browse links`,
+        );
       }
       const currentUrl = page.url();
-      const popupPromise = context.waitForEvent('page', { timeout: 15000 });
-      const navigation = page
-        .waitForURL((u) => u.href !== currentUrl, { waitUntil: 'load', timeout: 15000 })
-        .catch(() => null);
-      await page.locator('a[href], button').nth(entry.rawIndex).click({ timeout: 5000 });
-      await navigation;
+      // Every waiter gets its handler now: a waiter left unhandled rejects
+      // when the browser closes and would crash the process.
+      const popupPromise = context.waitForEvent('page', { timeout: NAVIGATION_GRACE_MS }).catch(() => null);
+      const navigationPromise = page
+        .waitForURL((u) => u.href !== currentUrl, { waitUntil: 'commit', timeout: NAVIGATION_GRACE_MS })
+        .then(() => true)
+        .catch(() => false);
+      try {
+        await page.locator(`[data-browse-id="${entry.id}"]`).click({ timeout: 5000 });
+      } catch (err) {
+        const reason = String(err.message || err).split('\n')[0];
+        fail(`click on "${entry.text}" failed: ${reason}\nstill on ${state.url} — run: browse links`);
+      }
+      const outcome = await Promise.race([
+        navigationPromise.then((navigated) => (navigated ? 'navigated' : null)),
+        popupPromise.then((popup) => (popup ? popup : null)),
+      ]).then(async (first) => first ?? (await navigationPromise ? 'navigated' : await popupPromise));
+
+      if (outcome === 'navigated') {
+        await page.waitForLoadState('load', { timeout: 30000 }).catch(() => {});
+        await settle(page);
+        state.history = [...state.history, state.url].filter(Boolean).slice(-HISTORY_CAP);
+        finish(page.url(), `${await pageSummary(page)}\n\nnext: browse text · browse links · browse back`);
+        return;
+      }
+      if (outcome) {
+        await outcome.waitForLoadState('load', { timeout: 30000 }).catch(() => {});
+        await settle(outcome);
+        state.history = [...state.history, state.url].filter(Boolean).slice(-HISTORY_CAP);
+        finish(outcome.url(), `${await pageSummary(outcome)}\n(opened a new tab)\n\nnext: browse text · browse links · browse back`);
+        return;
+      }
+
+      // No navigation: an in-page action such as a dropdown menu. Report what
+      // became visible and remember the click so the next command sees it.
       await settle(page);
-      // A click on a target=_blank link opens a popup around click time; give
-      // it a short grace period instead of paying a fixed timeout every step.
-      const popup = await Promise.race([
-        popupPromise.catch(() => null),
-        new Promise((resolve) => setTimeout(() => resolve(null), 750)),
-      ]);
-      const active = popup ?? page;
-      if (popup) await settle(popup);
-      state.history = [...state.history, state.url].filter(Boolean).slice(-HISTORY_CAP);
-      const location = active === page ? '' : `\n(opened a new tab)`;
-      finish(active.url(), `${await pageSummary(active)}${location}\n\nnext: browse text · browse links · browse back`);
+      const before = new Set(entries.map(entryKey));
+      const appeared = (await collectEntries(page)).filter((e) => !before.has(entryKey(e)));
+      state.reveal = [...state.reveal, entry.text];
+      const lines = [
+        `no navigation: clicked "${entry.text}" on ${state.url}`,
+        appeared.length ? `${appeared.length} newly visible link(s)/button(s):` : '(nothing new became visible)',
+      ];
+      if (appeared.length) lines.push(formatLinks(appeared));
+      lines.push('', 'next: browse click <text> · browse links');
+      finish(state.url, lines.join('\n'));
       return;
     }
 

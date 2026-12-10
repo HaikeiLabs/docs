@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -24,6 +24,52 @@ const pages = {
 <p>Acme builds small widgets for people who ship things.</p>
 <button>Show more</button>
 <span style="display:none"><a href="/secret/">secret link</a></span>
+<p><a href="/agentware/course/">Intro to tool calls</a></p>
+</body></html>`,
+  '/agentware/course/': `<!doctype html><html><head><title>Agentware course</title></head><body>
+<h1>Intro to tool calls</h1>
+<p>Learn what a tool call is and how an agent makes one.</p>
+<a href="/">Home</a>
+</body></html>`,
+  // A docs page shaped like the live sidebar: nav groups are <details>, and a
+  // closed group keeps its links laid out (non-zero rect) but not rendered.
+  '/docs/': `<!doctype html><html><head><title>Acme Docs Page</title></head><body>
+<aside>
+  <details class="nav-group"><summary>Policies</summary><ul>
+    <li><a href="/policies/">Policies, explained</a></li>
+    <li><a href="/policies/harness/">Govern harness commands</a></li>
+  </ul></details>
+  <nav class="mobile-nav" style="display:none"><a href="/policies/harness/">Govern harness commands</a></nav>
+</aside>
+<main>
+  <h1>Connect a harness</h1>
+  <p>Read <a href="/policies/harness/">Govern harness commands</a> to limit what an agent may run.</p>
+  <button disabled>Disabled action</button>
+</main>
+</body></html>`,
+  // A visible link that a transparent overlay swallows clicks for.
+  '/covered/': `<!doctype html><html><head><title>Acme Covered</title></head><body>
+<h1>Covered page</h1>
+<a href="/products/">Covered link</a>
+<div style="position:fixed;inset:0;background:transparent"></div>
+</body></html>`,
+  '/policies/': `<!doctype html><html><head><title>Policies explained</title></head><body><h1>Policies</h1></body></html>`,
+  '/policies/harness/': `<!doctype html><html><head><title>Govern harness commands</title></head><body>
+<h1>Govern harness commands</h1><p>Kei is the policy layer for harness commands.</p></body></html>`,
+  // A header menu button that opens a dropdown without navigating.
+  '/menu/': `<!doctype html><html><head><title>Acme Marketing</title></head><body>
+<header>
+  <button id="build" aria-expanded="false">Build</button>
+  <div id="menu" hidden><a href="/guides/">SDK docs</a></div>
+</header>
+<h1>Ship with Acme</h1>
+<script>
+document.getElementById('build').addEventListener('click', (e) => {
+  const menu = document.getElementById('menu');
+  menu.hidden = !menu.hidden;
+  e.currentTarget.setAttribute('aria-expanded', String(!menu.hidden));
+});
+</script>
 </body></html>`,
   '/guides/': `<!doctype html><html><head><title>Acme Guides</title></head><body>
 <h1>Guides</h1>
@@ -209,4 +255,133 @@ test('every command appends one JSON log line with step, cmd, url and ts', { ski
     assert.match(lines[0].cmd, /^open /);
     assert.match(lines[1].cmd, /^click /);
     assert.equal(lines[2].url, `${base}/`);
+  }));
+
+// --- visible-only links and clicks -------------------------------------------
+
+test('links skips links in closed nav groups, hidden copies and disabled buttons', { skip: !browserReady }, () =>
+  withRunDir(async (dir) => {
+    await browse(dir, ['open', `${base}/docs/`]);
+    const { stdout } = await browse(dir, ['links']);
+    assert.doesNotMatch(stdout, /Policies, explained/);
+    assert.doesNotMatch(stdout, /Disabled action/);
+    assert.equal(stdout.match(/Govern harness commands/g)?.length, 1, stdout);
+  }));
+
+test('click by text picks the visible copy, not a hidden sidebar duplicate', { skip: !browserReady }, () =>
+  withRunDir(async (dir) => {
+    await browse(dir, ['open', `${base}/docs/`]);
+    const { stdout } = await browse(dir, ['click', 'Govern harness commands']);
+    assert.match(stdout, /Govern harness commands/);
+    assert.equal((await state(dir)).url, `${base}/policies/harness/`);
+  }));
+
+test('click on a link that is not visible fails cleanly and keeps the session', { skip: !browserReady }, () =>
+  withRunDir(async (dir) => {
+    await browse(dir, ['open', `${base}/docs/`]);
+    await assert.rejects(browse(dir, ['click', 'Policies, explained']), (err) => {
+      assert.match(err.stderr, /no link or button matching "Policies, explained"/);
+      assert.doesNotMatch(err.stderr, /Target page, context or browser has been closed/);
+      return err.code === 1;
+    });
+    const { stdout } = await browse(dir, ['where']);
+    assert.match(stdout, /\/docs\//);
+    assert.match(stdout, /step 1/);
+  }));
+
+test('a click that fails in the browser reports why and keeps the session', { skip: !browserReady }, () =>
+  withRunDir(async (dir) => {
+    await browse(dir, ['open', `${base}/covered/`]);
+    await assert.rejects(browse(dir, ['click', 'Covered link']), (err) => {
+      assert.match(err.stderr, /click on "Covered link" failed/);
+      assert.match(err.stderr, /still on/);
+      assert.doesNotMatch(err.stderr, /Target page, context or browser has been closed/);
+      return err.code === 1;
+    });
+    const saved = await state(dir);
+    assert.equal(saved.url, `${base}/covered/`);
+    const { stdout } = await browse(dir, ['text']);
+    assert.match(stdout, /Covered page/);
+  }));
+
+// --- clicks that do not navigate -----------------------------------------------
+
+test('a closed sidebar group can be opened and its links followed', { skip: !browserReady }, () =>
+  withRunDir(async (dir) => {
+    await browse(dir, ['open', `${base}/docs/`]);
+    const { stdout } = await browse(dir, ['click', 'Policies']);
+    assert.match(stdout, /no navigation/);
+    assert.match(stdout, /Policies, explained → .*\/policies\//);
+    const { stdout: next } = await browse(dir, ['click', 'Policies, explained']);
+    assert.match(next, /Policies explained/);
+    assert.equal((await state(dir)).url, `${base}/policies/`);
+  }));
+
+test('a menu button that opens a dropdown succeeds and lists the new links', { skip: !browserReady }, () =>
+  withRunDir(async (dir) => {
+    await browse(dir, ['open', `${base}/menu/`]);
+    const started = Date.now();
+    const { stdout } = await browse(dir, ['click', 'Build']);
+    assert.ok(Date.now() - started < 10000, 'a non-navigating click must not wait for a page load');
+    assert.match(stdout, /no navigation/);
+    assert.match(stdout, /SDK docs → .*\/guides\//);
+    assert.equal((await state(dir)).url, `${base}/menu/`);
+    // The opened menu survives into the next invocation.
+    const { stdout: next } = await browse(dir, ['click', 'SDK docs']);
+    assert.match(next, /Acme Guides/);
+    assert.equal((await state(dir)).url, `${base}/guides/`);
+  }));
+
+// --- run.sh: each task gets its own state and log ------------------------------
+
+const RUN_SH = new URL('../tools/discovery-audit/run.sh', import.meta.url).pathname;
+
+// A stand-in for pi: drives browse with whatever env run.sh gave it, clicks
+// FAKE_PI_CLICK and reports the step count from `where` as its verdict.
+const FAKE_PI = `#!/usr/bin/env node
+const { execFileSync } = require('node:child_process');
+const msg = process.argv[process.argv.indexOf('-p') + 1];
+const start = msg.match(/Start URL[^:]*: (\\S+)/)[1];
+const cli = msg.match(/Browse CLI: node (\\S+)/)[1];
+const run = (...args) => execFileSync('node', [cli, ...args], { encoding: 'utf8' });
+run('open', start);
+run('click', process.env.FAKE_PI_CLICK);
+const steps = Number(run('where').match(/step (\\d+)/)[1]);
+console.log('\`\`\`json\\n' + JSON.stringify({ task: 'fake', found: true, steps, path: [], confusion: [] }) + '\\n\`\`\`');
+`;
+
+async function runTask(dir, task, click) {
+  const bin = path.join(dir, 'bin');
+  await mkdir(bin, { recursive: true });
+  await writeFile(path.join(bin, 'pi'), FAKE_PI);
+  await chmod(path.join(bin, 'pi'), 0o755);
+  const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, AUDIT_RESULTS_DIR: path.join(dir, 'results'), FAKE_PI_CLICK: click };
+  delete env.BROWSE_STATE;
+  delete env.AUDIT_LOG;
+  await exec('bash', [RUN_SH, task, `docs=${base}`], { cwd: dir, env, encoding: 'utf8' });
+  const [day] = await readdir(path.join(dir, 'results'));
+  const out = path.join(dir, 'results', day);
+  return {
+    result: JSON.parse(await readFile(path.join(out, `${task}.json`), 'utf8')),
+    log: (await readFile(path.join(out, `${task}-log.jsonl`), 'utf8')).trim().split('\n').map((l) => JSON.parse(l)),
+  };
+}
+
+test('run.sh gives each task its own state and log and verifies the final page', { skip: !browserReady }, () =>
+  withRunDir(async (dir) => {
+    const first = await runTask(dir, 'find-course-tool-calls', 'Intro to tool calls');
+    assert.equal(first.result.final_url, `${base}/agentware/course/`);
+    assert.equal(first.result.verified, true);
+    assert.equal(first.result.steps, 2);
+    // `where` is logged but free, so it repeats the current step.
+    const counted = (log) => log.filter((l) => l.cmd !== 'where').map((l) => l.step);
+    assert.deepEqual(counted(first.log), [1, 2]);
+
+    // A second task in the same working directory starts from zero.
+    const second = await runTask(dir, 'what-is-kei', 'Guides');
+    assert.equal(second.result.steps, 2);
+    assert.deepEqual(counted(second.log), [1, 2]);
+    assert.ok(second.log.every((l) => !l.url.includes('/agentware/course/')), 'no steps from the first task');
+    assert.equal(second.result.final_url, `${base}/guides/`);
+    assert.equal(existsSync(path.join(dir, '.browse-state.json')), false, 'no shared default state file');
   }));
