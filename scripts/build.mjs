@@ -53,6 +53,8 @@ const homeDescription = 'Guides for Agentware, Haikei Skills and Kei: build an A
 // C3a paths. Peers write these pages; until one lands, links fall back to a page that exists.
 const tutorialPath = 'tutorials/hacker-news-research-agent.md';
 const bringYourAgentPath = 'kei/get-started/bring-your-agent.md';
+// The Kei section opens on this overview: the top-nav Kei link and the first Kei sidebar entry.
+const keiOverviewPath = 'kei/overview.md';
 
 function isoDate(value) {
   if (value instanceof Date && !Number.isNaN(value.valueOf())) return value.toISOString().slice(0, 10);
@@ -169,9 +171,11 @@ function navSections(pages) {
   const tutorialPages = learn.filter((page) => (page.relativePath.startsWith('tutorials/') || page.relativePath.startsWith('guides/') || page.section === 'guides') && page.relativePath !== 'tutorials/index.md' && page !== trustTutorial)
     .sort((a, b) => a.relativePath.localeCompare(b.relativePath));
   if (tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Guides', pages: tutorialPages });
+  const keiOverview = pages.find((page) => page.relativePath === keiOverviewPath);
   for (const [product, label] of navProducts.slice(1)) {
+    if (product === 'kei' && keiOverview) sections.push({ product, label, group: 'Overview', pages: [keiOverview] });
     for (const group of navGroups) {
-      const sectionPages = pages.filter((page) => navProduct(page) === product && page.nav_group === group && page.relativePath !== 'kei/get-started/install-skills.md'
+      const sectionPages = pages.filter((page) => navProduct(page) === product && page.nav_group === group && page.relativePath !== 'kei/get-started/install-skills.md' && page.relativePath !== keiOverviewPath
         && !(product === 'kei' && foldedKeiSteps.has(page.relativePath)));
       sectionPages.sort((a, b) => (a.nav_order ?? a.order ?? Number.MAX_SAFE_INTEGER) - (b.nav_order ?? b.order ?? Number.MAX_SAFE_INTEGER) || a.relativePath.localeCompare(b.relativePath));
       if (sectionPages.length) sections.push({ product, label, group, pages: sectionPages });
@@ -213,7 +217,7 @@ function sidebar(pages, currentPath = '', links = siteLinks(pages), courseRail =
       const playgroundPlacement = 'docs-sidebar-learn-playground';
       const playground = section.product === 'learn' && section.group === 'Courses' ? `<li><a href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground</a></li>` : '';
       const groupLabel = section.product === 'agentware' && section.group === 'Start here' ? 'Quickstart' : section.product === 'kei' && section.group === 'Get started' ? 'Kei quickstart' : section.group;
-      return `<details class="nav-group"${section.pages.some((page) => page.relativePath === currentPath) ? ' open' : ''}><summary class="nav-section">${groupLabel}</summary><ul>${entries}${playground}</ul></details>`;
+      return `<details class="nav-group"${section.group === 'Overview' || section.pages.some((page) => page.relativePath === currentPath) ? ' open' : ''}><summary class="nav-section">${groupLabel}</summary><ul>${entries}${playground}</ul></details>`;
     }).join('');
     return `<div class="nav-product-tree" data-nav-tree="${product}"${product !== currentProduct ? ' hidden' : ''}><p class="nav-product">${label}</p>${groups}</div>`;
   }).join('');
@@ -226,7 +230,7 @@ function siteLinks(pages) {
   const has = (relativePath) => pages.find((page) => page.relativePath === relativePath);
   const keiStart = navSections(pages).find((section) => section.product === 'kei' && section.group === 'Get started')?.pages[0];
   const bring = has(bringYourAgentPath) ?? has('kei/get-started/sign-in.md') ?? keiStart;
-  const keiOverview = has('kei/reference/how-it-works.md') ?? has('kei/reference/how-kei-decides.md') ?? has('kei/get-started/sign-in.md') ?? keiStart;
+  const keiOverview = has(keiOverviewPath) ?? has('kei/reference/how-it-works.md') ?? has('kei/reference/how-kei-decides.md') ?? has('kei/get-started/sign-in.md') ?? keiStart;
   const tutorial = has(tutorialPath);
   const course = has('agentware/course/index.md');
   const trustCourse = has('tutorials/agent-course/index.md');
