@@ -235,6 +235,7 @@ function siteLinks(pages) {
   const course = has('agentware/course/index.md');
   const trustCourse = has('tutorials/agent-course/index.md');
   const evalsCourse = has('evals/course/index.md');
+  const harnessCommands = has('kei/policies/govern-harness-commands.md');
   return {
     agentware: '/agentware/build/overview',
     kei: keiOverview ? pageHref(keiOverview) : '/kei/get-started/sign-in',
@@ -245,6 +246,8 @@ function siteLinks(pages) {
     course: course && { href: pageHref(course), label: 'Take the tool-calling course' },
     trustCourse: trustCourse && { href: pageHref(trustCourse), label: 'Build an agent you can trust' },
     evalsCourse: evalsCourse && { href: pageHref(evalsCourse), label: 'Evaluate an AI agent' },
+    // The discovery audit's "limit what my local agent can run" task: one click from home.
+    harnessCommands: harnessCommands && pageHref(harnessCommands),
     skills: '/skills/',
     tutorials: '/tutorials/',
     // The Research tab appears once content/research/index.md exists.
@@ -560,6 +563,7 @@ function renderHome(pages) {
       text: 'Claude Code, Codex, OpenCode, Pi or Open WebUI. Connect it, add a policy, and see one allow and one deny.',
       actions: [
         links.bring && [links.bring.href, 'Connect your agent ↗', 'docs-home-connect-agent'],
+        links.harnessCommands && [links.harnessCommands, 'Limit what your agent can run', 'docs-home-limit-agent'],
       ],
     }),
   ].join('');

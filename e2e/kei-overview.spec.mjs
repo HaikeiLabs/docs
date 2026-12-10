@@ -20,10 +20,32 @@ for (const width of [1440, 375]) {
     const tree = page.locator('[data-nav-tree="kei"]');
     await expect(tree.locator('a').first()).toHaveAttribute('href', '/kei/overview');
     for (const name of ['Kei quickstart', 'How Kei fits your harness', 'Govern harness commands']) {
-      await expect(page.locator('main').getByRole('link', { name })).toBeVisible();
+      await expect(page.locator('main').getByRole('link', { name }).first()).toBeVisible();
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
     await page.screenshot({ path: `e2e/screenshots/kei-overview-${width}.png`, fullPage: true });
   });
 }
+
+for (const width of [1440, 375]) {
+  test(`the docs home reaches Govern harness commands in one click at ${width}px`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium');
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto('/');
+    const link = page.locator('[data-path="bring"]').getByRole('link', { name: 'Limit what your agent can run' });
+    await expect(link).toBeVisible();
+    await page.locator('[data-path="bring"]').screenshot({ path: `e2e/screenshots/kei-limit-agent-home-${width}.png` });
+    await link.click();
+    await expect(page).toHaveURL(/\/kei\/policies\/govern-harness-commands$/);
+    await expect(page.locator('main h1')).toHaveText('Govern harness commands');
+  });
+}
+
+test('the Kei overview links the policy pages and the playground preset', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium');
+  await page.goto('/kei/overview');
+  const section = page.locator('main');
+  await expect(section.getByRole('heading', { name: 'Limit what your agent can run' })).toBeVisible();
+  await expect(section.getByRole('link', { name: 'policy playground' })).toHaveAttribute('href', 'https://playground.haikeilabs.com/policy?source=docs-kei-overview-limit-agent');
+});
