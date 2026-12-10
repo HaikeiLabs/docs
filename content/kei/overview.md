@@ -39,6 +39,12 @@ Model calls, tool execution, provider payloads and credentials stay in your envi
 
 For how a policy reaches each harness, read [How Kei puts guardrails on coding agents](/kei/reference/how-it-works).
 
+## Limit what your agent can run
+
+To control which shell commands, skills and file paths Claude Code, Codex or OpenCode may use, write command policies with `shell:`, `skill:` or `path:` destinations. `kei harness sync` writes them into each harness's native permission settings. Codex renders only `shell:` policies. Start with [Govern harness commands](/kei/policies/govern-harness-commands), and see [Policies, explained](/kei/policies/policies-explained) for how sources, destinations and effects fit together.
+
+To try rules before you write them, open the [policy playground](https://playground.haikeilabs.com/policy?source=docs-kei-overview-limit-agent) and choose the **Limit what your local agent can run** preset. It denies force pushes and every `kubectl` command, allows `git commit` and `npm run dev`, and denies anything else. You can edit the rules after you load it.
+
 ## Next steps
 
 - Connect the agent you use and see one allowed and one denied call: [Kei quickstart](/kei/get-started/bring-your-agent).

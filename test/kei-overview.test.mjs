@@ -68,3 +68,31 @@ test('Kei overview: the page opens with the site-wide definition', async () => {
     assert.ok(source.includes(`](${href})`), `links ${href}`);
   }
 });
+
+test('docs home: the Kei card links Govern harness commands as "Limit what your agent can run"', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'haikei-docs-kei-limit-'));
+  const contentDir = path.join(root, 'content');
+  const outputDir = path.join(root, 'dist');
+  try {
+    const files = { ...site, 'kei/policies/govern-harness-commands.md': page({ title: 'Govern harness commands', nav: 'nav_group: Make and maintain\nnav_order: 12\n' }) };
+    for (const [relativePath, source] of Object.entries(files)) {
+      await mkdir(path.dirname(path.join(contentDir, relativePath)), { recursive: true });
+      await writeFile(path.join(contentDir, relativePath), source);
+    }
+    await buildDocs({ contentDir, outputDir, assetsDir });
+    const html = await readFile(path.join(outputDir, 'index.html'), 'utf8');
+    const card = html.match(/<section class="path-card" data-path="bring"[\s\S]*?<\/section>/)[0];
+    assert.match(card, /<a href="\/kei\/policies\/govern-harness-commands" data-placement="docs-home-limit-agent">Limit what your agent can run<\/a>/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('Kei overview: a section points to the harness command policies and the playground preset', async () => {
+  const source = await readFile(new URL('../content/kei/overview.md', import.meta.url), 'utf8');
+  const section = source.match(/## Limit what your agent can run\n([\s\S]*?)(?=\n## )/)?.[1] ?? '';
+  assert.ok(section.includes('](/kei/policies/govern-harness-commands)'), 'links Govern harness commands');
+  assert.ok(section.includes('](/kei/policies/policies-explained)'), 'links Policies, explained');
+  assert.ok(section.includes('Limit what your local agent can run'), 'names the playground preset');
+  assert.ok(section.includes('](https://playground.haikeilabs.com/policy?source=docs-kei-overview-limit-agent)'), 'links the policy playground');
+});
