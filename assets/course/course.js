@@ -19,13 +19,6 @@ export function readProgress(storage) {
   try { const value = JSON.parse(storage.getItem('aw-course-done') || '[]'); return new Set(Array.isArray(value) ? value : []); } catch { return new Set(); }
 }
 export function saveProgress(storage, done) { try { storage.setItem('aw-course-done', JSON.stringify([...done])); } catch {} }
-// Once a lesson is complete its quiz is locked: any later answer is a no-op, so the quiz keeps one coherent completed state.
-export function recordAnswer(done, lessonId, answer, correct) {
-  if (done.has(lessonId)) return { correct: true, newlyComplete: false, locked: true };
-  if (answer !== correct) return { correct: false, newlyComplete: false };
-  const newlyComplete = !done.has(lessonId); done.add(lessonId);
-  return { correct: true, newlyComplete };
-}
 if (typeof document !== 'undefined') {
   const ids = (document.querySelector('[data-course-lessons]')?.dataset.courseLessons ?? '').split(' ').filter(Boolean);
   const hubTarget = document.querySelector('[data-course-hub]') ? lessonUrlForHash(location.hash, ids) : null;
@@ -51,18 +44,16 @@ function initCourse(ids) {
     document.querySelectorAll('[data-progress]').forEach(el => { el.textContent = `${count} of ${ids.length}`; });
     document.querySelectorAll('[data-course-complete]').forEach(el => { el.hidden = count < ids.length; });
   };
-  const markQuiz = (quiz, button, correct) => {
-    quiz.querySelectorAll('[data-quiz-answer]').forEach(option => {
-      if (option === button) option.dataset.result = correct ? 'right' : 'wrong';
-      else if (correct) delete option.dataset.result;
-      if (correct) option.setAttribute('aria-disabled', 'true');
-    });
-    const feedback = quiz.querySelector('[data-feedback]');
-    feedback.textContent = correct ? feedback.dataset.why : 'Not this one. Try again: reread the steps above for the detail the question asks about.';
+  // B4: the check-your-understanding block reveals the answer; revealing completes the lesson.
+  const markReveal = quiz => {
+    quiz.querySelector('[data-feedback]').hidden = false;
+    const reveal = quiz.querySelector('[data-quiz-reveal]');
+    reveal.hidden = true;
+    reveal.setAttribute('aria-expanded', 'true');
   };
-  // A completed lesson shows its answered quiz again after a reload.
+  // A completed lesson shows its revealed answer again after a reload.
   const quiz = current?.querySelector('.course-quiz');
-  if (quiz && done.has(current.id)) markQuiz(quiz, quiz.querySelector(`[data-quiz-answer="${quiz.dataset.answer}"]`), true);
+  if (quiz && done.has(current.id)) markReveal(quiz);
   const mountWidgets = async lesson => {
     const dataPath = document.querySelector('[data-course-data]')?.dataset.courseData ?? '';
     const version = assetVersion();
@@ -94,13 +85,12 @@ function initCourse(ids) {
   document.addEventListener('focusin', event => markHover(event, true));
   document.addEventListener('focusout', event => markHover(event, false));
   document.addEventListener('click', event => {
-    const button = event.target.closest('[data-quiz-answer]'); if (!button) return;
+    const button = event.target.closest('[data-quiz-reveal]'); if (!button) return;
     const quiz = button.closest('.course-quiz'), lesson = button.closest('.lesson');
-    const result = recordAnswer(done, lesson.id, button.dataset.quizAnswer, quiz.dataset.answer);
-    if (result.locked) return;
-    markQuiz(quiz, button, result.correct);
-    if (!result.correct) return;
-    if (result.newlyComplete) { saveProgress(storage, done); track('course_lesson_complete', lesson.id); progress(); }
+    if (done.has(lesson.id)) return;
+    markReveal(quiz);
+    done.add(lesson.id);
+    saveProgress(storage, done); track('course_lesson_complete', lesson.id); progress();
   });
   progress();
   if (current) { track('course_lesson_view', current.id); mountWidgets(current); }

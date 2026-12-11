@@ -3,9 +3,9 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const courses = [
-  { name: 'agentware', base: '/agentware/course/', last: '/agentware/course/gaps/', placement: 'docs-course-agentware-playground', tool: 'builder/task' },
-  { name: 'evals', base: '/evals/course/', last: '/evals/course/build-one/', placement: 'docs-course-evals-playground', tool: 'evals' },
-  { name: 'agent', base: '/tutorials/build-an-agent-you-can-trust/', last: '/tutorials/build-an-agent-you-can-trust/your-tool/', placement: 'docs-course-agent-playground', tool: 'policy' },
+  { name: 'agentware', base: '/agentware/course/', last: '/agentware/course/gaps/', middle: '/agentware/course/tool-call/', placement: 'docs-course-agentware-playground', tool: 'builder/task' },
+  { name: 'evals', base: '/evals/course/', last: '/evals/course/build-one/', middle: '/evals/course/a-case/', placement: 'docs-course-evals-playground', tool: 'evals' },
+  { name: 'agent', base: '/tutorials/build-an-agent-you-can-trust/', last: '/tutorials/build-an-agent-you-can-trust/your-tool/', middle: '/tutorials/build-an-agent-you-can-trust/policy/', placement: 'docs-course-agent-playground', tool: 'policy' },
 ];
 
 test.beforeEach(async ({}, testInfo) => {
@@ -41,6 +41,9 @@ test('course Playground cards and the top bar link to their attributed tools on 
       const lessonCard = page.locator('.lesson .playground-card');
       await expect(lessonCard.locator('a[data-placement="docs-lesson-playground"]')).toHaveAttribute('href', `https://playground.haikeilabs.com/${lessonTool}?source=docs-lesson-playground`);
       await lessonCard.screenshot({ path: path.resolve(`e2e/screenshots/lesson-playground-${course.name}-${width}.png`) });
+
+      await page.goto(course.middle);
+      await expect(page.locator('.lesson .playground-card')).toHaveCount(0);
     }
   }
 });

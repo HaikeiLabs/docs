@@ -124,19 +124,19 @@ test('sidebar groups pages as Get started, Make and maintain, and Reference', as
     const pages = await buildDocs({ ...paths, assetsDir });
     const html = await readFile(path.join(paths.outputDir, 'index.html'), 'utf8');
     assert.equal(pages.length, 5);
-    assert.match(html, /<summary class="nav-section">Kei quickstart<\/summary>/);
+    assert.match(html, /<summary class="nav-section">Start here<\/summary>/);
     assert.match(html, /<summary class="nav-section">Make and maintain<\/summary>/);
     assert.match(html, /<summary class="nav-section">Reference<\/summary>/);
     // The fixture's Agentware overview has no nav_group, so Agentware shows a Reference group first.
     assert.equal((html.match(/class="nav-section"/g) ?? []).length, 4);
-    assert.ok(html.indexOf('<p class="nav-product">Agentware</p>') < html.indexOf('<p class="nav-product">Kei</p>'));
+    assert.ok(html.indexOf('<p class="nav-product">Build (Agentware)</p>') < html.indexOf('<p class="nav-product">Deploy (Kei)</p>'));
     const groups = [
-      ['Kei quickstart', 'href="/kei/get-started/connect"'],
+      ['Start here', 'href="/kei/get-started/connect"'],
       ['Make and maintain', 'href="/kei/make-and-maintain/runtime"'],
       ['Reference', 'href="/kei/reference/cli"'],
     ];
     for (const [label, link] of groups) {
-      const start = html.indexOf(`<summary class="nav-section">${label}</summary>`, html.indexOf('<p class="nav-product">Kei</p>'));
+      const start = html.indexOf(`<summary class="nav-section">${label}</summary>`, html.indexOf('<p class="nav-product">Deploy (Kei)</p>'));
       const next = html.indexOf('<summary class="nav-section">', start + 1);
       const section = html.slice(start, next === -1 ? html.indexOf('</nav>', start) : next);
       assert.ok(section.includes(link), `${label} should contain ${link}`);
@@ -210,7 +210,9 @@ test('built pages ship theme-init before stylesheets, header links, TOC and page
     assert.match(html, /href="\/kei\/setup\/a\.md" data-page-action="view_markdown">View as Markdown/);
     const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0];
     assert.match(header, /href="https:\/\/haikeilabs\.com"/);
-    assert.match(header, /href="https:\/\/app\.haikeilabs\.com\/\?source=docs-header-console&amp;utm_source=docs&amp;utm_medium=docs&amp;utm_campaign=evergreen">Console</);
+    assert.match(header, /class="header-link header-signin" href="https:\/\/app\.haikeilabs\.com\/\?source=docs-header-console&amp;utm_source=docs&amp;utm_medium=docs&amp;utm_campaign=evergreen">Sign in</);
+    // M1: the docs stay readable as a guest — the sign-in button is an invitation, not a gate.
+    assert.doesNotMatch(html, /Sign in to continue|Sign in to view/);
     assert.match(header, /href="\/">Docs</);
     assert.match(header, /<nav class="global-nav" aria-label="Site">/);
     assert.match(header, /href="https:\/\/github\.com\/HaikeiLabs" aria-label="Haikei Labs on GitHub">GitHub</);
@@ -416,7 +418,7 @@ test('research pages build under /research/ with a Research tab and sidebar sect
     const html = await readFile(path.join(paths.outputDir, 'research/paper.html'), 'utf8');
     const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0];
     assert.match(header, /<a href="\/research\/"[^>]*aria-current="true">Research<\/a>/);
-    assert.match(html, /<p class="nav-product">Kei<\/p>[\s\S]*?<a href="\/research\/paper" aria-current="page">A paper<\/a>/);
+    assert.match(html, /<p class="nav-product">Deploy \(Kei\)<\/p>[\s\S]*?<a href="\/research\/paper" aria-current="page">A paper<\/a>/);
     assert.equal((await stat(path.join(paths.outputDir, 'research/index.html'))).isFile(), true);
   } finally {
     await rm(paths.root, { recursive: true, force: true });

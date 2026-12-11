@@ -167,7 +167,9 @@ export function renderCourseHub(course, introHtml, playgroundCard = '', titleAct
     const from = course.lessons.findIndex(l => l.id === group.from);
     const to = course.hub.groups[index + 1] ? course.lessons.findIndex(l => l.id === course.hub.groups[index + 1].from) : course.lessons.length;
     const items = course.lessons.slice(from, to).map(lesson => `<li><a href="${lessonHref(lesson.id, course.config)}" data-lesson-link="${escapeHtml(lesson.id)}"><strong><span data-check></span>${lesson.num}. ${escapeHtml(lesson.title)}</strong><span>${escapeHtml(plainText(lesson.lede))} · ${lesson.mins} min</span></a></li>`).join('');
-    return `<h2>${escapeHtml(group.label)}</h2><ul class="tutorial-list">${items}</ul>`;
+    // Numbered lesson groups are ordered lists (D3); the visible number stays in the
+    // title so the card layout is unchanged.
+    return `<h2>${escapeHtml(group.label)}</h2><ol class="tutorial-list" start="${course.lessons[from].num}">${items}</ol>`;
   }).join('');
   return `<div class="course-hub" data-course-hub><p class="eyebrow"><span>Course · ${course.lessons.length} lessons · ${minutes} min${newestUpdated(course.lessons) ? ` · Updated ${time(newestUpdated(course.lessons))}` : ''}</span></p>${titleActions}${renderKeiIntroduction()}<article class="prose">${introHtml}</article>${playgroundCard}<p><a class="button-primary" href="${lessonHref(course.lessons[0].id, course.config)}">Start lesson 1</a></p><div class="prose">${groups}</div></div>`;
 }
@@ -179,9 +181,11 @@ export function renderLesson(course, lesson, { assetVersion = '', titleActions =
   const index = course.lessons.indexOf(lesson);
   const [steps, reference] = lesson.body.split(/^# Reference\s*$/m);
   const complete = `<p class="course-complete" data-course-complete role="status" hidden>Course complete: you finished all ${course.lessons.length} lessons.</p>`;
-  const quiz = `<fieldset class="course-quiz" data-answer="${lesson.quiz.a}"><legend>${escapeHtml(lesson.quiz.q)}</legend>${lesson.quiz.opts.map((option, i) => `<button type="button" data-quiz-answer="${i}">${escapeHtml(option)}</button>`).join('')}<p data-feedback aria-live="polite" data-why="${escapeHtml(lesson.quiz.why)}"></p>${complete}</fieldset>`;
+  // B4: a check-your-understanding block replaces the multiple-choice quiz. The
+  // answer and why stay server-rendered but hidden until the learner reveals them.
+  const quiz = `<fieldset class="course-quiz"><legend>Check your understanding</legend><p class="course-quiz-question">${escapeHtml(lesson.quiz.q)}</p><button type="button" class="button-secondary" data-quiz-reveal aria-expanded="false" aria-controls="${escapeHtml(lesson.id)}-quiz-answer">Reveal</button><p data-feedback id="${escapeHtml(lesson.id)}-quiz-answer" aria-live="polite" hidden><strong>${escapeHtml(lesson.quiz.opts[lesson.quiz.a])}</strong>. ${escapeHtml(lesson.quiz.why)}</p>${complete}</fieldset>`;
   const previous = course.lessons[index - 1], next = course.lessons[index + 1];
-  const nav = `<nav class="course-pager" aria-label="Lesson navigation">${previous ? `<a href="${lessonHref(previous.id, course.config)}" rel="prev">Previous: ${escapeHtml(previous.title)}</a>` : '<span></span>'}${next ? `<a href="${lessonHref(next.id, course.config)}" rel="next">Next: ${escapeHtml(next.title)}</a>` : ''}</nav>`;
+  const nav = `<nav class="course-pager" aria-label="Lesson navigation">${previous ? `<a class="button-secondary" href="${lessonHref(previous.id, course.config)}" rel="prev">Previous: ${escapeHtml(previous.title)}</a>` : '<span></span>'}${next ? `<a class="button-secondary" href="${lessonHref(next.id, course.config)}" rel="next">Next: ${escapeHtml(next.title)}</a>` : ''}</nav>`;
   const finishLink = (item, index) => {
     const isPlayground = item.href.startsWith('https://playground.haikeilabs.com/');
     const placement = 'docs-lesson-last-playground';
@@ -189,6 +193,7 @@ export function renderLesson(course, lesson, { assetVersion = '', titleActions =
     return `<a${index === 0 ? ' class="button-primary"' : ''} href="${escapeHtml(href)}"${isPlayground ? ` data-placement="${placement}"` : ''}>${escapeHtml(item.label)}</a>`;
   };
   const finish = lesson.finish ? `<div class="course-finish">${[course.hub.finish.primary, course.hub.finish.secondary].map(finishLink).join('')}</div>` : '';
-  const playground = renderPlaygroundCard({ ...lessonPlaygrounds[course.config.id], placement: 'docs-lesson-playground' });
+  // D2b: the "Try it in the playground" card belongs at the end of the course only.
+  const playground = index === course.lessons.length - 1 ? renderPlaygroundCard({ ...lessonPlaygrounds[course.config.id], placement: 'docs-lesson-playground' }) : '';
   return `<section class="lesson" id="${escapeHtml(lesson.id)}"><p>Lesson ${lesson.num} of ${course.lessons.length} · ${lesson.mins} min</p>${renderLessonVersion(lesson, course.latest)}${titleActions}${renderKeiIntroduction()}<p>${createMarkdown().renderInline(lesson.lede)}</p><article class="prose">${renderItems(steps, lesson, course.config, assetVersion)}${reference ? `<details class="course-reference"><summary>Reference</summary>${renderItems(reference, lesson, course.config, assetVersion)}</details>` : ''}${quiz}${finish}${playground}${nav}</article></section>`;
 }

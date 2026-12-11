@@ -39,7 +39,7 @@ const foldedKeiSteps = new Set([
   'kei/get-started/sign-in.md',
 ]);
 const courseNavLabels = { agentware: 'Intro to tool calls', evals: 'Evaluate an AI agent', agent: 'Build an agent you can trust' };
-const navProducts = [['learn', 'Learn'], ['agentware', 'Agentware'], ['kei', 'Kei']];
+const navProducts = [['learn', 'Learn'], ['agentware', 'Build (Agentware)'], ['kei', 'Deploy (Kei)']];
 const maxDescriptionLength = 160;
 // C5 share card. design-system exports it; copy it into assets/social/ (no runtime fetch).
 const shareCardPath = '/assets/social/share-docs-1200x627.png';
@@ -142,7 +142,7 @@ function pageSlug(page) {
 
 function navTitle(page) {
   if (page.relativePath === 'agentware/build/overview.md') return 'Agentware quickstart';
-  if (page.relativePath === 'tutorials/index.md') return 'All tutorials and courses';
+  if (page.relativePath === 'tutorials/index.md') return 'Start here';
   if (page.relativePath === 'tutorials/add-permissions-and-audit.md') return 'Build an agent you can trust';
   if (page.relativePath === 'kei/get-started/bring-your-agent.md') return 'Bring the agent you use';
   return page.nav_title ?? courseNavLabels[page.course] ?? page.title.replace(/ \| .+$/, '');
@@ -157,20 +157,16 @@ function navProduct(page) {
 // Sidebar sections in display order: [{ product, label, group, pages }], empty sections dropped.
 // Explicit nav_order is preferred; the legacy `order` field remains supported during migration.
 function navSections(pages) {
+  const sections = [];
   const learn = pages.filter((page) => navProduct(page) === 'learn');
   const courses = learn.filter((page) => ['agentware/course/index.md', 'evals/course/index.md', 'tutorials/agent-course/index.md'].includes(page.relativePath));
   const tutorialsIndex = learn.find((page) => page.relativePath === 'tutorials/index.md');
   const trustTutorial = learn.find((page) => page.relativePath === 'tutorials/agent-course/index.md');
-  const sections = [];
-  if (tutorialsIndex || courses.length || trustTutorial) {
-    sections.push({
-      product: 'learn', label: 'Learn', group: 'Courses',
-      pages: [tutorialsIndex, courses.find((page) => page.course === 'agentware'), trustTutorial, courses.find((page) => page.course === 'evals')].filter(Boolean),
-    });
-  }
+  // B1+D2: Courses and Tutorials are one Learn menu — courses first, then the shorter guides.
+  const learnPages = [tutorialsIndex, courses.find((page) => page.course === 'agentware'), trustTutorial, courses.find((page) => page.course === 'evals')].filter(Boolean);
   const tutorialPages = learn.filter((page) => (page.relativePath.startsWith('tutorials/') || page.relativePath.startsWith('guides/') || page.section === 'guides') && page.relativePath !== 'tutorials/index.md' && page !== trustTutorial)
     .sort((a, b) => a.relativePath.localeCompare(b.relativePath));
-  if (tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Guides', pages: tutorialPages });
+  if (learnPages.length || tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Learn', pages: [...learnPages, ...tutorialPages] });
   const keiOverview = pages.find((page) => page.relativePath === keiOverviewPath);
   for (const [product, label] of navProducts.slice(1)) {
     if (product === 'kei' && keiOverview) sections.push({ product, label, group: 'Overview', pages: [keiOverview] });
@@ -213,11 +209,13 @@ function sidebar(pages, currentPath = '', links = siteLinks(pages), courseRail =
     const currentSections = sections.filter((section) => section.product === product);
     if (!currentSections.length) return '';
     const groups = currentSections.map((section) => {
-      const entries = section.pages.map((page) => `<li><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(navTitle(page))}</a></li>`).join('');
+      const entries = section.pages.map((page) => `<li${page.relativePath === 'tutorials/index.md' ? ' class="nav-start-here"' : ''}><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(navTitle(page))}</a></li>`).join('');
       const playgroundPlacement = 'docs-sidebar-learn-playground';
-      const playground = section.product === 'learn' && section.group === 'Courses' ? `<li><a href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground</a></li>` : '';
-      const groupLabel = section.product === 'agentware' && section.group === 'Start here' ? 'Quickstart' : section.product === 'kei' && section.group === 'Get started' ? 'Kei quickstart' : section.group;
-      return `<details class="nav-group"${section.group === 'Overview' || section.pages.some((page) => page.relativePath === currentPath) ? ' open' : ''}><summary class="nav-section">${groupLabel}</summary><ul>${entries}${playground}</ul></details>`;
+      const playground = section.product === 'learn' ? `<li><a href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground</a></li>` : '';
+      // B1: each product tree opens on a highlighted Start here group.
+      const startHere = (section.product === 'agentware' && section.group === 'Start here') || (section.product === 'kei' && section.group === 'Get started');
+      const groupLabel = startHere ? 'Start here' : section.group;
+      return `<details class="nav-group${startHere ? ' nav-start-here' : ''}"${section.group === 'Overview' || section.pages.some((page) => page.relativePath === currentPath) ? ' open' : ''}><summary class="nav-section">${groupLabel}</summary><ul>${entries}${playground}</ul></details>`;
     }).join('');
     return `<div class="nav-product-tree" data-nav-tree="${product}"${product !== currentProduct ? ' hidden' : ''}><p class="nav-product">${label}</p>${groups}</div>`;
   }).join('');
@@ -267,9 +265,9 @@ function globalNav(links, currentPath, className = 'global-nav') {
   const item = (key, href, label, extra = '') => `<a href="${href}"${['tutorials', 'agentware', 'kei', 'skills'].includes(key) ? ` data-placement="docs-header-${key}"` : ''}${extra}${key === current ? ' aria-current="true"' : ''}>${label}</a>`;
   return `<nav class="${className}" aria-label="Site">${[
     item('tutorials', links.tutorials, 'Learn'),
+    item('agentware', links.agentware, 'Build (Agentware)'),
+    item('kei', links.kei, 'Deploy (Kei)'),
     item('playground', playgroundHref('/', 'docs-topbar-playground'), 'Playground ↗', ' data-placement="docs-topbar-playground" target="_blank" rel="noopener noreferrer"'),
-    item('agentware', links.agentware, 'Agentware'),
-    item('kei', links.kei, 'Kei'),
     item('skills', links.skills, 'Skills'),
     links.research ? item('research', links.research, 'Research') : '',
     item('', githubUrl, 'GitHub', ' aria-label="Haikei Labs on GitHub"'),
@@ -445,7 +443,7 @@ function layout(title, nav, content, { toc = '', mermaid = false, description = 
     <a class="mobile-playground-link" href="${escapeHtml(playgroundHref('/', 'docs-topbar-playground'))}" data-placement="docs-topbar-playground">Playground ↗</a>
     <span class="header-spacer"></span>
     ${searchControl()}
-    <a class="header-link" href="${escapeHtml(appLink(`${consoleUrl}/`, 'docs-header-console'))}">Console</a>
+    <a class="header-link header-signin" href="${escapeHtml(appLink(`${consoleUrl}/`, 'docs-header-console'))}">Sign in</a>
     <button class="theme-toggle" type="button" aria-label="Switch color theme"></button>
   </header>
   <div class="layout${variant === 'course' ? ' course-layout' : ''}">${nav}<main id="main" class="content"${tutorial ? ` data-tutorial="${escapeHtml(tutorial)}"` : ''}>${content}<footer class="footer">${notFound ? '' : '<p>Public guidance for people building and using agents with Kei.</p>'}<p>Questions? Join the developer community on <a href="${discordUrl}" target="_blank" rel="noopener noreferrer">Discord</a>.</p></footer></main>${toc}</div>
@@ -508,7 +506,8 @@ function renderPage(page, pages, links = siteLinks(pages)) {
   if (page.relativePath === 'tutorials/index.md') rendered = tutorialsIndexContent(links);
   const playgroundCard = playgroundCardFor(page);
   if (playgroundCard) rendered = rendered.replace(/(<p(?:\s[^>]*)?>[\s\S]*?<\/p>)/, match => `${match}${playgroundCard}`);
-  if (page.relativePath === 'agentware/build/overview.md' || page.section === 'guides' || page.relativePath.startsWith('guides/') || (page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md')) rendered = `${renderKeiIntroduction()}${rendered}`;
+  // D1: the one-line Kei introduction opens Build, every guide, tutorial and course page.
+  if (page.relativePath.startsWith('agentware/build/') || page.section === 'guides' || page.relativePath.startsWith('guides/') || (page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md')) rendered = `${renderKeiIntroduction()}${rendered}`;
   if (tutorialSlug(page)) {
     const checkpoints = { run: ['tutorial_success', 'It ran'], tool: ['first_custom_tool', 'I added a tool'] };
     rendered = rendered.replace(/<p>\[checkpoint:(run|tool)\]<\/p>/g, (_, kind) => {

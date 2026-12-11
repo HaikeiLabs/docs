@@ -31,7 +31,7 @@ test('both courses mark their lesson pages and hub with the course id', async ()
 async function runLessonPage(course, key) {
   const events = [], listeners = [];
   const nav = { dataset: { course, courseLessons: 'a-case graders', courseData: `/${course}/course/data/` } };
-  const quiz = { dataset: { answer: '1' }, querySelector: () => ({ dataset: {} }), querySelectorAll: () => [] };
+  const quiz = { dataset: { answer: '1' }, querySelector: sel => (sel === '[data-quiz-reveal]' || sel === '[data-feedback]' ? { dataset: {}, hidden: false, setAttribute: () => {} } : null), querySelectorAll: () => [] };
   const lesson = { id: 'a-case', querySelector: sel => (sel === '.course-quiz' ? quiz : null), querySelectorAll: () => [] };
   const store = new Map();
   globalThis.window = {
@@ -46,8 +46,8 @@ async function runLessonPage(course, key) {
   };
   try {
     await import(`../assets/course/course.js?${key}`);
-    const button = { dataset: { quizAnswer: '1' }, closest: sel => (sel === '[data-quiz-answer]' ? button : sel === '.course-quiz' ? quiz : lesson) };
-    listeners.forEach(fn => fn({ target: { closest: sel => (sel === '[data-quiz-answer]' ? button : null) } }));
+    const button = { closest: sel => (sel === '[data-quiz-reveal]' ? button : sel === '.course-quiz' ? quiz : lesson) };
+    listeners.forEach(fn => fn({ target: { closest: sel => (sel === '[data-quiz-reveal]' ? button : null) } }));
   } finally {
     delete globalThis.window; delete globalThis.location; delete globalThis.document;
   }

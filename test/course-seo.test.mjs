@@ -39,8 +39,8 @@ test('each lesson gets its own pre-rendered page with one visible lesson and rea
     const sections = [...html.matchAll(/<section class="lesson"[^>]*id="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(sections, [id], `${id}: exactly one lesson section`);
     assert.doesNotMatch(html, /<section class="lesson"[^>]*hidden/, `${id}: lesson is not hidden`);
-    if (index > 0) assert.match(html, new RegExp(`<a href="/agentware/course/${lessonIds[index - 1]}/" rel="prev"`));
-    if (index < lessonIds.length - 1) assert.match(html, new RegExp(`<a href="/agentware/course/${lessonIds[index + 1]}/" rel="next"`));
+    if (index > 0) assert.match(html, new RegExp(`<a class="button-secondary" href="/agentware/course/${lessonIds[index - 1]}/" rel="prev"`));
+    if (index < lessonIds.length - 1) assert.match(html, new RegExp(`<a class="button-secondary" href="/agentware/course/${lessonIds[index + 1]}/" rel="next"`));
     assert.match(html, new RegExp(`<a href="/agentware/course/${id}/"[^>]*aria-current="page"`), `${id}: rail marks the current lesson`);
     assert.doesNotMatch(html, /href="#(basics|steps|api|loop|runtime|gaps)"/, `${id}: no hash-only lesson links`);
     assert.match(html, /<script type="module" src="\/assets\/v\/[0-9a-f]{10}\/course\/course.js"><\/script>/);
