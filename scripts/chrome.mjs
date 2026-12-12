@@ -1,7 +1,6 @@
 // The site chrome every page shares: header menus (R2), the "Build it with us" band (R10)
 // and the footer (R9). Page content and the sidebar trees stay in build.mjs.
-import { playgroundHref } from './course.mjs';
-import { appLink, consoleUrl, discordUrl, githubUrl, siteUrl } from './links.mjs';
+import { appLink, consoleUrl, discordUrl, githubUrl, playgroundHref, siteUrl } from './links.mjs';
 import { escapeHtml } from './render.mjs';
 
 const logoMark = '<svg class="logo" width="28" height="28" viewBox="0 0 32 32" role="img" aria-label="Haikei Labs"><rect x="9.5" y="9.5" width="13" height="13" rx="1.4" fill="var(--logo-plane)"/><rect x="1" y="1" width="21.5" height="21.5" rx="2.2" fill="none" stroke="var(--logo-plane)" stroke-width="2.1"/><rect x="9.5" y="9.5" width="21.5" height="21.5" rx="2.2" fill="none" stroke="var(--logo-front)" stroke-width="2.1"/><circle cx="13.3" cy="13.3" r="1.65" fill="var(--logo-point)"/><circle cx="18.7" cy="13.3" r="1.65" fill="var(--logo-point)"/><circle cx="13.3" cy="18.7" r="1.65" fill="var(--logo-point)"/><circle cx="18.7" cy="18.7" r="1.65" fill="var(--logo-point)"/></svg>';
