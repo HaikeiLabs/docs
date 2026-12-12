@@ -54,7 +54,7 @@ test('docs home: PAGES title, H1 and description, two path cards in order', () =
   assert.match(html, /<meta property="og:title" content="Haikei docs: build, use and protect AI agents">/);
   assert.match(html, /<meta name="description" content="Guides for Agentware, Haikei Skills and Kei: build an AI agent, use it with your coding assistant, and add permissions and audit\.">/);
   assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
-  assert.match(html, /<h1[^>]*>Guardrails for the agents your team already runs<\/h1>/);
+  assert.match(html, /<h1[^>]*>Deploy trusted agents where you run them<\/h1>/);
   const cards = [...html.matchAll(/<div class="path-card"[\s\S]*?<\/ul><\/div>/g)].map((match) => match[0]);
   assert.equal(cards.length, 2);
   assert.match(cards[0], /<h3[^>]*>Build your own agent<\/h3>/);
@@ -115,7 +115,7 @@ test('header menus leave out pages that do not exist', () => withSite({}, async 
     const nav = (await read(paths, file)).match(/<nav class="global-nav" aria-label="Site">[\s\S]*?<\/nav>/)?.[0];
     assert.ok(nav, `${file} has a site nav`);
     assert.deepEqual(hrefs(nav).filter((href) => href.startsWith('/')), [
-      '/kei/get-started/bring-your-agent', '/kei/get-started/bring-your-agent', '/skills/#cursor', '/#rollout', '/skills/', '/kei/reference/cli',
+      '/skills/', '/kei/reference/cli',
       '/agentware/build/overview', '/agentware/build/typescript', '/agentware/build/go',
       '/tutorials/',
     ], file);
