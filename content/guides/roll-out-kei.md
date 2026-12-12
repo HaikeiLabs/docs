@@ -1,0 +1,31 @@
+---
+title: Roll out Kei to your company
+description: "Four steps to put guardrails on every coding agent in your company: sync Google Groups, set policies by group, have users install, watch the audit log."
+type: read-and-use
+product: kei
+section: guides
+---
+
+You need to be a Kei owner or admin. Connect [your own coding agent](/kei/get-started/bring-your-agent) first, then do these steps in order.
+
+## 1. Sync Google Groups
+
+Bring in the groups you already have, with the people in them. Nobody gets access until they accept their invitation.
+
+Go to [Sync Google Groups](/kei/connect-your-harness/sync-google-groups). On Microsoft Entra, [sync a security group](/kei/connect-your-harness/directory-sync) instead.
+
+## 2. Set policies by group
+
+Start with a few denies for everyone, such as `git push --force`, then allow what each group needs. A deny always wins.
+
+Go to [Create policies](/kei/policies/create-policies), then [test them before you sync](/kei/policies/test-before-you-sync).
+
+## 3. Have users install
+
+Start with one small group. Invite people, send them one prompt, and approve each sign-in.
+
+Go to [Have users install](/kei/get-started/have-users-install), and read its warning first.
+
+## 4. Watch the audit log
+
+Check what was denied in the first days in [Audit logs](/kei/audit/logs). If people need a denied call, change the policy.
