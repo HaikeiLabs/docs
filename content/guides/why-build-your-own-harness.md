@@ -1,28 +1,28 @@
 ---
-title: Why build your own harness?
-description: "A harness with a few saved tools is easier to limit, test and pay for than a general agent with a shell and MCP servers. How Pi compares with a blank file."
+title: Why build your own agent?
+description: "An agent with a few saved tools is easier to limit, test and pay for than a general agent with a shell and MCP servers. How Pi compares with a blank file."
 type: read-and-use
 product: agentware
 section: guides
 ---
 
-A general coding agent can do almost anything. That is just bloat when you need it to do one thing and do it well. A harness you build for that job carries only the tools the job needs, runs the same code every time, and is something you can put limits on and test. This guide explains the trade-off, then compares building on Pi with starting from a blank file. If the words harness, agent and Kei are new, read [How Kei fits your harness](/guides/how-kei-fits-your-harness/) first.
+A general coding agent can do almost anything. That is just bloat when you need it to do one thing and do it well. An agent you build for that job carries only the tools the job needs, runs the same code every time, and is something you can put limits on and test. This guide explains the trade-off, then compares building on Pi with starting from a blank file. If Kei is new to you, read [How Kei fits your coding agent](/guides/how-kei-fits-your-harness/) first.
 
 ## Fewer tools, less room to go wrong
 
 A model picks from the tools you give it. Each extra tool is another wrong choice it can make: a write tool it calls when it only needed to read, or a search it skips because another tool looked close enough. A support agent that can only look up an order, refund an order and search the FAQ has three ways to act. The same agent with a shell and a filesystem has thousands.
 
-A short, closed tool list also makes policy simple. You can name every tool in a Kei policy, and for an Agentware harness a tool call that no policy allows is denied.
+A short, closed tool list also makes policy simple. You can name every tool in a Kei policy, and for an Agentware agent a tool call that no policy allows is denied.
 
 ## Saved functions run the same way every time
 
 When a general agent needs to do a task, it often writes a script, runs it and reads the output. Next time it writes the script again, a little differently. The steps drift, a flag changes, an edge case is handled one run and missed the next.
 
-A tool is a saved function. You write `refund_order` once, review it, test it, and the model only chooses when to call it and with which arguments. The code that touches your systems is the same on every run, and your harness can check the arguments against the tool's schema before it runs. That is also what makes the agent testable: an eval can check that the model called `refund_order` with the right order ID, which is much easier to pin down than whether a generated script did the right thing. See [Describe a tool](/agentware/build/describe-a-tool).
+A tool is a saved function. You write `refund_order` once, review it, test it, and the model only chooses when to call it and with which arguments. The code that touches your systems is the same on every run, and your agent can check the arguments against the tool's schema before it runs. That is also what makes the agent testable: an eval can check that the model called `refund_order` with the right order ID, which is much easier to pin down than whether a generated script did the right thing. See [Describe a tool](/agentware/build/describe-a-tool).
 
 ## Fewer tokens on every turn
 
-The harness sends every tool definition with every model request. A handful of short definitions costs little. A general agent with several MCP servers can send dozens of tool descriptions on each turn, most of which the task never uses, and pays for them on every step of the loop.
+The agent sends every tool definition with every model request. A handful of short definitions costs little. A general agent with several MCP servers can send dozens of tool descriptions on each turn, most of which the task never uses, and pays for them on every step of the loop.
 
 The same goes for the work itself. A saved function returns only the fields the model needs. A script the model wrote, or a command it ran, tends to return whatever the program printed, and all of it goes back into the context.
 
@@ -36,11 +36,11 @@ A typed tool is the opposite: one action, named arguments, a schema. It is somet
 
 ## Pi or a blank file
 
-You do not have to write a harness from nothing. The main choice is whether to start from a harness that already runs a loop, or to write the loop yourself with Agentware.
+You do not have to write an agent from nothing. The main choice is whether to start from an agent that already runs a loop, or to write the loop yourself with Agentware.
 
 | | Build on Pi | Start from a blank file with Agentware |
 | --- | --- | --- |
-| What you get | A working coding-agent harness: the loop, sessions, model providers, a terminal UI and built-in `read`, `write`, `edit` and `bash` tools. | A library: tool registry and schemas, a model backend for OpenAI-compatible endpoints, policy and audit middleware, and eval suites. You write the loop. |
+| What you get | A working coding-agent: the loop, sessions, model providers, a terminal UI and built-in `read`, `write`, `edit` and `bash` tools. | A library: tool registry and schemas, a model backend for OpenAI-compatible endpoints, policy and audit middleware, and eval suites. You write the loop. |
 | How you extend it | Install packages that add extensions and skills. An extension can add tools and hook into the loop. | Register your own tools and call the model and the evaluator from your own loop. |
 | How Kei applies | The `kei-lime-pi` extension asks `kei-proxy` before Pi's built-in tools run. | `KeiProxyEvaluator` asks `kei-proxy` before each protected tool call. |
 | Good for | An interactive agent for a developer, where a shell and file access are the point. | A narrow agent in a service or a pipeline, where the tool list should be closed and every call testable. |
@@ -52,6 +52,6 @@ There is also a middle path. Pi can be embedded as a library in your own program
 ## Next steps
 
 - See the loop and a tool call step by step in the [Intro to tool calls course](/agentware/course/).
-- Start a harness of your own: [Agentware overview](/agentware/build/overview).
+- Start an agent of your own: [Agentware overview](/agentware/build/overview).
 - Put Kei policies on it: [Policy and audit in Agentware](/agentware/build/policy-and-audit).
-- Connect Pi to Kei: [Connect a harness to an agent](/kei/connect-your-harness/harness-setup).
+- Connect Pi to Kei: [Set up your coding agent](/kei/connect-your-harness/harness-setup).

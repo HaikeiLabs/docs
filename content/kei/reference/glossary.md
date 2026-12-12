@@ -1,6 +1,6 @@
 ---
 title: Kei terms
-description: "Definitions of the terms used across the Kei docs: agent, harness, workspace, runtime, policy, and more."
+description: "Definitions of the terms used across the Kei docs: agent, coding agent, workspace, runtime, policy, and more."
 type: reference
 product: kei
 nav_group: Reference
@@ -18,9 +18,9 @@ The open-source SDK for building your own AI agents: the agent loop, tools, mode
 
 The record Kei writes for every protected tool call: who invoked the agent, the call itself, and the decision the runtime made.
 
-## Coding agent
+## Coding agent {#harness}
 
-A coding assistant such as Claude Code, Codex, Cursor, OpenCode, or Pi that an engineer runs to change code with tools. A coding agent is a harness built for writing code; the site's "Bring your own coding agent" path means connecting one of these to Kei.
+A coding assistant such as Claude Code, Codex, Cursor, OpenCode, or Pi that an engineer runs to change code with tools. It runs the loop around the model: it supplies prompts and skills, selects tools, runs the calls, handles failures and tracks context. The site's "Bring your own coding agent" path means connecting one of these to Kei.
 
 ## Dual identity
 
@@ -41,10 +41,6 @@ The company behind Agentware and Kei. Haikei is the sovereign context framework:
 ## Haikei Skills
 
 Instructions you install into a coding assistant (Claude Code, Codex, Cursor, OpenCode, Pi) so it knows how to use Agentware and Kei.
-
-## Harness
-
-The model proposes answers or tool calls; the agent is the loop that decides, calls a tool, observes the result, and continues or stops. The harness runs and steers that loop: it supplies prompts and skills, selects tools, validates calls, handles failures, and tracks context. A harness sends protected operations to the Kei runtime; build one with Agentware, or use an existing one such as Claude Code, Codex, OpenCode, or Pi. See [Anatomy of an Agent Harness](https://substack.com/home/post/p-223279678).
 
 ## Kei
 

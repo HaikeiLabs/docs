@@ -1,6 +1,6 @@
 ---
 title: Test before you sync
-description: "Test policy changes with kei policy test and preview them with kei harness sync --dry-run before they reach your coding agents."
+description: "Test policy changes with kei policy test and preview the sync with a dry run before they reach your coding agents."
 type: make-and-maintain
 product: kei
 validated: 2026-10-21
@@ -11,7 +11,7 @@ nav_order: 13
 
 # Test before you sync
 
-Before applying policy changes to your harnesses, test them with `kei policy test` and preview the sync with `kei harness sync --dry-run`.
+Before applying policy changes to your coding agents, test them with `kei policy test` and preview the sync with `kei harness sync --dry-run`.
 
 ## Test individual policy decisions
 
@@ -43,15 +43,15 @@ kei policy test --as group:engineering "shell:deploy"
 
 The `--as` flag accepts a source pattern: `group:<name>`, `autogroup:member`, `autogroup:admin`, `harness:<kind>`, or `*`. Policies name groups, so test a person or agent through a group they belong to.
 
-## Preview harness sync changes
+## Preview coding agent sync changes {#preview-harness-sync-changes}
 
-Use `kei harness sync --dry-run` to see what policies will be written to each desktop harness without applying the changes:
+Use `kei harness sync --dry-run` to see what policies will be written to each desktop coding agent without applying the changes:
 
 ```bash
 kei harness sync --dry-run
 ```
 
-The output shows which policies will render into each harness and highlights any policies that are skipped:
+The output shows which policies will render into each coding agent and highlights any policies that are skipped:
 
 ```text
 $ kei harness sync --dry-run --harness claude_code
@@ -60,7 +60,7 @@ not rendered in Claude Code: allow git (a higher-precedence user:/group: deny ov
 
 Read every `not rendered` line — it indicates a policy that will be skipped because its source does not match the bundle subject.
 
-### Per-harness dry run
+### Dry run for one coding agent {#per-harness-dry-run}
 
 ```bash
 # Test only Claude Code
@@ -88,7 +88,7 @@ kei harness sync --check --json
 
 1. **Create** or update policies in the console or with `kei policy create`.
 2. **Test** decisions with `kei policy test --as <subject> <target>`.
-3. **Preview** the harness sync with `kei harness sync --dry-run`.
+3. **Preview** the coding agent sync with `kei harness sync --dry-run`.
 4. **Apply** the sync with `kei harness sync`.
 5. **Verify** with `kei harness sync --check`.
 
@@ -116,5 +116,5 @@ All commands should exit with code `0` and show the expected decisions and rende
 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [Your first policy](/kei/policies/your-first-policy) — creating your first allow and deny policies
-- [Govern harness commands](/kei/policies/govern-harness-commands) — controlling shell, skill, and path policies
-- [Harness rendering](/kei/reference/harness-rendering) — per-harness rendering reference
+- [Govern coding agent commands](/kei/policies/govern-harness-commands) — controlling shell, skill, and path policies
+- [How policies render into coding agents](/kei/reference/harness-rendering) — reference for each coding agent

@@ -13,7 +13,7 @@ Kei policies govern tool calls and connector capabilities through `tool:` and `c
 
 ## Tool targets
 
-A `tool:<name>` target matches a specific registered tool-call name. Tools are registered by the harness or connector and represent a single invocable operation.
+A `tool:<name>` target matches a specific registered tool-call name. Tools are registered by the agent or connector and represent a single invocable operation.
 
 | Pattern | Example | Matches |
 | ------- | ------- | ------- |
@@ -26,7 +26,7 @@ Matching is **exact** — no wildcards and no `:` inside the name. `tool:read` d
 
 For SDK (Agentware) integrations, `tool:` targets are evaluated by `kei-proxy authorize`. The proxy receives the tool name, the caller identity, and the workspace policy bundle, and returns allow or deny.
 
-For desktop harnesses, a `tool:<kind>.<name>` target can name a registered native harness tool (for example, `tool:claude_code.edit`). The harness renderer handles that target according to its native permission model.
+For desktop coding agents, a `tool:<kind>.<name>` target can name a registered native coding agent tool (for example, `tool:claude_code.edit`). The coding agent renderer handles that target according to its native permission model.
 
 ## Capability targets
 
@@ -66,7 +66,7 @@ A tool call can declare **required capabilities** — a set of capabilities the 
 - Each capability is evaluated separately with deny-overrides: a matching deny on that capability wins over every matching allow.
 - A tool-call allow never overrides a deny effect on one of its required capabilities.
 - A deny on any single required capability blocks the entire tool call.
-- Unmatched capabilities (no matching policy) follow the default — denied for SDK/connector calls, native decision for desktop harnesses.
+- Unmatched capabilities (no matching policy) follow the default — denied for SDK/connector calls, native decision for desktop coding agents.
 
 ### Example
 
@@ -86,11 +86,11 @@ If both capabilities are allowed, the tool call proceeds.
 - Use `capability:` targets for coarse access control at the connector-operation level.
 - Use `tool:` targets for fine-grained control over specific registered operations.
 - When a connector exposes read and write capabilities, consider allowing read and denying write as separate policies to give users read-only access.
-- Test your tool and capability policies with `kei policy test` before syncing to harnesses.
+- Test your tool and capability policies with `kei policy test` before syncing to coding agents.
 
 ## Learn more
 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence, including capability AND semantics
 - [Policy file syntax](/kei/reference/policy-file-syntax) — source and target pattern reference
-- [Harness rendering](/kei/reference/harness-rendering) — how policies map to each harness
+- [How policies render into coding agents](/kei/reference/harness-rendering) — how policies map to each coding agent
 - [How Kei checks coding agents](/kei/reference/how-it-works) — architecture overview

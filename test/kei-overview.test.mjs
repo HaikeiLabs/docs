@@ -6,7 +6,7 @@ import test from 'node:test';
 import { buildDocs } from '../scripts/build.mjs';
 
 const assetsDir = new URL('../assets/', import.meta.url).pathname;
-const definition = 'Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use: no separate router in your infrastructure.';
+const definition = 'Kei is the platform that adds guardrails, tool-call policies, model routing and audit logs to the coding agent you already use: no separate router in your infrastructure.';
 
 const page = ({ title, product = 'kei', nav = '', body = 'Body.' }) =>
   `---\ntitle: "${title}"\ndescription: Test page.\ntype: read-and-use\nproduct: ${product}\n${nav}---\n\n${body}\n`;

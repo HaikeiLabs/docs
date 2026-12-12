@@ -125,19 +125,19 @@ test('guide front matter joins the Learn index and sidebar', async () => {
     const learnTree = sidebarOf(guide).match(/<div class="nav-product-tree" data-nav-tree="learn"[\s\S]*?<\/div>/)[0];
     assert.match(learnTree, /<a href="\/guides\/example\/" aria-current="page">Example guide<\/a>/);
     assert.match(guide, /data-nav-tree="learn"(?! hidden)/);
-    assert.match(guide, /Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use/);
-    assert.match(guide, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your harness/);
+    assert.match(guide, /Kei is the platform that adds guardrails, tool-call policies, model routing and audit logs to the coding agent you already use/);
+    assert.match(guide, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your coding agent/);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
 });
 
-test('Build, course hubs and lessons introduce Kei', async () => {
-  // D1: every Build page, course hub and lesson, and tutorial opens with the same one-line Kei introduction.
-  for (const file of ['agentware/build/overview.html', 'agentware/build/describe-a-tool.html', 'agentware/build/go.html', 'agentware/build/policy-and-audit.html', 'agentware/build/python.html', 'agentware/build/runtime-setup.html', 'agentware/build/typescript.html', 'agentware/course/index.html', 'evals/course/index.html', 'tutorials/build-an-agent-you-can-trust/index.html', 'agentware/course/tool-call/index.html', 'evals/course/what-to-evaluate/index.html', 'tutorials/build-an-agent-you-can-trust/setup/index.html']) {
+test('the agent course introduces Kei', async () => {
+  // The Agentware and evals pages leave it out; setup-vocab.test.mjs checks that.
+  for (const file of ['tutorials/build-an-agent-you-can-trust/index.html', 'tutorials/build-an-agent-you-can-trust/setup/index.html']) {
     const html = await read(file);
-    assert.match(html, /Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use/ , file);
-    assert.match(html, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your harness/, file);
+    assert.match(html, /Kei is the platform that adds guardrails, tool-call policies, model routing and audit logs to the coding agent you already use/ , file);
+    assert.match(html, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your coding agent/, file);
   }
 });
 

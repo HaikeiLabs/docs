@@ -5,8 +5,8 @@ import path from 'node:path';
 // The Learn guides. Each slug is a public URL that other pages and the
 // playground link to; keep in step with test/guides.test.mjs.
 const guides = [
-  { slug: 'how-kei-fits-your-harness', title: 'How Kei fits your harness' },
-  { slug: 'why-build-your-own-harness', title: 'Why build your own harness?' },
+  { slug: 'how-kei-fits-your-harness', title: 'How Kei fits your coding agent' },
+  { slug: 'why-build-your-own-harness', title: 'Why build your own agent?' },
   { slug: 'tool-call-middleware', title: 'Agentware tool-call middleware' },
   { slug: 'why-deterministic-evals', title: 'Why deterministic evals' },
   { slug: 'run-exported-evals', title: 'How to run exported evals' },

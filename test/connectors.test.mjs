@@ -235,7 +235,7 @@ test('catalog links the database setup page', async () => {
 
 test('grant page documents naming a connector on tool grants', async () => {
   const source = await page('connectors/grant-a-connector.md');
-  assert.match(source, /### Name the connector when you grant a harness tool/);
+  assert.match(source, /### Name the connector when you grant an agent tool/);
   assert.match(source, /connector_not_named/);
   assert.match(source, /--allow tool:get_users --connector mysql-seed/);
   assert.match(source, /--no-connector/);

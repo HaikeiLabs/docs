@@ -95,7 +95,7 @@ Decision: permit
 Decided by: <name of the allow policy>
 ```
 
-After confirming the policies work as expected, sync them to desktop harnesses:
+After confirming the policies work as expected, sync them to desktop coding agents:
 
 ```bash
 kei harness sync
@@ -103,15 +103,15 @@ kei harness sync
 
 ## Best practices
 
-- Start with people and groups as sources. Add `harness:` only when a rule needs to differ by harness kind.
+- Start with people and groups as sources. Add `harness:` only when a rule needs to differ by coding agent kind.
 - Write broad allows and narrow denies. A matching deny always wins, so a deny is the way to carve an exception out of an allow.
 - Use `kei policy test` before syncing to verify the decision logic.
-- Run `kei harness sync --dry-run` to preview what will be written to each harness before applying.
+- Run `kei harness sync --dry-run` to preview what will be written to each coding agent before applying.
 
 ## Learn more
 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [Groups & autogroups](/kei/policies/groups-and-autogroups) — managing groups and autogroup sources
-- [Govern harness commands](/kei/policies/govern-harness-commands) — controlling shell, skill, and path policies
+- [Govern coding agent commands](/kei/policies/govern-harness-commands) — controlling shell, skill, and path policies
 - [Test before you sync](/kei/policies/test-before-you-sync) — validating policies before syncing
 - [Policy file syntax](/kei/reference/policy-file-syntax) — source and target pattern reference

@@ -1,31 +1,22 @@
 ---
 title: Connect this machine
-description: "Install the kei CLI and the kei-proxy runtime on the machine that runs your agent, and deliver its runtime credential safely."
+description: "Connect the machine that runs your agent with kei connect, and keep its runtime credential safe."
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 2
+nav_order: 3
 ---
 
 # Connect this machine
 
-Install the `kei` CLI and bundled `kei-proxy` runtime on the machine that will run your agent. An organization owner or admin must create a runtime installation and provide its credential through your approved secret store.
-
-```sh
-curl -fsSL https://haikeilabs.com/install.sh | sh -s -- -d "$HOME/.local/bin"
-export PATH="$HOME/.local/bin:$PATH"
-kei --version
-```
-
-Sign in to the CLI as an organization owner or admin, then configure and check the runtime:
+One command connects the machine that runs your agent. An organization owner or admin runs it, after [Install the kei CLI](/kei/get-started/install-the-cli):
 
 ```sh
 kei login
-kei setup
-kei runtime bootstrap
+kei connect claude-code --workspace Default
 ```
 
-`kei login` uses your administrator account. `kei setup` configures the runtime credential; do not put that credential in an agent prompt, source control, shell history, or command argument. If you are not an owner or admin, ask one to complete the installation setup.
+`kei login` opens your browser to approve the sign-in. `kei connect` creates the runtime installation for this machine, saves its credential in `~/.config/kei.yaml` without printing it, checks the runtime, installs the runtime service and syncs your coding agent's settings. For another agent, replace `claude-code` with `codex`, `opencode`, `cursor` or `pi`. If you are not an owner or admin, ask one to approve `kei login`.
 
 ## What the runtime credential is {#runtime-credential}
 
@@ -47,41 +38,47 @@ None of them replaces another. A valid runtime credential with no matching polic
 
 | | Shared | Separate |
 | - | ------ | -------- |
-| Setup | `kei setup` saves one credential in `~/.config/kei.yaml` | Each agent has its own installation, credential, and `kei-proxy` |
+| Setup | `kei connect` saves one credential in `~/.config/kei.yaml` | Each agent has its own installation, credential, and `kei-proxy` |
 | Kei sees | One installation for everything on the machine | One installation per agent |
 | Rotating or revoking | Affects everything that uses it | Affects one agent |
 | Choose it when | One person runs their own tools on their own machine | Agents need separate audit records or revocation, run unattended, or run in their own container or host |
 
 Start with the shared credential on your own workstation.
 
-Agentware's [`pi-sdk-runtime` example](https://github.com/HaikeiLabs/agentware/tree/main/examples/typescript/pi-sdk-runtime) needs the runtime credential too. It reads the one `kei setup` saved in `~/.config/kei.yaml` and keeps it in its own process memory. The [Pi adapter](/kei/connect-your-harness/harness-setup#pi) works differently: by default Pi calls `kei-proxy` over a local socket and never holds the credential.
+Agentware's [`pi-sdk-runtime` example](https://github.com/HaikeiLabs/agentware/tree/main/examples/typescript/pi-sdk-runtime) needs the runtime credential too. It reads the one `kei connect` saved in `~/.config/kei.yaml` and keeps it in its own process memory. The [Pi adapter](/kei/connect-your-harness/harness-setup#pi) works differently: by default Pi calls `kei-proxy` over a local socket and never holds the credential.
 
 ### Store it safely {#store-the-credential}
 
-Kei shows the credential once. Send it straight to where the runtime reads it. The console shows the control-plane URL next to the credential. For the shared setup, pipe it into `kei setup`, which writes `~/.config/kei.yaml` readable only by you:
+For the shared setup there is nothing to store: `kei connect` writes the credential to `~/.config/kei.yaml`, readable only by you, and never shows it.
 
-```sh
-kei bot credential --installation <INSTALLATION_ID> --workspace <WORKSPACE> \
-  | kei setup --control-plane-url <CONTROL_PLANE_URL>
-```
-
-For a separate credential, pipe it into your secret manager or an owner-only file outside any repository.
+For a separate credential, create the installation in the console under **Agents → Add Agent**. Kei shows the credential once, with the control-plane URL next to it. Send it straight to your secret manager or to an owner-only file outside any repository.
 
 > **Warning:** Never put the credential in a chat, an agent prompt, git, a command argument, or Pi's environment. Anyone who has it can call Kei as that installation.
 
-### If it leaks {#credential-leaked}
+### If it leaks, or you need to replace it {#credential-leaked}
 
-Replace it right away. Rotation stops the old credential immediately, so the runtime is offline until it has the new one:
+Replace a leaked credential right away. Rotation stops the old credential immediately, so the runtime is offline until it has the new one. Running `kei connect` again does not replace it: on a connected machine it keeps the saved credential.
+
+On your own machine, find the installation ID with `kei bot status`, then write the new credential to `~/.config/kei.yaml` and restart the runtime service. This is the one step that still uses `kei setup`:
+
+```sh
+kei bot credential --installation <INSTALLATION_ID> --workspace <WORKSPACE> --rotate \
+  | kei setup --control-plane-url https://app.haikeilabs.com
+kei runtime service uninstall
+kei runtime service install
+```
+
+For a deployed runtime, pipe the new credential into your secret manager instead, then restart the runtime:
 
 ```sh
 kei bot credential --installation <INSTALLATION_ID> --workspace <WORKSPACE> --rotate \
   | <your secret manager's import command>
 ```
 
-Then restart the runtime with the new value. The installation acts for the person who created its current credential. If someone else rotates it, the installation then acts for them, with their groups and policies. If the runtime can stay offline, `kei bot delete --installation <INSTALLATION_ID> --yes` removes the installation and its credential. The [`kei-credential-rotation` skill](https://github.com/HaikeiLabs/skills/tree/main/skills/kei-credential-rotation) has the full steps.
+The installation acts for the person who created its current credential. If someone else rotates it, the installation then acts for them, with their groups and policies. If the runtime can stay offline, `kei bot delete --installation <INSTALLATION_ID> --yes` removes the installation and its credential. The [`kei-credential-rotation` skill](https://github.com/HaikeiLabs/skills/tree/main/skills/kei-credential-rotation) has the full steps.
 
 ## Check it worked
 
-The bootstrap command completes successfully and the runtime installation shows a recent heartbeat in Kei. If it does not, see [runtime troubleshooting](/kei/runtime/troubleshooting).
+`kei connect` ends with `Connected claude-code to Kei.` Run `kei doctor`: the runtime service and heartbeat lines start with `PASS`. If they don't, see [runtime troubleshooting](/kei/runtime/troubleshooting).
 
 Stuck? See [Troubleshoot setup](/kei/get-started/troubleshooting).

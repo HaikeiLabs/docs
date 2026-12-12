@@ -171,7 +171,13 @@ export function renderCourseHub(course, introHtml, titleActions = `<h1>${escapeH
     // title so the card layout is unchanged.
     return `<h2>${escapeHtml(group.label)}</h2><ol class="tutorial-list" start="${course.lessons[from].num}">${items}</ol>`;
   }).join('');
-  return `<div class="course-hub" data-course-hub><p class="eyebrow"><span>Course · ${course.lessons.length} lessons · ${minutes} min${newestUpdated(course.lessons) ? ` · Updated ${time(newestUpdated(course.lessons))}` : ''}</span></p>${titleActions}${renderKeiIntroduction()}<article class="prose">${introHtml}</article><p><a class="button-primary" href="${lessonHref(course.lessons[0].id, course.config)}">Start lesson 1</a></p><div class="prose">${groups}</div></div>`;
+  return `<div class="course-hub" data-course-hub><p class="eyebrow"><span>Course · ${course.lessons.length} lessons · ${minutes} min${newestUpdated(course.lessons) ? ` · Updated ${time(newestUpdated(course.lessons))}` : ''}</span></p>${titleActions}${keiIntroductionFor(course)}<article class="prose">${introHtml}</article><p><a class="button-primary" href="${lessonHref(course.lessons[0].id, course.config)}">Start lesson 1</a></p><div class="prose">${groups}</div></div>`;
+}
+
+// Only the agent course is about Kei; the Agentware and evals courses leave its
+// introduction out (HAI-1367).
+function keiIntroductionFor(course) {
+  return course.config.id === 'agent' ? renderKeiIntroduction() : '';
 }
 
 // One lesson page: the lesson server-rendered and visible, prev/next as real links.
@@ -195,5 +201,5 @@ export function renderLesson(course, lesson, { assetVersion = '', titleActions =
   const finish = lesson.finish ? `<div class="course-finish">${[course.hub.finish.primary, course.hub.finish.secondary].map(finishLink).join('')}</div>` : '';
   // D2b: the "Try it in the playground" card belongs at the end of the course only.
   const playground = index === course.lessons.length - 1 ? renderPlaygroundCard({ ...lessonPlaygrounds[course.config.id], placement: 'docs-lesson-playground' }) : '';
-  return `<section class="lesson" id="${escapeHtml(lesson.id)}"><p>Lesson ${lesson.num} of ${course.lessons.length} · ${lesson.mins} min</p>${renderLessonVersion(lesson, course.latest)}${titleActions}${renderKeiIntroduction()}<p>${createMarkdown().renderInline(lesson.lede)}</p><article class="prose">${renderItems(steps, lesson, course.config, assetVersion)}${reference ? `<details class="course-reference"><summary>Reference</summary>${renderItems(reference, lesson, course.config, assetVersion)}</details>` : ''}${quiz}${finish}${playground}${nav}</article></section>`;
+  return `<section class="lesson" id="${escapeHtml(lesson.id)}"><p>Lesson ${lesson.num} of ${course.lessons.length} · ${lesson.mins} min</p>${renderLessonVersion(lesson, course.latest)}${titleActions}${keiIntroductionFor(course)}<p>${createMarkdown().renderInline(lesson.lede)}</p><article class="prose">${renderItems(steps, lesson, course.config, assetVersion)}${reference ? `<details class="course-reference"><summary>Reference</summary>${renderItems(reference, lesson, course.config, assetVersion)}</details>` : ''}${quiz}${finish}${playground}${nav}</article></section>`;
 }

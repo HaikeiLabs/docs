@@ -16,7 +16,7 @@ A bundle is plain JSON. The catalog builds it from your workspace's policies, gr
 Two things read it:
 
 - **`kei-proxy`** uses the bundle as its local policy decision point. It decides protected calls from the bundle without calling the catalog for each one.
-- **Harness adapters** and `kei harness sync` use the bundle to write native permission settings for Claude Code, Codex, and OpenCode. See [Govern harness commands](/kei/policies/govern-harness-commands).
+- **Coding agent adapters** and `kei harness sync` use the bundle to write native permission settings for Claude Code, Codex, and OpenCode. See [Govern coding agent commands](/kei/policies/govern-harness-commands).
 
 ## How it is delivered
 
@@ -42,21 +42,21 @@ What this means for you:
 - If a field is absent, the runtime uses its built-in behavior for that feature. Nothing is broken.
 - To receive a newer field, update `kei-proxy` and let it send a heartbeat.
 
-## Example: the harness kind registry (planned)
+## Example: the coding agent kind registry (planned) {#example-the-harness-kind-registry-planned}
 
 > **Note:** The registry below is planned and is not served yet. Today's bundles do not contain it.
 
-Today the list of harness kinds (`claude_code`, `codex`, `opencode`, `pi`, `custom`) is built into Kei. The planned `harness_kinds` field puts that list in the bundle, so a new harness kind needs no new runtime release. Each entry has:
+Today the list of coding agent kinds (`claude_code`, `codex`, `opencode`, `pi`, `custom`) is built into Kei. The planned `harness_kinds` field puts that list in the bundle, so a new coding agent kind needs no new runtime release. Each entry has:
 
 | Property | Meaning |
 | --- | --- |
 | `kind` | The kind's identifier, for example `codex`. Lowercase letters, digits, and underscores, starting with a letter. |
-| `short_name` | The name the harness's hooks use for it. |
-| `tool_prefix` | The prefix on that harness's tool names. |
+| `short_name` | The name the coding agent's hooks use for it. |
+| `tool_prefix` | The prefix on that coding agent's tool names. |
 | `shell_tool` | The tool that carries a shell command line. |
 | `gateable` | Whether Kei can gate this kind's calls. |
-| `decides_via` | Who decides: `pdp` (the `kei-proxy` local policy decision point) or `native` (a native allowlist that Kei renders into the harness). |
-| `native_tools` | Pairs of `tool_name` (Kei's name) and `native_name` (the harness's own name) for its built-in tools. |
+| `decides_via` | Who decides: `pdp` (the `kei-proxy` local policy decision point) or `native` (a native allowlist that Kei renders into the coding agent). |
+| `native_tools` | Pairs of `tool_name` (Kei's name) and `native_name` (the coding agent's own name) for its built-in tools. |
 
 When the field is absent, only the built-in kinds are valid.
 
@@ -69,4 +69,4 @@ The release order matters:
 
 - [Policies, explained](/kei/policies/policies-explained)
 - [How Kei decides](/kei/reference/how-kei-decides)
-- [Connect a harness to an agent](/kei/connect-your-harness/harness-setup)
+- [Set up your coding agent](/kei/connect-your-harness/harness-setup)

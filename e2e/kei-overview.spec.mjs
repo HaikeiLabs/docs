@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const definition = 'Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use: no separate router in your infrastructure.';
+const definition = 'Kei is the platform that adds guardrails, tool-call policies, model routing and audit logs to the coding agent you already use: no separate router in your infrastructure.';
 
 test('the Kei top-nav link opens the Kei overview', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium');
@@ -19,7 +19,7 @@ for (const width of [1440, 375]) {
     await page.goto('/kei/overview');
     const tree = page.locator('[data-nav-tree="kei"]');
     await expect(tree.locator('a').first()).toHaveAttribute('href', '/kei/overview');
-    for (const name of ['Kei quickstart', 'How Kei fits your harness', 'Govern harness commands']) {
+    for (const name of ['Kei quickstart', 'How Kei fits your coding agent', 'Govern coding agent commands']) {
       await expect(page.locator('main').getByRole('link', { name }).first()).toBeVisible();
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -29,7 +29,7 @@ for (const width of [1440, 375]) {
 }
 
 for (const width of [1440, 375]) {
-  test(`the docs home reaches Govern harness commands in one click at ${width}px`, async ({ page }, info) => {
+  test(`the docs home reaches Govern coding agent commands in one click at ${width}px`, async ({ page }, info) => {
     test.skip(info.project.name !== 'chromium');
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
@@ -38,7 +38,7 @@ for (const width of [1440, 375]) {
     await page.locator('[data-path="bring"]').screenshot({ path: `e2e/screenshots/kei-limit-agent-home-${width}.png` });
     await link.click();
     await expect(page).toHaveURL(/\/kei\/policies\/govern-harness-commands$/);
-    await expect(page.locator('main h1')).toHaveText('Govern harness commands');
+    await expect(page.locator('main h1')).toHaveText('Govern coding agent commands');
   });
 }
 

@@ -9,7 +9,7 @@ nav_order: 19
 
 # Set up a database connector
 
-A database connector lets an agent run read-only SQL against one of your databases. Kei decides whether each query is allowed. On allow, the Kei runtime (`kei-proxy`) releases the connection string to your harness for that call, and the harness runs the query itself. Kei never connects to your database, and query results never pass through Kei.
+A database connector lets an agent run read-only SQL against one of your databases. Kei decides whether each query is allowed. On allow, the Kei runtime (`kei-proxy`) releases the connection string to your agent for that call, and the agent runs the query itself. Kei never connects to your database, and query results never pass through Kei.
 
 This page covers Postgres, Supabase, MySQL, and Microsoft SQL Server. Snowflake is in preview; see [Snowflake (preview)](#snowflake-preview).
 
@@ -26,12 +26,12 @@ This page covers Postgres, Supabase, MySQL, and Microsoft SQL Server. Snowflake 
 | Account model | Shared | Shared | Shared | Shared |
 
 - **Reads only.** Each connector has one capability, `query.run`, the `database.query.run` operation in the [database contract](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/database/v1/query.proto). Writes are not modelled. Kei has no write capability to grant, so the read-only database role you create below is what keeps the connection read-only.
-- **Supabase is Postgres.** A Supabase database uses the `postgres` template. The harness sets the dialect to `DIALECT_SUPABASE` in the query request.
+- **Supabase is Postgres.** A Supabase database uses the `postgres` template. The agent sets the dialect to `DIALECT_SUPABASE` in the query request.
 - **Shared account only.** One database role serves every user who is allowed to query the connector. Per-user database credentials are not supported yet. Kei policies decide who may run queries, and every query runs as the connector's role.
 
 ## Before you start
 
-- A Kei runtime installed beside your harness, bootstrapped, and sending heartbeats. See [Tenant-side connector runtime](/kei/runtime/tenant-runtime).
+- A Kei runtime installed beside your agent, bootstrapped, and sending heartbeats. See [Tenant-side connector runtime](/kei/runtime/tenant-runtime).
 - kei-proxy 0.8.0 or later, run as `kei-proxy serve` with `KEI_CREDENTIAL_RELEASE=identity`. Earlier releases cannot release a connection string from your secret store.
 - A secret backend for the runtime (`KEI_SECRETS_BACKEND`) and read access to the secret for the runtime's cloud identity. See [Read connector secrets from your secret manager](/kei/runtime/secret-manager).
 - The owner or admin role in the Kei organization, signed in with `kei login`.
@@ -82,11 +82,11 @@ CREATE USER 'kei_reader'@'%' IDENTIFIED BY '<generated password>' REQUIRE SSL;
 
 GRANT SELECT ON analytics.* TO 'kei_reader'@'%';
 
--- Optional: cap concurrent connections from the harness.
+-- Optional: cap concurrent connections from the agent.
 ALTER USER 'kei_reader'@'%' WITH MAX_USER_CONNECTIONS 5;
 ```
 
-- Replace `'%'` with the harness's host or network range when you can, for example `'kei_reader'@'10.0.%'`.
+- Replace `'%'` with the agent's host or network range when you can, for example `'kei_reader'@'10.0.%'`.
 - For a narrower grant, use `GRANT SELECT ON analytics.orders TO 'kei_reader'@'%';` per table, or grant on views.
 - Grant `SELECT` only. Do not grant `FILE`, `PROCESS`, `SUPER`, or any write privilege.
 
@@ -110,7 +110,7 @@ ALTER ROLE db_datareader ADD MEMBER kei_reader;
 
 ## 2. Build the connection string
 
-The connector stores one secret field, `dsn`: the connection string your harness's database driver opens. Kei does not parse or rewrite it. The runtime releases it to the harness exactly as stored, so write it in the format your driver expects. Always turn on TLS.
+The connector stores one secret field, `dsn`: the connection string your agent's database driver opens. Kei does not parse or rewrite it. The runtime releases it to the agent exactly as stored, so write it in the format your driver expects. Always turn on TLS.
 
 | Database | Common format (URL) | Drivers that accept it |
 | --- | --- | --- |
@@ -257,11 +257,11 @@ Check the decision before an agent depends on it:
 kei policy test "connector:analytics-ro" --workspace my-workspace --as group:analysts
 ```
 
-### If your harness queries through its own tool
+### If your agent queries through its own tool {#if-your-harness-queries-through-its-own-tool}
 
-If the harness runs the SQL from its own tool, such as `sql_query`, rather than a tool bound to the connector, grant that tool and name the connector. The runtime releases the DSN only to an allow that names this connector.
+If the agent runs the SQL from its own tool, such as `sql_query`, rather than a tool bound to the connector, grant that tool and name the connector. The runtime releases the DSN only to an allow that names this connector.
 
-In the console, open **Policies** and choose **New policy**. Set **What** to **Tool call**, **Who** to **Group** and the group, and **Tool call** to the harness tool. A **Connector** picker then lists the workspace's connectors. Choose the database connector. When the workspace has only one connector, it is already selected. If you leave it at **No connector**, the form warns that the tool will not receive connector credentials.
+In the console, open **Policies** and choose **New policy**. Set **What** to **Tool call**, **Who** to **Group** and the group, and **Tool call** to the agent tool. A **Connector** picker then lists the workspace's connectors. Choose the database connector. When the workspace has only one connector, it is already selected. If you leave it at **No connector**, the form warns that the tool will not receive connector credentials.
 
 ![New policy form granting the sql_query tool call to the analysts group, with analytics-ro chosen in the Connector picker](/assets/images/connector-setup/database-grant-connector-picker.png)
 
@@ -275,7 +275,7 @@ kei policy create \
   --connector analytics-ro
 ```
 
-A grant on the tool without `--connector` still allows the call, but the DSN release is denied with `connector_not_named`. When the workspace has only one connector, the CLI names it for you. `--connector` needs kei v0.5.0 or later. See [Name the connector when you grant a harness tool](/kei/connectors/grant-a-connector#name-the-connector-when-you-grant-a-harness-tool).
+A grant on the tool without `--connector` still allows the call, but the DSN release is denied with `connector_not_named`. When the workspace has only one connector, the CLI names it for you. `--connector` needs kei v0.5.0 or later. See [Name the connector when you grant an agent tool](/kei/connectors/grant-a-connector#name-the-connector-when-you-grant-a-harness-tool).
 
 Time-bound access grants cannot name a connector yet, so they release no DSN. For temporary access, add the person to a group whose grant names the connector, and remove them afterwards. See [Grant a connector](/kei/connectors/grant-a-connector) and [How Kei decides](/kei/reference/how-kei-decides).
 
@@ -321,14 +321,14 @@ Replace the DSN when you rotate the database role's password, move the database,
 
 If you stored the DSN yourself and created the connector with `--credential-ref`, rotate it in your secret manager instead. The runtime reads the new value on its next credential sync; Kei holds only the reference.
 
-## What the harness does
+## What the agent does {#what-the-harness-does}
 
-The harness never stores the DSN. For each query:
+The agent never stores the DSN. For each query:
 
-1. **Authorize.** The harness asks `kei-proxy serve`, over its owner-only Unix socket, for the connector's credential with `POST /v1/credentials:release`, naming the connector, the `query.run` capability, and the registered connector tool making the call. The runtime decides locally against the workspace's policy bundle.
-2. **Credential released.** Only on allow, and only for a shared connector, the runtime reads the DSN from your secret store and returns it in the response. A tenant-stored DSN has no expiry, so the harness asks again for every query. On deny, the response carries a reason code and no credential.
-3. **The harness runs the SQL.** It opens a connection with its own driver, runs the statement with positional bind parameters, and stops reading at its row limit. Kei never sees the statement's results.
-4. **Typed result.** The harness returns a `RunQueryResponse` from the [database contract](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/database/v1/query.proto): `columns` (name and engine type), `rows` in column order, and `truncated` when the row limit cut the result short.
+1. **Authorize.** The agent asks `kei-proxy serve`, over its owner-only Unix socket, for the connector's credential with `POST /v1/credentials:release`, naming the connector, the `query.run` capability, and the registered connector tool making the call. The runtime decides locally against the workspace's policy bundle.
+2. **Credential released.** Only on allow, and only for a shared connector, the runtime reads the DSN from your secret store and returns it in the response. A tenant-stored DSN has no expiry, so the agent asks again for every query. On deny, the response carries a reason code and no credential.
+3. **The agent runs the SQL.** It opens a connection with its own driver, runs the statement with positional bind parameters, and stops reading at its row limit. Kei never sees the statement's results.
+4. **Typed result.** The agent returns a `RunQueryResponse` from the [database contract](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/database/v1/query.proto): `columns` (name and engine type), `rows` in column order, and `truncated` when the row limit cut the result short.
 
 The request it answers is a `RunQueryRequest`: `dialect`, `sql`, positional `params`, and an optional `max_rows`. Generated Go, Python, TypeScript, and Rust types for both messages come from the contracts repository.
 
@@ -345,7 +345,7 @@ Audit records the decision and whether a credential was released. They never hol
 
 > **Preview.** The Snowflake connector template ships with a catalog update that is in review. Until it is live, you cannot create a Snowflake connector. You can prepare the Snowflake side now.
 
-Snowflake uses key-pair authentication against the [Snowflake SQL API v2](https://docs.snowflake.com/en/developer-guide/sql-api/index), not a DSN. Kei keeps the service user's private key in your secret store. On allow, the runtime releases the key to the harness, and the harness mints a short-lived JWT and calls Snowflake itself. The private key never reaches Kei.
+Snowflake uses key-pair authentication against the [Snowflake SQL API v2](https://docs.snowflake.com/en/developer-guide/sql-api/index), not a DSN. Kei keeps the service user's private key in your secret store. On allow, the runtime releases the key to the agent, and the agent mints a short-lived JWT and calls Snowflake itself. The private key never reaches Kei.
 
 ### Create the service user, role, and warehouse
 
@@ -391,7 +391,7 @@ GRANT ROLE KEI_READER TO USER KEI_SVC;
 - Grant `SELECT` only. Do not grant `OWNERSHIP`, `INSERT`, `UPDATE`, or `DELETE`.
 - Check the key: `DESC USER KEI_SVC;` shows `RSA_PUBLIC_KEY_FP`, which equals `openssl rsa -pubin -in kei_svc_key.pub -outform DER | openssl dgst -sha256 -binary | base64` with a `SHA256:` prefix.
 
-### What the harness needs
+### What the agent needs {#what-the-harness-needs}
 
 The Agentware Snowflake helper (`connectors/snowflake` in Go, `haikeilabs.agentware.connectors.snowflake` in Python, `snowflakeJwt` in TypeScript) mints the JWT from three inputs:
 
@@ -405,7 +405,7 @@ The helper upper-cases the account and user and caps the token's lifetime at one
 
 How these inputs are laid out in the stored secret is set by the Snowflake connector template. This section will name the secret's fields when the template ships.
 
-The harness then calls `POST https://<account>.snowflakecomputing.com/api/v2/statements` with `Authorization: Bearer <token>` and `X-Snowflake-Authorization-Token-Type: KEYPAIR_JWT`, with the warehouse and role in the request body, and returns a `RunQueryResponse` with the dialect `DIALECT_SNOWFLAKE`.
+The agent then calls `POST https://<account>.snowflakecomputing.com/api/v2/statements` with `Authorization: Bearer <token>` and `X-Snowflake-Authorization-Token-Type: KEYPAIR_JWT`, with the warehouse and role in the request body, and returns a `RunQueryResponse` with the dialect `DIALECT_SNOWFLAKE`.
 
 ## Learn more
 

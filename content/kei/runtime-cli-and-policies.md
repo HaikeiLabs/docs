@@ -16,7 +16,7 @@ Three things protect an agent with Kei: the runtime that decides each call in yo
 
 ## The kei CLI
 
-The `kei` CLI is for people administering Kei runtime installations. Sign in as an organization owner or admin with `kei login`, configure the workstation with `kei setup`, then manage workspaces, groups, policies, and connectors, and render policy into your coding agent's native settings with `kei harness sync`. Everything the console does is also available from your terminal. See the [kei CLI reference](/kei/reference/cli).
+The `kei` CLI is Kei in your terminal, for the people who administer it. Sign in as an organization owner or admin with `kei login`, set up the machine with `kei connect`, then manage workspaces, groups, policies, and connectors, and render policy into your coding agent's native settings with `kei harness sync`. Everything the console does is also available from your terminal. See [Install the kei CLI](/kei/get-started/install-the-cli) and the [kei CLI reference](/kei/reference/cli).
 
 ## Policy management
 

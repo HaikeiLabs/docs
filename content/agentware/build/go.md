@@ -7,9 +7,9 @@ nav_group: Start here
 nav_order: 8
 ---
 
-Add Kei policies to a Go agent [harness](/kei/reference/glossary#harness) (the program that runs it and makes its tool calls) with the `runtimesocket` client. Kei policies are deterministic guardrails for the tool calls your agent can make: the socket client sends each tool call to `kei-proxy authorize` over the local Unix socket and returns the decision.
+Add Kei policies to a Go agent with the `runtimesocket` client. Kei policies are deterministic guardrails for the tool calls your agent can make: the socket client sends each tool call to `kei-proxy authorize` over the local Unix socket and returns the decision.
 
-For the Agentware, kei-proxy and kei-cli versions that work together, see [Compatible versions](/content/agentware/build/overview.html#compatible-versions). For the full API reference, see the [Go module documentation](https://github.com/haikeilabs/agentware/tree/main/go).
+For the Agentware, kei-proxy and kei-cli versions that work together, see [Compatible versions](/agentware/build/overview#compatible-versions). For the full API reference, see the [Go module documentation](https://github.com/haikeilabs/agentware/tree/main/go).
 
 ## Install
 
@@ -21,7 +21,7 @@ The module path is lowercase; `github.com/HaikeiLabs/agentware/go` does not reso
 
 ## Prerequisites
 
-Run `kei-proxy serve` beside the harness and set `KEI_RUNTIME_SOCKET_PATH` and `KEI_RUNTIME_TOKEN` in the harness process environment. The daemon owns the user session and policy decision. Do not put the token in code, arguments, or logs.
+Run `kei-proxy serve` beside the agent and set `KEI_RUNTIME_SOCKET_PATH` and `KEI_RUNTIME_TOKEN` in the agent process environment. The daemon owns the user session and policy decision. Do not put the token in code, arguments, or logs.
 
 ## Authorize a tool
 
@@ -67,7 +67,7 @@ A deny response carries `reason_code` and `hint`. A socket or protocol failure r
 
 ## Register tools over the socket
 
-Use `ToolSpec` with a `harness_executor` route. The tool name must match the name your harness authorizes:
+Use `ToolSpec` with a `harness_executor` route. The tool name must match the name your agent authorizes:
 
 ```go
 import (
@@ -99,9 +99,9 @@ python3 fixtures/kei/fake-kei-proxy-socket.py ./.runtime.sock --audit ./.runtime
 
 In another terminal, run with `KEI_RUNTIME_SOCKET_PATH` pointing to that socket and `KEI_RUNTIME_TOKEN=offline-example-token`. The fake permits `echo` and denies `delete_everything`.
 
-For the complete working harness layout, see the [Go minimal harness example](https://github.com/haikeilabs/agentware/tree/main/examples/go/minimal-harness).
+For the complete working agent layout, see the [Go minimal agent example](https://github.com/haikeilabs/agentware/tree/main/examples/go/minimal-harness).
 
 ## Next steps
 
-- [Runtime setup](/content/agentware/build/runtime-setup.html) — connect a harness to a real Kei runtime.
-- [Policy and audit](/content/agentware/build/policy-and-audit.html) — create policies and view audit entries.
+- [Runtime setup](/agentware/build/runtime-setup) — connect an agent to a real Kei runtime.
+- [Policy and audit](/agentware/build/policy-and-audit) — create policies and view audit entries.

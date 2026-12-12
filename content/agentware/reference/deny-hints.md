@@ -25,11 +25,11 @@ Every deny response from `kei-proxy` carries a `reason_code` that explains why t
 | `oauth_reconnect_required` | Reconnect the provider account on the console Connectors page; the connection needs to be refreshed. |
 | `policy_deny` | Add a permit policy for this subject and connector: `kei policy create --group <group> --allow <target> --workspace <workspace>` |
 | `subject_missing` | Link the invoking user to this installation on the console Users page so a subject can be resolved. |
-| `tool_not_registered` | Register the harness tools: `kei harness sync --harness custom --manifest tools.json` |
+| `tool_not_registered` | Register the agent tools: `kei harness sync --harness custom --manifest tools.json` |
 
 A `reason_code` absent from this table gets no hint, and the response omits the `hint` field entirely rather than offering a generic or wrong command.
 
 ## Next steps
 
-- [Create policies](/content/kei/policies/create-policies.html) — write policies for the workspace.
-- [Audit logs](/content/kei/audit/logs.html) — view recent activity and recorded fields.
+- [Create policies](/kei/policies/create-policies) — write policies for the workspace.
+- [Audit logs](/kei/audit/logs) — view recent activity and recorded fields.
