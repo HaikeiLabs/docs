@@ -3,10 +3,10 @@ title: Install the kei CLI
 description: "Install the kei CLI and the Kei runtime on macOS or Linux with one command, then check that both work."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 1
 validated: 2026-12-11
 validated_with: kei v0.7.2
+nav_group: Get started
+nav_order: 1
 ---
 
 # Install the kei CLI

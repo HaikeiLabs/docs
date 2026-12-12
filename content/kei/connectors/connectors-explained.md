@@ -3,8 +3,8 @@ title: Connectors, explained
 description: "What a Kei connector is, how it links an external service such as GitHub, Linear, or an MCP server, and how Kei checks each call."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 45
+nav_group: Connect data
+nav_order: 5
 ---
 
 # Connectors, explained
@@ -122,9 +122,9 @@ Kei never initiates a connection to an external service, never stores data from 
 
 ## Learn more
 
-- [Workspaces, explained](/kei/workspaces) — what a workspace scopes, and how to set one up
+- [Set up a workspace](/kei/workspaces) — what a workspace scopes, and how to set one up
 - [Grant a connector](/kei/connectors/grant-a-connector) — create a connector and grant access to a group
-- [Connectors (setup guide)](/kei/connectors/connectors) — add, connect, and grant access in the console
+- [Connect a data source](/kei/connectors/connectors) — add, connect, and grant access in the console
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [Policy file syntax](/kei/reference/policy-file-syntax) — source and target pattern reference
 - [Tools and capabilities](/kei/reference/tools-and-capabilities) — capability target semantics

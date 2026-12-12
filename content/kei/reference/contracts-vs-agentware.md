@@ -5,7 +5,7 @@ description: "How kei-connector-contracts, Agentware, and connectors fit togethe
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 55
+nav_order: 10
 ---
 
 # Contracts, Agentware, and how to build a custom connector
@@ -237,7 +237,7 @@ never depend on contracts directly. It provides the generic engine that:
 
 Agentware ships in **Go**, **Python**, and **TypeScript**. Each language
 provides a `KeiProxyEvaluator` over `kei-proxy authorize`. The language
-guides are at [Build on Agentware](/agentware/build/overview).
+guides are at [Build your first agent](/agentware/build/overview).
 
 ### Why not import contracts directly? {#why-not-import-contracts-directly}
 
@@ -614,7 +614,7 @@ it transparently.
 
 ## Learn more
 
-- [Build on Agentware](/agentware/build/overview) — language-specific setup guides
+- [Build your first agent](/agentware/build/overview) — language-specific setup guides
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [Connectors, explained](/kei/connectors/connectors-explained) — how connectors work
 - [Tools and capabilities](/kei/reference/tools-and-capabilities) — capability target semantics

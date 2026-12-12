@@ -6,7 +6,7 @@ description: "A short guide for a coding agent to follow: install the kei CLI, c
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 14
+nav_order: 10
 ---
 
 # Set up Kei with your coding agent

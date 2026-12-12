@@ -3,8 +3,8 @@ title: Connector authentication
 description: "How Kei authenticates connectors: SSO reuse, OAuth tiers, secret references, token exchange, service principals, and SAML — and where each credential lives."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 47
+nav_group: Connect data
+nav_order: 7
 ---
 
 # Connector authentication

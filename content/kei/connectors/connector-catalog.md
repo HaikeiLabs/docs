@@ -3,8 +3,8 @@ title: Connector catalog
 description: "The catalog of Kei connectors: each connector's kind, how it authenticates, its operations, whether it is usable today, and its operation contract status."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 46
+nav_group: Connect data
+nav_order: 6
 ---
 
 # Connector catalog
@@ -49,4 +49,4 @@ These connectors have no operation contract yet; their contracts are planned.
 | Atlassian Jira and Confluence | native | planned, TBD | No | Planned |
 | Sentry | native | planned, TBD | No | Planned |
 
-For the setup flow — adding a connector, connecting an account, approving its tools, and granting access — see [Connectors](/kei/connectors/connectors). For what a connector is and how Kei checks each call, see [Connectors, explained](/kei/connectors/connectors-explained). For the rules every operation contract follows, see [Contracts, Agentware, and how to build a custom connector](/kei/reference/contracts-vs-agentware#operation-contracts).
+For the setup flow — adding a connector, connecting an account, approving its tools, and granting access — see [Connect a data source](/kei/connectors/connectors). For what a connector is and how Kei checks each call, see [Connectors, explained](/kei/connectors/connectors-explained). For the rules every operation contract follows, see [Contracts, Agentware, and how to build a custom connector](/kei/reference/contracts-vs-agentware#operation-contracts).

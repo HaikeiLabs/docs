@@ -1,10 +1,11 @@
 ---
 title: Policy and audit for Agentware SDK agents
+nav_title: Add policy and audit to your agent
 description: "How kei-proxy checks each tool call from an Agentware agent against policy, returns allow or deny, and records the decision in the audit log."
 type: read-and-use
 product: agentware
-nav_group: Make and maintain
-nav_order: 3
+nav_group: Add permissions and audit
+nav_order: 2
 ---
 
 An Agentware SDK agent sends every protected tool call through `kei-proxy authorize`. The proxy evaluates the active policy and returns an allow or deny decision; every decision is recorded in the Kei audit log.
@@ -21,7 +22,7 @@ When a tool call reaches `kei-proxy authorize`, the runtime:
 
 The SDK (Agentware) integration uses `KeiProxyEvaluator` → `kei-proxy authorize`, fail closed. A missing caller identity or authenticated runtime context must fail closed. Do not infer identity from prompt text or an agent-supplied environment value.
 
-No matching policy results in a deny. See the [Create policies](/kei/policies/create-policies) guide for how to write policies, choose sources and destinations, and understand precedence.
+No matching policy results in a deny. See [Write a policy](/kei/policies/create-policies) for how to write policies, choose sources and destinations, and understand precedence.
 
 ## Exit codes
 
@@ -54,7 +55,7 @@ In the Kei console, open **Audit Logs**. Each record shows:
 - Policy (the policy ID that matched)
 - Reason code and hint (on denial)
 
-See the [Audit logs](/kei/audit/logs) page for the recent activity view and recorded fields.
+See [Read the audit log](/kei/audit/logs) for the recent activity view and recorded fields.
 
 ## Sessions and delegation
 
@@ -90,5 +91,5 @@ Use a dedicated agent profile for CI instead of a developer identity. Bind the C
 ## Next steps
 
 - [Deny reason codes](/agentware/reference/deny-hints) — reference for every `reason_code` and its `hint`.
-- [Create policies](/kei/policies/create-policies) — write policies for the workspace.
-- [Audit logs](/kei/audit/logs) — view recent activity and recorded fields.
+- [Write a policy](/kei/policies/create-policies) — write policies for the workspace.
+- [Read the audit log](/kei/audit/logs) — view recent activity and recorded fields.

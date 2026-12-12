@@ -3,8 +3,8 @@ title: Ask for access
 description: "A tool call or command was denied and you need access. Learn how Kei grants it through groups and policies, and who to ask."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 11
+nav_group: Write policies
+nav_order: 8
 ---
 
 # Ask for access

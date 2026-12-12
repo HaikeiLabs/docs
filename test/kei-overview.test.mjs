@@ -12,7 +12,7 @@ const page = ({ title, product = 'kei', nav = '', body = 'Body.' }) =>
   `---\ntitle: "${title}"\ndescription: Test page.\ntype: read-and-use\nproduct: ${product}\n${nav}---\n\n${body}\n`;
 
 const site = {
-  'agentware/build/overview.md': page({ title: 'Build on Agentware', product: 'agentware', nav: 'nav_group: Start here\nnav_order: 1\n' }),
+  'agentware/build/overview.md': page({ title: 'Build on Agentware', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 1\n' }),
   'kei/overview.md': page({ title: 'What is Kei', body: definition }),
   'kei/get-started/bring-your-agent.md': page({ title: 'Bring the agent you use', nav: 'nav_group: Get started\nnav_order: 0\n' }),
   'kei/get-started/sign-in.md': page({ title: 'Sign in to Kei', nav: 'nav_group: Get started\nnav_order: 1\n' }),
@@ -74,7 +74,7 @@ test('docs home: the Kei card links Govern harness commands as "Limit what your 
   const contentDir = path.join(root, 'content');
   const outputDir = path.join(root, 'dist');
   try {
-    const files = { ...site, 'kei/policies/govern-harness-commands.md': page({ title: 'Govern harness commands', nav: 'nav_group: Make and maintain\nnav_order: 12\n' }) };
+    const files = { ...site, 'kei/policies/govern-harness-commands.md': page({ title: 'Govern harness commands', nav: 'nav_group: Write policies\nnav_order: 12\n' }) };
     for (const [relativePath, source] of Object.entries(files)) {
       await mkdir(path.dirname(path.join(contentDir, relativePath)), { recursive: true });
       await writeFile(path.join(contentDir, relativePath), source);

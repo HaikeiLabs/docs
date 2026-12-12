@@ -13,6 +13,7 @@ import { homeBody, homeMarkdown } from './home.mjs';
 import { communityBand, externalArrow, mobileMenu, nvidiaBadge, siteFooter, siteHeader } from './chrome.mjs';
 import { appLink, consoleUrl, docsUrl, githubUrl, siteUrl } from './links.mjs';
 import { closeLink, externalAttrs, openLink } from './external-links.mjs';
+import { mergedRedirects } from './redirects.mjs';
 import { checkBuiltLinks, checkBuiltRoutes, checkLinks } from './check-links.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,14 +30,14 @@ const playgroundCards = {
 const playgroundCardFor = page => playgroundCards[page.relativePath] ? renderPlaygroundCard(playgroundCards[page.relativePath]) : '';
 const allowedTypes = new Set(['read-and-use', 'make-and-maintain', 'reference']);
 const allowedProducts = new Set(['kei', 'agentware']);
-const navGroups = ['Start here', 'Get started', 'Quickstarts', 'Make and maintain', 'Reference'];
-const foldedKeiSteps = new Set([
-  'kei/get-started/connect-this-machine.md',
-  'kei/get-started/connect-your-agent.md',
-  'kei/get-started/give-a-group-access.md',
-  'kei/get-started/prove-it.md',
-  'kei/get-started/sign-in.md',
-]);
+// Sidebar groups are named by task, not by product part (R20, mockup board 2b). A page
+// picks one of its product's groups with nav_group. Learn and Research group by path.
+const navGroups = {
+  agentware: ['Get started', 'Add permissions and audit', 'Reference'],
+  kei: ['Get started', 'Roll out to your organization', 'Write policies', 'Connect data', 'See what happened', 'Reference'],
+};
+// Short steps that other pages link to. They stay out of the sidebar and index.json.
+const foldedKeiSteps = new Set(['kei/get-started/give-a-group-access.md', 'kei/get-started/sign-in.md']);
 const courseNavLabels = { agentware: 'Intro to tool calls', evals: 'Evaluate an AI agent', agent: 'Build an agent you can trust' };
 const navProducts = [['learn', 'Learn'], ['agentware', 'Agentware'], ['kei', 'Kei'], ['research', 'Research']];
 const maxDescriptionLength = 160;
@@ -86,7 +87,7 @@ function validatePage(relativePath, raw) {
   if (descriptionLength > maxDescriptionLength) throw new Error(`${relativePath}: description is ${descriptionLength} characters; keep it to ${maxDescriptionLength} or fewer`);
   if (!allowedTypes.has(data.type)) throw new Error(`${relativePath}: type must be read-and-use, make-and-maintain, or reference`);
   if (!allowedProducts.has(data.product)) throw new Error(`${relativePath}: product must be kei or agentware`);
-  if (data.nav_group !== undefined && !navGroups.includes(data.nav_group)) throw new Error(`${relativePath}: nav_group must be Start here, Get started, Quickstarts, Make and maintain, or Reference`);
+  if (data.nav_group !== undefined && !navGroups[data.product].includes(data.nav_group)) throw new Error(`${relativePath}: nav_group must be one of ${navGroups[data.product].join(', ')}`);
   if (data.seo_title !== undefined && (typeof data.seo_title !== 'string' || !data.seo_title.trim())) throw new Error(`${relativePath}: seo_title must be a non-empty string`);
   if (data.nav_title !== undefined && (typeof data.nav_title !== 'string' || !data.nav_title.trim())) throw new Error(`${relativePath}: nav_title must be a non-empty string`);
   if (data.nav_order !== undefined && (!Number.isInteger(data.nav_order) || data.nav_order < 0)) throw new Error(`${relativePath}: nav_order must be a non-negative integer`);
@@ -144,16 +145,14 @@ function pageSlug(page) {
 }
 
 function navTitle(page) {
-  if (page.relativePath === 'agentware/build/overview.md') return 'Agentware quickstart';
   if (page.relativePath === 'tutorials/index.md') return 'Start here';
-  if (page.relativePath === 'tutorials/add-permissions-and-audit.md') return 'Build an agent you can trust';
   return page.nav_title ?? courseNavLabels[page.course] ?? page.title.replace(/ \| .+$/, '');
 }
 
 function navProduct(page) {
   if (page.section === 'guides' || page.relativePath.startsWith('guides/') || page.relativePath.startsWith('tutorials/') || page.relativePath.startsWith('evals/course/') || page.relativePath.startsWith('agentware/course/')) return 'learn';
   if (page.relativePath.startsWith('research/')) return 'research';
-  return page.nav_group === 'Start here' || page.product === 'agentware' ? 'agentware' : 'kei';
+  return page.product === 'agentware' ? 'agentware' : 'kei';
 }
 
 // Sidebar sections in display order: [{ product, label, group, pages }], empty sections dropped.
@@ -164,16 +163,17 @@ function navSections(pages) {
   const courses = learn.filter((page) => ['agentware/course/index.md', 'evals/course/index.md', 'tutorials/agent-course/index.md'].includes(page.relativePath));
   const tutorialsIndex = learn.find((page) => page.relativePath === 'tutorials/index.md');
   const trustTutorial = learn.find((page) => page.relativePath === 'tutorials/agent-course/index.md');
-  // B1+D2: Courses and Tutorials are one Learn menu — courses first, then the shorter guides.
+  // The courses in order, then the shorter guides.
   const learnPages = [tutorialsIndex, courses.find((page) => page.course === 'agentware'), trustTutorial, courses.find((page) => page.course === 'evals')].filter(Boolean);
   const tutorialPages = learn.filter((page) => (page.relativePath.startsWith('tutorials/') || page.relativePath.startsWith('guides/') || page.section === 'guides') && page.relativePath !== 'tutorials/index.md' && page !== trustTutorial)
     .sort((a, b) => a.relativePath.localeCompare(b.relativePath));
-  if (learnPages.length || tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Learn', pages: [...learnPages, ...tutorialPages] });
+  if (learnPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Courses', pages: learnPages });
+  if (tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Guides', pages: tutorialPages });
   const keiOverview = pages.find((page) => page.relativePath === keiOverviewPath);
   for (const [product, label] of navProducts.filter(([key]) => ['agentware', 'kei'].includes(key))) {
     if (product === 'kei' && keiOverview) sections.push({ product, label, group: 'Overview', pages: [keiOverview] });
-    for (const group of navGroups) {
-      const sectionPages = pages.filter((page) => navProduct(page) === product && page.nav_group === group && page.relativePath !== 'kei/get-started/install-skills.md' && page.relativePath !== keiOverviewPath
+    for (const group of navGroups[product]) {
+      const sectionPages = pages.filter((page) => navProduct(page) === product && page.nav_group === group && page.relativePath !== keiOverviewPath
         && !(product === 'kei' && foldedKeiSteps.has(page.relativePath)));
       sectionPages.sort((a, b) => (a.nav_order ?? a.order ?? Number.MAX_SAFE_INTEGER) - (b.nav_order ?? b.order ?? Number.MAX_SAFE_INTEGER) || a.relativePath.localeCompare(b.relativePath));
       if (sectionPages.length) sections.push({ product, label, group, pages: sectionPages });
@@ -218,11 +218,10 @@ function sidebar(pages, currentPath = '') {
       const entries = section.pages.map((page) => `<li${page.relativePath === 'tutorials/index.md' ? ' class="nav-start-here"' : ''}><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(navTitle(page))}</a></li>`).join('');
       const playgroundPlacement = 'docs-sidebar-learn-playground';
       // R8: on the home the header's Learn menu is the one way into the Playground.
-      const playground = section.product === 'learn' && currentPath !== '' ? `<li><a${externalAttrs(playgroundHref('/', playgroundPlacement))} href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground${externalArrow}</a></li>` : '';
-      // B1: each product tree opens on a highlighted Start here group.
-      const startHere = (section.product === 'agentware' && section.group === 'Start here') || (section.product === 'kei' && section.group === 'Get started');
-      const groupLabel = startHere ? 'Start here' : section.group;
-      return `<details class="nav-group${startHere ? ' nav-start-here' : ''}"${['Overview', 'Papers'].includes(section.group) || section.pages.some((page) => page.relativePath === currentPath) ? ' open' : ''}><summary class="nav-section">${groupLabel}</summary><ul>${entries}${playground}</ul></details>`;
+      const playground = section.group === 'Courses' && currentPath !== '' ? `<li><a${externalAttrs(playgroundHref('/', playgroundPlacement))} href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground${externalArrow}</a></li>` : '';
+      // B1: each product tree highlights the group to start with.
+      const startHere = section.group === 'Get started';
+      return `<details class="nav-group${startHere ? ' nav-start-here' : ''}"${['Overview', 'Papers'].includes(section.group) || section.pages.some((page) => page.relativePath === currentPath) ? ' open' : ''}><summary class="nav-section">${section.group}</summary><ul>${entries}${playground}</ul></details>`;
     }).join('');
     return `<div class="nav-product-tree" data-nav-tree="${product}"${product !== currentProduct ? ' hidden' : ''}><p class="nav-product">${label}</p>${groups}</div>`;
   }).join('');
@@ -532,8 +531,9 @@ export function llmsText(manifest, extra = [], markdown = new Map()) {
 }
 
 // Cloudflare Pages _headers. Cache rules by asset type come first, then one shared noindex
-// rule and each raw .md copy names its HTML page as canonical (Link header, C5).
-// the HTML page and not the copy. Cloudflare Pages accepts at most 100 rules.
+// rule for the raw .md copies, then the rules that name each copy's HTML page as canonical
+// (Link header, C5). Cloudflare Pages accepts at most 100 rules, so the pages in one folder
+// share a rule: /kei/audit/:page.md names /kei/audit/:page.
 //
 // Pages joins the values when several rules set the same header on one path, so no
 // two Cache-Control rules may match the same path. A splat (*) crosses slashes; a
@@ -549,6 +549,21 @@ const cacheControl = {
   hourly: 'public, max-age=3600',
 };
 
+// [pattern, canonical path] for each Markdown copy. A folder with an index page lists its
+// copies one by one: a shared rule would also match index.md and add a second, wrong link.
+function canonicalRules(pages) {
+  const folders = new Map();
+  for (const page of pages) {
+    const folder = path.posix.dirname(page.relativePath);
+    folders.set(folder, [...(folders.get(folder) ?? []), page]);
+  }
+  return [...folders].flatMap(([folder, entries]) => {
+    const suffix = folder === 'guides' ? '/' : '';
+    const shared = folder !== '.' && entries.every((page) => pageHref(page) === `/${page.relativePath.replace(/\.md$/, '')}${suffix}`);
+    return shared ? [[`/${folder}/:page.md`, `/${folder}/:page${suffix}`]] : entries.map((page) => [`/${page.relativePath}`, pageHref(page)]);
+  });
+}
+
 // assets: the versioned files as [published path, …]; their folders name the legacy rules.
 export function headersFile(pages, assets) {
   const legacyDirs = [...new Set(assets.map(([name]) => path.posix.dirname(name)))].sort();
@@ -563,13 +578,13 @@ export function headersFile(pages, assets) {
     ['/sitemap.xml', cacheControl.hourly],
     ['/robots.txt', cacheControl.hourly],
   ];
-  const total = cacheRules.length + 1 + pages.length + 1;
-  if (total > maxHeaderRules) throw new Error(`_headers would need ${total} rules (${cacheRules.length} cache rules, 1 Markdown noindex rule, ${pages.length} Markdown canonical rules and 1 home Markdown canonical rule); Cloudflare Pages allows ${maxHeaderRules}.`);
+  const canonical = [...canonicalRules(pages), ['/index.md', '/']];
+  const total = cacheRules.length + 1 + canonical.length;
+  if (total > maxHeaderRules) throw new Error(`_headers would need ${total} rules (${cacheRules.length} cache rules, 1 Markdown noindex rule and ${canonical.length} Markdown canonical rules); Cloudflare Pages allows ${maxHeaderRules}.`);
   return [
     ...cacheRules.map(([pattern, value]) => `${pattern}\n  Cache-Control: ${value}\n`),
     '/*.md\n  X-Robots-Tag: noindex\n',
-    ...pages.map((page) => `/${page.relativePath}\n  Link: <${docsUrl}${pageHref(page)}>; rel="canonical"\n`),
-    `/index.md\n  Link: <${docsUrl}/>; rel="canonical"\n`,
+    ...canonical.map(([pattern, href]) => `${pattern}\n  Link: <${docsUrl}${href}>; rel="canonical"\n`),
   ].join('');
 }
 
@@ -676,7 +691,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   // One canonical URL for the Agentware section (C3): every alias 301s to the overview.
   // Cloudflare Pages applies _redirects before static assets; the index.html copies
   // remain as a fallback and carry the overview's canonical link.
-  const keiQuickstart = navSections(pages).find(section => section.product === 'kei' && section.group === 'Get started')?.pages[0];
+  const keiQuickstart = pages.find((page) => page.relativePath === bringYourAgentPath) ?? navSections(pages).find((section) => section.product === 'kei' && section.group === 'Get started')?.pages[0];
   const keiQuickstartHref = keiQuickstart ? pageHref(keiQuickstart) : '/kei/get-started/sign-in';
   await writeFile(path.join(outputDir, '_redirects'), [
     '/agentware /agentware/build/overview 301',
@@ -697,10 +712,8 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     '/tutorials/build-a-protected-agent /tutorials/add-permissions-and-audit 301',
     '/tutorials/build-a-protected-agent/ /tutorials/add-permissions-and-audit 301',
     '/tutorials/hacker-news-research-agent /tutorials/build-an-agent-you-can-trust/ 301',
-    '/tutorials/add-permissions-and-audit /tutorials/build-an-agent-you-can-trust/ 301',
+    ...mergedRedirects(),
     // Moved Kei reference pages.
-    '/kei/get-started/install-skills /skills/ 301',
-    '/kei/reference/agentware-sdk /agentware/build/overview 301',
     '/kei/reference/whitepaper-policy-decision-and-enforcement /research/policy-decision-and-enforcement 301',
     '/kei/reference/whitepaper-policy-decision-and-enforcement.md /research/policy-decision-and-enforcement.md 301',
     // The Principal Model v1.1 text is published as written; its banner links repository

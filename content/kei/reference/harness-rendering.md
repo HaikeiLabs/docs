@@ -4,7 +4,7 @@ description: "How Kei turns a policy bundle into native permission settings for 
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 40
+nav_order: 8
 ---
 
 # How policies render into coding agents
@@ -109,4 +109,4 @@ For example, a `user:alice` deny for `shell:git push --force` only renders when 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [Policy file syntax](/kei/reference/policy-file-syntax) — source and target pattern reference
 - [How Kei checks coding agents](/kei/reference/how-it-works) — architecture overview
-- [Connect your agent](/kei/get-started/connect-your-agent) — coding agent setup
+- [Connect your coding agent](/kei/get-started/bring-your-agent) — coding agent setup

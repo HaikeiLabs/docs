@@ -98,7 +98,7 @@ Reasoning models put their thinking in different places: a `reasoning_content` f
 
 - **Policies name a tool once.** A Kei policy allows or denies `tool:get_weather`, and the decision is the same whichever model asked for it. See [Policy and audit in Agentware](/agentware/build/policy-and-audit).
 - **Evals check the same thing on every model.** An eval asserts which tool was called and with which arguments, so one suite runs against every model you are considering. See [How Haikei evals work](/agentware/reference/how-haikei-evals-work).
-- **Switching models is a configuration change.** Assign another Kei model profile, and the formatter for the new model is picked when the agent is built. Your tools and your loop stay the same. Rerun your evals after a switch: the format is handled, but how well a model picks tools is not. See [Model profiles](/kei/runtime/model-profiles).
+- **Switching models is a configuration change.** Assign another Kei model profile, and the formatter for the new model is picked when the agent is built. Your tools and your loop stay the same. Rerun your evals after a switch: the format is handled, but how well a model picks tools is not. See [Choose a model for your agent](/kei/runtime/model-profiles).
 
 ## Next steps
 

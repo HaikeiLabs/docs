@@ -4,9 +4,9 @@ title: Connect Open WebUI to Kei
 description: "Run Open WebUI with the openwebui-kei image, allow one model and one tool, and finish with one allowed and one denied call."
 type: read-and-use
 product: kei
-nav_group: Quickstarts
-nav_order: 5
 nav_title: Open WebUI
+nav_group: Get started
+nav_order: 7
 ---
 
 Open WebUI connects through the `openwebui-kei` image, not `kei connect`. You finish with one allowed and one denied tool call in your audit log. You need a container platform, a secret manager, an OpenAI-compatible model endpoint, and a Kei owner or admin.

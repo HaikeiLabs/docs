@@ -4,6 +4,7 @@ description: "Every reason_code a kei-proxy deny can return, with the hint that 
 type: reference
 product: agentware
 nav_group: Reference
+nav_order: 1
 ---
 
 Every deny response from `kei-proxy` carries a `reason_code` that explains why the tool call was denied, and an actionable `hint` describing the next step a developer should take. The SDK surfaces both fields unchanged from the runtime response.
@@ -31,5 +32,5 @@ A `reason_code` absent from this table gets no hint, and the response omits the 
 
 ## Next steps
 
-- [Create policies](/kei/policies/create-policies) — write policies for the workspace.
-- [Audit logs](/kei/audit/logs) — view recent activity and recorded fields.
+- [Write a policy](/kei/policies/create-policies) — write policies for the workspace.
+- [Read the audit log](/kei/audit/logs) — view recent activity and recorded fields.

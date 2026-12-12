@@ -13,8 +13,7 @@ test('Learn lists courses and guides and links to the playground', async ({ page
     await page.screenshot({ path: path.resolve(`e2e/screenshots/learn-index-${width}.png`) });
     // B1+D2: the sidebar Learn tree is one merged menu (courses and guides together).
     const sidebar = page.locator('[data-nav-tree="learn"]');
-    await expect(sidebar.locator('details summary')).toHaveCount(1);
-    await expect(sidebar.locator('details summary')).toHaveText('Learn');
+    await expect(sidebar.locator('details summary')).toHaveText(['Courses', 'Guides']);
     await expect(sidebar.getByRole('link', { name: 'Try the Playground', includeHidden: true })).toHaveAttribute('href', /https:\/\/playground\.haikeilabs\.com\//);
   }
 });

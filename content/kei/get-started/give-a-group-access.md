@@ -3,7 +3,7 @@ title: Give a group access
 description: "Add your agent's user to a Kei group, then write a policy that allows only the operations your workflow needs."
 type: read-and-use
 product: kei
-nav_group: Get started
+nav_group: Roll out to your organization
 nav_order: 5
 ---
 
@@ -15,6 +15,6 @@ Keep access narrow. An agent being connected to a runtime does not give it permi
 
 ## Check it worked
 
-Confirm the agent is listed in the intended group and that the group's policy covers the operation you plan to try. For a policy example, see [Create policies](/kei/policies/create-policies). For policy behavior, see [How Kei decides](/kei/reference/how-kei-decides).
+Confirm the agent is listed in the intended group and that the group's policy covers the operation you plan to try. For a policy example, see [Write a policy](/kei/policies/create-policies). For policy behavior, see [How Kei decides](/kei/reference/how-kei-decides). To create groups and use autogroups, see [Set policies by group](/kei/policies/groups-and-autogroups).
 
 Stuck? See [Troubleshoot setup](/kei/get-started/troubleshooting).

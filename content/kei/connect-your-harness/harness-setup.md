@@ -3,8 +3,9 @@ title: Set up your coding agent
 description: "Connect Claude Code, Codex, OpenCode, Cursor or Pi to Kei with kei connect, keep the runtime online, and sync command policies."
 type: read-and-use
 product: kei
-nav_group: Make and maintain
-nav_order: 1
+nav_group: Get started
+nav_order: 9
+nav_title: Set up agent settings and sync
 ---
 # Set up your coding agent
 
@@ -118,7 +119,7 @@ The adapter gates Pi's built-in `read`, `write`, `edit`, and `bash` calls. Kei p
 
 ### If you see Not ready
 
-Open **Agents → Runtime installations → Diagnostics** and read the policy bundle reason. Use that reason to follow [runtime troubleshooting](/kei/runtime/troubleshooting). A policy bundle must be active and synced before protected calls can proceed.
+Open **Agents → Runtime installations → Diagnostics** and read the policy bundle reason. Use that reason to follow [runtime troubleshooting](/kei/get-started/troubleshooting). A policy bundle must be active and synced before protected calls can proceed.
 
 ![Diagnostics showing a not-ready policy bundle and the reason](/assets/images/harness-setup/policy-bundle-not-ready.png)
 
@@ -205,7 +206,7 @@ Run `kei harness sync` manually after each policy change. There is no automatic 
 ### Known limitations (as of 2026-10-07)
 
 - Sync is still manual. Run `kei harness sync` after each policy change.
-- Plain `kei harness sync` never adds an OpenCode catch-all permission. It edits an existing OpenCode config; if none exists, it installs only the audit plugin. It also does not write an empty Codex rules file.
+- Plain `kei harness sync` never adds an OpenCode catch-all permission. It edits your global `opencode.json`, and creates it with the Kei permission block when you have no OpenCode config. It writes no rules to a project-level `opencode.json` or an `opencode.jsonc`. It also does not write an empty Codex rules file.
 
 ## Report a bug from your coding agent {#report-a-bug-from-your-harness}
 

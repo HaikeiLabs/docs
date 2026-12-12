@@ -90,7 +90,7 @@ profiles:
     temperature: 0
 ```
 
-The runner asks `kei-proxy serve` for the profile's endpoint and model over its local socket, so run it on a machine with a Kei runtime and set `KEI_RUNTIME_SOCKET_PATH` to the daemon's socket and `KEI_RUNTIME_TOKEN` from your secret store. If the profile's provider key is kept in your cloud's secret store, install the matching extra, for example `haikeilabs-agentware[evals,aws]`. Then pass `--model-profile team-model`. Any lookup failure stops the run with exit code `2` instead of scoring it. See [Model profiles](/kei/runtime/model-profiles).
+The runner asks `kei-proxy serve` for the profile's endpoint and model over its local socket, so run it on a machine with a Kei runtime and set `KEI_RUNTIME_SOCKET_PATH` to the daemon's socket and `KEI_RUNTIME_TOKEN` from your secret store. If the profile's provider key is kept in your cloud's secret store, install the matching extra, for example `haikeilabs-agentware[evals,aws]`. Then pass `--model-profile team-model`. Any lookup failure stops the run with exit code `2` instead of scoring it. See [Choose a model for your agent](/kei/runtime/model-profiles).
 
 ## Run it from Pi
 

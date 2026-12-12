@@ -4,6 +4,7 @@ description: "Definitions of the terms used across the Kei docs: agent, coding a
 type: reference
 product: kei
 nav_group: Reference
+nav_order: 15
 ---
 
 ## Agent
@@ -60,7 +61,7 @@ The installed Kei binary in your environment. The runtime ID is the same as the 
 
 ## Runtime credential
 
-The token that identifies one runtime installation to Kei, like an ID badge. It is not a signing key, a provider login, or a permission. See [What the runtime credential is](/kei/get-started/connect-this-machine#runtime-credential).
+The token that identifies one runtime installation to Kei, like an ID badge. It is not a signing key, a provider login, or a permission. See [What the runtime credential is](/kei/runtime/runtime-credential#runtime-credential).
 
 ## Sovereign AI
 

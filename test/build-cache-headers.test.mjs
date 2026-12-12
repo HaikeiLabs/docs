@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { buildDocs, headersFile, maxHeaderRules } from '../scripts/build.mjs';
+import { headersFor, matchPattern, parseHeaders } from '../scripts/headers.mjs';
 
 const immutable = 'public, max-age=31536000, immutable';
 const legacy = 'public, max-age=300, stale-while-revalidate=86400';
@@ -11,22 +12,7 @@ const images = 'public, max-age=86400, stale-while-revalidate=604800';
 const data = 'public, max-age=300, stale-while-revalidate=3600';
 const hourly = 'public, max-age=3600';
 
-// Cloudflare Pages _headers: a rule is a path pattern line, then indented "Name: value"
-// lines. A splat (*) matches anything, slashes included; a :placeholder matches one
-// path segment (no slash).
-function parseHeaders(text) {
-  const rules = [];
-  for (const line of text.split('\n')) {
-    if (line.startsWith('/')) rules.push({ pattern: line.trim(), headers: {} });
-    else if (/^\s+\S/.test(line)) {
-      const at = line.indexOf(':');
-      rules.at(-1).headers[line.slice(0, at).trim().toLowerCase()] = line.slice(at + 1).trim();
-    }
-  }
-  return rules;
-}
-const matcher = pattern => new RegExp(`^${pattern.split(/(\*|:[A-Za-z]\w*)/).map(part => part === '*' ? '.*' : part.startsWith(':') && part.length > 1 ? '[^/]+' : part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('')}$`);
-const cacheRulesFor = (rules, url) => rules.filter(rule => rule.headers['cache-control'] && matcher(rule.pattern).test(url));
+const cacheRulesFor = (rules, url) => rules.filter(rule => rule.headers['cache-control'] && matchPattern(rule.pattern, url));
 
 async function walk(directory) {
   const files = [];
@@ -60,9 +46,35 @@ async function withBuild(fn) {
   } finally { await rm(outputDir, { recursive: true, force: true }); }
 }
 
-test('_headers stays within the Cloudflare Pages limit of 100 rules', () => withBuild(({ rules }) => {
+// Cloudflare Pages allows 100 rules. The site stays well under, so a new page or
+// redirect never has to wait for a cleanup.
+const headerRuleBudget = 80;
+
+test('_headers has at most 80 rules, well under the Cloudflare Pages limit of 100', () => withBuild(({ rules }) => {
   assert.equal(maxHeaderRules, 100);
-  assert.ok(rules.length <= maxHeaderRules, `${rules.length} rules`);
+  assert.ok(rules.length <= headerRuleBudget, `${rules.length} rules; the budget is ${headerRuleBudget}`);
+}));
+
+test('_redirects stays within the Cloudflare Pages limits: 2,000 static and 100 dynamic', () => withBuild(async ({ outputDir }) => {
+  const sources = (await readFile(path.join(outputDir, '_redirects'), 'utf8')).split('\n').filter(Boolean).map(line => line.split(/\s+/)[0]);
+  const dynamic = sources.filter(source => /\*|\/:[A-Za-z]/.test(source));
+  assert.ok(sources.length - dynamic.length <= 2000, `${sources.length - dynamic.length} static redirects`);
+  assert.ok(dynamic.length <= 100, `${dynamic.length} dynamic redirects`);
+  assert.equal(new Set(sources).size, sources.length, 'each source is listed once');
+}));
+
+// The shared rules must not give a copy the wrong page, or a second canonical link.
+test('every page\u2019s Markdown copy names exactly its own page as canonical, and lesson copies name none', () => withBuild(async ({ outputDir, rules }) => {
+  const copies = (await servedUrls(outputDir)).filter(url => url.endsWith('.md'));
+  assert.ok(copies.length > 80);
+  for (const url of copies) {
+    const { link, 'x-robots-tag': robots } = headersFor(rules, url);
+    assert.equal(robots, 'noindex', url);
+    if (url.includes('/lessons/')) { assert.equal(link, undefined, url); continue; }
+    const html = url.endsWith('/index.md') ? url.replace(/index\.md$/, '') : url.replace(/\.md$/, '');
+    const page = url === '/tutorials/agent-course/index.md' ? '/tutorials/build-an-agent-you-can-trust/' : url === '/skills.md' || url.startsWith('/guides/') ? `${html}/` : html;
+    assert.equal(link, `<https://docs.haikeilabs.com${page}>; rel="canonical"`, url);
+  }
 }));
 
 test('no served path is matched by two rules that both set Cache-Control', () => withBuild(async ({ outputDir, rules }) => {
@@ -109,18 +121,20 @@ test('HTML, index.json and Markdown copies get no Cache-Control rule', () => wit
   }
 }));
 
-test('the Markdown copies keep their canonical Link rules next to the cache rules', () => withBuild(({ rules }) => {
-  const overview = rules.find(rule => rule.pattern === '/agentware/build/overview.md');
-  assert.equal(overview.headers.link, '<https://docs.haikeilabs.com/agentware/build/overview>; rel="canonical"');
-}));
-
 test('the rule guard counts the cache rules as well as the Markdown copies', () => {
-  const pages = count => Array.from({ length: count }, (_, i) => ({ relativePath: `kei/page-${i}.md` }));
+  // index.md pages cannot share a rule, so each one costs a rule.
+  const pages = count => Array.from({ length: count }, (_, i) => ({ relativePath: `kei/page-${i}/index.md` }));
   const assets = [['site.css'], ['course/course.js']];
   const fixed = parseHeaders(headersFile([], assets)).length;
   assert.ok(fixed > 0);
   assert.equal(parseHeaders(headersFile(pages(maxHeaderRules - fixed), assets)).length, maxHeaderRules);
   assert.throws(() => headersFile(pages(maxHeaderRules - fixed + 1), assets), new RegExp(`_headers would need ${maxHeaderRules + 1} rules .*Cloudflare Pages allows ${maxHeaderRules}`));
+});
+
+test('pages in one folder share one rule, unless the folder has an index page', () => {
+  const links = files => parseHeaders(headersFile(files.map(relativePath => ({ relativePath })), [])).filter(rule => rule.headers.link).map(rule => rule.pattern);
+  assert.deepEqual(links(['kei/audit/logs.md', 'kei/audit/encryption.md', 'guides/a.md']), ['/kei/audit/:page.md', '/guides/:page.md', '/index.md']);
+  assert.deepEqual(links(['research/index.md', 'research/paper.md']), ['/research/index.md', '/research/paper.md', '/index.md']);
 });
 
 test('every Markdown copy is noindex while the home Markdown copy has a canonical link header', () => withBuild(({ rules }) => {

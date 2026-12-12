@@ -111,7 +111,7 @@ test('build accepts validated pages and writes static HTML with a raw Markdown t
   }
 });
 
-test('sidebar groups pages as Get started, Make and maintain, and Reference', async () => {
+test('sidebar groups pages by the nav_group they pick', async () => {
   const paths = await fixture();
   try {
     await mkdir(path.join(paths.contentDir, 'kei', 'get-started'), { recursive: true });
@@ -119,20 +119,20 @@ test('sidebar groups pages as Get started, Make and maintain, and Reference', as
     await mkdir(path.join(paths.contentDir, 'kei', 'reference'), { recursive: true });
     await writeFile(path.join(paths.contentDir, 'kei/get-started/sign-in.md'), '---\ntitle: Sign in\ndescription: Test page.\ntype: read-and-use\nproduct: kei\nnav_group: Get started\nnav_order: 1\n---\n\nSign in.\n');
     await writeFile(path.join(paths.contentDir, 'kei/get-started/connect.md'), '---\ntitle: Connect\ndescription: Test page.\ntype: read-and-use\nproduct: kei\nnav_group: Get started\nnav_order: 2\n---\n\nConnect.\n');
-    await writeFile(path.join(paths.contentDir, 'kei/make-and-maintain/runtime.md'), '---\ntitle: Deploy a runtime\ndescription: Test page.\ntype: read-and-use\nproduct: kei\nnav_group: Make and maintain\nnav_order: 1\n---\n\nDeploy it.\n');
+    await writeFile(path.join(paths.contentDir, 'kei/make-and-maintain/runtime.md'), '---\ntitle: Deploy a runtime\ndescription: Test page.\ntype: read-and-use\nproduct: kei\nnav_group: Connect data\nnav_order: 1\n---\n\nDeploy it.\n');
     await writeFile(path.join(paths.contentDir, 'kei/reference/cli.md'), '---\ntitle: "Reference: kei CLI"\ndescription: Test page.\ntype: reference\nproduct: kei\n---\n\nUse it.\n');
     const pages = await buildDocs({ ...paths, assetsDir });
     const html = await readFile(path.join(paths.outputDir, 'index.html'), 'utf8');
     assert.equal(pages.length, 5);
-    assert.match(html, /<summary class="nav-section">Start here<\/summary>/);
-    assert.match(html, /<summary class="nav-section">Make and maintain<\/summary>/);
+    assert.match(html, /<summary class="nav-section">Get started<\/summary>/);
+    assert.match(html, /<summary class="nav-section">Connect data<\/summary>/);
     assert.match(html, /<summary class="nav-section">Reference<\/summary>/);
     // The fixture's Agentware overview has no nav_group, so Agentware shows a Reference group first.
     assert.equal((html.match(/class="nav-section"/g) ?? []).length, 4);
     assert.ok(html.indexOf('<p class="nav-product">Agentware</p>') < html.indexOf('<p class="nav-product">Kei</p>'));
     const groups = [
-      ['Start here', 'href="/kei/get-started/connect"'],
-      ['Make and maintain', 'href="/kei/make-and-maintain/runtime"'],
+      ['Get started', 'href="/kei/get-started/connect"'],
+      ['Connect data', 'href="/kei/make-and-maintain/runtime"'],
       ['Reference', 'href="/kei/reference/cli"'],
     ];
     for (const [label, link] of groups) {
@@ -151,8 +151,8 @@ test('navigation uses explicit groups and order, defaulting unconfigured pages t
   try {
     await mkdir(path.join(paths.contentDir, 'agentware', 'build'), { recursive: true });
     const page = (title, nav = '') => `---\ntitle: ${title}\ndescription: Test page.\ntype: reference\nproduct: agentware\n${nav}---\n\nBody.\n`;
-    await writeFile(path.join(paths.contentDir, 'agentware/build/z-first.md'), page('First', 'nav_group: Make and maintain\nnav_order: 1\n'));
-    await writeFile(path.join(paths.contentDir, 'agentware/build/a-second.md'), page('Second', 'nav_group: Make and maintain\nnav_order: 2\n'));
+    await writeFile(path.join(paths.contentDir, 'agentware/build/z-first.md'), page('First', 'nav_group: Add permissions and audit\nnav_order: 1\n'));
+    await writeFile(path.join(paths.contentDir, 'agentware/build/a-second.md'), page('Second', 'nav_group: Add permissions and audit\nnav_order: 2\n'));
     await writeFile(path.join(paths.contentDir, 'agentware/build/b-default.md'), page('Default'));
     await buildDocs({ ...paths, assetsDir });
     const html = await readFile(path.join(paths.outputDir, 'index.html'), 'utf8');
@@ -258,7 +258,7 @@ test('build publishes index.json with nav_title for renderer consumers, each pag
     await buildDocs({ ...paths, assetsDir });
     const index = JSON.parse(await readFile(path.join(paths.outputDir, 'index.json'), 'utf8'));
     assert.deepEqual(index, [
-      { slug: 'agentware/build/overview', title: 'Agentware', path: '/agentware/build/overview', product: 'agentware', nav_title: 'Agentware quickstart' },
+      { slug: 'agentware/build/overview', title: 'Agentware', path: '/agentware/build/overview', product: 'agentware', nav_title: 'Agentware' },
       { slug: 'kei/setup/runtime', title: 'The Kei runtime and CLI', path: '/kei/setup/runtime', product: 'kei', nav_title: 'Runtime' },
     ]);
     for (const entry of index) {
@@ -316,7 +316,6 @@ test('_redirects 301s moved Agentware and tutorial pages to their new homes', as
       '/agentware/languages/go /agentware/build/go 301',
       '/tutorials/build-a-protected-agent /tutorials/add-permissions-and-audit 301',
       '/tutorials/hacker-news-research-agent /tutorials/build-an-agent-you-can-trust/ 301',
-      '/tutorials/add-permissions-and-audit /tutorials/build-an-agent-you-can-trust/ 301',
     ]) assert.ok(redirects.includes(`${line}\n`), `missing redirect: ${line}`);
   } finally {
     await rm(paths.root, { recursive: true, force: true });

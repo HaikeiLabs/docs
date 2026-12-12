@@ -4,6 +4,7 @@ description: "How Kei builds a policy bundle for one runtime installation, how t
 type: read-and-use
 product: kei
 nav_group: Reference
+nav_order: 7
 ---
 # How policy bundles reach a runtime
 

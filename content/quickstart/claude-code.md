@@ -4,9 +4,9 @@ title: Connect Claude Code to Kei
 description: "Connect Claude Code to Kei with one command, add two policies, and finish with one allowed and one denied call in your audit log."
 type: read-and-use
 product: kei
-nav_group: Quickstarts
-nav_order: 1
 nav_title: Claude Code
+nav_group: Get started
+nav_order: 3
 ---
 
 You finish with one allowed call and one denied call in your audit log. You need Claude Code on macOS or Linux, and an owner or admin of your Kei organization to approve the sign-in.

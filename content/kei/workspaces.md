@@ -1,13 +1,13 @@
 ---
-title: Workspaces, explained
+title: Set up a workspace
 description: "What a Kei workspace scopes, and how to set up a new workspace, test it, and promote it to real use."
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 13
+nav_order: 12
 ---
 
-# Workspaces, explained
+# Set up a workspace
 
 A workspace is the boundary Kei draws around one team's setup: the people in it, the groups they form, the policies that apply to them, the connectors they can use, the runtime installations bound to it, and the audit records it keeps. Every group, policy, and connector belongs to exactly one workspace.
 
@@ -68,7 +68,7 @@ The CLI picks a workspace in this order:
 
 - **Create a workspace:** an organization owner or admin. The creator becomes the workspace's first member. In the CLI, `kei workspaces create --name NAME`. In the console, open **Settings → Workspaces** and choose **Create Workspace**, or follow the **New Workspace** link in the left navigation.
 - **Switch workspaces:** anyone who is a member of the target workspace. The console has a workspace picker in the left navigation and a **Switch** button on the **Settings → Workspaces** tab. The CLI uses `kei workspaces use NAME`, which saves the choice for your login on that machine.
-- **Configure a workspace:** workspace admins and owners create groups, policies, connectors, and runtime credentials. The `autogroup:admin` source covers them. See [Groups & autogroups](/kei/policies/groups-and-autogroups).
+- **Configure a workspace:** workspace admins and owners create groups, policies, connectors, and runtime credentials. The `autogroup:admin` source covers them. See [Set policies by group](/kei/policies/groups-and-autogroups).
 - **Join a workspace:** an owner or admin invites you, or approves your request on the **Approvals** page. See [Ask for access](/kei/policies/ask-for-access).
 
 ## Set up a new workspace
@@ -157,7 +157,7 @@ Then make one call the policy allows and one it denies, and check both decisions
 
 Every decision is recorded. Open **Audit Logs** in the console and filter to the test workspace. You should see one allow record and one deny record for the test agent, each with the invoking subject, the tool, the decision, and the policy that matched. A denial carries a reason code and a hint.
 
-Audit records are partitioned by organization, workspace, installation, date, and record kind. The console shows the recent window; the durable archive lives in the configured S3 bucket. See [Audit logs](/kei/audit/logs).
+Audit records are partitioned by organization, workspace, installation, date, and record kind. The console shows the recent window; the durable archive lives in the configured S3 bucket. See [Read the audit log](/kei/audit/logs).
 
 ### 4. Promote the setup to the real workspace
 
@@ -189,7 +189,7 @@ Delete the policies, groups, and connectors you created in the test workspace, t
 
 **Cause:** `kei connect` without `--workspace` picks the organization's default workspace for you, so the runtime receives the default workspace's policy bundle.
 
-**Fix:** Replace the machine's credential with one for the workspace you meant. Running `kei connect` again is not enough, because a connected machine keeps its saved credential. Follow [Replace the credential](/kei/get-started/connect-this-machine#credential-leaked) with `--workspace <workspace-name>`, then sync:
+**Fix:** Replace the machine's credential with one for the workspace you meant. Running `kei connect` again is not enough, because a connected machine keeps its saved credential. Follow [Replace the credential](/kei/runtime/runtime-credential#credential-leaked) with `--workspace <workspace-name>`, then sync:
 
 ```bash
 kei harness sync
@@ -218,7 +218,7 @@ If the workspace name is misspelled, the CLI refuses to guess and lists the work
 
 **Cause:** The runtime credential was issued for another workspace. The credential decides the workspace scope of the policy bundle, so a runtime bound to the wrong workspace never sees your policies.
 
-**Fix:** Check the installation, then [replace its credential](/kei/get-started/connect-this-machine#credential-leaked) with one for the right workspace:
+**Fix:** Check the installation, then [replace its credential](/kei/runtime/runtime-credential#credential-leaked) with one for the right workspace:
 
 ```bash
 kei bot status --installation <installation-id>
@@ -228,7 +228,7 @@ kei bot status --installation <installation-id>
 
 - [Policies, explained](/kei/policies/policies-explained) — how a policy decides a call
 - [Connectors, explained](/kei/connectors/connectors-explained) — how a connector is authorized
-- [Groups & autogroups](/kei/policies/groups-and-autogroups) — groups inside a workspace
+- [Set policies by group](/kei/policies/groups-and-autogroups) — groups inside a workspace
 - [Test before you sync](/kei/policies/test-before-you-sync) — test decisions before they reach your agents
-- [Audit logs](/kei/audit/logs) — what each audit record holds
+- [Read the audit log](/kei/audit/logs) — what each audit record holds
 - [Kei terms](/kei/reference/glossary) — the vocabulary in one place

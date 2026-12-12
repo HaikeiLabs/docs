@@ -25,8 +25,8 @@ The coding agent does the work. Kei does not run your agent loop and does not re
 | Capability | What it does | Where to read more |
 | --- | --- | --- |
 | Tool-call policies | Before a protected tool runs, Kei decides allow or deny from your workspace policies. A fixed rule engine decides, not a model, and any matching deny wins. | [Deterministic guardrails](/kei/reference/deterministic-guardrails) |
-| Model routing | Each agent is assigned a model profile: an endpoint, a default model and an API format. The coding agent reads the assigned profile at run time, so you switch models in Kei without changing code. | [Model profiles](/kei/runtime/model-profiles) |
-| Audit logs | Each decision is recorded with the person who started the task, the tool, the decision and an arguments digest. Desktop coding agent activity is recorded with the coding agent kind and session. | [Audit logs](/kei/audit/logs) |
+| Model routing | Each agent is assigned a model profile: an endpoint, a default model and an API format. The coding agent reads the assigned profile at run time, so you switch models in Kei without changing code. | [Choose a model for your agent](/kei/runtime/model-profiles) |
+| Audit logs | Each decision is recorded with the person who started the task, the tool, the decision and an arguments digest. Desktop coding agent activity is recorded with the coding agent kind and session. | [Read the audit log](/kei/audit/logs) |
 
 Kei does not fail over between models on its own. A profile names one endpoint, and an administrator changes the assignment.
 

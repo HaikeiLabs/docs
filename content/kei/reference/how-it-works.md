@@ -4,6 +4,7 @@ description: "How Kei puts guardrails on coding agents across Claude Code, Codex
 type: read-and-use
 product: kei
 nav_group: Reference
+nav_order: 11
 ---
 # How Kei puts guardrails on coding agents
 
@@ -53,7 +54,7 @@ flowchart TD
 3. The desktop coding agent makes its own allow, deny, or ask decision. For connector and Agentware calls, the runtime returns allow or deny before the operation executes.
 4. The audit hook reports desktop activity and its native outcome. The runtime records its own authorization decisions. Both paths keep the caller and requested tool in the audit trail.
 
-An allowed connector call is performed by its integration in your environment; Kei authorizes it but does not take custody of the provider payload or result. See [Connector authentication](/kei/connectors/connector-auth) and [Audit logs](/kei/audit/logs).
+An allowed connector call is performed by its integration in your environment; Kei authorizes it but does not take custody of the provider payload or result. See [Connector authentication](/kei/connectors/connector-auth) and [Read the audit log](/kei/audit/logs).
 
 ## Bring your own editor
 
@@ -84,7 +85,7 @@ flowchart TD
 
 - One installation supports multiple coding agents and sessions on the same developer machine.
 - Supported editors apply eligible Kei-generated native permission settings and make their own native decision (allow, deny, or ask). The audit hook reports activity and does not decide or block calls.
-- SDK (Agentware) integrations use `KeiProxyEvaluator` to call `kei-proxy authorize`, which fails closed when it cannot authorize a request. Start with [Build on the Agentware SDK](/kei/reference/agentware-sdk).
+- SDK (Agentware) integrations use `KeiProxyEvaluator` to call `kei-proxy authorize`, which fails closed when it cannot authorize a request. Start with [Build your first agent](/agentware/build/overview).
 - Pi and Open WebUI remain separate agent types with their own integrations; see [Pi setup](/kei/connect-your-harness/harness-setup#pi) and [Open WebUI with Kei](/kei/connect-your-harness/openwebui).
 - Kei receives audit events with the coding agent kind and session, and shows activity in Audit Logs and the Agents card.
 
@@ -97,6 +98,6 @@ Kei plans to automatically re-sync coding agent permissions when a policy bundle
 - [Deterministic guardrails: how Kei compares with other policy models](/kei/reference/deterministic-guardrails)
 - [How Kei decides](/kei/reference/how-kei-decides)
 - [How policies render into coding agents](/kei/reference/harness-rendering)
-- [Connect your agent](/kei/get-started/connect-your-agent)
-- [Policies and approvals](/kei/policies/policies-and-approvals)
-- [Audit logs](/kei/audit/logs)
+- [Connect your coding agent](/kei/get-started/bring-your-agent)
+- [Policies, explained](/kei/policies/policies-explained)
+- [Read the audit log](/kei/audit/logs)

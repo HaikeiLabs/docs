@@ -19,13 +19,11 @@ before(async () => {
 });
 after(() => rm(outputDir, { recursive: true, force: true }));
 
-test('the Learn sidebar is one merged menu with a highlighted Start here entry (B1, D2)', async () => {
+test('the Learn sidebar lists the courses, then the guides, with a highlighted Start here entry (B1, R20)', async () => {
   for (const file of ['index.html', 'tutorials/index.html', 'agentware/build/overview.html', 'kei/reference/cli.html']) {
     const nav = sidebarOf(await read(file));
     const learnTree = nav.match(/<div class="nav-product-tree" data-nav-tree="learn"[\s\S]*?<\/div>/)[0];
-    // D2: Courses and Tutorials are one Learn menu.
-    assert.match(learnTree, /<summary class="nav-section">Learn<\/summary>/);
-    assert.doesNotMatch(learnTree, /nav-section">(Courses|Guides)</);
+    assert.deepEqual([...learnTree.matchAll(/nav-section">([^<]+)</g)].map((match) => match[1]), ['Courses', 'Guides']);
     // B1: the recommended entry point is highlighted.
     assert.match(learnTree, /<li class="nav-start-here"><a href="\/tutorials\/"(?: aria-current="page")?>Start here<\/a>/);
     assert.match(nav, /<a href="\/agentware\/course\/">Intro to tool calls<\/a>/, file);
