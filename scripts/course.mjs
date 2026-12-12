@@ -2,8 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import { createMarkdown, escapeHtml, highlight, renderKeiIntroduction, slugify } from './render.mjs';
+import { arrowFor, closeLink, externalAttrs, openLink } from './external-links.mjs';
+import { playgroundHref } from './links.mjs';
 import { checkCourse } from './course-validate.mjs';
 import { compareVersions, formatDate, newestUpdated } from './course-version.mjs';
+
+export { playgroundHref };
 
 export const courseConfigs = {
   agentware: { id: 'agentware', base: '/agentware/course/', titleSuffix: 'Agentware course', dataPath: '/agentware/course/data/' },
@@ -18,17 +22,19 @@ const lessonPlaygrounds = {
   agent: { path: '/builder', tool: 'agent builder', description: 'Build an agent in the Playground.' },
 };
 
-export function playgroundHref(pathname, source) {
-  const url = new URL(pathname, 'https://playground.haikeilabs.com');
-  url.searchParams.set('source', source);
-  return url.href;
+// Lesson text, with the same external-link marks as the docs pages.
+function lessonMarkdown() {
+  const md = createMarkdown();
+  md.renderer.rules.link_open = openLink;
+  md.renderer.rules.link_close = closeLink;
+  return md;
 }
 
 export function renderPlaygroundCard({ path, tool, placement, description }) {
   const toolHref = playgroundHref(path, placement);
   const homePlacement = `${placement}-home`;
   const homeHref = playgroundHref('/', homePlacement);
-  return `<section class="playground-card" aria-labelledby="playground-card-title"><p class="playground-eyebrow">Playground</p><h2 id="playground-card-title">Try it in the Playground</h2><p>${escapeHtml(description)}</p><div class="playground-card-links"><a class="button-primary" href="${escapeHtml(toolHref)}" data-placement="${escapeHtml(placement)}">Open the ${escapeHtml(tool)} ↗</a><a href="${escapeHtml(homeHref)}" data-placement="${escapeHtml(homePlacement)}">Playground home ↗</a></div></section>`;
+  return `<section class="playground-card" aria-labelledby="playground-card-title"><p class="playground-eyebrow">Playground</p><h2 id="playground-card-title">Try it in the Playground</h2><p>${escapeHtml(description)}</p><div class="playground-card-links"><a class="button-primary" href="${escapeHtml(toolHref)}" data-placement="${escapeHtml(placement)}"${externalAttrs(toolHref)}>Open the ${escapeHtml(tool)}${arrowFor(toolHref)}</a><a href="${escapeHtml(homeHref)}" data-placement="${escapeHtml(homePlacement)}"${externalAttrs(homeHref)}>Playground home${arrowFor(homeHref)}</a></div></section>`;
 }
 
 // latest: the vendored current Agentware release, for the behind-latest note and warnings.
@@ -42,7 +48,7 @@ export function loadCourse(dir, { latest } = {}) {
   return { hub, lessons, latest, warnings, config: courseConfigs[hub.course] };
 }
 function renderItems(text, lesson, config, assetVersion = '') {
-  const md = createMarkdown();
+  const md = lessonMarkdown();
   const chunks = text.split(/^##\s+(.+)\s*$/m);
   const items = [];
   if (chunks[0].trim()) items.push(['', chunks[0]]);
@@ -102,7 +108,7 @@ const time = date => `<time datetime="${escapeHtml(date)}">${formatDate(date)}</
 export function renderLessonVersion(lesson, latest) {
   const parts = [lesson.updated && `<span>Updated ${time(lesson.updated)}</span>`, lesson.agentware && `<span>Agentware ${escapeHtml(lesson.agentware)}</span>`].filter(Boolean);
   const line = parts.length ? `<p class="course-version">${parts.join(' · ')}</p>` : '';
-  const note = lesson.change_note ? `<p class="course-change-note">What changed: ${createMarkdown().renderInline(lesson.change_note)}</p>` : '';
+  const note = lesson.change_note ? `<p class="course-change-note">What changed: ${lessonMarkdown().renderInline(lesson.change_note)}</p>` : '';
   const behind = lesson.agentware && latest && compareVersions(lesson.agentware, latest) < 0 ? `<p class="course-behind">Written for Agentware ${escapeHtml(lesson.agentware)}. The current release is ${escapeHtml(latest)}.</p>` : '';
   return line + note + behind;
 }
@@ -196,10 +202,10 @@ export function renderLesson(course, lesson, { assetVersion = '', titleActions =
     const isPlayground = item.href.startsWith('https://playground.haikeilabs.com/');
     const placement = 'docs-lesson-last-playground';
     const href = isPlayground ? playgroundHref(new URL(item.href).pathname, placement) : item.href;
-    return `<a${index === 0 ? ' class="button-primary"' : ''} href="${escapeHtml(href)}"${isPlayground ? ` data-placement="${placement}"` : ''}>${escapeHtml(item.label)}</a>`;
+    return `<a${index === 0 ? ' class="button-primary"' : ''} href="${escapeHtml(href)}"${isPlayground ? ` data-placement="${placement}"` : ''}${externalAttrs(href)}>${escapeHtml(item.label)}${arrowFor(href)}</a>`;
   };
   const finish = lesson.finish ? `<div class="course-finish">${[course.hub.finish.primary, course.hub.finish.secondary].map(finishLink).join('')}</div>` : '';
   // D2b: the "Try it in the playground" card belongs at the end of the course only.
   const playground = index === course.lessons.length - 1 ? renderPlaygroundCard({ ...lessonPlaygrounds[course.config.id], placement: 'docs-lesson-playground' }) : '';
-  return `<section class="lesson" id="${escapeHtml(lesson.id)}"><p>Lesson ${lesson.num} of ${course.lessons.length} · ${lesson.mins} min</p>${renderLessonVersion(lesson, course.latest)}${titleActions}${keiIntroductionFor(course)}<p>${createMarkdown().renderInline(lesson.lede)}</p><article class="prose">${renderItems(steps, lesson, course.config, assetVersion)}${reference ? `<details class="course-reference"><summary>Reference</summary>${renderItems(reference, lesson, course.config, assetVersion)}</details>` : ''}${quiz}${finish}${playground}${nav}</article></section>`;
+  return `<section class="lesson" id="${escapeHtml(lesson.id)}"><p>Lesson ${lesson.num} of ${course.lessons.length} · ${lesson.mins} min</p>${renderLessonVersion(lesson, course.latest)}${titleActions}${keiIntroductionFor(course)}<p>${lessonMarkdown().renderInline(lesson.lede)}</p><article class="prose">${renderItems(steps, lesson, course.config, assetVersion)}${reference ? `<details class="course-reference"><summary>Reference</summary>${renderItems(reference, lesson, course.config, assetVersion)}</details>` : ''}${quiz}${finish}${playground}${nav}</article></section>`;
 }

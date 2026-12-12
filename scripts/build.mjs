@@ -12,6 +12,7 @@ import { examples, exampleCards, examplesMarkdown } from './examples.mjs';
 import { homeBody, homeMarkdown } from './home.mjs';
 import { communityBand, externalArrow, mobileMenu, nvidiaBadge, siteFooter, siteHeader } from './chrome.mjs';
 import { appLink, consoleUrl, docsUrl, githubUrl, siteUrl } from './links.mjs';
+import { closeLink, externalAttrs, openLink } from './external-links.mjs';
 import { checkBuiltLinks, checkBuiltRoutes, checkLinks } from './check-links.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -217,7 +218,7 @@ function sidebar(pages, currentPath = '') {
       const entries = section.pages.map((page) => `<li${page.relativePath === 'tutorials/index.md' ? ' class="nav-start-here"' : ''}><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(navTitle(page))}</a></li>`).join('');
       const playgroundPlacement = 'docs-sidebar-learn-playground';
       // R8: on the home the header's Learn menu is the one way into the Playground.
-      const playground = section.product === 'learn' && currentPath !== '' ? `<li><a href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground</a></li>` : '';
+      const playground = section.product === 'learn' && currentPath !== '' ? `<li><a${externalAttrs(playgroundHref('/', playgroundPlacement))} href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground${externalArrow}</a></li>` : '';
       // B1: each product tree opens on a highlighted Start here group.
       const startHere = (section.product === 'agentware' && section.group === 'Start here') || (section.product === 'kei' && section.group === 'Get started');
       const groupLabel = startHere ? 'Start here' : section.group;
@@ -442,7 +443,7 @@ function tutorialsIndexContent(links) {
     ['/play', 'Break My Guardrails', 'Play the game and try to break an agent’s guardrails.', 'break-my-guardrails'],
   ].map(([pathname, label, description, key]) => {
     const placement = `docs-learn-playground-${key}`;
-    return `<li><a href="${escapeHtml(playgroundHref(pathname, placement))}" data-placement="${placement}">${label} ↗</a><span>${description}</span></li>`;
+    return `<li><a${externalAttrs(playgroundHref(pathname, placement))} href="${escapeHtml(playgroundHref(pathname, placement))}" data-placement="${placement}">${label}${externalArrow}</a><span>${description}</span></li>`;
   }).join('');
   return `<p>Explore courses and guides for building and protecting agents.</p><section class="callout callout-note playground-tools"><strong>Try a tool in the Playground</strong><ul>${playgroundTools}</ul></section><h2>Courses</h2><ul class="tutorial-list">${rows}</ul><h2>Guides</h2>`;
 }
@@ -455,7 +456,7 @@ function tutorialSlug(page) {
 function pageActions(page, { lesson = false } = {}) {
   const markdownUrl = `/${page.relativePath}`;
   const prompt = lesson ? `Read the Haikei lesson “${page.title}” at ${docsUrl}${markdownUrl} and help me understand and apply it. Ask about my experience and explain the examples, citing the lesson.` : `Read the Haikei docs page “${page.title}” at ${docsUrl}${markdownUrl} and use it to help me with my setup. Ask me what I’m building and which agents I run before you suggest changes. Cite the section you rely on.`;
-  return `<div class="title-row"><h1>${escapeHtml(page.title)}</h1><div class="page-links"><button class="markdown-link page-action" type="button" data-page-action="copy_markdown" data-markdown-url="${escapeHtml(markdownUrl)}">Copy Markdown</button><a class="markdown-link page-action" href="${escapeHtml(markdownUrl)}" data-page-action="view_markdown">View as Markdown</a><button class="markdown-link page-action" type="button" data-page-action="copy_prompt" data-prompt="${escapeHtml(prompt)}">Copy prompt</button><a class="markdown-link" href="${repoUrl}/edit/main/content/${escapeHtml(page.relativePath)}">Edit on GitHub</a><span class="page-action-status" role="status" aria-live="polite"></span></div></div>`;
+  return `<div class="title-row"><h1>${escapeHtml(page.title)}</h1><div class="page-links"><button class="markdown-link page-action" type="button" data-page-action="copy_markdown" data-markdown-url="${escapeHtml(markdownUrl)}">Copy Markdown</button><a class="markdown-link page-action" href="${escapeHtml(markdownUrl)}" data-page-action="view_markdown">View as Markdown</a><button class="markdown-link page-action" type="button" data-page-action="copy_prompt" data-prompt="${escapeHtml(prompt)}">Copy prompt</button><a class="markdown-link"${externalAttrs(repoUrl)} href="${repoUrl}/edit/main/content/${escapeHtml(page.relativePath)}">Edit on GitHub${externalArrow}</a><span class="page-action-status" role="status" aria-live="polite"></span></div></div>`;
 }
 
 function renderPage(page, pages, links = siteLinks(pages)) {
@@ -588,16 +589,9 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     const href = token.attrGet('href');
     if (href?.startsWith('/content/')) token.attrSet('href', href.replace(/^\/content\//, '/').replace(/\.html(?=([?#]|$))/, ''));
     if (href?.startsWith(consoleUrl) && env?.appSource) token.attrSet('href', appLink(href, env.appSource));
-    // Links that leave Haikei open in a new tab and show the arrow, as in the header.
-    const target = token.attrGet('href') ?? '';
-    env.externalLink = /^https?:\/\//.test(target) && ![docsUrl, siteUrl].includes(new URL(target).origin);
-    if (env.externalLink) {
-      token.attrSet('target', '_blank');
-      token.attrSet('rel', 'noopener noreferrer');
-    }
-    return self.renderToken(tokens, index, options);
+    return openLink(tokens, index, options, env, self);
   };
-  markdown.renderer.rules.link_close = (tokens, index, options, env) => `${env.externalLink ? externalArrow : ''}</a>`;
+  markdown.renderer.rules.link_close = closeLink;
   const pages = await loadDocs(contentDir);
   const courses = new Map();
   for (const config of Object.values(courseConfigs)) {

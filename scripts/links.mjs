@@ -18,3 +18,10 @@ export function appLink(href, source) {
   url.searchParams.set('utm_campaign', 'evergreen');
   return url.toString();
 }
+
+// A Playground link names the place it was clicked.
+export function playgroundHref(pathname, source) {
+  const url = new URL(pathname, 'https://playground.haikeilabs.com');
+  url.searchParams.set('source', source);
+  return url.href;
+}
