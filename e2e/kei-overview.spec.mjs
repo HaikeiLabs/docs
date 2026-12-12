@@ -6,7 +6,7 @@ test('the Kei top-nav link opens the Kei overview', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium');
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
-  await page.locator('.global-nav').getByRole('link', { name: 'Kei', exact: true }).click();
+  await page.locator('.global-nav').getByRole('link', { name: 'Deploy (Kei)', exact: true }).click();
   await expect(page).toHaveURL(/\/kei\/overview$/);
   await expect(page.locator('main h1')).toHaveText('What is Kei');
   await expect(page.locator('main')).toContainText(definition);

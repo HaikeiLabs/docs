@@ -4,12 +4,27 @@ test('Kei introduction appears on Build and learning pages', async ({ page }, in
   test.skip(info.project.name !== 'chromium');
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 1000 });
-    for (const [name, url] of [['build', '/agentware/build/overview'], ['hub', '/agentware/course/'], ['lesson', '/agentware/course/tool-call/']]) {
+    for (const [name, url] of [['build', '/agentware/build/overview'], ['build-python', '/agentware/build/python'], ['hub', '/agentware/course/'], ['lesson', '/agentware/course/tool-call/']]) {
       await page.goto(url);
       const intro = page.locator('.kei-introduction');
       await expect(intro).toBeVisible();
       await expect(intro.getByRole('link', { name: 'How Kei fits your harness' })).toHaveAttribute('href', '/guides/how-kei-fits-your-harness/');
+      // D3b: the introduction keeps the prose measure, so nothing on the page sticks out.
+      const introBox = await intro.boundingBox();
+      const proseBox = await page.locator('article.prose').first().boundingBox();
+      expect(Math.abs(introBox.width - proseBox.width), 'intro matches the prose measure').toBeLessThan(2);
       await page.screenshot({ path: `e2e/screenshots/kei-introduction-${name}-${width}.png` });
     }
   }
+});
+
+test('Kei introduction keeps the prose measure in dark mode (D3b)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium');
+  await page.addInitScript(value => localStorage.setItem('haikei-theme', value), 'dark');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/agentware/course/tool-call/');
+  const introBox = await page.locator('.kei-introduction').boundingBox();
+  const proseBox = await page.locator('article.prose').first().boundingBox();
+  expect(Math.abs(introBox.width - proseBox.width), 'intro matches the prose measure').toBeLessThan(2);
+  await page.screenshot({ path: 'e2e/screenshots/kei-introduction-lesson-dark-1440.png', fullPage: true });
 });

@@ -60,7 +60,7 @@ test('mobile navigation switches products and expands the selected group', async
   await nav.getByRole('button', { name: 'Kei' }).click();
   await expect(nav.locator('[data-nav-tree="kei"]')).toBeVisible();
   await expect(nav.locator('[data-nav-tree="kei"] a').first()).toHaveAttribute('href', '/kei/overview');
-  const group = nav.locator('[data-nav-tree="kei"] details').filter({ hasText: 'Kei quickstart' }).first();
+  const group = nav.locator('[data-nav-tree="kei"] details').filter({ hasText: 'Start here' }).first();
   await group.locator('summary').click();
   await expect(group).toHaveAttribute('open', '');
   const reference = nav.locator('[data-nav-tree="kei"] details').filter({ hasText: 'Reference' }).first();

@@ -22,10 +22,10 @@ test('course pages offer Markdown and a lesson-specific prompt', async ({ page, 
 
 test('quickstarts are labeled in navigation', async ({ page }) => {
   await page.goto('/agentware/build/overview');
-  await expect(page.locator('[data-nav-tree="agentware"]')).toContainText('Quickstart');
+  await expect(page.locator('[data-nav-tree="agentware"]')).toContainText('Start here');
   await expect(page.locator('[data-nav-tree="agentware"]')).toContainText('Agentware quickstart');
   await page.goto('/kei/get-started/sign-in');
-  await expect(page.locator('[data-nav-tree="kei"]')).toContainText('Kei quickstart');
+  await expect(page.locator('[data-nav-tree="kei"]')).toContainText('Start here');
 });
 
 test('page actions copy Markdown and the assistant prompt', async ({ page, context }) => {

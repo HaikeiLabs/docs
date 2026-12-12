@@ -40,44 +40,35 @@ for (const theme of ['light', 'dark']) {
       await expect(page.locator('html')).toHaveAttribute('data-theme', next);
     });
 
-    test('quiz marks only a correct answer complete and persists it', async ({ page }) => {
+    test('revealing the answer marks the lesson complete and persists it', async ({ page }) => {
       await page.goto('/agentware/course/basics/');
-      await page.locator('#basics [data-quiz-answer="1"]').click();
       await expect(page.locator('[data-progress]')).toHaveText('0 of 6');
-      await page.locator('#basics [data-quiz-answer="0"]').click();
+      await page.locator('#basics [data-quiz-reveal]').click();
       await expect(page.locator('[data-progress]')).toHaveText('1 of 6');
       await expect(page.locator('[data-lesson-link="basics"] [data-check]')).toContainText('✓');
       await page.reload();
       await expect(page.locator('[data-progress]')).toHaveText('1 of 6');
     });
 
-    test('a correctly answered quiz stays complete and locks its options', async ({ page }) => {
+    test('a revealed answer stays revealed after reload and the reveal button does not repeat', async ({ page }) => {
       await page.goto('/agentware/course/basics/');
       const quiz = page.locator('#basics .course-quiz');
-      const feedback = quiz.locator('[data-feedback]');
-      await quiz.locator('[data-quiz-answer="0"]').click();
-      const why = await feedback.textContent();
-      // Locked options are aria-disabled, which Playwright treats as not enabled; force sends the click anyway.
-      await quiz.locator('[data-quiz-answer="1"]').click({ force: true });
-      await expect(quiz.locator('[data-quiz-answer="0"]')).toHaveAttribute('data-result', 'right');
-      await expect(quiz.locator('[data-quiz-answer="1"]')).not.toHaveAttribute('data-result');
-      await expect(quiz.locator('[data-result]')).toHaveCount(1);
-      await expect(feedback).toHaveText(why);
-      await expect(quiz.locator('[data-quiz-answer]:not([aria-disabled="true"])')).toHaveCount(0);
+      await quiz.locator('[data-quiz-reveal]').click();
+      await expect(quiz.locator('[data-feedback]')).toContainText('First');
+      await expect(quiz.locator('[data-feedback]')).toContainText('The first answer is correct.');
+      await expect(quiz.locator('[data-quiz-reveal]')).toBeHidden();
       await expect(page.locator('[data-progress]')).toHaveText('1 of 6');
       await page.reload();
-      await quiz.locator('[data-quiz-answer="1"]').click({ force: true });
-      await expect(quiz.locator('[data-result]')).toHaveCount(1);
-      await expect(feedback).toHaveText(why);
-      await expect(quiz.locator('[data-quiz-answer]:not([aria-disabled="true"])')).toHaveCount(0);
+      await expect(quiz.locator('[data-feedback]')).toBeVisible();
+      await expect(page.locator('[data-progress]')).toHaveText('1 of 6');
     });
 
-    test('quiz still works when storage throws', async ({ browser }) => {
+    test('quiz reveal still works when storage throws', async ({ browser }) => {
       const context = await browser.newContext();
       await context.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked'); } }); });
       const page = await context.newPage();
       await page.goto('/agentware/course/basics/');
-      await page.locator('#basics [data-quiz-answer="0"]').click();
+      await page.locator('#basics [data-quiz-reveal]').click();
       await expect(page.locator('[data-progress]')).toHaveText('1 of 6');
       await context.close();
     });
@@ -108,7 +99,7 @@ test('rail links and quiz controls have visible keyboard focus', async ({ page }
   await link.focus();
   await expect(link).toBeFocused();
   await expect.poll(() => link.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none');
-  const quiz = page.locator('#basics [data-quiz-answer="0"]');
+  const quiz = page.locator('#basics [data-quiz-reveal]');
   await quiz.focus();
   await expect(quiz).toBeFocused();
   await expect.poll(() => quiz.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none');
@@ -167,6 +158,25 @@ test('compare tabs support keyboard and do not overflow mobile', async ({ page }
     await tab.click();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
+});
+
+test('compare panes stack instead of sitting side by side (B14)', async ({ page }) => {
+  test.skip(!existsSync('assets/course/widgets/compare.js'), 'compare widget is being developed separately');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/agentware/course/api/');
+  const widget = page.locator('[data-widget="compare"]').first();
+  const panes = widget.locator('.compare-pane');
+  const count = await panes.count();
+  expect(count).toBeGreaterThanOrEqual(2);
+  const boxes = [];
+  for (const pane of await panes.all()) boxes.push(await pane.boundingBox());
+  // Stacked: every pane shares the left edge, each sits below the previous, each as wide as the widget.
+  for (let i = 1; i < boxes.length; i++) {
+    expect(Math.abs(boxes[i].x - boxes[0].x), 'panes share the left edge').toBeLessThan(2);
+    expect(boxes[i].y, 'panes stack downward').toBeGreaterThan(boxes[i - 1].y + boxes[i - 1].height);
+  }
+  const widgetBox = await widget.boundingBox();
+  for (const box of boxes) expect(box.width, 'pane spans the widget width').toBeGreaterThan(widgetBox.width * 0.9);
 });
 
 test('debugger controls have visible keyboard focus', async ({ page }) => {
@@ -272,39 +282,19 @@ test('cycle: Next disables at the end, Restart resets Replay, controls stay on o
   await expect(root.locator('[data-action="play"]')).toHaveText('Play');
 });
 
-test('a wrong quiz pick gets the neutral treatment and a hint, not the correct style', async ({ page }) => {
-  await page.goto('/agentware/course/basics/');
-  const quiz = page.locator('#basics .course-quiz');
-  const wrong = quiz.locator('[data-quiz-answer="1"]'), right = quiz.locator('[data-quiz-answer="0"]');
-  await wrong.click();
-  await expect(wrong).toHaveAttribute('data-result', 'wrong');
-  await expect(quiz.locator('[data-feedback]')).toContainText(/try again/i);
-  await expect(quiz.locator('[data-feedback]')).toContainText(/reread|re-read/i);
-  await page.mouse.move(0, 0);
-  const wrongBorder = await wrong.evaluate(el => getComputedStyle(el).borderTopColor);
-  await right.click();
-  await expect(right).toHaveAttribute('data-result', 'right');
-  await page.mouse.move(0, 0);
-  const rightBorder = await right.evaluate(el => getComputedStyle(el).borderTopColor);
-  expect(wrongBorder).not.toBe(rightBorder);
-  const accent = await page.evaluate(() => { const probe = document.createElement('i'); probe.style.color = 'var(--color-accent-text)'; document.body.append(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; });
-  expect(wrongBorder).not.toBe(accent);
-});
-
-test('completed quizzes are restored after reload and the course reports completion', async ({ page }) => {
+test('completed checks are restored after reload and the course reports completion', async ({ page }) => {
   await page.goto('/agentware/course/');
   await expect(page.locator('[data-course-complete]:visible')).toHaveCount(0);
   for (const [id] of lessons) {
     await page.goto(`/agentware/course/${id}/`);
-    const answer = await page.locator(`#${id} .course-quiz`).getAttribute('data-answer');
-    await page.locator(`#${id} [data-quiz-answer="${answer}"]`).click();
+    await page.locator(`#${id} [data-quiz-reveal]`).click();
   }
   await expect(page.locator('[data-progress]')).toHaveText('6 of 6');
   await expect(page.locator('#gaps [data-course-complete]')).toBeVisible();
   await page.goto('/agentware/course/basics/');
   await page.reload();
-  await expect(page.locator('#basics [data-quiz-answer="0"]')).toHaveAttribute('data-result', 'right');
-  await expect(page.locator('#basics [data-feedback]')).toHaveText('The first answer is correct.');
+  await expect(page.locator('#basics [data-feedback]')).toBeVisible();
+  await expect(page.locator('#basics [data-feedback]')).toContainText('First');
   await expect(page.locator('#basics [data-course-complete]')).toBeVisible();
 });
 
@@ -381,15 +371,15 @@ test('an unknown hash on the hub stays on the hub', async ({ page }) => {
 
 test('progress survives moving between lesson pages and shows on the hub', async ({ page }) => {
   await page.goto('/agentware/course/basics/');
-  await page.locator('#basics [data-quiz-answer="0"]').click();
+  await page.locator('#basics [data-quiz-reveal]').click();
   await expect(page.locator('[data-progress]')).toHaveText('1 of 6');
   await page.getByRole('link', { name: /^Next: Steps/ }).click();
   await expect(page).toHaveURL(/\/agentware\/course\/steps\/$/);
   await expect(page.locator('[data-progress]')).toHaveText('1 of 6');
   await expect(page.locator('[data-lesson-link="basics"] [data-check]')).toContainText('✓');
-  await page.locator('#steps [data-quiz-answer="0"]').click();
+  await page.locator('#steps [data-quiz-reveal]').click();
   await page.getByRole('link', { name: /^Previous: Basics/ }).click();
-  await expect(page.locator('#basics [data-quiz-answer="0"]')).toHaveAttribute('data-result', 'right');
+  await expect(page.locator('#basics [data-feedback]')).toBeVisible();
   await expect(page.locator('[data-progress]')).toHaveText('2 of 6');
   await page.goto('/agentware/course/');
   await expect(page.locator('main [data-lesson-link="steps"] [data-check]')).toContainText('✓');

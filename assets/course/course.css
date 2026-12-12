@@ -10,7 +10,7 @@
 .lesson { min-width: 0; }
 .lesson[hidden] { display: none; }
 .widget { min-width: 0; }
-@media (max-width: 860px) { .layout.course-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .layout.course-layout { grid-template-columns: minmax(0, 1fr); } .layout.course-layout .content { grid-column: 1; } }
 .course-step { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 1.5rem; align-items: start; padding: 1.5rem 0; border-top: 1px solid var(--color-line); }
 .course-step > * { min-width: 0; }
 .prose .course-step h2 { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -24,11 +24,13 @@
 .course-mark { justify-self: start; align-self: start; }
 .course-reference { border-top: 1px solid var(--color-line); padding: 1rem 0; }
 .course-reference summary { cursor: pointer; font-weight: 600; }
-.course-quiz { border: 1px solid var(--color-line); border-radius: var(--course-radius); padding: 1rem; display: grid; gap: .5rem; }
+.course-quiz { border: 1px solid var(--color-line); border-radius: var(--course-radius); padding: 1rem; display: grid; gap: .75rem; }
 .course-quiz legend { font-weight: 600; }
-.course-quiz button { font: inherit; text-align: left; color: var(--color-content); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--course-radius); padding: .75rem; cursor: pointer; }
-.course-quiz button:not([aria-disabled="true"]):hover { border-color: var(--color-accent); }
-.course-quiz button[aria-disabled="true"] { cursor: default; }
+.course-quiz-question { margin: 0; }
+.course-quiz [data-feedback] { margin: 0; }
+.course-quiz [data-feedback] strong { font-weight: 600; }
+/* The reveal button carries .button-secondary, whose display beats the hidden attribute. */
+.course-quiz [data-quiz-reveal][hidden] { display: none; }
 .course-pager, .course-finish { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
 @media (max-width: 860px) { .course-step { grid-template-columns: minmax(0, 1fr); } }
 .course-code-line.is-highlighted { background: var(--course-hl-line); }
@@ -39,11 +41,8 @@
 .course-layout .lesson :is(code, pre, kbd, samp, .mk, .course-mark, .widget, .widget *) { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 /* Same measure as .prose (site.css): headings and paragraphs end on one right edge, on lessons and the hub. */
 .lesson > p, .lesson > h1, .course-hub > h1 { max-width: 46rem; }
-.course-quiz button[data-result="right"] { color: var(--kei-permit-ink); background: var(--kei-permit-bg); border-color: var(--kei-permit-line); }
-.course-quiz button[data-result="wrong"], .course-quiz button[data-result="wrong"]:hover { color: var(--color-muted); background: var(--color-ground); border-color: var(--color-line-strong); border-style: dashed; }
-.course-quiz button[data-result]::before { font: 500 .875em var(--font-mono); margin-right: .5rem; }
-.course-quiz button[data-result="right"]::before { content: "✓"; }
-.course-quiz button[data-result="wrong"]::before { content: "✕"; }
+/* The introduction card sits on the same measure, so nothing on the page sticks out (D3b). */
+.lesson > .kei-introduction, .course-hub > .kei-introduction { max-width: 46rem; }
 .course-complete { margin: 0; font-weight: 600; color: var(--color-accent-text); }
 .course-complete[hidden] { display: none; }
 /* Content versioning: "Updated <date> · Agentware <version>" under the lesson line,

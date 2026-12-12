@@ -40,7 +40,7 @@ test('Kei overview: the top-nav Kei link opens the overview', () => withSite(asy
   await buildDocs(paths);
   const html = await read(paths, 'index.html');
   const nav = html.match(/<nav class="global-nav"[\s\S]*?<\/nav>/)[0];
-  assert.match(nav, /<a href="\/kei\/overview" data-placement="docs-header-kei">Kei<\/a>/);
+  assert.match(nav, /<a href="\/kei\/overview" data-placement="docs-header-kei">Deploy \(Kei\)<\/a>/);
 }));
 
 test('Kei overview: first entry of the Kei sidebar, before the quickstart', () => withSite(async (paths) => {

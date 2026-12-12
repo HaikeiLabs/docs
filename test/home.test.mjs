@@ -99,21 +99,22 @@ test('docs home: until peer pages land, cards fall back to pages that exist', ()
   assert.deepEqual(hrefs(cards[1]), ['/kei/get-started/sign-in']);
 }));
 
-test('sidebar: Learn comes first, then Agentware and Kei product trees', () => withSite({}, async (paths) => {
+test('sidebar: Learn comes first, then Build (Agentware) and Deploy (Kei) product trees', () => withSite({}, async (paths) => {
   await buildDocs(paths);
   const sidebar = sidebarOf(await read(paths, 'kei/reference/cli.html'));
   const products = [...sidebar.matchAll(/<p class="nav-product">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.deepEqual(products, ['Learn', 'Agentware', 'Kei']);
+  assert.deepEqual(products, ['Learn', 'Build (Agentware)', 'Deploy (Kei)']);
   const sections = [...sidebar.matchAll(/<summary class="nav-section">([^<]+)<\/summary>/g)].map((match) => match[1]);
-  assert.ok(sections.includes('Courses'));
-  const startHere = sidebar.slice(sidebar.indexOf('>Quickstart<'), sidebar.indexOf('>Make and maintain<'));
+  assert.ok(sections.includes('Learn'));
+  assert.ok(!sections.includes('Courses'), 'B1+D2: Courses merged into the single Learn menu');
+  const startHere = sidebar.slice(sidebar.indexOf('>Start here<', sidebar.indexOf('<p class="nav-product">Build (Agentware)</p>')), sidebar.indexOf('>Make and maintain<'));
   assert.deepEqual([...startHere.matchAll(/<li><a href="([^"]+)"/g)].map((match) => match[1]), [
     '/agentware/build/overview',
     '/skills/',
     '/agentware/build/typescript',
     '/agentware/build/go',
   ]);
-  assert.ok(sidebar.indexOf('>Quickstart<') < sidebar.indexOf('<p class="nav-product">Kei</p>'));
+  assert.ok(sidebar.indexOf('>Start here<', sidebar.indexOf('<p class="nav-product">Build (Agentware)</p>')) < sidebar.indexOf('<p class="nav-product">Deploy (Kei)</p>'));
   // index.json and prev/next follow the same order.
   const manifest = JSON.parse(await read(paths, 'index.json'));
   assert.equal(manifest[0].path, '/tutorials/');
@@ -122,10 +123,10 @@ test('sidebar: Learn comes first, then Agentware and Kei product trees', () => w
 test('nav_order must be unique within a sidebar group', () => withSite({
   'kei/get-started/connect.md': page({ title: 'Connect', nav: 'nav_group: Get started\nnav_order: 2\n' }),
 }, async (paths) => {
-  await assert.rejects(buildDocs(paths), /Kei · Get started: nav_order 2 is used by .*bring-your-agent\.md and .*connect\.md/);
+  await assert.rejects(buildDocs(paths), /Deploy \(Kei\) · Get started: nav_order 2 is used by .*bring-your-agent\.md and .*connect\.md/);
 }));
 
-test('global nav on every page: Learn, Playground, Agentware, Kei, Skills, GitHub, Discord', () => withSite({}, async (paths) => {
+test('global nav on every page: Learn, Build (Agentware), Deploy (Kei), Playground, Skills, GitHub, Discord', () => withSite({}, async (paths) => {
   await buildDocs(paths);
   for (const file of ['index.html', 'kei/reference/cli.html', 'tutorials/index.html', 'skills/index.html']) {
     const html = await read(paths, file);
@@ -134,16 +135,16 @@ test('global nav on every page: Learn, Playground, Agentware, Kei, Skills, GitHu
     const links = [...nav.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((match) => [match[1], match[2].replace(/<[^>]+>/g, '').trim()]);
     assert.deepEqual(links, [
       ['/tutorials/', 'Learn'],
+      ['/agentware/build/overview', 'Build (Agentware)'],
+      ['/kei/get-started/sign-in', 'Deploy (Kei)'],
       ['https://playground.haikeilabs.com/?source=docs-topbar-playground', 'Playground ↗'],
-      ['/agentware/build/overview', 'Agentware'],
-      ['/kei/get-started/sign-in', 'Kei'],
       ['/skills/', 'Skills'],
       ['https://github.com/HaikeiLabs', 'GitHub'],
       ['https://discord.gg/g6QaTYWXDa', 'Discord'],
     ]);
   }
   const cli = await read(paths, 'kei/reference/cli.html');
-  assert.match(cli.match(/<nav class="global-nav"[\s\S]*?<\/nav>/)[0], /href="\/kei\/get-started\/sign-in"[^>]*aria-current="true">Kei/);
+  assert.match(cli.match(/<nav class="global-nav"[\s\S]*?<\/nav>/)[0], /href="\/kei\/get-started\/sign-in"[^>]*aria-current="true">Deploy \(Kei\)/);
 }));
 
 test('tutorials: content/tutorials/<slug>.md builds /tutorials/<slug>, index.md builds /tutorials/', () => withSite({

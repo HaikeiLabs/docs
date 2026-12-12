@@ -3,7 +3,7 @@
 // and the docs home names the tool-calling course before the Hacker News tutorial.
 import { test, before, after } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { buildDocs } from '../scripts/build.mjs';
@@ -19,15 +19,56 @@ before(async () => {
 });
 after(() => rm(outputDir, { recursive: true, force: true }));
 
-test('the Learn sidebar lists courses and links the tutorials index', async () => {
+test('the Learn sidebar is one merged menu with a highlighted Start here entry (B1, D2)', async () => {
   for (const file of ['index.html', 'tutorials/index.html', 'agentware/build/overview.html', 'kei/reference/cli.html']) {
     const nav = sidebarOf(await read(file));
-    assert.match(nav, /<a href="\/tutorials\/"(?: aria-current="page")?>All tutorials and courses<\/a>/, file);
+    const learnTree = nav.match(/<div class="nav-product-tree" data-nav-tree="learn"[\s\S]*?<\/div>/)[0];
+    // D2: Courses and Tutorials are one Learn menu.
+    assert.match(learnTree, /<summary class="nav-section">Learn<\/summary>/);
+    assert.doesNotMatch(learnTree, /nav-section">(Courses|Guides)</);
+    // B1: the recommended entry point is highlighted.
+    assert.match(learnTree, /<li class="nav-start-here"><a href="\/tutorials\/"(?: aria-current="page")?>Start here<\/a>/);
     assert.match(nav, /<a href="\/agentware\/course\/">Intro to tool calls<\/a>/, file);
     assert.match(nav, /<a href="\/tutorials\/build-an-agent-you-can-trust\/">Build an agent you can trust<\/a>/, file);
     assert.match(nav, /<a href="\/evals\/course\/">Evaluate an AI agent<\/a>/, file);
     assert.match(nav, /href="https:\/\/playground\.haikeilabs\.com\/\?source=docs-sidebar-learn-playground" data-placement="docs-sidebar-learn-playground">Try the Playground/, file);
     assert.equal((nav.match(/Install Haikei Skills/g) ?? []).length, 1, `${file}: skills appears once`);
+  }
+});
+
+test('lesson previous/next render as buttons on every lesson (B5)', async () => {
+  for (const [dir, ids] of [
+    ['agentware/course', ['tool-call', 'schema', 'api', 'tags', 'reasoning', 'mcp', 'loop', 'build-time', 'runtime', 'gaps']],
+    ['evals/course', ['what-to-evaluate', 'a-case', 'graders', 'skill-evals', 'same-cases-many-models', 'reading-a-report', 'release-gate', 'build-one']],
+    ['tutorials/build-an-agent-you-can-trust', ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool']],
+  ]) {
+    for (const id of ids) {
+      const html = await read(`${dir}/${id}/index.html`);
+      const pager = html.match(/<nav class="course-pager"[\s\S]*?<\/nav>/)[0];
+      const links = pager.match(/<a [^>]*>/g) ?? [];
+      assert.ok(links.length >= 1, `${dir}/${id}: the pager has a link`);
+      for (const link of links) {
+        assert.match(link, /class="button-secondary"/, `${dir}/${id}: ${link} is a button`);
+        assert.match(link, /rel="(?:prev|next)"/, `${dir}/${id}: ${link} keeps its rel`);
+      }
+    }
+    const first = await read(`${dir}/${ids[0]}/index.html`);
+    assert.doesNotMatch(first, /rel="prev"/, `${dir}: the first lesson has no previous`);
+    const last = await read(`${dir}/${ids[ids.length - 1]}/index.html`);
+    assert.doesNotMatch(last, /rel="next"/, `${dir}: the last lesson has no next`);
+  }
+});
+
+test('course hub lesson groups render as ordered lists (D3)', async () => {
+  const hub = await read('agentware/course/index.html');
+  const groups = hub.match(/<div class="prose"><h2>[\s\S]*?<\/div><\/div>/)[0];
+  assert.match(groups, /<h2>Foundations<\/h2><ol class="tutorial-list" start="1">/);
+  assert.match(groups, /<h2>Hands on<\/h2><ol class="tutorial-list" start="7">/);
+  assert.match(groups, /<h2>Agentware<\/h2><ol class="tutorial-list" start="8">/);
+  assert.doesNotMatch(groups, /<ul class="tutorial-list">/);
+  assert.match(groups, /<strong><span data-check><\/span>1\. What is a tool call\?<\/strong>/);
+  for (const file of ['evals/course/index.html', 'tutorials/build-an-agent-you-can-trust/index.html']) {
+    assert.match(await read(file), /<ol class="tutorial-list" start="1">/, file);
   }
 });
 
@@ -80,7 +121,9 @@ test('guide front matter joins the Learn index and sidebar', async () => {
     const index = await readFile(path.join(root, 'dist/tutorials/index.html'), 'utf8');
     const guide = await readFile(path.join(root, 'dist/guides/example/index.html'), 'utf8');
     assert.match(index, /href="\/guides\/example\/"[^>]*><strong>Example guide<\/strong>/);
-    assert.match(sidebarOf(guide), /<summary class="nav-section">Guides<\/summary>/);
+    // B1+D2: the guide joins the single merged Learn menu.
+    const learnTree = sidebarOf(guide).match(/<div class="nav-product-tree" data-nav-tree="learn"[\s\S]*?<\/div>/)[0];
+    assert.match(learnTree, /<a href="\/guides\/example\/" aria-current="page">Example guide<\/a>/);
     assert.match(guide, /data-nav-tree="learn"(?! hidden)/);
     assert.match(guide, /Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use/);
     assert.match(guide, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your harness/);
@@ -90,37 +133,50 @@ test('guide front matter joins the Learn index and sidebar', async () => {
 });
 
 test('Build, course hubs and lessons introduce Kei', async () => {
-  for (const file of ['agentware/build/overview.html', 'agentware/course/index.html', 'evals/course/index.html', 'tutorials/build-an-agent-you-can-trust/index.html', 'agentware/course/tool-call/index.html', 'evals/course/what-to-evaluate/index.html', 'tutorials/build-an-agent-you-can-trust/setup/index.html']) {
+  // D1: every Build page, course hub and lesson, and tutorial opens with the same one-line Kei introduction.
+  for (const file of ['agentware/build/overview.html', 'agentware/build/describe-a-tool.html', 'agentware/build/go.html', 'agentware/build/policy-and-audit.html', 'agentware/build/python.html', 'agentware/build/runtime-setup.html', 'agentware/build/typescript.html', 'agentware/course/index.html', 'evals/course/index.html', 'tutorials/build-an-agent-you-can-trust/index.html', 'agentware/course/tool-call/index.html', 'evals/course/what-to-evaluate/index.html', 'tutorials/build-an-agent-you-can-trust/setup/index.html']) {
     const html = await read(file);
     assert.match(html, /Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use/ , file);
     assert.match(html, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your harness/, file);
   }
 });
 
-test('course hubs and tutorials have matching Playground cards with attributed tool and home links', async () => {
-  const pages = [
-    ['agentware/course/index.html', 'docs-course-agentware-playground', '/builder/task'],
-    ['evals/course/index.html', 'docs-course-evals-playground', '/evals'],
-    ['tutorials/build-an-agent-you-can-trust/index.html', 'docs-course-agent-playground', '/policy'],
-  ];
-  for (const [file, placement, path] of pages) {
+test('course hubs go from the intro to Start lesson 1 with no Playground card (B3, D2b)', async () => {
+  for (const file of ['agentware/course/index.html', 'evals/course/index.html', 'tutorials/build-an-agent-you-can-trust/index.html']) {
     const html = await read(file);
-    assert.match(html, new RegExp(`href="https://playground\\.haikeilabs\\.com${path.replaceAll('/', '\\/')}\\?source=${placement}" data-placement="${placement}"`), file);
-    assert.match(html, new RegExp(`href="https://playground\\.haikeilabs\\.com/\\?source=${placement}-home" data-placement="${placement}-home">Playground home`), file);
-    assert.ok(html.indexOf('class="playground-card"') > html.indexOf('</article>') || file.startsWith('tutorials/'), `${file}: card follows the course intro`);
+    assert.doesNotMatch(html, /class="playground-card"/, file);
+    assert.match(html, /<\/article><p><a class="button-primary" href="[^"]+">Start lesson 1<\/a><\/p>/, file);
   }
 });
 
-test('every lesson links to its course playground', async () => {
+test('only the last lesson of each course carries the playground card (D2b)', async () => {
   for (const [dir, ids, target] of [
     ['agentware/course', ['tool-call', 'schema', 'api', 'tags', 'reasoning', 'mcp', 'loop', 'build-time', 'runtime', 'gaps'], '/loop'],
     ['evals/course', ['what-to-evaluate', 'a-case', 'graders', 'skill-evals', 'same-cases-many-models', 'reading-a-report', 'release-gate', 'build-one'], '/evals'],
     ['tutorials/build-an-agent-you-can-trust', ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool'], '/builder'],
   ]) {
-    for (const id of ids) {
+    for (const [index, id] of ids.entries()) {
       const html = await read(`${dir}/${id}/index.html`);
-      assert.match(html, /class="playground-card"/, `${dir}/${id}`);
-      assert.ok(html.includes(`https://playground.haikeilabs.com${target}?source=docs-lesson-playground`), `${dir}/${id} target`);
+      if (index === ids.length - 1) {
+        assert.match(html, /class="playground-card"/, `${dir}/${id}`);
+        assert.ok(html.includes(`https://playground.haikeilabs.com${target}?source=docs-lesson-playground`), `${dir}/${id} target`);
+      } else {
+        assert.doesNotMatch(html, /class="playground-card"/, `${dir}/${id}: card only on the last lesson`);
+      }
+    }
+  }
+});
+
+test('course lessons keep outbound links at the lesson end (B3)', async () => {
+  for (const dir of ['agentware/course/lessons', 'evals/course/lessons', 'tutorials/agent-course/lessons']) {
+    const files = (await readdir(new URL(`../content/${dir}`, import.meta.url))).filter(name => name.endsWith('.md'));
+    for (const name of files) {
+      const raw = await readFile(new URL(`../content/${dir}/${name}`, import.meta.url), 'utf8');
+      const lastWidget = raw.lastIndexOf('[widget:');
+      for (const match of raw.matchAll(/\]\((\/[^)#]*|https?:[^)#]*)/g)) {
+        const position = match.index;
+        assert.ok(lastWidget === -1 || position > lastWidget, `${dir}/${name}: outbound link ${match[1]} sits mid-lesson; course lessons link out only at the end (B3)`);
+      }
     }
   }
 });
