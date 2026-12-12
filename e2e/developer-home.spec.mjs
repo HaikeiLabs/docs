@@ -86,8 +86,39 @@ test('each section fits on one screen below the header at 1440 × 900, whichever
   }
 });
 
+test('brand review: pill font, selected tab, card gaps and padding', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  for (const pill of await page.locator('.audit-sample .effect-pill').all()) await expect(pill).toHaveCSS('font-family', /^"?Inter/);
+  const tab = page.locator('.agent-tab[aria-selected="true"]');
+  const tint = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.background = 'color-mix(in srgb, var(--color-accent-text) 12%, transparent)';
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  });
+  await expect(tab).toHaveCSS('background-color', tint);
+  for (const grid of ['#examples .example-grid', '#rollout .home-tiles', '#roadmap .home-tiles', '.path-grid']) await expect(page.locator(grid)).toHaveCSS('gap', '20px');
+  await expect(page.locator('.example-card').first()).toHaveCSS('padding', '20px');
+  await expect(page.locator('#examples')).toHaveCSS('margin-top', '64px');
+  await expect(page.locator('.home-intro')).toHaveCSS('font-size', '20px');
+});
+
+test('the home and Examples page do not overflow between phone and desktop widths', async ({ page }) => {
+  for (const width of [800, 801, 1024, 1100, 1101]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const url of ['/', '/examples/']) {
+      await page.goto(url);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${url} at ${width}px`).toBeLessThanOrEqual(0);
+      const spill = await page.locator('.example-card, .home-tiles > li, .path-card').evaluateAll((cards) => Math.max(...cards.map((card) => card.scrollWidth - card.clientWidth)));
+      expect(spill, `${url} cards at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
 test('the sample audit records stay inside their card at every width', async ({ page }) => {
-  for (const width of [1440, 1101, 1100, 960, 801, 800, 375, 320]) {
+  for (const width of [1440, 1101, 1100, 1024, 960, 801, 800, 375, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     const spill = await page.locator('.audit-sample dl').evaluateAll((lists) => Math.max(...lists.map((list) => list.scrollWidth - list.clientWidth)));
