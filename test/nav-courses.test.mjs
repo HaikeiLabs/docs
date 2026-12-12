@@ -198,7 +198,7 @@ test('course pages expose their source Markdown and quickstart redirects', async
 });
 
 test('the docs home gives a course CTA and links to all tutorials and courses', async () => {
-  const card = (await read('index.html')).match(/<section class="path-card" data-path="build"[\s\S]*?<\/section>/)[0];
+  const card = (await read('index.html')).match(/<div class="path-card" data-path="build"[\s\S]*?<\/ul><\/div>/)[0];
   const course = position(card, '/tutorials/build-an-agent-you-can-trust/');
   assert.ok(course > 0);
   assert.match(card, /data-placement="docs-home-agentware"/);

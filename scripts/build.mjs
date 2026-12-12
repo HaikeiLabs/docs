@@ -8,6 +8,8 @@ import { newestUpdated, readLatestAgentware } from './course-version.mjs';
 import { defaultCompatFile, formatWarning } from './course-validate.mjs';
 import { courseConfigs, courseJsonLd, lessonHref, lessonJsonLd, lessonMeta, loadCourse, playgroundHref, renderCourseHub, renderCourseRail, renderLesson, renderPlaygroundCard } from './course.mjs';
 import { createMarkdown, escapeHtml, neighbours, renderKeiIntroduction, renderToc, stripHtmlComments, stripLeadingTitle } from './render.mjs';
+import { examples, exampleCards, examplesMarkdown } from './examples.mjs';
+import { homeBody, homeMarkdown } from './home.mjs';
 import { communityBand, mobileMenu, nvidiaBadge, siteFooter, siteHeader } from './chrome.mjs';
 import { appLink, consoleUrl, docsUrl, githubUrl, siteUrl } from './links.mjs';
 import { checkBuiltLinks, checkBuiltRoutes, checkLinks } from './check-links.mjs';
@@ -51,6 +53,9 @@ const tutorialPath = 'tutorials/hacker-news-research-agent.md';
 const bringYourAgentPath = 'kei/get-started/bring-your-agent.md';
 // The Kei section opens on this overview: the Quickstart menu's What is Kei link and the first Kei sidebar entry.
 const keiOverviewPath = 'kei/overview.md';
+// The Examples page (R17): scripts/examples.mjs fills its marker line, in the HTML and the Markdown copy.
+const examplesPath = 'examples/index.md';
+const examplesMarker = '<!-- examples -->';
 
 function isoDate(value) {
   if (value instanceof Date && !Number.isNaN(value.valueOf())) return value.toISOString().slice(0, 10);
@@ -91,7 +96,7 @@ function validatePage(relativePath, raw) {
   if (parts[0] === 'agentware' && data.product !== 'agentware') throw new Error(`${relativePath}: agentware pages require product: agentware`);
   if (parts[0] === 'tutorials' && parts.length !== 2 && relativePath !== 'tutorials/agent-course/index.md') throw new Error(`${relativePath}: tutorials must use content/tutorials/<slug>.md`);
   if (parts[0] === 'research' && parts.length !== 2) throw new Error(`${relativePath}: research pages must use content/research/<slug>.md`);
-  if (!['kei', 'agentware', 'evals', 'tutorials', 'guides', 'research'].includes(parts[0]) && relativePath !== 'skills.md') throw new Error(`${relativePath}: unsupported content directory`);
+  if (!['kei', 'agentware', 'evals', 'tutorials', 'guides', 'research'].includes(parts[0]) && !['skills.md', 'get-started.md', examplesPath].includes(relativePath)) throw new Error(`${relativePath}: unsupported content directory`);
 
   const validated = isoDate(data.validated);
   const validatedWith = typeof data.validated_with === 'string' ? data.validated_with.trim() : '';
@@ -202,7 +207,7 @@ function checkNavOrder(pages) {
 }
 
 function sidebar(pages, currentPath = '') {
-  const currentProduct = pages.find(page => page.relativePath === currentPath && navProduct(page) === 'learn') || currentPath.startsWith('tutorials/') || currentPath.startsWith('guides/') || currentPath.startsWith('agentware/course/') || currentPath.startsWith('evals/course/') || currentPath === '' ? 'learn' : currentPath.startsWith('agentware/') ? 'agentware' : currentPath.startsWith('research/') ? 'research' : 'kei';
+  const currentProduct = pages.find(page => page.relativePath === currentPath && navProduct(page) === 'learn') || currentPath.startsWith('tutorials/') || currentPath.startsWith('guides/') || currentPath.startsWith('agentware/course/') || currentPath.startsWith('evals/course/') || currentPath === '' ? 'learn' : /^(agentware|examples)\//.test(currentPath) ? 'agentware' : currentPath.startsWith('research/') ? 'research' : 'kei';
   const sections = navSections(pages);
   const products = navProducts.filter(([key]) => sections.some((section) => section.product === key)).map(([key, label]) => `<button type="button" class="nav-product-tab" data-nav-product="${key}" aria-pressed="${key === currentProduct}">${label}</button>`).join('');
   const trees = navProducts.map(([product, label]) => {
@@ -476,7 +481,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
       return `<p class="tutorial-checkpoint"><button type="button" data-checkpoint="${event}" data-language="${escapeHtml(page.language ?? '')}">${label}</button><span aria-live="polite"></span></p>`;
     });
   }
-  const listing = page.relativePath === 'tutorials/index.md' ? tutorialList(pages) : '';
+  const listing = page.relativePath === 'tutorials/index.md' ? tutorialList(pages) : page.relativePath === examplesPath ? exampleCards(examples, { heading: 'h2' }) : '';
   const displayTitle = page.relativePath === 'tutorials/index.md' ? 'Learn' : page.title.replace(/ \| Agentware$/, '');
   const actionsPage = { ...page, title: displayTitle };
   const body = `${pageActions(actionsPage)}${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
@@ -500,40 +505,9 @@ function renderLessonPage(page, course, lesson, pages, assetVersion) {
   return { outputPath: `${meta.path.slice(1)}index.html`, html: layout(lesson.title, renderCourseRail(course, lesson.id), renderLesson(course, lesson, { assetVersion, titleActions: pageActions(sourcePage, { lesson: true }) }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(lessonPage, lessonJsonLd(course, lesson)) }) };
 }
 
-// Two paths (C3a): build your own agent, or bring the agent you use. Both link /skills/.
 function renderHome(pages) {
-  const links = siteLinks(pages);
-  const card = ({ eyebrow, heading, id, path: choice, text, actions }) => `<section class="path-card" data-path="${choice}" aria-labelledby="${id}"><p class="path-eyebrow eyebrow">${eyebrow}</p><h2 id="${id}">${heading}</h2><p>${text}</p><ul class="path-actions">${actions.filter(Boolean).map(([href, label, placement], index) => `<li><a${index === 0 ? ' class="path-primary button-primary"' : ''} href="${href}"${placement ? ` data-placement="${placement}"` : ''}>${escapeHtml(label)}</a></li>`).join('')}</ul></section>`;
-  const cards = [
-    card({
-      eyebrow: 'Agentware',
-      heading: 'Build your own agent',
-      id: 'build-your-own-agent',
-      path: 'build',
-      text: 'Write tools and run the agent loop on any OpenAI-compatible model. You need a model key, not a Kei account.',
-      actions: [
-        [(links.trustCourse ?? links.course)?.href ?? links.agentware, 'Start the course →', 'docs-home-agentware'],
-      ],
-    }),
-    card({
-      eyebrow: 'Kei',
-      heading: 'Bring the agent you use',
-      id: 'bring-the-agent-you-use',
-      path: 'bring',
-      text: 'Claude Code, Codex, OpenCode, Pi or Open WebUI. Connect it, add a policy, and see one allow and one deny.',
-      actions: [
-        links.bring && [links.bring.href, 'Connect your agent ↗', 'docs-home-connect-agent'],
-        links.harnessCommands && [links.harnessCommands, 'Limit what your agent can run', 'docs-home-limit-agent'],
-      ],
-    }),
-  ].join('');
-  const learnCards = [
-    links.course && [links.course.href, 'Course · 50 min', 'Intro to tool calls', 'docs-home-learn-tool-calling'],
-    links.trustCourse && [links.trustCourse.href, 'Course · 35 min', 'Build an agent you can trust', 'docs-home-learn-trust'],
-    links.evalsCourse && [links.evalsCourse.href, 'Course · 8 lessons', 'How do you evaluate an AI agent?', 'docs-home-learn-evals'],
-  ].filter(Boolean).map(([href, meta, title, placement]) => `<a href="${href}" data-placement="${placement}"><span>${meta}</span><b>${title}</b></a>`).join('');
-  const orientation = `<div class="home-orientation"><div><b>Agentware</b><span>The open-source SDK for building agents in TypeScript, Go or Python.</span></div><div><b>Kei</b><span>Policies and audit for the agents you run: allow or deny each tool call, and keep the record.</span></div><div><b>Haikei Skills</b><span>Instructions that teach your coding assistant to use both.</span></div></div>`;
-  const body = `<h1>Haikei docs</h1><p class="home-intro">Build your own agent, put guardrails on the agent you already use, and check what they did.</p>${searchControl('home-search', 'Search the docs: policies, connectors, tool calls…')}<section class="home-orient-section" aria-label="Products">${orientation}</section><h2 class="home-section-title">Two ways to start</h2><div class="path-grid">${cards}</div><h2 class="home-section-title">Learn by doing</h2><div class="learn-grid">${learnCards}</div><p class="home-all-tutorials"><a href="${links.tutorials}" data-placement="docs-home-all-tutorials">All tutorials and courses →</a></p>`;
+  const paths = new Set(pages.map((page) => page.relativePath));
+  const body = homeBody(siteLinks(pages), (relativePath) => paths.has(relativePath));
   return layout('Haikei documentation', sidebar(pages), body, { fullTitle: homeTitle, pages, home: true, jsonLd: [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Haikei Labs documentation', url: `${docsUrl}/` },
     breadcrumbJsonLd({ title: 'Docs home', nav_title: 'Docs home', relativePath: '' }),
@@ -548,9 +522,12 @@ function sitemapXml(manifest, extra = [], lastmod = new Map()) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${escapeHtml(`${docsUrl}${url}`)}</loc>${lastmod.has(url) ? `<lastmod>${lastmod.get(url)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
 }
 
-export function llmsText(manifest, extra = []) {
+// markdown maps a page path to its Markdown copy. Only the page is a Markdown link:
+// check:sitemap compares the links with sitemap.xml.
+export function llmsText(manifest, extra = [], markdown = new Map()) {
   const pages = [{ title: 'Haikei documentation', path: '/' }, ...manifest, ...extra.map((url) => ({ title: url.split('/').filter(Boolean).at(-1)?.replace(/-/g, ' ') ?? 'Course lesson', path: url }))];
-  return `# Haikei Labs documentation\n\nGuides for building and using AI agents with Agentware, Haikei Skills, and Kei.\n\n${pages.map(({ title, path: url }) => `- [${title}](${docsUrl}${url})`).join('\n')}\n`;
+  const copy = (url) => markdown.has(url) ? ` · Markdown: ${docsUrl}/${markdown.get(url)}` : '';
+  return `# Haikei Labs documentation\n\nGuides for building and using AI agents with Agentware, Haikei Skills, and Kei.\n\n${pages.map(({ title, path: url }) => `- [${title}](${docsUrl}${url})${copy(url)}`).join('\n')}\n`;
 }
 
 // Cloudflare Pages _headers. Cache rules by asset type come first, then one shared noindex
@@ -654,6 +631,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   const links = siteLinks(pages);
   for (const { course, dir } of courses.values()) await cp(path.join(dir, 'data'), path.join(outputDir, course.config.dataPath.slice(1)), { recursive: true, filter: source => path.basename(source) !== 'manifest.json' });
   const lessonPaths = [];
+  const markdownCopies = new Map([['/', 'index.md']]);
   const lastmod = new Map();
   for (const page of pages) {
     let result = renderPage(page, pages, links);
@@ -671,6 +649,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
         await mkdir(path.dirname(path.join(outputDir, lessonSource)), { recursive: true });
         await cp(path.join(entry.dir, 'lessons', `${lesson.id}.md`), path.join(outputDir, lessonSource));
         lessonPaths.push(lessonHref(lesson.id, course.config));
+        markdownCopies.set(lessonHref(lesson.id, course.config), lessonSource);
         if (lesson.updated) lastmod.set(lessonHref(lesson.id, course.config), lesson.updated);
       }
     }
@@ -680,7 +659,10 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     await mkdir(path.dirname(htmlFile), { recursive: true });
     await writeFile(htmlFile, html);
     await mkdir(path.dirname(markdownFile), { recursive: true });
-    await cp(course ? path.join(entry.dir, 'index.md') : path.join(contentDir, page.relativePath), markdownFile);
+    const source = course ? path.join(entry.dir, 'index.md') : path.join(contentDir, page.relativePath);
+    if (page.relativePath === examplesPath) await writeFile(markdownFile, (await readFile(source, 'utf8')).replace(examplesMarker, () => examplesMarkdown()));
+    else await cp(source, markdownFile);
+    markdownCopies.set(pageHref(page), page.relativePath);
   }
   const overview = pages.find((page) => page.relativePath === 'agentware/build/overview.md');
   if (!overview) throw new Error('Missing content/agentware/build/overview.md required by Agentware section routes');
@@ -731,8 +713,8 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   }
   await writeFile(path.join(outputDir, 'index.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   await writeFile(path.join(outputDir, 'sitemap.xml'), sitemapXml(manifest, lessonPaths, lastmod));
-  await writeFile(path.join(outputDir, 'llms.txt'), llmsText(manifest, lessonPaths));
-  await writeFile(path.join(outputDir, 'index.md'), `# Haikei documentation\n\nThere are two ways to start: build your own agent with [Agentware](${docsUrl}/agentware/build/overview), or bring the coding agent you use and add [Kei](${docsUrl}/kei/get-started/bring-your-agent) policies. Browse [all tutorials and courses](${docsUrl}/tutorials/), [Haikei Skills](${docsUrl}/skills/), and [Research](${docsUrl}/research/).\n`);
+  await writeFile(path.join(outputDir, 'llms.txt'), llmsText(manifest, lessonPaths, markdownCopies));
+  await writeFile(path.join(outputDir, 'index.md'), homeMarkdown);
   await writeFile(path.join(outputDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${docsUrl}/sitemap.xml\n`);
   await writeFile(path.join(outputDir, '_headers'), headersFile(orderedPages(pages), assets));
   const notFoundLinks = siteLinks(pages);

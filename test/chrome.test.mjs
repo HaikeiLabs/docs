@@ -86,7 +86,7 @@ test('R8: the docs home drops the Research pointer, the game card and extra Play
   assert.doesNotMatch(main, /home-research|\/research\/|Try to break an agent|playground\.haikeilabs\.com/);
   assert.match(html, /<body class="home-page">/);
   assert.doesNotMatch(html, /mobile-playground-link|Try the Playground/);
-  assert.match(main, /<h1>Haikei docs<\/h1>/, 'the hero stays until R1');
+  assert.match(main, /<h1 id="start-title">Guardrails for the agents your team already runs<\/h1>/, 'the R1 hero');
 });
 
 test('R9: the footer carries the marketing links, the copyright, the NVIDIA notice and the address', async () => {
