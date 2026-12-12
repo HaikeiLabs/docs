@@ -141,17 +141,11 @@ test('Build, course hubs and lessons introduce Kei', async () => {
   }
 });
 
-test('course hubs and tutorials have matching Playground cards with attributed tool and home links', async () => {
-  const pages = [
-    ['agentware/course/index.html', 'docs-course-agentware-playground', '/builder/task'],
-    ['evals/course/index.html', 'docs-course-evals-playground', '/evals'],
-    ['tutorials/build-an-agent-you-can-trust/index.html', 'docs-course-agent-playground', '/policy'],
-  ];
-  for (const [file, placement, path] of pages) {
+test('course hubs go from the intro to Start lesson 1 with no Playground card (B3, D2b)', async () => {
+  for (const file of ['agentware/course/index.html', 'evals/course/index.html', 'tutorials/build-an-agent-you-can-trust/index.html']) {
     const html = await read(file);
-    assert.match(html, new RegExp(`href="https://playground\\.haikeilabs\\.com${path.replaceAll('/', '\\/')}\\?source=${placement}" data-placement="${placement}"`), file);
-    assert.match(html, new RegExp(`href="https://playground\\.haikeilabs\\.com/\\?source=${placement}-home" data-placement="${placement}-home">Playground home`), file);
-    assert.ok(html.indexOf('class="playground-card"') > html.indexOf('</article>') || file.startsWith('tutorials/'), `${file}: card follows the course intro`);
+    assert.doesNotMatch(html, /class="playground-card"/, file);
+    assert.match(html, /<\/article><p><a class="button-primary" href="[^"]+">Start lesson 1<\/a><\/p>/, file);
   }
 });
 

@@ -76,11 +76,12 @@ a:hover { color: var(--color-accent-hover); }
 
 /* Content */
 .content { grid-column: 2; min-width: 0; padding: 2.5rem 0 3.5rem; }
-.title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; margin-bottom: .75rem; max-width: 46rem; }
+/* The title takes the full measure; the page actions sit on their own line below it. */
+.title-row { margin-bottom: .75rem; max-width: 46rem; }
 h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
-.page-links { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .35rem .85rem; margin-top: .5rem; }
+.page-links { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .85rem; margin-top: .6rem; }
 .markdown-link { font-size: .8125rem; white-space: nowrap; }
-.page-action { appearance: none; padding: 0; border: 0; background: transparent; color: var(--color-link, #047857); font: inherit; font-size: .8125rem; text-decoration: underline; text-underline-offset: .16em; cursor: pointer; }
+.page-action { appearance: none; padding: 0; border: 0; background: transparent; color: var(--color-accent-text); font: inherit; font-size: .8125rem; text-decoration: underline; text-underline-offset: .16em; cursor: pointer; }
 .page-action-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .validated { margin: 0 0 1.5rem; color: var(--color-muted); font: 500 .75rem/1.5 var(--font-mono); }
 .prose { max-width: 46rem; }
@@ -166,8 +167,8 @@ h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-he
 .playground-card-links .button-primary:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }
 .playground-tools { max-width: 46rem; }
 .playground-tools ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1.25rem; margin: .75rem 0 0; padding: 0; list-style: none; }
-.kei-introduction { margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface); }
-.kei-introduction p { margin: 0 0 .5rem; }
+.kei-introduction { margin: 1rem 0; padding: .5rem .75rem; border: 1px solid var(--color-line); border-radius: .75rem; background: var(--color-surface); color: var(--color-muted); font-size: .875rem; line-height: 1.5; }
+.kei-introduction p, .prose .kei-introduction p { margin: 0; }
 .prose .playground-tools li + li { margin-top: 0; }
 .playground-tools li a { display: inline-block; font-weight: 600; }
 .playground-tools li span { display: block; color: var(--color-muted); font-size: .875rem; line-height: 1.45; }
@@ -221,8 +222,6 @@ h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-he
   body.nav-open { overflow: hidden; }
   .sidebar { position: static; max-height: none; padding: 1rem 0; border-bottom: 1px solid var(--color-line); }
   .content { padding: 1.5rem 0 3rem; }
-  .title-row { display: block; }
-  .page-links { justify-content: flex-start; gap: .35rem .85rem; margin-top: .6rem; }
   .pager { grid-template-columns: 1fr; }
   .pager-next { grid-column: 1; }
   .prose h2 { font-size: 1.35rem; }

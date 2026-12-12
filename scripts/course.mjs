@@ -161,7 +161,7 @@ export function renderCourseRail(course, currentId = null) {
 }
 
 // The hub: course intro, a start link and every lesson grouped as in the rail. No lesson bodies.
-export function renderCourseHub(course, introHtml, playgroundCard = '', titleActions = `<h1>${escapeHtml(course.hub.title)}</h1>`) {
+export function renderCourseHub(course, introHtml, titleActions = `<h1>${escapeHtml(course.hub.title)}</h1>`) {
   const minutes = course.lessons.reduce((sum, lesson) => sum + lesson.mins, 0);
   const groups = course.hub.groups.map((group, index) => {
     const from = course.lessons.findIndex(l => l.id === group.from);
@@ -171,7 +171,7 @@ export function renderCourseHub(course, introHtml, playgroundCard = '', titleAct
     // title so the card layout is unchanged.
     return `<h2>${escapeHtml(group.label)}</h2><ol class="tutorial-list" start="${course.lessons[from].num}">${items}</ol>`;
   }).join('');
-  return `<div class="course-hub" data-course-hub><p class="eyebrow"><span>Course · ${course.lessons.length} lessons · ${minutes} min${newestUpdated(course.lessons) ? ` · Updated ${time(newestUpdated(course.lessons))}` : ''}</span></p>${titleActions}${renderKeiIntroduction()}<article class="prose">${introHtml}</article>${playgroundCard}<p><a class="button-primary" href="${lessonHref(course.lessons[0].id, course.config)}">Start lesson 1</a></p><div class="prose">${groups}</div></div>`;
+  return `<div class="course-hub" data-course-hub><p class="eyebrow"><span>Course · ${course.lessons.length} lessons · ${minutes} min${newestUpdated(course.lessons) ? ` · Updated ${time(newestUpdated(course.lessons))}` : ''}</span></p>${titleActions}${renderKeiIntroduction()}<article class="prose">${introHtml}</article><p><a class="button-primary" href="${lessonHref(course.lessons[0].id, course.config)}">Start lesson 1</a></p><div class="prose">${groups}</div></div>`;
 }
 
 // One lesson page: the lesson server-rendered and visible, prev/next as real links.

@@ -20,10 +20,8 @@ export const GA4_MEASUREMENT_ID = 'G-EV3X1G9P73';
 const discordUrl = 'https://discord.gg/g6QaTYWXDa';
 const repoUrl = 'https://github.com/HaikeiLabs/docs';
 const githubUrl = 'https://github.com/HaikeiLabs';
+// Standalone tutorials only. In a course the card goes on the last lesson, never the hub (B3, D2b).
 const playgroundCards = {
-  'agentware/course/index.md': { path: '/builder/task', tool: 'Agent builder', placement: 'docs-course-agentware-playground', description: 'Build an agent that can call a tool, starting from the weather example in this course.' },
-  'evals/course/index.md': { path: '/evals', tool: 'Eval builder', placement: 'docs-course-evals-playground', description: 'Write and run an evaluation suite for the support agent from this course.' },
-  'tutorials/agent-course/index.md': { path: '/policy', tool: 'Policy playground', placement: 'docs-course-agent-playground', description: 'Try allow and deny rules on a tool call before you wire policies into your agent.' },
   'tutorials/add-permissions-and-audit.md': { path: '/policy', tool: 'Policy playground', placement: 'docs-tutorial-trust-playground', description: 'Try allow and deny rules on a tool call before you wire policies into your agent.' },
   'tutorials/hacker-news-research-agent.md': { path: '/builder/task', tool: 'Agent builder', placement: 'docs-tutorial-hacker-news-playground', description: 'Build an agent that reads today’s top Hacker News stories and answers questions about them.' },
 };
@@ -529,7 +527,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
 function renderCourseHubPage(page, course, links) {
   const intro = markdown.render(stripHtmlComments(stripLeadingTitle(page.body)), { appSource: 'docs-course-console' });
   const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
-  return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro, playgroundCardFor(page), pageActions(page)), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(page, courseJsonLd(course)) }) };
+  return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro, pageActions(page)), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, links, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(page, courseJsonLd(course)) }) };
 }
 
 function renderLessonPage(page, course, lesson, links, assetVersion) {
