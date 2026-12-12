@@ -18,7 +18,7 @@ Policies decide whether an agent can use a connector capability, run a shell com
 | Understand what policies are and how they work | [Policies, explained](/kei/policies/policies-explained) |
 | Create your first allow or deny rule | [Your first policy](/kei/policies/your-first-policy) |
 | Manage groups and autogroups | [Groups & autogroups](/kei/policies/groups-and-autogroups) |
-| Control shell commands, skills, and file paths | [Govern harness commands](/kei/policies/govern-harness-commands) |
+| Control shell commands, skills, and file paths | [Govern coding agent commands](/kei/policies/govern-harness-commands) |
 | Grant time-bound access (console only) | [Time-bound access](/kei/policies/time-bound-access) |
 | Test policies before syncing | [Test before you sync](/kei/policies/test-before-you-sync) |
 | Understand the full decision model | [How Kei decides](/kei/reference/how-kei-decides) |

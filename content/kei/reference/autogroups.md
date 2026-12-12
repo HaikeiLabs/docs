@@ -60,7 +60,7 @@ kei policy create --group contractors --deny "shell:git push --force"
 
 The following autogroups have been proposed but are **not yet shipped**:
 
-- `autogroup:harness:<kind>` — harness-specific autogroups
+- `autogroup:harness:<kind>` — autogroups for one coding agent
 - `autogroup:auditor` — auditor-role autogroup
 
 When these become available, they will appear here and in the CLI reference.

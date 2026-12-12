@@ -4,12 +4,12 @@ description: "Connect Claude Code, Codex, OpenCode, Pi, or another agent to the 
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 3
+nav_order: 4
 ---
 
 # Connect your agent
 
-Choose the agent you want to connect and follow its setup page. This step connects the agent's [harness](/kei/reference/glossary#harness) (the program that runs it and makes its tool calls) to the runtime on this machine. Installing skills alone does not connect an agent. If your agent does not have them yet, start with [Install Haikei Skills in your coding assistant](/skills/).
+Choose the agent you want to connect and follow its setup page. This step connects your [coding agent](/kei/reference/glossary#harness) to the runtime on this machine, with one command: `kei connect` and the agent's name. Installing skills alone does not connect an agent. If your agent does not have them yet, start with [Install Haikei Skills in your coding assistant](/skills/).
 
 - [Claude Code](/kei/connect-your-harness/harness-setup#claude-code)
 - [Codex](/kei/connect-your-harness/harness-setup#codex)
@@ -17,10 +17,10 @@ Choose the agent you want to connect and follow its setup page. This step connec
 - [Pi](/kei/connect-your-harness/harness-setup#pi)
 - [Open WebUI](/kei/connect-your-harness/openwebui)
 
-If you are building a custom harness, see [Build on the Agentware SDK](/kei/reference/agentware-sdk).
+If you are building your own agent, see [Build on the Agentware SDK](/kei/reference/agentware-sdk).
 
 ## Check it worked
 
-Run the harness sync or verification step documented for your agent. Its runtime installation should be connected and the harness should be ready to make a protected call.
+Run `kei doctor`. The runtime service, heartbeat, hook and policy bundle lines should start with `PASS`.
 
 Stuck? See [Troubleshoot setup](/kei/get-started/troubleshooting).

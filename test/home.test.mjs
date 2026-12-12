@@ -220,12 +220,12 @@ test('real content: Install Haikei Skills continues to the next step, not the pr
   }
 });
 
-test('home paths use the mockup labels and entry pages define harness', async () => {
+test('home paths use the mockup labels and the entry page defines coding agent', async () => {
   const build = await readFile(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
   const entry = await readFile(new URL('../content/kei/get-started/connect-your-agent.md', import.meta.url), 'utf8');
   assert.match(build, /eyebrow: 'Kei'/);
   assert.match(build, /Claude Code, Codex, OpenCode, Pi or Open WebUI\. Connect it, add a policy, and see one allow and one deny\./);
-  assert.match(entry, /\[harness\]\([^)]*glossary[^)]*\).*program that runs/i);
+  assert.match(entry, /\[coding agent\]\([^)]*glossary[^)]*\)/);
   for (const language of ['typescript', 'go', 'python']) {
     const page = await readFile(new URL(`../content/agentware/build/${language}.md`, import.meta.url), 'utf8');
     assert.match(page, new RegExp(`title: Set up a ${language === 'typescript' ? 'TypeScript' : language === 'go' ? 'Go' : 'Python'} agent`));

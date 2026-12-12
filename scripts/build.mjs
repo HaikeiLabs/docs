@@ -8,7 +8,7 @@ import { newestUpdated, readLatestAgentware } from './course-version.mjs';
 import { defaultCompatFile, formatWarning } from './course-validate.mjs';
 import { courseConfigs, courseJsonLd, lessonHref, lessonJsonLd, lessonMeta, loadCourse, playgroundHref, renderCourseHub, renderCourseRail, renderLesson, renderPlaygroundCard } from './course.mjs';
 import { createMarkdown, escapeHtml, neighbours, renderKeiIntroduction, renderToc, stripHtmlComments, stripLeadingTitle } from './render.mjs';
-import { checkBuiltRoutes, checkLinks } from './check-links.mjs';
+import { checkBuiltLinks, checkBuiltRoutes, checkLinks } from './check-links.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const markdown = createMarkdown();
@@ -501,11 +501,15 @@ function renderPage(page, pages, links = siteLinks(pages)) {
     : '';
   const env = { appSource: `docs-${pageSlug(page).split('/').pop()}-console` };
   let rendered = markdown.render(stripHtmlComments(stripLeadingTitle(page.body)), env);
-  if (page.relativePath === 'tutorials/index.md') rendered = tutorialsIndexContent(links);
+  if (page.relativePath === 'tutorials/index.md') {
+    rendered = tutorialsIndexContent(links);
+    env.toc = []; // the Markdown body's headings are not on this page
+  }
   const playgroundCard = playgroundCardFor(page);
   if (playgroundCard) rendered = rendered.replace(/(<p(?:\s[^>]*)?>[\s\S]*?<\/p>)/, match => `${match}${playgroundCard}`);
-  // D1: the one-line Kei introduction opens Build, every guide, tutorial and course page.
-  if (page.relativePath.startsWith('agentware/build/') || page.section === 'guides' || page.relativePath.startsWith('guides/') || (page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md')) rendered = `${renderKeiIntroduction()}${rendered}`;
+  // The one-line Kei introduction opens every guide and tutorial. Agentware and evals
+  // pages leave it out (HAI-1367): they are not about Kei.
+  if (page.section === 'guides' || page.relativePath.startsWith('guides/') || (page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md')) rendered = `${renderKeiIntroduction()}${rendered}`;
   if (tutorialSlug(page)) {
     const checkpoints = { run: ['tutorial_success', 'It ran'], tool: ['first_custom_tool', 'I added a tool'] };
     rendered = rendered.replace(/<p>\[checkpoint:(run|tool)\]<\/p>/g, (_, kind) => {
@@ -781,7 +785,8 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const pages = await buildDocs();
-    console.log(`Built ${pages.length} pages into dist/`);
+    const links = await checkBuiltLinks(path.join(repoRoot, 'dist'));
+    console.log(`Built ${pages.length} pages into dist/ and checked ${links} internal links`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

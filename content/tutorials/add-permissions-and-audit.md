@@ -23,7 +23,7 @@ In the previous tutorial you built a Hacker News research agent that checks ever
 
 Finish [Build a Hacker News research agent](/tutorials/hacker-news-research-agent) first. You keep using that project: the `first-agent` example in the [Agentware repository](https://github.com/HaikeiLabs/agentware/tree/main/examples/typescript/first-agent), with `OPENAI_API_KEY` set and Node 22.18 or later.
 
-Steps 1 and 2 stay inside the agent you built, on your machine. Steps 3 and 4 use the [minimal-harness example](https://github.com/HaikeiLabs/agentware/tree/main/examples/typescript/minimal-harness) from the same repository. The offline run in step 4 needs no Kei account and runs on your machine. To connect to Kei for real, you need a server or container with a Kei runtime installation, a Kei organization where you are an owner or admin, and the kei CLI signed in there with `kei login` (`kei login --no-browser` on a machine without a browser). See [Bring the agent you use](/kei/get-started/bring-your-agent) for the sign-in steps.
+Steps 1 and 2 stay inside the agent you built, on your machine. Steps 3 and 4 use the [`minimal-harness` example](https://github.com/HaikeiLabs/agentware/tree/main/examples/typescript/minimal-harness) from the same repository. The offline run in step 4 needs no Kei account and runs on your machine. To connect to Kei for real, you need a server or container with a Kei runtime installation, a Kei organization where you are an owner or admin, and the kei CLI signed in there with `kei login` (`kei login --no-browser` on a machine without a browser). See [Bring the agent you use](/kei/get-started/bring-your-agent) for the sign-in steps.
 
 ## 1. Add a local policy that denies a tool
 
@@ -77,7 +77,7 @@ Each record shows the tool name, the arguments, the decision with its rule and r
 
 With `withPolicy`, the rules live in your code: you change them, you ship them. To let a policy admin manage them instead, point the same check at Kei. Kei policies are deterministic guardrails for the tool calls your agent can make: the active policy bundle decides, and the agent asks before every call. The ask goes to `kei-proxy`, the Kei runtime next to the agent, over a Unix socket.
 
-The [minimal-harness example](https://github.com/HaikeiLabs/agentware/tree/main/examples/typescript/minimal-harness) shows the wiring. It uses the SDK you built in the previous tutorial. Install the example and typecheck it:
+The [`minimal-harness` example](https://github.com/HaikeiLabs/agentware/tree/main/examples/typescript/minimal-harness) shows the wiring. It uses the SDK you built in the previous tutorial. Install the example and typecheck it:
 
 ```sh
 cd examples/typescript/minimal-harness
@@ -132,15 +132,14 @@ Each call then goes through the evaluator:
 
 This evaluator takes the place of the local `evaluate` function from step 1. The rule that denies `hn_post_comment` moves out of `agent.ts` and into a Kei policy that an admin can change without a code change.
 
-To run the check for real, the agent runs where it is deployed: a server or a container with a Kei runtime installation, not your laptop. On that machine, create the runtime installation and register the example against it:
+To run the check for real, the agent runs where it is deployed: a server or a container with a Kei runtime installation, not your laptop. Create the runtime installation in the console under **Agents → Add Agent**, put the credential it shows once in your secret manager, and note the installation ID. Then, on that machine, register the example:
 
 ```sh
-kei bot init
 kei harness add --kind custom --installation INSTALLATION_ID
 kei-proxy serve
 ```
 
-Use the `installation_id` that `kei bot init` returns. If the CLI reports no assigned agent for the installation, run `kei bot agents add --installation INSTALLATION_ID --agent AGENT_ID --default` first. Register each tool so the policy bundle lists it. [Runtime setup](/agentware/build/runtime-setup) covers ToolSpec registration, group policies and audit entries. Then write the policies that allow and deny your tools; see [Create policies](/kei/policies/create-policies).
+If the CLI reports no assigned agent for the installation, run `kei bot agents add --installation INSTALLATION_ID --agent AGENT_ID --default` first. Register each tool so the policy bundle lists it. [Runtime setup](/agentware/build/runtime-setup) covers ToolSpec registration, group policies and audit entries. Then write the policies that allow and deny your tools; see [Create policies](/kei/policies/create-policies).
 
 ## 4. See an allowed and a denied call
 
@@ -171,7 +170,7 @@ The same two calls run, and the decisions come from the policy bundle in your wo
 
 ## Next steps
 
-- [Policy and audit for Agentware SDK harnesses](/agentware/build/policy-and-audit) — how the socket check works, and what the runtime records.
+- [Policy and audit for Agentware SDK agents](/agentware/build/policy-and-audit) — how the socket check works, and what the runtime records.
 - [Runtime setup](/agentware/build/runtime-setup) — installations, ToolSpec registration, group policies and audit entries.
 - [Create policies](/kei/policies/create-policies) — write the allow and deny policies for your tools.
 - [Audit logs](/kei/audit/logs) — the fields Kei records for every decision.

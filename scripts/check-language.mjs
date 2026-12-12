@@ -2,7 +2,9 @@
 // Scans content/**/*.md and fails on:
 // - the whole words governed/governance/governs/ungoverned outside code;
 // - product names: "Kei skills" (→ Haikei Skills), "Kei guardrails"
-//   (→ Kei policies), lowercase "agentware" in prose (→ Agentware).
+//   (→ Kei policies), lowercase "agentware" in prose (→ Agentware);
+// - "harness" in visible copy (→ coding agent). Published papers in research/ keep
+//   their wording.
 // Fenced code blocks and inline code are stripped before matching, so code
 // identifiers (governed_call, JSON keys, shipped error strings) are never
 // flagged. Lowercase agentware is allowed in URLs and paths: preceded by
@@ -21,6 +23,11 @@ const PRODUCT_PATTERNS = [
   { pattern: /\bKei\s+skills?\b/gi, fix: 'Haikei Skills' },
   { pattern: /\bKei\s+guardrails?\b/gi, fix: 'Kei policies' },
 ];
+
+// Visible copy says "coding agent" (or "agent" for one you build), never "harness".
+// Link targets, URLs and {#anchors} keep the word: they are addresses, not copy.
+const HARNESS_PATTERN = /\bharness(?:es|ed|ing)?\b/gi;
+const ADDRESS_PATTERN = /\]\([^)]*\)|https?:\/\/\S+|\{#[\w-]+\}/g;
 
 const AGENTWARE_PATTERN = /\bagentware\b/g; // lowercase only; prose uses Agentware
 
@@ -92,6 +99,9 @@ export function findViolations(source) {
         violations.push({ line: i + 1, word: match[0], fix });
       }
     }
+    for (const found of line.replace(ADDRESS_PATTERN, (address) => ' '.repeat(address.length)).matchAll(HARNESS_PATTERN)) {
+      violations.push({ line: i + 1, word: found[0], fix: 'coding agent' });
+    }
     AGENTWARE_PATTERN.lastIndex = 0;
     while ((match = AGENTWARE_PATTERN.exec(line)) !== null) {
       if (isUrlOrPath(line, match.index, match[0].length)) continue;
@@ -135,6 +145,7 @@ export async function checkLanguage(rootDir) {
     if (rel === 'skills.md') continue; // content/skills.md is owned by the doc-skills lane
     const text = await readFile(file, 'utf8');
     for (const violation of findViolations(withoutVerbatim(text))) {
+      if (rel.startsWith('research/') && violation.fix === 'coding agent') continue;
       const fix = violation.fix ? ` → ${violation.fix}` : '';
       problems.push(`${rel}:${violation.line}: "${violation.word}"${fix}`);
     }
@@ -150,7 +161,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     console.error(
       `check:language failed: ${problems.length} wording violation(s). ` +
         'Use the C1 replacement table: protected tool call, a tool call that Kei checks, Kei policies, operations Kei allows or denies. ' +
-        'Product names: Haikei Skills (never Kei skills), Kei policies (never Kei guardrails), Agentware (never lowercase in prose).',
+        'Product names: Haikei Skills (never Kei skills), Kei policies (never Kei guardrails), Agentware (never lowercase in prose), coding agent (never harness).',
     );
     process.exitCode = 1;
   } else {

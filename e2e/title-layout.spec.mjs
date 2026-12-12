@@ -47,10 +47,10 @@ test('course hubs go from the intro straight to Start lesson 1', async ({ page }
 
 test('the Kei introduction is one compact paragraph with its link inline', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  for (const [name, url] of [...hubs, ['lesson', '/agentware/course/tool-call/'], ['build', '/agentware/build/overview']]) {
+  for (const [name, url] of [['agent', '/tutorials/build-an-agent-you-can-trust/'], ['lesson', '/tutorials/build-an-agent-you-can-trust/setup/'], ['guide', '/guides/how-kei-fits-your-harness/']]) {
     await page.goto(url);
     const intro = page.locator('.kei-introduction');
-    await expect(intro.locator('p > a')).toHaveText('How Kei fits your harness');
+    await expect(intro.locator('p > a')).toHaveText('How Kei fits your coding agent');
     expect((await intro.boundingBox()).height, `${name}: the introduction stays compact`).toBeLessThan(70);
   }
 });

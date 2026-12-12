@@ -6,8 +6,6 @@ type: read-and-use
 product: kei
 nav_group: Get started
 nav_order: 0
-validated: 2026-11-05
-validated_with: kei v0.3.6
 ---
 
 # Bring the agent you use
@@ -18,9 +16,9 @@ It takes about 15 minutes. No tutorial and no code.
 
 ## Choose an integration
 
-Kei supports Claude Code, Codex, OpenCode, Pi, Open WebUI, and agents built with the Agentware SDK. Claude Code, Codex, and OpenCode use native permission settings plus an audit hook; Pi and Open WebUI use their own integrations; Agentware calls are checked by the Kei runtime before execution. Start with [harness setup](/kei/connect-your-harness/harness-setup) for a harness-specific path. If you need a workflow, identity model, or tool surface of your own, build an agent with [Agentware](/agentware/build/overview).
+Kei supports Claude Code, Codex, OpenCode, Pi, Open WebUI, and agents built with the Agentware SDK. Claude Code, Codex, and OpenCode use native permission settings plus an audit hook; Pi and Open WebUI use their own integrations; Agentware calls are checked by the Kei runtime before execution. Start with [Set up your coding agent](/kei/connect-your-harness/harness-setup) for the steps for each one. If you need a workflow, identity model, or tool surface of your own, build an agent with [Agentware](/agentware/build/overview).
 
-One runtime installation can serve multiple harnesses and sessions on the same machine. Registering a capability describes what an integration can do; it does not grant access by itself. Kei policies still decide whether a protected operation is allowed.
+One runtime installation can serve several coding agents and sessions on the same machine. Registering a capability describes what an integration can do; it does not grant access by itself. Kei policies still decide whether a protected operation is allowed.
 
 ## Before you start
 
@@ -30,16 +28,14 @@ One runtime installation can serve multiple harnesses and sessions on the same m
 
 ## 1. Install the kei CLI and sign in
 
+Run the one install command on [Install the kei CLI](/kei/get-started/install-the-cli), then:
+
 ```sh
-curl -fsSL https://haikeilabs.com/install.sh | sh -s -- -d "$HOME/.local/bin"
-export PATH="$HOME/.local/bin:$PATH"
 kei --version
 kei login
 ```
 
-**What you should see:** `kei --version` prints `kei 0.3.6` or later. The installer also puts the Kei runtime, `kei-proxy`, next to `kei`. `kei login` opens your browser. Approve the request there; the CLI then prints `Logged in to Kei for organization …`. On a machine without a browser, use `kei login --no-browser` and open the URL it prints.
-
-If `kei --version` prints kubectl output, your shell has an alias called `kei`. Run `unalias kei` and try again.
+**What you should see:** `kei --version` prints `kei 0.7.2` or later. The installer also puts the Kei runtime, `kei-proxy`, next to `kei`. `kei login` opens your browser. Approve the request there; the CLI then prints `Logged in to Kei for organization …`. On a machine without a browser, use `kei login --no-browser` and open the URL it prints.
 
 Go deeper: [Connect this machine](/kei/get-started/connect-this-machine) and the [kei CLI reference](/kei/reference/cli).
 

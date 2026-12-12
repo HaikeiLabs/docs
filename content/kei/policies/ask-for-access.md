@@ -4,7 +4,7 @@ description: "A tool call or command was denied and you need access. Learn how K
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 10
+nav_order: 11
 ---
 
 # Ask for access
@@ -23,7 +23,7 @@ Access in Kei is granted through **policies** and **group membership**:
 
 ### 1. Check what you need
 
-When a call is denied, the audit log or harness output may indicate:
+When a call is denied, the audit log or coding agent output may indicate:
 
 - Which policy matched and denied the call
 - Which capability or tool was requested
@@ -47,7 +47,7 @@ The admin can:
 - Create a new policy for your group
 - Grant time-bound access through the console (see [Time-bound access](/kei/policies/time-bound-access))
 
-### 4. Sync your harness
+### 4. Sync your coding agent {#4-sync-your-harness}
 
 After the policy change, run `kei harness sync` on your machine to pick up updated permissions:
 
@@ -55,7 +55,7 @@ After the policy change, run `kei harness sync` on your machine to pick up updat
 kei harness sync
 ```
 
-The sync writes the latest policy bundle into your desktop harness's native settings.
+The sync writes the latest policy bundle into your desktop coding agent's native settings.
 
 ## Access requests through the console
 

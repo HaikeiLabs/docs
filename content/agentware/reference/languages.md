@@ -11,7 +11,7 @@ Agentware ships one version across four languages, and each language is at a dif
 | Language | Package | Published | Agent loop | Model backend | Kei integration | Status |
 |---|---|---|---|---|---|---|
 | TypeScript | `@haikeilabs/agentware` (npm) | Yes | Yes | Any OpenAI-compatible endpoint | Yes (`KeiProxyEvaluator`, socket client) | Full SDK |
-| Python | `haikeilabs-agentware` (PyPI, import `haikeilabs.agentware`) | Yes | No | Any OpenAI-compatible endpoint (`OpenAIBackend`) | Yes (`kei/` harness surface, `KeiProxyEvaluator`) | Middleware-first: policy, audit, delegation; you bring the loop |
+| Python | `haikeilabs-agentware` (PyPI, import `haikeilabs.agentware`) | Yes | No | Any OpenAI-compatible endpoint (`OpenAIBackend`) | Yes (`kei/` agent surface, `KeiProxyEvaluator`) | Middleware-first: policy, audit, delegation; you bring the loop |
 | Go | `github.com/haikeilabs/agentware/go` | Yes | Yes (`InferenceExecutor`) | Any OpenAI-compatible endpoint | Yes (`kei/` module, `KeiProxyEvaluator`) | Full SDK |
 | Rust | `agentware-kei` (Cargo workspace) | No | No | Any OpenAI-compatible endpoint (`ServerBackend`) | Scaffold mirroring `go/kei` | In progress: Kei integration and model backend, not published |
 
@@ -31,7 +31,7 @@ Build guide: [TypeScript](/agentware/build/typescript).
 pip install haikeilabs-agentware
 ```
 
-The Python SDK is middleware-first: `AuditedToolClient`, policy rules, audit records, and delegation, plus the `kei/` harness surface for protected tool calls. It ships an OpenAI-compatible model backend (`OpenAIBackend`) but no agent loop; you bring the loop.
+The Python SDK is middleware-first: `AuditedToolClient`, policy rules, audit records, and delegation, plus the `kei/` agent surface for protected tool calls. It ships an OpenAI-compatible model backend (`OpenAIBackend`) but no agent loop; you bring the loop.
 
 Build guide: [Python](/agentware/build/python).
 
@@ -41,7 +41,7 @@ Build guide: [Python](/agentware/build/python).
 go get github.com/haikeilabs/agentware/go
 ```
 
-The Go SDK is the reference implementation: middleware, framework adapters, model clients, and the `kei/` module that defines the third-party harness contract. Its [first agent example](https://github.com/HaikeiLabs/agentware/tree/main/examples/go/first-agent) runs the loop against any OpenAI-compatible endpoint.
+The Go SDK is the reference implementation: middleware, framework adapters, model clients, and the `kei/` module that defines the third-party agent contract. Its [first agent example](https://github.com/HaikeiLabs/agentware/tree/main/examples/go/first-agent) runs the loop against any OpenAI-compatible endpoint.
 
 Build guide: [Go](/agentware/build/go).
 
@@ -87,4 +87,4 @@ Signed `thinking` and `redacted_thinking` blocks are kept in the call's metadata
 
 ## Versions
 
-For the Agentware, kei-proxy, and kei-cli versions that work together, see [Compatible versions](/content/agentware/build/overview.html#compatible-versions).
+For the Agentware, kei-proxy, and kei-cli versions that work together, see [Compatible versions](/agentware/build/overview#compatible-versions).

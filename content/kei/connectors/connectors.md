@@ -14,7 +14,7 @@ Connector setup starts after a connector has been added to the workspace. Open *
 
 ![Connector gallery with built-in providers and a remote MCP template](/assets/images/connector-setup/connectors-gallery.png)
 
-1. **Connect.** Open the new connector. This setup screen shows the account model and current connection status, then continues to tool review. For a shared OAuth connector, start account consent from **Data Connections → Connect OAuth** (or **Reconnect OAuth** if consent has expired); for other credential types, follow the configured tenant credential-store process. For a per-user connector, each harness user signs in from their harness or uses the kei CLI. Both entry points open the same sign-in page for that connector. The available entry point depends on the harness; see its setup guide for details. Never enter secret values in documentation or screenshots.
+1. **Connect.** Open the new connector. This setup screen shows the account model and current connection status, then continues to tool review. For a shared OAuth connector, start account consent from **Data Connections → Connect OAuth** (or **Reconnect OAuth** if consent has expired); for other credential types, follow the configured tenant credential-store process. For a per-user connector, each agent user signs in from their agent or uses the kei CLI. Both entry points open the same sign-in page for that connector. The available entry point depends on the agent; see its setup guide for details. Never enter secret values in documentation or screenshots.
 
    ![Connector Connect step with its status and the next-step button](/assets/images/connector-setup/connector-connect.png)
 
@@ -36,7 +36,7 @@ In the Kei console, open the Linear connector and choose **Connect shared accoun
 
 ## Per-user connection {#per-user-connection}
 
-Each harness user can sign in from their harness or use the kei CLI. Both entry points open the same sign-in page for the connector. Which entry point is available depends on the harness; follow that harness's setup guide for its sign-in steps.
+Each agent user can sign in from their agent or use the kei CLI. Both entry points open the same sign-in page for the connector. Which entry point is available depends on the agent; follow that agent's setup guide for its sign-in steps.
 
 ## Custom MCP server fields {#custom-mcp-servers}
 
@@ -64,9 +64,9 @@ Each user connects their own Google Drive account. Kei does not store the user's
 
 ### Who writes
 
-Kei never writes to Drive. The harness performs a Drive write with the user's token, after `kei-proxy authorize` allows the call and the user confirms the change. The broad scopes do not decide what an agent may do: Kei policy does. Grant each agent only the Drive capabilities it needs, such as `drive.search`, `docs.read`, `drive.doc.create` or `drive.doc.update`.
+Kei never writes to Drive. The agent performs a Drive write with the user's token, after `kei-proxy authorize` allows the call and the user confirms the change. The broad scopes do not decide what an agent may do: Kei policy does. Grant each agent only the Drive capabilities it needs, such as `drive.search`, `docs.read`, `drive.doc.create` or `drive.doc.update`.
 
-Claude Code and Codex can call the Drive REST API with the user's token after confirming the intended change. Pydantic agents use `drive_create_doc` and `drive_update_doc`; the harness presents the preview and asks the user to confirm before committing the write.
+Claude Code and Codex can call the Drive REST API with the user's token after confirming the intended change. Pydantic agents use `drive_create_doc` and `drive_update_doc`; the agent presents the preview and asks the user to confirm before committing the write.
 
 ## Set up Drive for your own account
 
@@ -98,7 +98,7 @@ Use these steps when you set up Drive and Docs access in your own Google Cloud p
 
 ### Quota project and 403 errors
 
-User OAuth credentials need a quota project. Configure `GOOGLE_QUOTA_PROJECT` for the harness/runtime or send it on each request with the `x-goog-user-project` header. If Drive returns a 403 requiring a quota project or reports `SERVICE_DISABLED`, set the quota project and enable the Drive API in that project:
+User OAuth credentials need a quota project. Configure `GOOGLE_QUOTA_PROJECT` for the agent or the runtime, or send it on each request with the `x-goog-user-project` header. If Drive returns a 403 requiring a quota project or reports `SERVICE_DISABLED`, set the quota project and enable the Drive API in that project:
 
 ```sh
 gcloud auth application-default set-quota-project <project-with-Drive-API>

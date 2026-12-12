@@ -17,7 +17,7 @@ quiz:
 
 ## Install the example
 
-The minimal-harness example shows the authorization boundary. It uses an `echo` tool, while its fake proxy allows `echo` and denies `delete_everything`. Your HN agent has different tool names; in a registered setup, Kei evaluates each tool call against the policies an admin manages.
+The `minimal-harness` example shows the authorization boundary. It uses an `echo` tool, while its fake proxy allows `echo` and denies `delete_everything`. Your HN agent has different tool names; in a registered setup, Kei evaluates each tool call against the policies an admin manages.
 
 ```sh title="terminal"
 cd examples/typescript/minimal-harness
@@ -51,7 +51,7 @@ The example reads the kei-proxy socket path [[1]], opens a client [[2]], and bui
 
 ## The evaluator replaces evaluate
 
-Each call goes through the evaluator [[1]], and the `echo` tool runs only on an allow [[2]]. In this example, the fake proxy denies `delete_everything`; the registered setup sends the tool name to Kei, where an admin manages the policy. For a registered harness, register the tool manifest before starting `kei-proxy serve`; then route each tool call through the evaluator before its executor runs.
+Each call goes through the evaluator [[1]], and the `echo` tool runs only on an allow [[2]]. In this example, the fake proxy denies `delete_everything`; the registered setup sends the tool name to Kei, where an admin manages the policy. For a registered agent, register the tool manifest before starting `kei-proxy serve`; then route each tool call through the evaluator before its executor runs.
 
 ```typescript title="index.ts" marks="1=1;2=2"
     const decision = await evaluator.evaluate(tool, args, caller);

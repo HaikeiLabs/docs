@@ -99,7 +99,7 @@ Pi can run the suite for you and help with the cases that fail. Put the three fi
 Two things to know:
 
 - **The suite tests your prompt, tools and model, not Pi.** The runner plays each case with its own tool loop and stand-in tool results. Pi only starts it and reads the results.
-- **Kei sees the command.** With the `kei-lime-pi` extension installed, Pi's `bash` call to `uvx` is checked like any other. If your workspace has a policy that denies it, ask an administrator for a `shell:uvx` allow. See [Connect a harness to an agent](/kei/connect-your-harness/harness-setup).
+- **Kei sees the command.** With the `kei-lime-pi` extension installed, Pi's `bash` call to `uvx` is checked like any other. If your workspace has a policy that denies it, ask an administrator for a `shell:uvx` allow. See [Set up your coding agent](/kei/connect-your-harness/harness-setup).
 
 ## Run it in CI
 

@@ -15,10 +15,10 @@ For the relationship between Agentware and the platform specification
 
 ## Agentware SDK middleware
 
-Use the public [Agentware SDK](https://github.com/HaikeiLabs/agentware) middleware in your harness. It intercepts tool calls so a shared middleware path can validate inputs, apply guardrails, record redacted audit metadata, and allow or deny execution. The SDK includes guardrails such as response validation, step enforcement, error tracking, and nudges; use its evaluation tools to check agent behavior. Define tools in a closed registry and implement the tool executor once to templatize calls: each operation reuses its declared name and schema, caller context, validation, and execution path.
+Use the public [Agentware SDK](https://github.com/HaikeiLabs/agentware) middleware in your agent. It intercepts tool calls so a shared middleware path can validate inputs, apply guardrails, record redacted audit metadata, and allow or deny execution. The SDK includes guardrails such as response validation, step enforcement, error tracking, and nudges; use its evaluation tools to check agent behavior. Define tools in a closed registry and implement the tool executor once to templatize calls: each operation reuses its declared name and schema, caller context, validation, and execution path.
 
 For Kei authorization, Agentware's Kei integration routes protected connector calls through the tenant-side connector runtime. The middleware passes trusted caller identity and the requested tool/action/resource context to the runtime. The runtime evaluates the active workspace policy locally, then permits the connector operation or denies it before a provider call. See [how the tenant-side connector runtime enforces policy](/kei/runtime/tenant-runtime). The Kei integration ships in Go, Python, and TypeScript; each language provides a `KeiProxyEvaluator` over kei-proxy.
 
 Kei provides the policy, connector catalog, and audit control plane. Keep provider credentials, request payloads, and results in your tenant environment. Only the policy decision and redacted audit metadata are returned to the control plane.
 
-Register the connectors and operations the harness needs in the web app, then bind them through workspace policy. Verify both an allowed operation and an operation that should be denied before enabling the harness for users.
+Register the connectors and operations the agent needs in the web app, then bind them through workspace policy. Verify both an allowed operation and an operation that should be denied before enabling the agent for users.

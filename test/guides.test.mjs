@@ -17,13 +17,13 @@ const contentDir = new URL('../content/', import.meta.url);
 export const guides = [
   {
     slug: 'how-kei-fits-your-harness',
-    title: 'How Kei fits your harness',
+    title: 'How Kei fits your coding agent',
     product: 'kei',
     headings: [
-      'Harness, agent and Kei',
+      'Three words to know',
       'What Kei adds',
       'Where Kei sits in the loop',
-      'How each harness connects',
+      'How each coding agent connects',
       'What stays in your environment',
       'Do you need Kei to start?',
       'Next steps',
@@ -31,7 +31,7 @@ export const guides = [
   },
   {
     slug: 'why-build-your-own-harness',
-    title: 'Why build your own harness?',
+    title: 'Why build your own agent?',
     product: 'agentware',
     headings: [
       'Fewer tools, less room to go wrong',
@@ -146,7 +146,7 @@ for (const guide of guides) {
     const { body } = split(await readGuide(guide.slug));
     const outside = stripCode(body);
     assert.ok(!/^# /m.test(outside), 'the layout renders the title as the H1; the body starts at H2');
-    const headings = [...outside.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
+    const headings = [...outside.matchAll(/^## (.+)$/gm)].map((m) => m[1].replace(/\s*\{#[\w-]+\}$/, '').trim());
     assert.deepEqual(headings, guide.headings);
   });
 

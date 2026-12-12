@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -157,4 +157,31 @@ test('skips text after a verbatim:begin marker, which reproduces a historical do
       assert.deepEqual(await checkLanguage(dir), ['archive.md:5: "governed"']);
     },
   );
+});
+
+test('flags "harness" in visible copy but not in code, link targets, URLs or anchors', () => {
+  const text = [
+    '---',
+    'title: Connect a harness',
+    '---',
+    '## Harnesses {#harness}',
+    'Run `kei harness sync`, then see [Set up your coding agent](/kei/connect-your-harness/harness-setup#harness).',
+    'A per-harness rule. https://github.com/HaikeiLabs/skills/tree/main/skills/kei-harness-setup',
+  ].join('\n');
+  assert.deepEqual(findViolations(text), [
+    { line: 2, word: 'harness', fix: 'coding agent' },
+    { line: 4, word: 'Harnesses', fix: 'coding agent' },
+    { line: 6, word: 'harness', fix: 'coding agent' },
+  ]);
+});
+
+test('published research papers keep their own wording for "harness"', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'check-language-research-'));
+  try {
+    await mkdir(path.join(dir, 'research'));
+    await writeFile(path.join(dir, 'research/paper.md'), 'The agent harness asks first.\n');
+    assert.deepEqual(await checkLanguage(dir), []);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

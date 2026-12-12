@@ -3,10 +3,8 @@ title: Workspaces, explained
 description: "What a Kei workspace scopes, and how to set up a new workspace, test it, and promote it to real use."
 type: read-and-use
 product: kei
-validated: 2026-11-15
-validated_with: kei v0.3.7
 nav_group: Get started
-nav_order: 12
+nav_order: 13
 ---
 
 # Workspaces, explained
@@ -80,8 +78,8 @@ The CLI picks a workspace in this order:
 1. **Create the workspace.** Open **Settings → Workspaces** and choose **Create Workspace**, or follow the **New Workspace** link in the left navigation. Give it a name that says who it is for, such as `payments-team`. The new workspace becomes your current one.
 2. **Add members and groups.** Open **Settings → Groups** in the new workspace and choose **New group**. Add the users and agents that should share access. Membership is per workspace, so add each person in every workspace they need.
 3. **Bind connectors.** Open **Data Connections**, choose **Add Connector**, and create the connector in this workspace. Approve its tool manifest, then use **Grant access** to create a policy that lets the group use it. A connector binding wires the connector in; only a policy grants access. See [Grant a connector](/kei/connectors/grant-a-connector).
-4. **Bind a runtime installation.** Open **Agents → Add Agent**, name the agent, and choose this workspace for its model profile. The wizard creates the runtime installation and reveals the installation credential once. Store it in your secret manager. See [Connect a harness to an agent](/kei/connect-your-harness/harness-setup).
-5. **Connect your coding agent.** A [harness](/kei/reference/glossary#harness) such as Claude Code or Codex talks to the runtime through `kei-proxy`. Name the workspace so the runtime is bound to the one you just built:
+4. **Bind a runtime installation.** Open **Agents → Add Agent**, name the agent, and choose this workspace for its model profile. The wizard creates the runtime installation and reveals the installation credential once. Store it in your secret manager. See [Set up your coding agent](/kei/connect-your-harness/harness-setup).
+5. **Connect your coding agent.** A [coding agent](/kei/reference/glossary#harness) such as Claude Code or Codex talks to the runtime through `kei-proxy`. Name the workspace so the runtime is bound to the one you just built:
 
    ```bash
    kei connect claude-code --workspace payments-team
@@ -100,24 +98,21 @@ kei workspaces use payments-team
 kei groups create --name developers --workspace payments-team
 kei groups members add developers <user-id> --workspace payments-team
 
-# 4. Bind a connector to the workspace and wire it to the agent
+# 4. Connect the coding agent; this creates the runtime installation and its agent
+kei connect claude-code --workspace payments-team
+kei bot status                                   # note the installation ID
+kei bot agents list --installation <installation-id>
+
+# 5. Bind a connector to the workspace and wire it to the agent
 kei connectors create --name crm --provider http_api \
   --base-url https://crm.example.com \
   --allow-group developers \
   --workspace payments-team
 kei connector-bindings create --agent <agent-id> --connector <connector-id> \
   --workspace payments-team
-
-# 5. Bind a runtime installation to the workspace
-kei bot init --platform cli --name payments-agent --agent <agent-id> \
-  --workspace payments-team
-kei bot credential --installation <installation-id> --workspace payments-team
-
-# 6. Connect the coding agent
-kei connect claude-code --workspace payments-team
 ```
 
-Step 5 is the one that matters most. The credential is bound to a workspace, and that binding decides which policy bundle the runtime receives.
+Step 4 is the one that matters most. `kei connect` creates a runtime credential. The credential is bound to a workspace, and that binding decides which policy bundle the runtime receives.
 
 Then check the setup:
 
@@ -192,15 +187,12 @@ Delete the policies, groups, and connectors you created in the test workspace, t
 
 **Symptom:** The agent's calls are decided by policies you did not write, or a policy you wrote has no effect.
 
-**Cause:** `kei bot init` without `--workspace` leaves the installation with no workspace binding, and the credential issued for it falls back to the organization's default workspace — so the runtime ends up in the default workspace. `kei connect` without `--workspace` picks the default workspace for you. Either way the runtime receives the default workspace's policy bundle.
+**Cause:** `kei connect` without `--workspace` picks the organization's default workspace for you, so the runtime receives the default workspace's policy bundle.
 
-**Fix:** Bind the credential and the harness to the workspace you meant:
+**Fix:** Replace the machine's credential with one for the workspace you meant. Running `kei connect` again is not enough, because a connected machine keeps its saved credential. Follow [Replace the credential](/kei/get-started/connect-this-machine#credential-leaked) with `--workspace <workspace-name>`, then sync:
 
 ```bash
-kei workspaces current
-kei workspaces use <workspace-name>
-kei bot credential --installation <installation-id> --workspace <workspace-name>
-kei connect claude-code --workspace <workspace-name>
+kei harness sync
 ```
 
 `kei connect` prints the organization and the workspace it picked before it asks you to confirm. Read that line.
@@ -226,14 +218,11 @@ If the workspace name is misspelled, the CLI refuses to guess and lists the work
 
 **Cause:** The runtime credential was issued for another workspace. The credential decides the workspace scope of the policy bundle, so a runtime bound to the wrong workspace never sees your policies.
 
-**Fix:** Check the installation, then issue a new credential for the right workspace:
+**Fix:** Check the installation, then [replace its credential](/kei/get-started/connect-this-machine#credential-leaked) with one for the right workspace:
 
 ```bash
 kei bot status --installation <installation-id>
-kei bot credential --installation <installation-id> --workspace <workspace-name>
 ```
-
-Rotating replaces the old credential. Send the new token to the runtime's secret manager, then run `kei runtime bootstrap` to verify the installation and send its first heartbeat with the new credential.
 
 ## Learn more
 

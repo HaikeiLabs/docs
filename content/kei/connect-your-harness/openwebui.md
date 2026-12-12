@@ -96,7 +96,7 @@ kei policy list --workspace <workspace>
 - The `kei-proxy` in current images evaluates v1 policy bundles, where `model:invoke` permits decide model calls. In v2 bundles the agent's model profile assignment decides them instead (HAI-459), so keep the assignment from step 1.3 either way.
 - Put the chat agent in the group the permits name (`chat-users`) so it is covered like any member: `kei groups members add chat-users <user> --workspace <workspace>` (use `--service-principal <name>` instead of a user for a principal). `--agent-id` is deprecated and ignored: kei-cli v0.3.2 and later accept it but print a warning, and the catalog rejects an `agent_id` scope on a policy, so an agent gets access by being a member of a group the policy names.
 - Kei policy alone decides. There is no confirmation step: a write tool runs as soon as a permit allows it.
-- A policy only applies to a tool that is registered for the installation. The image registers its pack's tools at boot ([section 3](#section-3-tool-packs)). Until then a call is refused `tool_not_registered` whatever the policies say.
+- A policy only applies to a tool that is registered for the installation. The image registers its pack's tools at boot ([section 3](#3-tool-implementations-and-definitions)). Until then a call is refused `tool_not_registered` whatever the policies say.
 - Read/write isn't part of the request, so a policy that separates reads from writes names the read and write tools themselves.
 
 ### 1.5 Linking users
@@ -172,7 +172,7 @@ reads and registers it once at boot; changes take effect after restart.
 Use Agentware's existing [`kei.tool-manifest/v3` format](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-v3.md)
 and [shared fixture](https://github.com/HaikeiLabs/agentware/blob/main/fixtures/kei/tool-manifest.v3.json).
 The [Acme example](https://github.com/HaikeiLabs/kei-openwebui/blob/main/examples/tools.example.yaml)
-shows two harness-routed tools. The plugin supports `haikeilabs-agentware >=0.13,<0.14`.
+shows two `harness_executor` tools. The plugin supports `haikeilabs-agentware >=0.13,<0.14`.
 
 When `KEI_OPENWEBUI_TOOLS_FILE` is set, this file is the only definition source; the generated
 catalog and `tool_definitions` entry points are ignored. When unset, existing behavior is unchanged.
@@ -255,5 +255,5 @@ printf 'header = "Authorization: Bearer %s"\n' "$KEI_RUNTIME_TOKEN" | \
 
 - [release.md](https://github.com/HaikeiLabs/kei-openwebui/blob/main/docs/release.md): releases, `IMAGE_DIGEST.txt`, the tool-pack contract, registering tools by hand on v0.1.0.
 - [design.md](https://github.com/HaikeiLabs/kei-openwebui/blob/main/docs/design.md): the gate, agent sessions, the supervisor, known gaps.
-- [e2e.md](https://github.com/HaikeiLabs/kei-openwebui/blob/main/docs/e2e.md): the end-to-end harness against a local control plane.
+- [e2e.md](https://github.com/HaikeiLabs/kei-openwebui/blob/main/docs/e2e.md): the end-to-end test setup against a local control plane.
 - HaikeiLabs/skills: `kei-openwebui`, `kei-cli`, `kei-runtime-setup`, `kei-credential-rotation`, `kei-directory-sync`.

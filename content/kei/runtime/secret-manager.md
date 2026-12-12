@@ -33,7 +33,7 @@ Each runtime install uses exactly one secret store. Set it with `KEI_SECRETS_BAC
 | `gcp-secret-manager` | GCP Secret Manager |
 | unset (default) | No secret store. Every secret lookup fails closed. |
 
-- Leave it unset only on a runtime that never reads a secret, such as a local coding harness that signs in with SSO.
+- Leave it unset only on a runtime that never reads a secret, such as a local coding agent that signs in with SSO.
 - Any other value stops the runtime at startup with an error that names the value.
 - The runtime builds only the backend you name. It cannot read a secret from a second cloud. If your secrets live in two clouds, run one runtime per cloud.
 

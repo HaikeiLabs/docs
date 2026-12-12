@@ -6,7 +6,7 @@ product: agentware
 section: guides
 ---
 
-Each model family, such as OpenAI GPT, Anthropic Claude, Qwen, DeepSeek, GLM, MiniMax and GPT-OSS, expects tools described its own way and sends tool calls back in its own way. If your harness talks to more than one model family, or you want to switch models later, you would otherwise write a parser per model family. Agentware does that work: you declare each tool once, Agentware writes it in the format the model expects, and every tool call comes back to your loop in the same shape. The [Intro to tool calls course](/agentware/course/) shows the formats side by side; this guide explains how the pieces fit.
+Each model family, such as OpenAI GPT, Anthropic Claude, Qwen, DeepSeek, GLM, MiniMax and GPT-OSS, expects tools described its own way and sends tool calls back in its own way. If your agent talks to more than one model family, or you want to switch models later, you would otherwise write a parser per model family. Agentware does that work: you declare each tool once, Agentware writes it in the format the model expects, and every tool call comes back to your loop in the same shape. The [Intro to tool calls course](/agentware/course/) shows the formats side by side; this guide explains how the pieces fit.
 
 ## Quickstart
 
@@ -103,5 +103,5 @@ Reasoning models put their thinking in different places: a `reasoning_content` f
 ## Next steps
 
 - See each family's format side by side in the lesson "How does Agentware format tools for each model?" in the [Intro to tool calls course](/agentware/course/).
-- Read why a short list of saved tools beats a shell: [Why build your own harness?](/guides/why-build-your-own-harness/)
+- Read why a short list of saved tools beats a shell: [Why build your own agent?](/guides/why-build-your-own-harness/)
 - Start building: [Agentware overview](/agentware/build/overview).

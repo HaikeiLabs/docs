@@ -30,7 +30,7 @@ A policy source is a group: `group:<name>` (or a bare group name), or one of the
 | `*` | any | `*` | Every principal |
 | `group:<name>` | group | `group:developers` | Members of the named group (bare names also resolve as groups) |
 | `autogroup:<name>` | autogroup | `autogroup:member` | Organization role-based membership — see [Autogroups](/kei/reference/autogroups) |
-| `harness:<kind>` | harness | `harness:claude_code` | Sessions running in the named harness kind |
+| `harness:<kind>` | coding agent | `harness:claude_code` | Sessions running in the named coding agent kind |
 
 > **Bare names** without a scheme prefix are treated as `group:<name>`. For example, `developers` is equivalent to `group:developers`.
 
@@ -140,5 +140,5 @@ Existing policies with these forms keep working until they are migrated to group
 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [Autogroups](/kei/reference/autogroups) — autogroup source resolution
-- [Harness rendering](/kei/reference/harness-rendering) — how policies map to each harness
+- [How policies render into coding agents](/kei/reference/harness-rendering) — how policies map to each coding agent
 - [Tools and capabilities](/kei/reference/tools-and-capabilities) — tool and capability target semantics

@@ -12,7 +12,7 @@ Audit-args encryption protects the content of the tool calls Kei checks with age
 
 ## What is encrypted
 
-Only the content of the call (tool/skill invocation arguments and payload: code body, script, prompt text passed to a skill) is encrypted. The tool/skill name, the decision (permit/deny/ask), the harness/agent/installation ids, timestamps, outcome/exit code, `args_digest`, and key ids are never encrypted; they stay plaintext and queryable.
+Only the content of the call (tool/skill invocation arguments and payload: code body, script, prompt text passed to a skill) is encrypted. The tool/skill name, the decision (permit/deny/ask), the coding agent, agent and installation ids, timestamps, outcome/exit code, `args_digest`, and key ids are never encrypted; they stay plaintext and queryable.
 
 The record list can therefore be searched by tool name and decision while argument content remains protected. The console displays whether each record is encrypted to one or more key ids or is digest-only. It does not display ciphertext or offer decryption.
 
