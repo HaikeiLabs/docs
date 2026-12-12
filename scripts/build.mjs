@@ -8,7 +8,7 @@ import { newestUpdated, readLatestAgentware } from './course-version.mjs';
 import { defaultCompatFile, formatWarning } from './course-validate.mjs';
 import { courseConfigs, courseJsonLd, lessonHref, lessonJsonLd, lessonMeta, loadCourse, playgroundHref, renderCourseHub, renderCourseRail, renderLesson, renderPlaygroundCard } from './course.mjs';
 import { createMarkdown, escapeHtml, neighbours, renderKeiIntroduction, renderToc, stripHtmlComments, stripLeadingTitle } from './render.mjs';
-import { communityBand, mobileMenu, nvidiaBadge, siteFooter, siteHeader } from './chrome.mjs';
+import { communityBand, externalArrow, mobileMenu, nvidiaBadge, siteFooter, siteHeader } from './chrome.mjs';
 import { appLink, consoleUrl, docsUrl, githubUrl, siteUrl } from './links.mjs';
 import { checkBuiltLinks, checkBuiltRoutes, checkLinks } from './check-links.mjs';
 
@@ -611,8 +611,16 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     const href = token.attrGet('href');
     if (href?.startsWith('/content/')) token.attrSet('href', href.replace(/^\/content\//, '/').replace(/\.html(?=([?#]|$))/, ''));
     if (href?.startsWith(consoleUrl) && env?.appSource) token.attrSet('href', appLink(href, env.appSource));
+    // Links that leave Haikei open in a new tab and show the arrow, as in the header.
+    const target = token.attrGet('href') ?? '';
+    env.externalLink = /^https?:\/\//.test(target) && ![docsUrl, siteUrl].includes(new URL(target).origin);
+    if (env.externalLink) {
+      token.attrSet('target', '_blank');
+      token.attrSet('rel', 'noopener noreferrer');
+    }
     return self.renderToken(tokens, index, options);
   };
+  markdown.renderer.rules.link_close = (tokens, index, options, env) => `${env.externalLink ? externalArrow : ''}</a>`;
   const pages = await loadDocs(contentDir);
   const courses = new Map();
   for (const config of Object.values(courseConfigs)) {
