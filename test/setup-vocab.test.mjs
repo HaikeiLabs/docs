@@ -27,8 +27,10 @@ test('R12: the install page shows the one install line first', () => {
   assert.equal(firstBlock, installLine);
 });
 
-test('R12: no other page carries an install command, and the setup pages link the install page', () => {
-  assert.deepEqual(filesWith(/haikeilabs\.com\/install\.sh/), [installPage]);
+test('R12: only the install page and the agent-readable guide carry the install command, and the setup pages link the install page', () => {
+  // get-started.md is one file an agent fetches, so it repeats the same line (R4).
+  assert.deepEqual(filesWith(/haikeilabs\.com\/install\.sh/), ['get-started.md', installPage]);
+  assert.ok(sources.get('get-started.md').includes(`\n${installLine}\n`));
   for (const name of ['kei/get-started/bring-your-agent.md', 'kei/get-started/connect-this-machine.md', 'kei/get-started/troubleshooting.md', 'kei/connect-your-harness/harness-setup.md', 'kei/runtime/tenant-runtime.md', 'kei/reference/cli.md', 'agentware/build/runtime-setup.md', 'agentware/build/overview.md']) {
     assert.match(sources.get(name), /\]\(\/kei\/get-started\/install-the-cli(?:#[\w-]+)?\)/, name);
   }

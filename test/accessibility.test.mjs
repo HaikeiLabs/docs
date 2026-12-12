@@ -25,7 +25,7 @@ test('small text on ground uses muted rather than faint', async () => {
 
 test('home uses clean ground and shared card components', async () => {
   const css = await readFile('assets/site.css', 'utf8');
-  const build = await readFile('scripts/build.mjs', 'utf8');
+  const build = await readFile('scripts/home.mjs', 'utf8');
   assert.doesNotMatch(css, /radial-gradient/);
   assert.match(css, /\.path-card\s*\{[^}]*border-radius:\s*1rem/);
   assert.match(build, /class="path-eyebrow eyebrow"/);

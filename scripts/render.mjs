@@ -77,6 +77,12 @@ export function copyAssistant(code) {
   return code.match(/\s-a\s+([\w-]+)/)?.[1] ?? 'auto';
 }
 
+export function codeBlock(code, { lang = '', title = '' } = {}) {
+  const label = title || lang || 'text';
+  const assistant = copyAssistant(code);
+  return `<div class="code-block"${assistant ? ` data-assistant="${escapeHtml(assistant)}"` : ''}><div class="code-head"><span class="code-label${title ? ' is-file' : ''}">${escapeHtml(label)}</span><button class="copy" type="button" aria-label="Copy ${escapeHtml(label)} code">Copy</button></div><pre tabindex="0"><code${lang ? ` class="language-${escapeHtml(lang)}"` : ''}>${highlight(code, lang)}</code></pre></div>\n`;
+}
+
 function fencePlugin(md) {
   md.renderer.rules.fence = (tokens, i) => {
     const token = tokens[i];
@@ -85,10 +91,7 @@ function fencePlugin(md) {
       const source = token.content.trim();
       return `<div class="mermaid-wrap" data-source="${escapeHtml(source)}"><pre class="mermaid">${escapeHtml(source)}</pre></div>\n`;
     }
-    const label = title || lang || 'text';
-    const body = highlight(token.content.replace(/\n$/, ''), lang);
-    const assistant = copyAssistant(token.content);
-    return `<div class="code-block"${assistant ? ` data-assistant="${escapeHtml(assistant)}"` : ''}><div class="code-head"><span class="code-label${title ? ' is-file' : ''}">${escapeHtml(label)}</span><button class="copy" type="button" aria-label="Copy ${escapeHtml(label)} code">Copy</button></div><pre tabindex="0"><code${lang ? ` class="language-${escapeHtml(lang)}"` : ''}>${body}</code></pre></div>\n`;
+    return codeBlock(token.content.replace(/\n$/, ''), { lang, title });
   };
 }
 

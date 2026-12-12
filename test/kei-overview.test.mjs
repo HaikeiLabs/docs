@@ -81,7 +81,7 @@ test('docs home: the Kei card links Govern harness commands as "Limit what your 
     }
     await buildDocs({ contentDir, outputDir, assetsDir });
     const html = await readFile(path.join(outputDir, 'index.html'), 'utf8');
-    const card = html.match(/<section class="path-card" data-path="bring"[\s\S]*?<\/section>/)[0];
+    const card = html.match(/<div class="path-card" data-path="bring"[\s\S]*?<\/ul><\/div>/)[0];
     assert.match(card, /<a href="\/kei\/policies\/govern-harness-commands" data-placement="docs-home-limit-agent">Limit what your agent can run<\/a>/);
   } finally {
     await rm(root, { recursive: true, force: true });

@@ -53,12 +53,12 @@ test('docs home: PAGES title, H1 and description, two path cards in order', () =
   assert.match(html, /<title>Haikei docs: build, use and protect AI agents<\/title>/);
   assert.match(html, /<meta property="og:title" content="Haikei docs: build, use and protect AI agents">/);
   assert.match(html, /<meta name="description" content="Guides for Agentware, Haikei Skills and Kei: build an AI agent, use it with your coding assistant, and add permissions and audit\.">/);
-  assert.equal((html.match(/<h1>/g) ?? []).length, 1);
-  assert.match(html, /<h1>Haikei docs<\/h1>/);
-  const cards = [...html.matchAll(/<section class="path-card"[\s\S]*?<\/section>/g)].map((match) => match[0]);
+  assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1);
+  assert.match(html, /<h1[^>]*>Deploy trusted agents where you run them<\/h1>/);
+  const cards = [...html.matchAll(/<div class="path-card"[\s\S]*?<\/ul><\/div>/g)].map((match) => match[0]);
   assert.equal(cards.length, 2);
-  assert.match(cards[0], /<h2[^>]*>Build your own agent<\/h2>/);
-  assert.match(cards[1], /<h2[^>]*>Bring the agent you use<\/h2>/);
+  assert.match(cards[0], /<h3[^>]*>Build your own agent<\/h3>/);
+  assert.match(cards[1], /<h3[^>]*>Bring the agent you use<\/h3>/);
   const build = hrefs(cards[0]);
   assert.deepEqual(build, ['/agentware/build/overview']);
   const bring = hrefs(cards[1]);
@@ -77,7 +77,7 @@ test('docs home: until peer pages land, cards fall back to pages that exist', ()
 }, async (paths) => {
   await buildDocs(paths);
   const html = await read(paths, 'index.html');
-  const cards = [...html.matchAll(/<section class="path-card"[\s\S]*?<\/section>/g)].map((match) => match[0]);
+  const cards = [...html.matchAll(/<div class="path-card"[\s\S]*?<\/ul><\/div>/g)].map((match) => match[0]);
   assert.deepEqual(hrefs(cards[0]), ['/agentware/build/overview']);
   assert.deepEqual(hrefs(cards[1]), ['/kei/get-started/sign-in']);
 }));
@@ -196,7 +196,7 @@ test('real content: Install Haikei Skills continues to the next step, not the pr
 });
 
 test('home paths use the mockup labels and the entry page defines coding agent', async () => {
-  const build = await readFile(new URL('../scripts/build.mjs', import.meta.url), 'utf8');
+  const build = await readFile(new URL('../scripts/home.mjs', import.meta.url), 'utf8');
   const entry = await readFile(new URL('../content/kei/get-started/connect-your-agent.md', import.meta.url), 'utf8');
   assert.match(build, /eyebrow: 'Kei'/);
   assert.match(build, /Claude Code, Codex, OpenCode, Pi or Open WebUI\. Connect it, add a policy, and see one allow and one deny\./);
