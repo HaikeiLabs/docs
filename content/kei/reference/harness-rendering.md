@@ -108,5 +108,5 @@ For example, a `user:alice` deny for `shell:git push --force` only renders when 
 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [Policy file syntax](/kei/reference/policy-file-syntax) — source and target pattern reference
-- [How Kei checks coding agents](/kei/reference/how-it-works) — architecture overview
+- [How Kei applies policies to coding agents](/kei/reference/how-it-works) — architecture overview
 - [Connect your coding agent](/kei/get-started/bring-your-agent) — coding agent setup

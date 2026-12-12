@@ -1,6 +1,6 @@
 ---
 title: Roll out Kei to your company
-description: "Four steps to put guardrails on every coding agent in your company: sync Google Groups, set policies by group, have users install, watch the audit log."
+description: "Four steps to apply policies to every coding agent in your company: sync Google Groups, set policies by group, have users install, watch the audit log."
 type: read-and-use
 product: kei
 section: guides

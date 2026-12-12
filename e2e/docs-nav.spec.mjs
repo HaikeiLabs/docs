@@ -65,5 +65,5 @@ test('mobile navigation switches products and expands the selected group', async
   await expect(group).toHaveAttribute('open', '');
   const reference = nav.locator('[data-nav-tree="kei"] details').filter({ has: page.getByText('Reference', { exact: true }) }).first();
   await reference.locator('summary').click();
-  await expect(nav.getByRole('link', { name: 'How Kei puts guardrails on coding agents' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'How Kei applies policies to coding agents' })).toBeVisible();
 });

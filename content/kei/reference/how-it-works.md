@@ -1,12 +1,12 @@
 ---
-title: How Kei puts guardrails on coding agents
-description: "How Kei puts guardrails on coding agents across Claude Code, Codex, OpenCode, Pi, Open WebUI, and Agentware agents."
+title: How Kei applies policies to coding agents
+description: "How Kei applies policies to coding agents across Claude Code, Codex, OpenCode, Pi, Open WebUI, and Agentware agents."
 type: read-and-use
 product: kei
 nav_group: Reference
 nav_order: 11
 ---
-# How Kei puts guardrails on coding agents
+# How Kei applies policies to coding agents
 
 Kei supports six agent types: Claude Code, Codex, OpenCode, Pi, Open WebUI, and SDK (Agentware). Claude Code, Codex, and OpenCode are desktop coding agents; Pi uses its own package and local-socket adapter; Open WebUI uses its own integration; other agents integrate through the Agentware SDK. Each developer machine has one runtime installation, and each coding agent session is associated with it. Kei renders eligible command policies into desktop editor settings; each editor makes its own **native decision** (allow, deny, or ask), and Kei audits the session.
 

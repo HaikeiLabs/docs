@@ -31,8 +31,7 @@ flowchart TD
   A --> C["Policy 2 matches · deny"]
   B --> D{"Any deny?"}
   C --> D
-  D -->|"yes"| E["Deny"]
-  classDef deny stroke-width:3px
+  D -->|"yes"| E["⊘ Deny"]
   class E deny
 ```
 
@@ -63,9 +62,9 @@ flowchart TD
   A["Request"] --> B{"Any enabled source<br/>and destination match?"}
   B -->|"yes"| C["Deny if any deny matches,<br/>otherwise allow"]
   B -->|"no · desktop"| D["Native decision:<br/>the coding agent asks"]
-  B -->|"no · SDK (Agentware) or connector"| E["Deny · fail closed"]
-  classDef warn stroke:#b45309,stroke-width:2px
-  class D,E warn
+  B -->|"no · SDK (Agentware) or connector"| E["⊘ Deny · fail closed"]
+  class D warn
+  class E deny
 ```
 
 ## A deny scoped to one group: only that group is affected

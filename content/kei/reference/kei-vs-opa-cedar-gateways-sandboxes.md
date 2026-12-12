@@ -23,7 +23,7 @@ Kei policies are deterministic guardrails for the tool calls your agent can make
 | **Coding-agent support** | Claude Code, Codex, OpenCode, Pi and Open WebUI, plus agents built with Agentware | General purpose: you write the integration | General purpose: you write the integration | Any MCP client you point at the gateway | Some coding agents include one, such as Claude Code's Bash sandbox |
 | **Fails closed?** | Yes for Agentware and connector calls, and when the policy bundle expires. An unmatched desktop command uses the coding agent's own mode, usually ask | Your service decides what to do when OPA is unreachable or the result is undefined | Default deny: nothing is allowed unless a `permit` matches | Depends on the product and its configuration | Yes for what it covers: anything outside the allowed set is refused |
 
-The Kei column comes from [How Kei decides](/kei/reference/how-kei-decides), [How Kei puts guardrails on coding agents](/kei/reference/how-it-works), [Read the audit log](/kei/audit/logs) and [Tenant-side connector runtime](/kei/runtime/tenant-runtime). The sections below link the source for each other column.
+The Kei column comes from [How Kei decides](/kei/reference/how-kei-decides), [How Kei applies policies to coding agents](/kei/reference/how-it-works), [Read the audit log](/kei/audit/logs) and [Tenant-side connector runtime](/kei/runtime/tenant-runtime). The sections below link the source for each other column.
 
 ## Open Policy Agent (OPA)
 
@@ -70,6 +70,6 @@ These layers do not replace each other. A typical setup for a team of coding age
 
 - [How Kei decides](/kei/reference/how-kei-decides): deny-overrides and matching rules
 - [Deterministic guardrails](/kei/reference/deterministic-guardrails): decision models compared in detail
-- [How Kei puts guardrails on coding agents](/kei/reference/how-it-works): how policy reaches each coding agent
+- [How Kei applies policies to coding agents](/kei/reference/how-it-works): how policy reaches each coding agent
 - [How policy bundles reach a runtime](/kei/reference/how-policy-bundles-reach-a-runtime): local decisions from a cached bundle
 - [Tenant-side connector runtime](/kei/runtime/tenant-runtime): what stays in your environment

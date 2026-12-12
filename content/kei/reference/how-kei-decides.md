@@ -19,12 +19,10 @@ Kei uses **deny-overrides**. When several enabled policies match the same reques
 flowchart TD
   A["Request"] --> B["Find enabled policies that match<br/>the caller and the target"]
   B --> C{"Does any matching<br/>policy deny?"}
-  C -->|"yes"| D["Deny"]
+  C -->|"yes"| D["⊘ Deny"]
   C -->|"no"| E{"Does any matching<br/>policy allow?"}
   E -->|"yes"| F["Allow"]
   E -->|"no"| G["Nothing matched:<br/>fail closed, or the agent's own mode"]
-  classDef deny stroke-width:3px
-  classDef warn stroke:#b45309,stroke-width:2px
   class D deny
   class G warn
 ```
@@ -136,4 +134,4 @@ A tool call can declare `required_capabilities`. Every required capability must 
 - [How policies render into coding agents](/kei/reference/harness-rendering) — how Kei renders rules into each coding agent
 - [Tools and capabilities](/kei/reference/tools-and-capabilities) — `required_capabilities` and capability-target semantics
 - [Deterministic guardrails](/kei/reference/deterministic-guardrails) — how Kei compares with other policy models
-- [How Kei checks coding agents](/kei/reference/how-it-works) — policy distribution and architecture overview
+- [How Kei applies policies to coding agents](/kei/reference/how-it-works) — policy distribution and architecture overview

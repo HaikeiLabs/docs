@@ -16,7 +16,7 @@ const site = {
   'kei/overview.md': page({ title: 'What is Kei', body: definition }),
   'kei/get-started/bring-your-agent.md': page({ title: 'Bring the agent you use', nav: 'nav_group: Get started\nnav_order: 0\n' }),
   'kei/get-started/sign-in.md': page({ title: 'Sign in to Kei', nav: 'nav_group: Get started\nnav_order: 1\n' }),
-  'kei/reference/how-it-works.md': page({ title: 'How Kei puts guardrails on coding agents' }),
+  'kei/reference/how-it-works.md': page({ title: 'How Kei applies policies to coding agents' }),
 };
 
 async function withSite(check) {
@@ -57,7 +57,7 @@ test('Kei overview: the quickstart redirect and how-it-works page are unchanged'
   await buildDocs(paths);
   const redirects = await read(paths, '_redirects');
   assert.match(redirects, /^\/kei\/quickstart \/kei\/get-started\/bring-your-agent 301$/m);
-  assert.match(await read(paths, 'kei/reference/how-it-works.html'), /How Kei puts guardrails on coding agents/);
+  assert.match(await read(paths, 'kei/reference/how-it-works.html'), /How Kei applies policies to coding agents/);
 }));
 
 test('Kei overview: the page opens with the site-wide definition', async () => {

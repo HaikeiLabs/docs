@@ -185,3 +185,29 @@ test('published research papers keep their own wording for "harness"', async () 
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('flags "guardrails" for the policy feature in titles and descriptions', () => {
+  const text = [
+    '---',
+    'title: How Kei puts guardrails on coding agents',
+    'nav_title: Guardrails',
+    'description: "Put a guardrail on every coding agent."',
+    'product: kei',
+    '---',
+    '# Guardrails for coding agents',
+    'Body copy may say guardrails.',
+  ].join('\n');
+  assert.deepEqual(findViolations(text), [
+    { line: 2, word: 'guardrails', fix: 'policies' },
+    { line: 3, word: 'Guardrails', fix: 'policies' },
+    { line: 4, word: 'guardrail', fix: 'policies' },
+    { line: 7, word: 'Guardrails', fix: 'policies' },
+  ]);
+});
+
+test('allows the playground name, the deterministic guardrails category and Agentware SDK guardrails', () => {
+  const page = (product, title) => `---\ntitle: ${title}\nproduct: ${product}\n---\n\nText.\n`;
+  assert.deepEqual(findViolations(page('kei', 'Break my guardrails')), []);
+  assert.deepEqual(findViolations(page('kei', 'Deterministic guardrails')), []);
+  assert.deepEqual(findViolations(page('agentware', 'Agent-loop guardrails')), []);
+});

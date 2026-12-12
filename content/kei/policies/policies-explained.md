@@ -65,4 +65,4 @@ Claude Code, Codex and OpenCode receive the policy as native permission settings
 
 ### Learn more
 
-To see how Kei reaches a decision, read [How Kei decides](/kei/reference/how-kei-decides) and [How Kei puts guardrails on coding agents](/kei/reference/how-it-works).
+To see how Kei reaches a decision, read [How Kei decides](/kei/reference/how-kei-decides) and [How Kei applies policies to coding agents](/kei/reference/how-it-works).

@@ -371,3 +371,10 @@ ol.home-tiles > li::before { counter-increment: step; content: '0' counter(step)
 @media (max-width: 800px) {
   .not-found-page .content { padding-top: 4rem; padding-bottom: 3rem; }
 }
+
+/* Policy diagrams: a deny node is red, a warning is amber, in both themes. Mermaid writes its
+   own colors inside the SVG, so these need !important. */
+.mermaid-wrap .node.deny rect { fill: var(--kei-deny-bg) !important; stroke: var(--kei-deny-line) !important; }
+.mermaid-wrap .node.deny .nodeLabel { color: var(--kei-deny-ink) !important; }
+.mermaid-wrap .node.warn rect { fill: var(--color-risk-bg) !important; stroke: var(--color-risk-line) !important; }
+.mermaid-wrap .node.warn .nodeLabel { color: var(--color-risk-ink) !important; }

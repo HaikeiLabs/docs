@@ -48,7 +48,7 @@ Model calls, tool execution, provider payloads and credentials stay in your envi
 | Open WebUI | The `openwebui-kei` image with Kei's tool integration. |
 | An agent you build | Agentware's `KeiProxyEvaluator` asks `kei-proxy` before each protected tool call. Anything other than an explicit allow is a deny. |
 
-For how a policy reaches each coding agent, read [How Kei puts guardrails on coding agents](/kei/reference/how-it-works).
+For how a policy reaches each coding agent, read [How Kei applies policies to coding agents](/kei/reference/how-it-works).
 
 ## Limit what your agent can run
 
