@@ -15,17 +15,17 @@ const newTab = 'target="_blank" rel="noopener noreferrer"';
 
 // The header menus. `page` is the content file the link needs: an entry whose page does
 // not exist is left out, so a menu never links nowhere.
-// TODO(R3, R6, R7): per-agent quickstarts, the rollout guide and the examples page get
-// their own entries here when those pages land.
+// TODO(R6, R7): the rollout guide and the examples page get their own entries here when
+// the home's rollout section and the examples page land.
 const menus = [
   { key: 'quickstart', label: 'Quickstart', groups: [
     ['Put guardrails on your agent', [
-      { label: 'Claude Code', page: 'kei/get-started/bring-your-agent.md', href: '/kei/get-started/bring-your-agent' },
-      { label: 'Codex', page: 'kei/get-started/bring-your-agent.md', href: '/kei/get-started/bring-your-agent' },
-      { label: 'OpenCode', page: 'kei/connect-your-harness/harness-setup.md', href: '/kei/connect-your-harness/harness-setup#opencode' },
-      { label: 'Cursor', meta: 'skills only', page: 'skills.md', href: '/skills/#cursor' },
-      { label: 'Pi', page: 'kei/connect-your-harness/harness-setup.md', href: '/kei/connect-your-harness/harness-setup#pi' },
-      { label: 'Open WebUI', page: 'kei/connect-your-harness/openwebui.md', href: '/kei/connect-your-harness/openwebui' },
+      { label: 'Claude Code', page: 'quickstart/claude-code.md', href: '/quickstart/claude-code' },
+      { label: 'Codex', page: 'quickstart/codex.md', href: '/quickstart/codex' },
+      { label: 'OpenCode', page: 'quickstart/opencode.md', href: '/quickstart/opencode' },
+      { label: 'Cursor', meta: 'skills only', page: 'quickstart/cursor.md', href: '/quickstart/cursor' },
+      { label: 'Pi', page: 'quickstart/pi.md', href: '/quickstart/pi' },
+      { label: 'Open WebUI', page: 'quickstart/open-webui.md', href: '/quickstart/open-webui' },
     ]],
     ['For admins', [
       { label: 'Give a group access', page: 'kei/get-started/give-a-group-access.md', href: '/kei/get-started/give-a-group-access' },

@@ -115,7 +115,7 @@ test('header menus leave out pages that do not exist', () => withSite({}, async 
     const nav = (await read(paths, file)).match(/<nav class="global-nav" aria-label="Site">[\s\S]*?<\/nav>/)?.[0];
     assert.ok(nav, `${file} has a site nav`);
     assert.deepEqual(hrefs(nav).filter((href) => href.startsWith('/')), [
-      '/kei/get-started/bring-your-agent', '/kei/get-started/bring-your-agent', '/skills/#cursor', '/skills/', '/kei/reference/cli',
+      '/skills/', '/kei/reference/cli',
       '/agentware/build/overview', '/agentware/build/typescript', '/agentware/build/go',
       '/tutorials/',
     ], file);
