@@ -83,7 +83,7 @@ After creation, configure how the connector authenticates.
 
 ### OAuth connectors (per-user) {#oauth-per-user}
 
-Each user signs in from their harness or with the Kei CLI. Open the connector in the console, choose **Connect**, and complete the OAuth flow.
+Each user signs in from their agent or with the Kei CLI. Open the connector in the console, choose **Connect**, and complete the OAuth flow.
 
 With the CLI, create the connector with `--account-model per_user`, then connect your own account:
 
@@ -161,9 +161,9 @@ kei policy create \
 
 When several policies match, any matching deny wins over every allow. See [How Kei decides](/kei/reference/how-kei-decides).
 
-### Name the connector when you grant a harness tool
+### Name the connector when you grant an agent tool {#name-the-connector-when-you-grant-a-harness-tool}
 
-Some harness tools run their own code and ask the runtime for a connector's credential, for example a `get_users` tool that reads users from a MySQL database. A grant on such a tool must name the connector whose credential the tool may receive.
+Some agent tools run their own code and ask the runtime for a connector's credential, for example a `get_users` tool that reads users from a MySQL database. A grant on such a tool must name the connector whose credential the tool may receive.
 
 The rule, enforced by the Kei runtime (`kei-proxy`) 0.10.0 and later:
 
@@ -196,7 +196,7 @@ kei policy create --workspace my-workspace --group db-readers --allow tool:get_u
 
 #### In the console
 
-When you create a **Tool call** policy for a harness tool, the policy form shows a **Connector** picker that lists the workspace's connectors.
+When you create a **Tool call** policy for an agent tool, the policy form shows a **Connector** picker that lists the workspace's connectors.
 
 - If the workspace has exactly one connector, the picker preselects it.
 - Otherwise it starts empty. You can leave it empty, and the form shows the note "This tool will not receive connector credentials".
@@ -234,7 +234,7 @@ Decision: deny
 Deciding rule: <policy ID>
 ```
 
-> The `Reason code` and `Hint` fields are not returned by the policy test endpoint. They appear in the harness and in [Audit Logs](/kei/audit/logs) when a real call is denied.
+> The `Reason code` and `Hint` fields are not returned by the policy test endpoint. They appear in the agent and in [Audit Logs](/kei/audit/logs) when a real call is denied.
 
 ```bash
 # As a user outside both groups — should be denied (no match)

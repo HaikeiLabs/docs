@@ -4,7 +4,7 @@ description: "Sign in to the Kei web app, then choose the organization and works
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 1
+nav_order: 2
 ---
 
 # Sign in to Kei

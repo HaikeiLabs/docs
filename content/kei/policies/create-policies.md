@@ -22,10 +22,10 @@ A policy says who may do what, and whether it is allowed or denied. Kei does not
 | Create your first allow or deny rule step by step | [Your first policy](/kei/policies/your-first-policy) |
 | Choose the workspace your policies belong to | [Workspaces, explained](/kei/workspaces) |
 | Manage groups and use autogroups as policy sources | [Groups & autogroups](/kei/policies/groups-and-autogroups) |
-| Control shell commands, skills, and file paths in harnesses | [Govern harness commands](/kei/policies/govern-harness-commands) |
-| Test policies before syncing to desktop harnesses | [Test before you sync](/kei/policies/test-before-you-sync) |
+| Control shell commands, skills, and file paths in coding agents | [Govern coding agent commands](/kei/policies/govern-harness-commands) |
+| Test policies before syncing to desktop coding agents | [Test before you sync](/kei/policies/test-before-you-sync) |
 | Understand the full decision model | [How Kei decides](/kei/reference/how-kei-decides) |
 | Review source and target pattern syntax | [Policy file syntax](/kei/reference/policy-file-syntax) |
-| See how policies render into each harness | [Harness rendering](/kei/reference/harness-rendering) |
+| See how policies render into each coding agent | [How policies render into coding agents](/kei/reference/harness-rendering) |
 
 For a conceptual overview of policies and approvals, see [Policies and approvals](/kei/policies/policies-and-approvals). For granting access through groups, follow [Give a group access](/kei/get-started/give-a-group-access).

@@ -4,7 +4,7 @@ description: "Make one allowed and one denied request from your connected agent 
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 6
+nav_order: 7
 ---
 
 # Prove access with an allow and a deny
@@ -41,7 +41,7 @@ Ask the connected agent to perform an operation that your group's policy **denie
 Search the web for "Kei documentation".
 ```
 
-The agent should refuse to run the call. The harness will report the deny to you without exposing the runtime credential (`KEI_RUNTIME_TOKEN`). You never need to export or type the token to verify a deny — the agent and its harness route the call through `kei-proxy authorize` automatically using the runtime token in the environment.
+The agent should refuse to run the call. The coding agent reports the deny to you without exposing the runtime credential (`KEI_RUNTIME_TOKEN`). You never need to export or type the token to verify a deny — the agent routes the call through `kei-proxy authorize` automatically using the runtime token in the environment.
 
 ## Step 3: Check Audit Logs
 
@@ -64,10 +64,10 @@ The output shows:
 
 - Runtime service status
 - Heartbeat health
-- Harness hook installation
+- Coding agent hook installation
 - Policy bundle version and expiration
 
-All checks pass without the runtime token. The doctor uses the token already configured by `kei setup` in `~/.config/kei.yaml`.
+All checks pass without the runtime token. The doctor uses the token that `kei connect` saved in `~/.config/kei.yaml`.
 
 ## Step 5: Test policy evaluation (optional)
 

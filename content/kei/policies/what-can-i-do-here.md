@@ -4,7 +4,7 @@ description: "Find your next step in Kei based on your role and what you want to
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 8
+nav_order: 9
 ---
 
 # What can I do here?
@@ -26,7 +26,7 @@ If you manage policies for your organization:
 
 - **Create your first policy:** follow [Your first policy](/kei/policies/your-first-policy) to set up a basic allow or deny rule.
 - **Manage groups and autogroups:** see [Groups & autogroups](/kei/policies/groups-and-autogroups).
-- **Govern harness commands:** learn how to control shell commands, skills, and file paths in [Govern harness commands](/kei/policies/govern-harness-commands).
+- **Govern coding agent commands:** learn how to control shell commands, skills, and file paths in [Govern coding agent commands](/kei/policies/govern-harness-commands).
 - **Grant time-bound access:** see [Time-bound access](/kei/policies/time-bound-access) for just-in-time access grants (console only).
 - **Test before you sync:** validate your policies with `kei policy test` in [Test before you sync](/kei/policies/test-before-you-sync).
 

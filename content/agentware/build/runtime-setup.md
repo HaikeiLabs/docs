@@ -1,6 +1,6 @@
 ---
 seo_title: Set up a local Kei runtime for Agentware
-title: Set up a local Kei runtime for an Agentware SDK harness
+title: Set up a local Kei runtime for an Agentware SDK agent
 description: "Connect a Go, Python, or TypeScript agent to a local kei-proxy daemon. Credentials, payloads, and content stay in your environment."
 type: read-and-use
 product: agentware
@@ -8,65 +8,35 @@ nav_group: Make and maintain
 nav_order: 2
 ---
 
-This guide connects a custom Go, Python, or TypeScript harness to a local `kei-proxy` daemon. The daemon is the runtime and policy enforcement point; Kei stores installation and harness metadata. Provider payloads, customer content, and credentials stay out of the control plane.
+This guide connects a custom Go, Python, or TypeScript agent to a local `kei-proxy` daemon. The daemon is the runtime and policy enforcement point; Kei stores installation and agent metadata. Provider payloads, customer content, and credentials stay out of the control plane.
 
-For the Agentware, kei-proxy and kei-cli versions that work together, see [Compatible versions](/content/agentware/build/overview.html#compatible-versions).
+For the Agentware, kei-proxy and kei-cli versions that work together, see [Compatible versions](/agentware/build/overview#compatible-versions).
 
 ## Prerequisites
 
-- A macOS or Linux host where your harness and `kei-proxy` can run as the same operating-system user.
-- A Kei organization and workspace. An organization owner or admin must create the organization and workspace in the Kei console and configure the policies needed by the harness.
+- A macOS or Linux host where your agent and `kei-proxy` can run as the same operating-system user.
+- A Kei organization and workspace. An organization owner or admin must create the organization and workspace in the Kei console and configure the policies needed by the agent.
 - An organization owner or admin who can approve `kei login` and provision a runtime installation credential.
 
 ## Install and sign in
 
-Install the Kei CLI and its bundled `kei-proxy` runtime:
-
-```sh
-curl -fsSL https://haikeilabs.com/install.sh | sh
-kei --version
-kei-proxy --help
-```
-
-If you install to a user-writable directory, add that directory to `PATH` as described by the installer documentation. Sign in as an organization owner or admin; approve the device authorization in your browser when prompted:
+[Install the kei CLI](/kei/get-started/install-the-cli), which also installs the `kei-proxy` runtime. Then sign in as an organization owner or admin, and approve the request in your browser:
 
 ```sh
 kei login
 ```
 
-The CLI stores its login credential in the operating system credential store. Do not copy it into a file, command argument, or harness environment.
+The CLI stores its login credential in the operating system credential store. Do not copy it into a file, command argument, or your agent's environment.
+
+`kei connect` sets up coding agents such as Claude Code and Codex. An agent you build runs the runtime itself, so it gets its own installation and credential in the next steps.
 
 ## Create a runtime installation
 
-Create pending installation metadata for this local SDK runtime:
-
-```sh
-kei bot init --platform cli --name "My Agentware SDK harness" --workspace "WORKSPACE_NAME"
-```
-
-Record the printed installation ID. Request its runtime credential and deliver it directly into your approved secret manager; do not print or paste the credential into a terminal transcript, repository, or harness source. The CLI supports piping credential output directly to a secret-manager import command:
-
-```sh
-kei bot credential --installation INSTALLATION_ID --workspace WORKSPACE_ID | secret-manager import
-```
-
-Then configure the local runtime:
-
-```sh
-kei setup
-```
-
-Follow the prompts to configure the Kei control-plane URL and runtime installation credential. `kei setup` stores local configuration in `~/.config/kei.yaml` with `0600` permissions. Keep the credential out of harness code and logs.
+In the Kei console, open **Agents → Add Agent**. Name the agent, choose a model profile, and create the installation. The last step shows the runtime credential once: put it straight into your secret manager. Note the installation ID under **Setup diagnostics**; you need it below. Skip the workstation setup command on that page, which is for coding agents.
 
 ## Bootstrap the runtime
 
-On a workstation, bootstrap from the `kei` configuration you just created. This verifies the runtime credential, sends the first heartbeat, and syncs the policy bundle:
-
-```sh
-kei runtime bootstrap
-```
-
-For a deployed runtime configured with environment variables instead of workstation config, run the runtime binary directly:
+Have your secret manager supply `KEI_RUNTIME_TOKEN` (the credential) and `KEI_RUNTIME_CONTROL_PLANE_URL` (`https://app.haikeilabs.com`) to the runtime's environment. Then verify the credential and send the first heartbeat:
 
 ```sh
 kei-proxy runtime bootstrap
@@ -74,15 +44,15 @@ kei-proxy runtime bootstrap
 
 ## Start the daemon and check readiness
 
-Choose a short, user-writable socket path and configure it in the environment of `kei-proxy` and the harness. macOS limits Unix socket paths to 104 bytes; keep the full path comfortably below that limit. The SDK reads `KEI_RUNTIME_SOCKET_PATH` from its process environment and otherwise uses `/run/kei-proxy/runtime.sock`.
+Choose a short, user-writable socket path and configure it in the environment of `kei-proxy` and the agent. macOS limits Unix socket paths to 104 bytes; keep the full path comfortably below that limit. The SDK reads `KEI_RUNTIME_SOCKET_PATH` from its process environment and otherwise uses `/run/kei-proxy/runtime.sock`.
 
-For example, set the socket path in the shell that starts the daemon and harness:
+For example, set the socket path in the shell that starts the daemon and agent:
 
 ```sh
 export KEI_RUNTIME_SOCKET_PATH="$HOME/.kei/runtime.sock"
 ```
 
-**Known limitation:** `kei-proxy serve` does not yet read `~/.config/kei.yaml`. Although `kei setup` saves workstation configuration there for `kei runtime bootstrap`, `KEI_RUNTIME_TOKEN` and `KEI_RUNTIME_CONTROL_PLANE_URL` must also be injected into the daemon's environment by your secret manager. Never put the token in the command line, shell history, this guide, or harness source.
+`kei-proxy serve` reads its settings only from the environment, not from `~/.config/kei.yaml`, so it needs `KEI_RUNTIME_TOKEN` and `KEI_RUNTIME_CONTROL_PLANE_URL` from your secret manager too. Never put the token in the command line, shell history, this guide, or agent source.
 
 Start the daemon with the secret manager supplying those environment variables:
 
@@ -110,15 +80,15 @@ kei bot bind --installation INSTALLATION_ID
 
 If installation or binding reports that organization, workspace, agent, or policy setup is missing, ask an organization owner or admin to resolve it in the Kei console.
 
-## Register the SDK harness and sync its tools
+## Register the SDK agent and sync its tools {#register-the-sdk-harness-and-sync-its-tools}
 
-The user-facing harness name is **SDK (Agentware)**; its API kind is `custom`. Use the `installation_id` returned by `kei bot init`. The CLI resolves the assigned agent for that installation; if there is no default agent, assign one with:
+The agent type is **SDK (Agentware)**; its API kind is `custom`. Use the installation ID from the console. The CLI resolves the assigned agent for that installation; if there is no default agent, assign one with:
 
 ```sh
 kei bot agents add --installation INSTALLATION_ID --agent AGENT_ID --default
 ```
 
-Register the harness:
+Register the agent:
 
 ```sh
 kei harness add --kind custom --installation INSTALLATION_ID
@@ -126,13 +96,13 @@ kei harness add --kind custom --installation INSTALLATION_ID
 
 ### Register tools over the runtime socket
 
-From Agentware 0.11.0, you can register tools directly with `kei-proxy` over its Unix socket. Use `ToolSpec` with an explicit `harness_executor` route; the tool name must match the name your harness authorizes. The socket API is `POST /v1/tools:register`, available in `kei-proxy` v0.3.0 or later.
+From Agentware 0.11.0, you can register tools directly with `kei-proxy` over its Unix socket. Use `ToolSpec` with an explicit `harness_executor` route; the tool name must match the name your agent authorizes. The socket API is `POST /v1/tools:register`, available in `kei-proxy` v0.3.0 or later.
 
 See the language-specific setup pages for code examples:
 
-- [Go: register tools](/content/agentware/build/go.html#register-tools-over-the-socket)
-- [Python: register tools](/content/agentware/build/python.html#register-tools-over-the-socket)
-- [TypeScript: register tools](/content/agentware/build/typescript.html#register-tools-over-the-socket)
+- [Go: register tools](/agentware/build/go#register-tools-over-the-socket)
+- [Python: register tools](/agentware/build/python#register-tools-over-the-socket)
+- [TypeScript: register tools](/agentware/build/typescript#register-tools-over-the-socket)
 
 As an alternative, maintain a `tools.json` manifest and sync it with the CLI:
 
@@ -155,19 +125,19 @@ In the selected workspace in the Kei console, open **Groups** → **Create Group
 1. Set **What** to **Tool call**, choose the group under **Who**, target the exact `echo` tool with **Allow** (permit effect), then create.
 2. Create a second policy for the exact `delete_everything` tool with **Deny**.
 
-If a tool is not in the picker, use its exact name without a `tool:` prefix. See the [Create policies](/content/kei/policies/create-policies.html) guide for the console workflow and policy fields.
+If a tool is not in the picker, use its exact name without a `tool:` prefix. See the [Create policies](/kei/policies/create-policies) guide for the console workflow and policy fields.
 
 ## See your audit entries
 
-In the Kei console, open **Audit Logs**. Find the records by the `echo` and `delete_everything` action names; each row shows its timestamp, user, agent, harness, action, result (`permit` or `deny`), and policy. See the [Audit logs](/content/kei/audit/logs.html) page for the recent activity view and recorded fields.
+In the Kei console, open **Audit Logs**. Find the records by the `echo` and `delete_everything` action names; each row shows its timestamp, user, agent, agent type, action, result (`permit` or `deny`), and policy. See the [Audit logs](/kei/audit/logs) page for the recent activity view and recorded fields.
 
 ## Understand a denial
 
 A policy denial is a normal authorization result. The response includes a deny decision and may include a `reason_code`, reason text, policy ID, or a hint. The SDK returns the denial to the caller; it does not authorize tool execution. Proceed to the tool handler only after an explicit allow. Connection and protocol errors are errors and fail closed.
 
-For reason codes and next-step guidance, see the [Deny reason codes](/content/agentware/reference/deny-hints.html) reference. An organization owner or admin must create or adjust policies in the Kei console when a denial requires a policy change.
+For reason codes and next-step guidance, see the [Deny reason codes](/agentware/reference/deny-hints) reference. An organization owner or admin must create or adjust policies in the Kei console when a denial requires a policy change.
 
 ## Next steps
 
-- [Policy and audit](/content/agentware/build/policy-and-audit.html) — create policies and view audit entries.
-- [Deny reason codes](/content/agentware/reference/deny-hints.html) — reference for every `reason_code` and its `hint`.
+- [Policy and audit](/agentware/build/policy-and-audit) — create policies and view audit entries.
+- [Deny reason codes](/agentware/reference/deny-hints) — reference for every `reason_code` and its `hint`.

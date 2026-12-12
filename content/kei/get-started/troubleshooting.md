@@ -4,7 +4,7 @@ description: "Fix the most common problems in Kei setup. Each entry gives the sy
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 11
+nav_order: 12
 ---
 
 # Troubleshoot setup
@@ -23,19 +23,19 @@ If your issue is not listed here, try the [runtime container troubleshooting](/k
 
 ---
 
-## Harness list is empty after sync
+## `kei harness list` is empty after sync {#harness-list-is-empty-after-sync}
 
 **Symptom:** After running `kei harness sync`, `kei harness list` shows no entries.
 
-**Cause:** Desktop harnesses (Claude Code, Codex, OpenCode) are sessions of the runtime installation and are configured by `kei harness sync`. They do not need `kei harness add` and are not listed by `kei harness list`. Only custom (SDK-based) harnesses appear there.
+**Cause:** Desktop coding agents (Claude Code, Codex, OpenCode) are sessions of the runtime installation and are configured by `kei harness sync`. They do not need `kei harness add` and are not listed by `kei harness list`. Only agents you built with the SDK appear there.
 
-**Fix:** For desktop harnesses, confirm the hooks are installed:
+**Fix:** For desktop coding agents, confirm the hooks are installed:
 
 ```sh
 kei doctor
 ```
 
-Look for `PASS  harness <kind>: Kei hook installed` in the output. For custom harnesses, register them explicitly:
+Look for `PASS  harness <kind>: Kei hook installed` in the output. Register an agent you built yourself explicitly:
 
 ```sh
 kei harness add --kind custom --installation <installation-id> --agent <agent-id>
@@ -45,11 +45,11 @@ kei harness add --kind custom --installation <installation-id> --agent <agent-id
 
 ## Hooks are not active after running `kei harness sync`
 
-**Symptom:** The agent's audit or permission hooks do not fire, or a restarted harness uses the old configuration.
+**Symptom:** The agent's audit or permission hooks do not fire, or a restarted coding agent uses the old configuration.
 
 **Cause:** `kei harness sync` installs the hook files, but the running agent session loaded its configuration before the sync completed. The agent does not reload hooks mid-session.
 
-**Fix:** Restart the harness session after `kei harness sync` completes:
+**Fix:** Restart the coding agent session after `kei harness sync` completes:
 
 ```sh
 kei harness sync
@@ -68,20 +68,9 @@ When the agent starts again, it picks up the new hooks.
 mkdir: /usr/local/bin: Permission denied
 ```
 
-**Cause:** The installer defaults to `/usr/local/bin`, which requires root or `sudo` access on most systems.
+**Cause:** The installer tries `/usr/local/bin` first. That folder does not exist on this Mac, and creating it needs administrator rights.
 
-**Fix:** Install to a user-local directory instead:
-
-```sh
-curl -fsSL https://haikeilabs.com/install.sh | sh -s -- -d "$HOME/.local/bin"
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-Add the `export PATH` line to your shell profile (`~/.zshrc`, `~/.bashrc`, or equivalent) so the directory is always on your PATH. Verify the installation:
-
-```sh
-kei --version
-```
+**Fix:** Install to a folder you own. [Install the kei CLI](/kei/get-started/install-the-cli) has the command.
 
 ---
 
@@ -119,40 +108,24 @@ kei runtime service --help
 read config: open /Users/<user>/.config/kei.yaml: no such file or directory
 ```
 
-**Cause:** `kei setup` has not been run yet. The config file does not exist.
+**Cause:** This machine is not connected to Kei yet, so the config file does not exist.
 
-**Fix:** Run `kei setup` first to write the runtime configuration:
-
-```sh
-kei setup
-```
-
-The command prompts for the runtime installation token and writes the config file. After setup completes, run bootstrap again:
+**Fix:** Connect it. `kei connect` creates the installation, writes the config file and runs bootstrap for you:
 
 ```sh
-kei runtime bootstrap
+kei login
+kei connect claude-code --workspace <workspace-name>
 ```
 
 ---
 
-## `kei setup` prompts "Runtime installation token:" and you do not know where to find it
+## You are asked for a runtime token and do not know where to find it {#kei-setup-prompts-runtime-installation-token-and-you-do-not-know-where-to-find-it}
 
-**Symptom:** `kei setup` asks for a token and you do not have one.
+**Symptom:** A prompt asks for a `Runtime installation token:` and you do not have one.
 
-**Cause:** The runtime installation token (credential) is created when an organization owner or admin sets up the runtime installation in the console.
+**Cause:** You are following the older manual setup. With `kei connect` you never see or type the runtime token.
 
-**Fix:** Get the token from one of these sources:
-
-- **Console setup wizard.** Open the console, navigate to the setup page for your runtime installation, and find the credential in **Step 3**. The credential is shown once — copy it straight into your secret manager.
-- **Organization owner or admin.** Ask an organization owner or admin to run `kei bot credential` and pipe the output to your secret manager.
-
-Then run `kei setup` and paste the token at the prompt, which does not show it. To avoid pasting, pipe it from your secret manager. Pass `--control-plane-url` when you pipe; without it, `kei setup` reads the first line as the URL, not the token:
-
-```sh
-<your secret manager's read command> | kei setup --control-plane-url <CONTROL_PLANE_URL>
-```
-
-See [What the runtime credential is](/kei/get-started/connect-this-machine#runtime-credential).
+**Fix:** Stop the prompt with Ctrl+C, then run `kei login` and `kei connect` as above. For a server or container, create the installation in the console under **Agents → Add Agent**, which shows the credential once, and put it in your secret manager. See [What the runtime credential is](/kei/get-started/connect-this-machine#runtime-credential).
 
 > **Warning:** Never paste a runtime token into a chat prompt, source control, or command argument that appears in shell history.
 
@@ -184,7 +157,7 @@ kei groups list --workspace <workspace-name>
 
 **Cause:** The control-plane URL is an API endpoint, not a web application. It serves API requests from the `kei-proxy` runtime. The web console is at a different URL (`https://app.haikeilabs.com` or the URL your organization uses).
 
-**Fix:** This is expected behavior. The control-plane URL in `kei setup` (the `--control-plane-url` flag) is the API base URL that `kei-proxy` communicates with. Use the web console URL — `https://app.haikeilabs.com` — in your browser for the admin interface.
+**Fix:** This is expected behavior. The control-plane URL is the API base URL that `kei-proxy` communicates with. Use the web console URL — `https://app.haikeilabs.com` — in your browser for the admin interface.
 
 If you meant to open the console and see a 404, verify you are using the correct URL for your organization.
 
@@ -230,7 +203,7 @@ kei login
 kei bot status --installation <installation-id>
 ```
 
-Restart the harness session after fixing. Sessions appear once `kei doctor` reports `PASS` for the heartbeat and hook checks.
+Restart the coding agent session after fixing. Sessions appear once `kei doctor` reports `PASS` for the heartbeat and hook checks.
 
 ---
 

@@ -4,7 +4,7 @@ description: "Add your agent's user to a Kei group, then write a policy that all
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 4
+nav_order: 5
 ---
 
 # Give a group access

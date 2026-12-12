@@ -20,12 +20,13 @@ The `kei` CLI is for people administering Kei runtime installations. Use `kei he
 | Manage workspace connectors | `kei connectors create|test|list|get|connect|reconnect|delete --workspace WORKSPACE` |
 | List connector templates or manage connector tool manifests | `kei connectors templates` / `kei connectors manifests list|show|approve --workspace WORKSPACE` |
 | Inspect runtime installations | `kei bot status --installation INSTALLATION_ID` |
-| Configure a local runtime | `kei setup` |
-| Verify and send the first heartbeat | `kei runtime bootstrap` |
-| Preview or apply harness configuration | `kei harness sync --dry-run` / `kei harness sync` |
+| Set up this machine and connect a coding agent | `kei connect AGENT --workspace WORKSPACE`, where `AGENT` is `claude-code`, `codex`, `opencode`, `cursor` or `pi` |
+| Check the local runtime, hooks and policy bundle | `kei doctor` |
+| Check the installation and send a heartbeat | `kei runtime bootstrap` |
+| Preview or apply policies in your coding agent's settings | `kei harness sync --dry-run` / `kei harness sync` |
 | Show the CLI version | `kei --version` |
 
-The CLI can manage workspaces, groups, users, policies, and connectors as shown above. It does not create organizations. When a command takes `--workspace`, the CLI uses that name, then `KEI_WORKSPACE`, then the workspace saved with `kei workspaces use`, and finally the organization's default workspace. Group management has no update command; `kei groups delete` is available and may require `--force` when policies reference the group. User commands also include `get` and identity lookup; connector commands include manifest list, show, and approve. Use `kei --help`, then `kei <command> -h`, to see the syntax supported by your installed version. Do not pass runtime credentials as command-line arguments. See [Connect this machine](/kei/get-started/connect-this-machine) for installation instructions, and [Workspaces, explained](/kei/workspaces) for how workspaces are scoped.
+The CLI can manage workspaces, groups, users, policies, and connectors as shown above. It does not create organizations. When a command takes `--workspace`, the CLI uses that name, then `KEI_WORKSPACE`, then the workspace saved with `kei workspaces use`, and finally the organization's default workspace. Group management has no update command; `kei groups delete` is available and may require `--force` when policies reference the group. User commands also include `get` and identity lookup; connector commands include manifest list, show, and approve. Use `kei --help`, then `kei <command> -h`, to see the syntax supported by your installed version. Do not pass runtime credentials as command-line arguments. See [Install the kei CLI](/kei/get-started/install-the-cli) for the install command, and [Workspaces, explained](/kei/workspaces) for how workspaces are scoped.
 
 ## Sign-in troubleshooting
 
@@ -40,4 +41,4 @@ The CLI can manage workspaces, groups, users, policies, and connectors as shown 
 
 ## Upgrade the CLI
 
-Run `kei upgrade` to download and verify the matching macOS or Linux release binary. Pin a version with `kei upgrade --version 0.1.6` (a leading `v` is also accepted). The CLI executable's directory must be writable; Go is not required.
+Run `kei upgrade` to download and verify the matching macOS or Linux release binary. Pin a version with `kei upgrade --version 0.7.2` (a leading `v` is also accepted). The CLI executable's directory must be writable; Go is not required.

@@ -1,7 +1,7 @@
 import MarkdownIt from 'markdown-it';
 
 export function renderKeiIntroduction() {
-  return '<aside class="kei-introduction"><p>Kei adds guardrails, tool-call policies, model routing and audit logs inside the harness you already use: no separate router in your infrastructure. <a href="/guides/how-kei-fits-your-harness/">How Kei fits your harness</a></p></aside>';
+  return '<aside class="kei-introduction"><p>Kei is the platform that adds guardrails, tool-call policies, model routing and audit logs to the coding agent you already use: no separate router in your infrastructure. <a href="/guides/how-kei-fits-your-harness/">How Kei fits your coding agent</a></p></aside>';
 }
 
 import { escapeHtml, highlight } from '../assets/course/highlight.js';

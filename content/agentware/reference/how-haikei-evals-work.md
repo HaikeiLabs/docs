@@ -19,7 +19,7 @@ Haikei tests what it ships with two eval systems. Both grade with deterministic 
 
 Each case pairs a prompt with what a good answer contains. The `expectations` text documents the answer for humans. The `checks` are what gets scored: `contains_all`, `contains_any`, `regex`, `not_contains`, all case-insensitive, one check per expectation.
 
-The runner creates two scratch projects per case, one with the skill installed and one without. Only the skill's teaching content is staged; the answer key never is. The sandbox denies shell, edits, web search, subagents and reads outside the scratch project, so the score measures what the skill teaches, not what the model can find on disk. The harness is headless opencode; `--harness claude`, `codex` and `pi` exist for local runs.
+The runner creates two scratch projects per case, one with the skill installed and one without. Only the skill's teaching content is staged; the answer key never is. The sandbox denies shell, edits, web search, subagents and reads outside the scratch project, so the score measures what the skill teaches, not what the model can find on disk. The agent is headless opencode; `--harness claude`, `codex` and `pi` exist for local runs.
 
 ## Agentware evals
 

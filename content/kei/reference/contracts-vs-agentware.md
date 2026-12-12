@@ -15,7 +15,7 @@ Kei checks agent tool calls through three layers that serve different roles:
 - **kei-connector-contracts** is the platform specification — the canonical
   operation contracts (proto), schemas, and validators that define what a tool
   definition looks like, which operations a connector exposes, and what a
-  harness must send to get an allow or deny from the runtime.
+  agent must send to get an allow or deny from the runtime.
 - **Agentware** is the SDK that implements the specification — it imports
   contracts, validates tool call templates, registers tools in one sync, and
   builds the provider HTTP call after the runtime allows it.
@@ -44,8 +44,8 @@ credential model works, see [Connector authentication](/kei/connectors/connector
 
 | Layer | Repository | What it is | Who uses it |
 |-------|-----------|------------|-------------|
-| **Contracts** | `github.com/HaikeiLabs/kei-connector-contracts` | Platform spec: operation contracts (proto), tool definition schemas, call template validator, capability declarations, provider client interfaces, conformance tests | Every harness that goes through the runtime must meet this contract. The catalog uses it as a spec library. |
-| **Agentware** | `github.com/HaikeiLabs/agentware` | SDK and generic engine: imports contracts, validates templates, converts them to tool registrations, builds provider requests after an allow, syncs tool manifests | Harness developers who add Kei policies to a custom agent. |
+| **Contracts** | `github.com/HaikeiLabs/kei-connector-contracts` | Platform spec: operation contracts (proto), tool definition schemas, call template validator, capability declarations, provider client interfaces, conformance tests | Every agent that goes through the runtime must meet this contract. The catalog uses it as a spec library. |
+| **Agentware** | `github.com/HaikeiLabs/agentware` | SDK and generic engine: imports contracts, validates templates, converts them to tool registrations, builds provider requests after an allow, syncs tool manifests | Agent developers who add Kei policies to a custom agent. |
 | **Runtime** | `github.com/HaikeiLabs/kei-connector-runtime` | `kei-proxy` — the local decision point (authorize, credential pass-through, audit). No provider calls, no data storage. | Every agent installation on a developer machine or server. |
 
 ## kei-connector-contracts: the platform specification
@@ -65,7 +65,7 @@ definition of **what a protected tool call looks like**. It contains:
   that no secret value or placeholder-impersonating credential has been
   embedded in the template.
 - **The `schemas` package** — embeds all shipped schemas and tool definitions
-  in an `embed.FS` so harnesses can load them without filesystem paths:
+  in an `embed.FS` so agents can load them without filesystem paths:
 
   ```go
   import "github.com/HaikeiLabs/kei-connector-contracts/schemas"
@@ -78,16 +78,16 @@ definition of **what a protected tool call looks like**. It contains:
   capability such as `issue.read`, `pull_request.write`, or `file.search`.
   The `contract` package defines the capability structure and the
   `ValidateCall` gate.
-- **The `providers` package** — a stable, harness-consumable Go library of
+- **The `providers` package** — a stable, agent-consumable Go library of
   connector clients (see [its own section below](#the-providers-package-when-to-use-it-versus-a-template)).
 - **Conformance tests** — `calltemplate/calltemplate_test.go` and
   `conformance/tool_call_templates_test.go` pin the schemas, permissions,
   and transport fields against the hand-written definitions they replace.
 
-A harness pins a contracts version into its image at build time (the same way
+An agent pins a contracts version into its image at build time (the same way
 it pins `kei-proxy.version`). At startup it reads the template files it needs,
 validates them, and either proceeds or aborts loudly. A template that fails
-validation is a startup error — the harness must not register a partial set.
+validation is a startup error — the agent must not register a partial set.
 
 ### Tool call template profile {#tool-call-template-profile}
 
@@ -108,12 +108,12 @@ stricter `tool-call-template.v1.schema.json` profile. Every template must:
 The Go validator (`calltemplate.Parse` or `calltemplate.LoadFile`) enforces
 all of this plus the secret checks that JSON Schema cannot express.
 
-### How a harness imports and uses templates
+### How an agent imports and uses templates {#how-a-harness-imports-and-uses-templates}
 
 1. **Build time:** pin a contracts version (a git tag) in the image, for
    example a `kei-connector-contracts.version` file next to `kei-proxy.version`,
    and copy `schemas/` from that tag into the image.
-2. **Startup:** for each function the harness runs, name the tools it needs.
+2. **Startup:** for each function the agent runs, name the tools it needs.
    Read the matching `schemas/<connector>.tool-definition.v1.json` files and
    select entries by `name`. A missing name is a startup error.
 3. **Validate:** call `calltemplate.Parse(data)` or
@@ -162,7 +162,7 @@ Proto is the **schema language only**:
   the same files, so one generated type unmarshals the provider's real payload
   in any supported language.
 - There are no gRPC services, no grpc-gateway, and no generated HTTP clients
-  that relay calls. The harness makes every provider call.
+  that relay calls. The agent makes every provider call.
 - The runtime (`kei-proxy`) stays decision-only (ADR-039): it authorizes,
   releases the credential, and audits; it never executes the operation.
 
@@ -180,7 +180,7 @@ and never a credential value.
 ## Agentware: the SDK and engine
 
 The [Agentware SDK](https://github.com/HaikeiLabs/agentware) wraps
-kei-connector-contracts so that harnesses import only Agentware types and
+kei-connector-contracts so that agents import only Agentware types and
 never depend on contracts directly. It provides the generic engine that:
 
 1. **Validates and loads tool call templates** — `calltemplate.Parse`,
@@ -213,12 +213,12 @@ never depend on contracts directly. It provides the generic engine that:
    provided them) and returns a `ProviderRequest` with placeholders filled,
    query parameters set, headers populated, and the body constructed with any
    required encoding. The credential is **never** included — it is injected
-   by the harness after the allow decision:
+   by the agent after the allow decision:
 
    ```go
    req, err := calltemplate.BuildRequest(tpl, args)
    // req.Method, req.URL, req.Headers, req.Body are ready.
-   // The harness adds the credential header from the released token.
+   // The agent adds the credential header from the released token.
    ```
 
 4. **Syncs the tool manifest** — `toolsync.Sync` sends the tool manifest to
@@ -244,7 +244,7 @@ guides are at [Build on Agentware](/agentware/build/overview).
 Agentware re-exports the contracts types so that a custom connector author
 needs **only the Agentware dependency**. The Agentware API must not expose
 contracts types as required imports — nothing generic may mention a specific
-connector. A harness that uses Agentware never adds
+connector. An agent that uses Agentware never adds
 `github.com/HaikeiLabs/kei-connector-contracts` to its `go.mod`. The type
 aliases are transparent: `calltemplate.Template` is literally
 `contracts.Template`, but the import path stays `agentware`.
@@ -260,21 +260,21 @@ The `kei-proxy` binary (kei-connector-runtime) implements ADR-039: it is a
 - **Passes credentials through** — for OAuth connectors the catalog proxies
   the access token to the runtime (in memory, for one call). For
   secret-backed connectors the runtime resolves the credential from the
-  configured secret manager. The credential is released to the harness only
+  configured secret manager. The credential is released to the agent only
   after an allow.
 - **Audits** — emits redacted audit records (digests only, no payloads, no
   credentials) to the `KEI_PROXY_AUDIT` JSONL file for collection and upload.
 
 The runtime **never** executes a provider call, stores provider data, or
 routes MCP calls (the runtime no longer routes `/mcp`). Provider execution is the
-harness's responsibility — Agentware's `BuildRequest` helps the harness build
+agent's responsibility — Agentware's `BuildRequest` helps the agent build
 the call, but the runtime itself only decides.
 
 ### The authorize flow
 
 ```mermaid
 sequenceDiagram
-    participant H as Harness (agentware)
+    participant H as Agent (agentware)
     participant R as kei-proxy (runtime)
     participant C as Kei control plane
     participant P as Provider API
@@ -300,7 +300,7 @@ Only credential release and audit upload are online operations.
 ## The providers package: when to use it versus a template
 
 The `providers` package in `kei-connector-contracts` is a **stable,
-harness-consumable Go library** of protected connector clients (ADR-036
+agent-consumable Go library** of protected connector clients (ADR-036
 section 9.2). It is **kept, not retired** — the owner confirmed this on
 2026-10-24. The runtime no longer runs the executors that imported it, but the
 package itself and its two `kei` CLI users stay.
@@ -326,11 +326,11 @@ Tito, CRM, `http_api`, `skills_repo` — implements it.
 
 | Use case | Recommended approach |
 |----------|---------------------|
-| Your harness is written in **Go** and needs a full typed client with structured results and typed errors | Use `providers` directly. Import `github.com/HaikeiLabs/kei-connector-contracts/providers`. |
-| Your harness needs to describe a provider call as **HTTP transport metadata** (method, URL template, auth placement, args mapping) | Use a **tool call template**. The same file registers the tool and drives the call. Works in Go, Python, TypeScript. |
+| Your agent is written in **Go** and needs a full typed client with structured results and typed errors | Use `providers` directly. Import `github.com/HaikeiLabs/kei-connector-contracts/providers`. |
+| Your agent needs to describe a provider call as **HTTP transport metadata** (method, URL template, auth placement, args mapping) | Use a **tool call template**. The same file registers the tool and drives the call. Works in Go, Python, TypeScript. |
 | You are writing a **custom connector** for a REST API that has no built-in provider client | Write a **tool call template**. No Go client code needed. |
 | You need a **language other than Go** | Templates work everywhere. `providers` is Go-only. |
-| You need **fine-grained redaction** or **capability-specific result shaping** that the built-in provider clients handle | Use `providers` — the redaction is built into each client. For a template, the harness does the redaction. |
+| You need **fine-grained redaction** or **capability-specific result shaping** that the built-in provider clients handle | Use `providers` — the redaction is built into each client. For a template, the agent does the redaction. |
 
 Both approaches are valid. Templates are **additive** — they do not deprecate
 or replace `providers`. The Agentware template engine (`BuildRequest`) is an
@@ -343,7 +343,7 @@ describes the same operation as HTTP metadata. The template says "send a POST
 to `https://api.linear.app/graphql` with these body fields"; the `providers`
 package says "call `linear.New(...)` then `client.Invoke(...)`". Both hit the
 same API — one through a generic HTTP builder, the other through a typed Go
-client. A harness can use either, or both for different operations.
+client. An agent can use either, or both for different operations.
 
 ## Worked example: a custom connector end to end
 
@@ -418,7 +418,7 @@ The template declares:
 - A permission gate (`statuspage.read`) that the policy bundle checks
 - An HTTP GET to `https://api.statuspage.io/v1/pages/{page_id}/incidents`
 - Two query parameters (`page`, `per_page`) mapped from tool arguments
-- An auth placement — the harness injects the credential into the
+- An auth placement — the agent injects the credential into the
   `Authorization: OAuth <token>` header after the allow. The template
   holds only the placement metadata, never the credential value.
 
@@ -501,7 +501,7 @@ if err != nil {
 
 result, err := toolsync.Sync(context.Background(), manifest, cfg, true)
 if err != nil {
-    // Retries with exponential backoff; if it still fails the harness
+    // Retries with exponential backoff; if it still fails the agent
     // must refuse to serve (fail closed).
     panic(err)
 }
@@ -510,11 +510,11 @@ fmt.Printf("Registered %d tools with Kei\n", result.ToolCount)
 
 The sync sends a `PUT /api/v1/runtime/tools` with the `kei.tool-manifest/v3`
 document. A network failure or non-2xx answer is retried up to 5 times with
-exponential backoff. If all attempts fail, the harness must refuse to serve.
+exponential backoff. If all attempts fail, the agent must refuse to serve.
 
 ### 4. Authorize and build the provider call
 
-After the runtime allows the call, the harness builds the provider request
+After the runtime allows the call, the agent builds the provider request
 from the same template:
 
 ```go
@@ -586,7 +586,7 @@ flowchart TD
     E --> F["toolsync.Sync()<br/>register in ONE call"]
     F -- "error" --> D
     F -- "ok" --> G["Serve: accept tool calls"]
-    G --> H["LLM calls tool → harness sends<br/>kei-proxy authorize"]
+    G --> H["LLM calls tool → agent sends<br/>kei-proxy authorize"]
     H -- "deny" --> I["Return deny to LLM"]
     H -- "allow" --> J["(1) BuildRequest from template + args<br/>(2) Inject credential from runtime<br/>(3) Execute provider call<br/>(4) Return response to LLM"]
 ```
@@ -594,7 +594,7 @@ flowchart TD
 ### Complete example directory structure
 
 ```
-my-harness/
+my-agent/
 ├── schemas/
 │   ├── statuspage.tool-definition.v1.json   # custom connector
 │   └── ...                                   # other connectors

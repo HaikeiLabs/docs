@@ -1,5 +1,5 @@
 ---
-description: Install the Agentware TypeScript SDK and run an offline harness that demonstrates allowed and denied tool calls.
+description: Install the Agentware TypeScript SDK and run an offline agent that demonstrates allowed and denied tool calls.
 title: Set up a TypeScript agent
 type: read-and-use
 product: agentware
@@ -7,7 +7,7 @@ nav_group: Start here
 nav_order: 7
 ---
 
-Add Kei policies to a TypeScript agent [harness](/kei/reference/glossary#harness) (the program that runs it and makes its tool calls). Kei policies are deterministic guardrails for the tool calls your agent can make. The SDK provides the `KeiProxySocketAuthorizeClient` and tool registration helpers.
+Add Kei policies to a TypeScript agent. Kei policies are deterministic guardrails for the tool calls your agent can make. The SDK provides the `KeiProxySocketAuthorizeClient` and tool registration helpers.
 
 For Kei compatibility with your installed SDK version, check the [Agentware compatibility table](https://github.com/HaikeiLabs/agentware#compatibility). Requires Node 22.18 or later. For the full API reference, see the [TypeScript package source](https://github.com/haikeilabs/agentware/tree/main/typescript).
 
@@ -19,7 +19,7 @@ npm install @haikeilabs/agentware
 
 ## Prerequisites for a real runtime
 
-The fake example below does not need Kei. For a real integration, run `kei-proxy serve` beside the harness and set `KEI_RUNTIME_SOCKET_PATH` and `KEI_RUNTIME_TOKEN` in the harness process environment. The daemon owns the user session and policy decision. Do not put the token in code, arguments, or logs.
+The fake example below does not need Kei. For a real integration, run `kei-proxy serve` beside the agent and set `KEI_RUNTIME_SOCKET_PATH` and `KEI_RUNTIME_TOKEN` in the agent process environment. The daemon owns the user session and policy decision. Do not put the token in code, arguments, or logs.
 
 ## Run the allow and deny example
 
@@ -37,7 +37,7 @@ The example prints one JSON result per authorization, including `reason_code` an
 
 ## Register tools over the socket
 
-Use `ToolSpec` with a `harness_executor` route. The tool name must match the name your harness authorizes:
+Use `ToolSpec` with a `harness_executor` route. The tool name must match the name your agent authorizes:
 
 ```ts
 import {
@@ -73,9 +73,9 @@ export KEI_RUNTIME_TOKEN=<your runtime token>
 npm start
 ```
 
-For the complete working harness, see the [TypeScript minimal harness example](https://github.com/haikeilabs/agentware/tree/main/examples/typescript/minimal-harness).
+For the complete working agent, see the [TypeScript minimal agent example](https://github.com/haikeilabs/agentware/tree/main/examples/typescript/minimal-harness).
 
 ## Next steps
 
-- [Runtime setup](/content/agentware/build/runtime-setup.html) — connect a harness to a real Kei runtime.
-- [Policy and audit](/content/agentware/build/policy-and-audit.html) — create policies and view audit entries.
+- [Runtime setup](/agentware/build/runtime-setup) — connect an agent to a real Kei runtime.
+- [Policy and audit](/agentware/build/policy-and-audit) — create policies and view audit entries.

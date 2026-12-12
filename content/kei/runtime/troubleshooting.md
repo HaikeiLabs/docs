@@ -10,17 +10,17 @@ nav_order: 5
 
 For workstation heartbeat service setup and status, see [Keep your runtime online](/kei/connect-your-harness/harness-setup#keep-your-runtime-online).
 
-Use this page when a container that runs the connector runtime (`kei-proxy`) beside your harness fails to start or never connects. Each entry lists a symptom, its root cause, the fix, and how to verify the fix. Find the entry whose symptom matches your container logs.
+Use this page when a container that runs the connector runtime (`kei-proxy`) beside your agent fails to start or never connects. Each entry lists a symptom, its root cause, the fix, and how to verify the fix. Find the entry whose symptom matches your container logs.
 
 For the normal installation steps, see [Tenant-side connector runtime](/kei/runtime/tenant-runtime). For `kei login` and CLI authentication failures, see [Troubleshooting `kei login`](/kei/reference/cli#sign-in-troubleshooting). For a connector that stays `pending` because the runtime can't find its secret in your secret manager, see [Read connector secrets from your secret manager](/kei/runtime/secret-manager#troubleshooting).
 
-For harness command-permission sync and its current limitations, see [Run your own harness with Kei permissions](/kei/connect-your-harness/harness-setup#harness-permissions).
+For how command policies sync to your coding agent, and the current limits, see [How command policies apply](/kei/connect-your-harness/harness-setup#run-your-own-harness-with-kei-permissions).
 
-To send a bug report from your terminal, see [Report a bug from your harness](/kei/connect-your-harness/harness-setup#report-bug-from-harness).
+To send a bug report from your terminal, see [Report a bug from your coding agent](/kei/connect-your-harness/harness-setup#report-a-bug-from-your-harness).
 
 ## Agent and model readiness
 
-On the troubleshooting page, **Agent and model: N ready** counts agents that have completed initialization and default-policy bootstrap and are now ready. An agent moves from initializing to ready after its policies are bootstrapped. Only ready agents can authorize or resolve a model profile. If an agent is not counted, reconcile it and confirm that an active model profile is assigned to the agent. The assigned profile is delivered to the runtime through kei-proxy; the harness does not hold provider keys.
+On the troubleshooting page, **Agent and model: N ready** counts agents that have completed initialization and default-policy bootstrap and are now ready. An agent moves from initializing to ready after its policies are bootstrapped. Only ready agents can authorize or resolve a model profile. If an agent is not counted, reconcile it and confirm that an active model profile is assigned to the agent. The assigned profile is delivered to the runtime through kei-proxy; the agent does not hold provider keys.
 
 ## Runtime heartbeat and audit health
 
@@ -45,7 +45,7 @@ During `kei-proxy runtime bootstrap`, the container logs show:
 tls: failed to verify certificate: x509: certificate signed by unknown authority
 ```
 
-Bootstrap fails, so the harness or Node server that should start after it never starts.
+Bootstrap fails, so the agent or Node server that should start after it never starts.
 
 ### Root cause
 
@@ -73,6 +73,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 
    The command prints the file path. A `No such file or directory` error means the package is still missing from the final stage.
 
-2. Start the container and check its logs. Bootstrap should complete without the `x509` error, and the harness or Node server should start after it.
+2. Start the container and check its logs. Bootstrap should complete without the `x509` error, and the agent or Node server should start after it.
 
 3. In the web app, open **Agents**, then **Installations** for the agent. The runtime installation should show status `active` and a recent heartbeat timestamp.

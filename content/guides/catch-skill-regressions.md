@@ -1,12 +1,12 @@
 ---
 title: Catch skill regressions
-description: "Rerun your evals when a skill, prompt, harness or model changes. A copyable GitHub Actions workflow runs one suite across several model profiles."
+description: "Rerun your evals when a skill, prompt, coding agent or model changes. A copyable GitHub Actions workflow runs one suite across several model profiles."
 type: read-and-use
 product: agentware
 section: guides
 ---
 
-An agent that passed its evals last week can fail them today without anyone touching its code. A skill was reworded, the harness updated itself, or the model behind an endpoint changed. Evals catch this only if they run when those things change. This guide lists when to rerun, then gives a GitHub Actions workflow that runs one suite against several models, and the places it can run. If you have not written a suite yet, start with [Why deterministic evals](/guides/why-deterministic-evals/) and [How to run exported evals](/guides/run-exported-evals/).
+An agent that passed its evals last week can fail them today without anyone touching its code. A skill was reworded, the coding agent updated itself, or the model behind an endpoint changed. Evals catch this only if they run when those things change. This guide lists when to rerun, then gives a GitHub Actions workflow that runs one suite against several models, and the places it can run. If you have not written a suite yet, start with [Why deterministic evals](/guides/why-deterministic-evals/) and [How to run exported evals](/guides/run-exported-evals/).
 
 A coding agent can set this up for you with the [`kei-eval-ci` Haikei Skill](https://github.com/HaikeiLabs/skills/tree/main/skills/kei-eval-ci). Install it with the `haikei` router skill:
 
@@ -33,13 +33,13 @@ Each model gets its own `eval-out/<profile>/benchmark.md`. A case that passes on
 | What changed | Why it can break the agent | What to run |
 | --- | --- | --- |
 | A skill, system prompt or tool description | The model reads these to decide which tool to call and how. One reworded sentence can change the first call. | The suites that cover that skill or agent, on the pull request that changes it. |
-| The harness: Claude Code, Codex, OpenCode, Pi | Harnesses change how they find, load and show skills, and what they put in the system prompt. You do not choose when they update. | Every suite, on a schedule, so an update shows up within a day. |
+| The coding agent: Claude Code, Codex, OpenCode, Pi | Coding agents change how they find, load and show skills, and what they put in the system prompt. You do not choose when they update. | Every suite, on a schedule, so an update shows up within a day. |
 | The model, or the model behind an endpoint | A new model, a new version under the same name, a different quantization or new server settings all change which tool gets called. This is drift. | Every suite against the new model before you switch, and on a schedule after. |
 | The eval suite itself | A new or edited case needs to pass on every model you support. | That suite, on the pull request. |
 
-Running on pull requests catches the changes you make. Running on a schedule catches the changes other people make to the harness and the model.
+Running on pull requests catches the changes you make. Running on a schedule catches the changes other people make to the coding agent and the model.
 
-Skill evals, which check that a coding agent finds and follows a skill, run in a real harness. See [How Haikei evals work](/agentware/reference/how-haikei-evals-work) for how Haikei tests its own skills in each harness. The workflow below runs agent suites with `agentware-evals`.
+Skill evals, which check that a coding agent finds and follows a skill, run in a real coding agent. See [How Haikei evals work](/agentware/reference/how-haikei-evals-work) for how Haikei tests its own skills in each coding agent. The workflow below runs agent suites with `agentware-evals`.
 
 ## Profiles for each model
 
@@ -84,7 +84,7 @@ on:
       - "prompts/**"
       - "skills/**"
   schedule:
-    - cron: "17 6 * * *" # nightly: catches harness and model changes
+    - cron: "17 6 * * *" # nightly: catches coding agent and model changes
   workflow_dispatch:
 permissions:
   contents: read

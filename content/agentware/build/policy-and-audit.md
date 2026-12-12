@@ -1,5 +1,5 @@
 ---
-title: Policy and audit for Agentware SDK harnesses
+title: Policy and audit for Agentware SDK agents
 description: "How kei-proxy checks each tool call from an Agentware agent against policy, returns allow or deny, and records the decision in the audit log."
 type: read-and-use
 product: agentware
@@ -7,9 +7,9 @@ nav_group: Make and maintain
 nav_order: 3
 ---
 
-An Agentware SDK harness sends every protected tool call through `kei-proxy authorize`. The proxy evaluates the active policy and returns an allow or deny decision; every decision is recorded in the Kei audit log.
+An Agentware SDK agent sends every protected tool call through `kei-proxy authorize`. The proxy evaluates the active policy and returns an allow or deny decision; every decision is recorded in the Kei audit log.
 
-For the Agentware, kei-proxy and kei-cli versions that work together, see [Compatible versions](/content/agentware/build/overview.html#compatible-versions).
+For the Agentware, kei-proxy and kei-cli versions that work together, see [Compatible versions](/agentware/build/overview#compatible-versions).
 
 ## How policy evaluation works
 
@@ -21,7 +21,7 @@ When a tool call reaches `kei-proxy authorize`, the runtime:
 
 The SDK (Agentware) integration uses `KeiProxyEvaluator` → `kei-proxy authorize`, fail closed. A missing caller identity or authenticated runtime context must fail closed. Do not infer identity from prompt text or an agent-supplied environment value.
 
-No matching policy results in a deny. See the [Create policies](/content/kei/policies/create-policies.html) guide for how to write policies, choose sources and destinations, and understand precedence.
+No matching policy results in a deny. See the [Create policies](/kei/policies/create-policies) guide for how to write policies, choose sources and destinations, and understand precedence.
 
 ## Exit codes
 
@@ -37,9 +37,9 @@ SDK clients treat any exit code other than `0` as no-permit and fail closed.
 
 ## Audit lineage and data boundaries
 
-Record each authorization outcome with its harness or framework and the invoking user preserved through delegation. Keep the decision and its reason available for audit. Do not log the runtime token or other credentials.
+Record each authorization outcome with its agent or framework and the invoking user preserved through delegation. Keep the decision and its reason available for audit. Do not log the runtime token or other credentials.
 
-The harness and Agentware run on the tenant side. Kei is a metadata-only control plane: provider payloads and results, customer content, credentials, embeddings, and indexes never enter Kei. The proxy may use metadata and credential references from the control plane, but resolves credentials and executes providers within the tenant runtime.
+The agent and Agentware run on the tenant side. Kei is a metadata-only control plane: provider payloads and results, customer content, credentials, embeddings, and indexes never enter Kei. The proxy may use metadata and credential references from the control plane, but resolves credentials and executes providers within the tenant runtime.
 
 ## View audit entries
 
@@ -48,13 +48,13 @@ In the Kei console, open **Audit Logs**. Each record shows:
 - Timestamp
 - User (the `invoking_subject` from the authorization request)
 - Agent
-- Harness
+- Agent type, such as `custom`
 - Action (tool name)
 - Result (`permit` or `deny`)
 - Policy (the policy ID that matched)
 - Reason code and hint (on denial)
 
-See the [Audit logs](/content/kei/audit/logs.html) page for the recent activity view and recorded fields.
+See the [Audit logs](/kei/audit/logs) page for the recent activity view and recorded fields.
 
 ## Sessions and delegation
 
@@ -64,20 +64,20 @@ The runtime session preserves:
 
 - `user_id` — identifies the invoking user.
 - `invoking_subject` — preserves the same human identity across delegation.
-- `framework` — identifies the harness or framework making the call.
+- `framework` — identifies the framework making the call.
 - The runtime token establishes the workspace and installation scope. Do not treat caller-supplied workspace or installation values as authority.
 
-Do not send `agent_id` to `authorize`. Agent identity is discovered from the runtime identity event when the harness needs it; it is not an authorization request field.
+Do not send `agent_id` to `authorize`. Agent identity is discovered from the runtime identity event when the agent needs it; it is not an authorization request field.
 
 ## Deny responses
 
-A denial includes a machine-readable `reason_code` and a user-facing `hint`. Preserve and surface those values so the user can understand the next step. See the [Deny reason codes](/content/agentware/reference/deny-hints.html) reference for the full table.
+A denial includes a machine-readable `reason_code` and a user-facing `hint`. Preserve and surface those values so the user can understand the next step. See the [Deny reason codes](/agentware/reference/deny-hints) reference for the full table.
 
 ## Using Agentware as a team
 
 ### Developer machines
 
-Use one runtime installation per developer environment. Each developer links their own chat identity and uses their own runtime credential, supplied to the harness through the environment or a secret manager. Keep separate socket paths and credentials for separate local environments. Do not share one developer's credential across the team.
+Use one runtime installation per developer environment. Each developer links their own chat identity and uses their own runtime credential, supplied to the agent through the environment or a secret manager. Keep separate socket paths and credentials for separate local environments. Do not share one developer's credential across the team.
 
 ### Staging and production
 
@@ -85,10 +85,10 @@ Use a distinct installation for each deployed environment, such as staging and p
 
 ### CI
 
-Use a dedicated agent profile for CI instead of a developer identity. Bind the CI runtime installation and its credential to the CI environment, and keep policy scoped to the operations that the pipeline needs. The profile describes the agent; each human-triggered run should still retain the initiating user's identity where the harness provides one. Do not use CI credentials for local development.
+Use a dedicated agent profile for CI instead of a developer identity. Bind the CI runtime installation and its credential to the CI environment, and keep policy scoped to the operations that the pipeline needs. The profile describes the agent; each human-triggered run should still retain the initiating user's identity where the agent provides one. Do not use CI credentials for local development.
 
 ## Next steps
 
-- [Deny reason codes](/content/agentware/reference/deny-hints.html) — reference for every `reason_code` and its `hint`.
-- [Create policies](/content/kei/policies/create-policies.html) — write policies for the workspace.
-- [Audit logs](/content/kei/audit/logs.html) — view recent activity and recorded fields.
+- [Deny reason codes](/agentware/reference/deny-hints) — reference for every `reason_code` and its `hint`.
+- [Create policies](/kei/policies/create-policies) — write policies for the workspace.
+- [Audit logs](/kei/audit/logs) — view recent activity and recorded fields.

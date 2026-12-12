@@ -4,7 +4,7 @@ description: "A Kei policy says which group may do what, and whether it is allow
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 7
+nav_order: 8
 ---
 
 # Policies, explained
@@ -25,9 +25,9 @@ Kei uses policies to make deterministic authorization decisions for agent tool c
 1. An admin or owner creates a policy in the console or with the Kei CLI.
 2. Kei distributes the policy to each developer machine's runtime installation as a policy bundle ([how bundles reach a runtime](/kei/reference/how-policy-bundles-reach-a-runtime)).
 3. When an agent makes a call, Kei checks the matching policies.
-4. If any matching policy denies, the call is denied. Otherwise, if one allows, it is allowed. With no match, the call fails closed or uses the harness's own mode.
+4. If any matching policy denies, the call is denied. Otherwise, if one allows, it is allowed. With no match, the call fails closed or uses the coding agent's own mode.
 
-Desktop harnesses (Claude Code, Codex, OpenCode) receive the policy as native permission settings. The harness makes its own decision from those settings. SDK (Agentware) integrations and connector calls go through `kei-proxy authorize`, which evaluates the policy bundle and returns a decision.
+Desktop coding agents (Claude Code, Codex, OpenCode) receive the policy as native permission settings. The coding agent makes its own decision from those settings. SDK (Agentware) integrations and connector calls go through `kei-proxy authorize`, which evaluates the policy bundle and returns a decision.
 
 ## What policies can control
 
@@ -41,7 +41,7 @@ Desktop harnesses (Claude Code, Codex, OpenCode) receive the policy as native pe
 
 ## What happens when no policy matches
 
-- **Desktop harness:** the harness uses its native permission mode, usually **ask**.
+- **Desktop coding agent:** the coding agent uses its native permission mode, usually **ask**.
 - **SDK (Agentware) or connector:** the call is **denied** (fail closed).
 
 ## Learn more

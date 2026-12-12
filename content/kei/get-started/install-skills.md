@@ -4,14 +4,14 @@ description: "Install Haikei Skills in your coding agent so it knows how to set 
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 5
+nav_order: 6
 ---
 
 # Install Haikei Skills in your agent
 
 Install the public Haikei Skills in the agent you plan to use. Skills give an agent reusable instructions for Kei setup; they do not install a runtime or grant access. For the install command for every assistant, see [/skills/](/skills/).
 
-Install the router skill together with the area skill you need. For example, to install Kei harness setup for Codex:
+Install the router skill together with the area skill you need. For example, to install the Kei setup skill for Codex:
 
 ```sh
 npx skills add HaikeiLabs/skills --skill haikei --skill kei-harness-setup -a codex -y

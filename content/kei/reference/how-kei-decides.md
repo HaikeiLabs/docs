@@ -9,11 +9,11 @@ nav_order: 10
 
 # How Kei decides
 
-Kei supplies the permission checks for covered actions: coding-agent commands rendered into native permissions, connector operations, and Agentware tool calls. The coding agent applies its native permissions; the runtime decides connector and Agentware calls. A deny always wins. With no match, connector and Agentware calls fail closed; desktop commands use the harness's own permission mode.
+Kei supplies the permission checks for covered actions: coding-agent commands rendered into native permissions, connector operations, and Agentware tool calls. The coding agent applies its native permissions; the runtime decides connector and Agentware calls. A deny always wins. With no match, connector and Agentware calls fail closed; desktop commands use the coding agent's own permission mode.
 
 ## Decision model
 
-Kei uses **deny-overrides**. When several enabled policies match the same request, any matching deny decides the outcome, no matter how many allows also match and no matter the order the policies were created or listed in. If no policy denies and at least one allow matches, the request is allowed. If nothing matches, the request fails closed or uses the harness's own mode (see below).
+Kei uses **deny-overrides**. When several enabled policies match the same request, any matching deny decides the outcome, no matter how many allows also match and no matter the order the policies were created or listed in. If no policy denies and at least one allow matches, the request is allowed. If nothing matches, the request fails closed or uses the coding agent's own mode (see below).
 
 ```mermaid
 flowchart TD
@@ -22,7 +22,7 @@ flowchart TD
   C -->|"yes"| D["Deny"]
   C -->|"no"| E{"Does any matching<br/>policy allow?"}
   E -->|"yes"| F["Allow"]
-  E -->|"no"| G["Nothing matched:<br/>fail closed, or the harness's own mode"]
+  E -->|"no"| G["Nothing matched:<br/>fail closed, or the agent's own mode"]
   classDef deny stroke-width:3px
   classDef warn stroke:#b45309,stroke-width:2px
   class D deny
@@ -34,7 +34,7 @@ The rule has three steps, in this order:
 1. If any enabled matching policy has the **deny** effect, the decision is deny.
 2. Otherwise, if any enabled matching policy has the **allow** effect, the decision is allow.
 3. Otherwise nothing matched:
-   - **Desktop harness** (Claude Code, Codex, OpenCode): the harness makes its own native decision, usually **ask**.
+   - **Desktop coding agent** (Claude Code, Codex, OpenCode): the coding agent makes its own native decision, usually **ask**.
    - **SDK (Agentware)** integration or **connector** operation: the runtime fails closed, and the call is denied.
 
 Policies have no priority, so there is nothing to tune and no ordering to get wrong. To carve an exception out of a broad allow, add a narrower **deny**. To lift a deny, remove or disable it.
@@ -105,7 +105,7 @@ For a request, Kei:
 
 For `kei-proxy authorize`, the runtime evaluates its current, verified, versioned policy bundle locally. If the bundle expires or cannot be validated, the runtime fails closed.
 
-Desktop shell, skill, and path policies render into local harness settings. When no rendered rule matches, the harness makes its own native decision. The audit hook reports activity; it does not make a decision or block a call.
+Desktop shell, skill, and path policies render into local coding agent settings. When no rendered rule matches, the coding agent makes its own native decision. The audit hook reports activity; it does not make a decision or block a call.
 
 ### Capability AND semantics
 
@@ -164,7 +164,7 @@ flowchart TD
 
 ### C. A request that matches nothing: fails closed
 
-An agent calls the connector operation `connector:billing.charge`, and no policy names it. Nothing matches, so there is no allow to find. A connector or SDK (Agentware) call is **denied** (fail closed). A desktop harness command that matches nothing uses the harness's own mode instead, usually ask.
+An agent calls the connector operation `connector:billing.charge`, and no policy names it. Nothing matches, so there is no allow to find. A connector or SDK (Agentware) call is **denied** (fail closed). A desktop coding agent command that matches nothing uses the coding agent's own mode instead, usually ask.
 
 | Request | Matching policy | Result |
 | ------- | --------------- | ------ |
@@ -175,7 +175,7 @@ An agent calls the connector operation `connector:billing.charge`, and no policy
 flowchart TD
   A["Request"] --> B{"Any enabled source<br/>and destination match?"}
   B -->|"yes"| C["Deny if any deny matches,<br/>otherwise allow"]
-  B -->|"no · desktop"| D["Native decision:<br/>harness mode, usually ask"]
+  B -->|"no · desktop"| D["Native decision:<br/>the coding agent asks"]
   B -->|"no · SDK (Agentware) or connector"| E["Deny · fail closed"]
   classDef warn stroke:#b45309,stroke-width:2px
   class D,E warn
@@ -202,7 +202,7 @@ Policies 1 and 2 give the same results whether policy 2 was created first, last,
 
 ## Where precedence is visible
 
-- **Policies list:** switch to the group view. An `except` note shows a narrower rule that changes where a broader rule applies. `Never applies` means a matching deny always supersedes that rule for its match. When the override is harness-scoped, the note names the harness.
+- **Policies list:** switch to the group view. An `except` note shows a narrower rule that changes where a broader rule applies. `Never applies` means a matching deny always supersedes that rule for its match. When the override applies to one coding agent, the note names it.
 - **Group detail:** the **Effective** tab shows inherited and direct policies.
 - **Audit Logs:** **Decided by** identifies the policy that decided, and **Outranked** lists matching policies that lost or were disabled.
 
@@ -210,7 +210,7 @@ Policies 1 and 2 give the same results whether policy 2 was created first, last,
 
 - [Policy file syntax](/kei/reference/policy-file-syntax) — source and target scheme reference
 - [Autogroups](/kei/reference/autogroups) — how `autogroup:` sources resolve at runtime
-- [Harness rendering](/kei/reference/harness-rendering) — how Kei renders rules into each harness
+- [How policies render into coding agents](/kei/reference/harness-rendering) — how Kei renders rules into each coding agent
 - [Tools and capabilities](/kei/reference/tools-and-capabilities) — `required_capabilities` and capability-target semantics
 - [Deterministic guardrails](/kei/reference/deterministic-guardrails) — how Kei compares with other policy models
 - [How Kei checks coding agents](/kei/reference/how-it-works) — policy distribution and architecture overview

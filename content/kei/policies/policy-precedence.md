@@ -15,7 +15,7 @@ Kei decides with **deny-overrides**, and policies no longer have a priority. Thi
 
 - When several enabled policies match a request, any matching deny wins, however many allows also match and whatever order the policies were created in.
 - If no policy denies and at least one allow matches, the request is allowed.
-- If no enabled policy matches, desktop harnesses use their native mode (usually ask); SDK and connector calls fail closed.
+- If no enabled policy matches, desktop coding agents use their native mode (usually ask); SDK and connector calls fail closed.
 - To make an exception to a broad allow, add a narrower deny. There is no priority to set.
 
 ```mermaid
@@ -24,7 +24,7 @@ flowchart TD
   B -->|"yes"| C["Deny"]
   B -->|"no"| D{"Does any matching<br/>policy allow?"}
   D -->|"yes"| E["Allow"]
-  D -->|"no"| F["Nothing matched:<br/>fail closed, or the harness's own mode"]
+  D -->|"no"| F["Nothing matched:<br/>fail closed, or the agent's own mode"]
   classDef deny stroke-width:3px
   classDef warn stroke:#b45309,stroke-width:2px
   class C deny

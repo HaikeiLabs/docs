@@ -1,5 +1,5 @@
 ---
-title: Harness rendering
+title: How policies render into coding agents
 description: "How Kei turns a policy bundle into native permission settings for Claude Code, Codex, and OpenCode."
 type: reference
 product: kei
@@ -7,11 +7,11 @@ nav_group: Reference
 nav_order: 40
 ---
 
-# Harness rendering
+# How policies render into coding agents
 
-Kei translates the policy bundle into native permissions for each connected harness. The translation depends on the harness type and the target kind of each policy.
+Kei translates the policy bundle into native permissions for each connected coding agent. The translation depends on the coding agent type and the target kind of each policy.
 
-## Desktop harness rendering
+## Desktop coding agents {#desktop-harness-rendering}
 
 ### Claude Code
 
@@ -59,19 +59,19 @@ Pi uses its own package and a local-socket adapter. Kei renders policy into Pi-s
 
 Open WebUI uses its own container image and tool packs. Kei renders policy through the Open WebUI integration. See [Open WebUI with Kei](/kei/connect-your-harness/openwebui).
 
-## Which policies render into which harness
+## Which policies render into which coding agent {#which-policies-render-into-which-harness}
 
-### Desktop harnesses (Claude Code, Codex, OpenCode)
+### Desktop coding agents (Claude Code, Codex, OpenCode) {#desktop-harnesses-claude-code-codex-opencode}
 
-Only `shell:`, `skill:`, and `path:` policies with a matching source render into desktop harness native settings.
+Only `shell:`, `skill:`, and `path:` policies with a matching source render into desktop coding agent native settings.
 
-- A `*` source renders for every harness.
-- A `harness:<kind>` source renders for the named harness kind.
+- A `*` source renders for every coding agent.
+- A `harness:<kind>` source renders for the named coding agent kind.
 - A `group:<name>` source renders when it matches one of the bundle subject's groups.
 - An `autogroup:member` or `autogroup:admin` source resolves at runtime and renders when the subject's role matches.
 - Policies written before the group-only rule with a `user:<id>`, `email:<address>`, or `org:<role>` source render only when they match the bundle subject. New policies name a group instead.
 
-When a source does not match, its policy is **skipped** — it does not render into the harness at all. This means a skipped deny never becomes an allow, and a lower-precedence allow it would have overlapped is withheld, causing the harness to use its native ask.
+When a source does not match, its policy is **skipped** — it does not render into the coding agent at all. This means a skipped deny never becomes an allow, and a lower-precedence allow it would have overlapped is withheld, causing the coding agent to use its native ask.
 
 ### SDK (Agentware) and connectors
 
@@ -90,12 +90,12 @@ A policy whose source does not match the bundle subject is skipped entirely. Thi
 
 For example, a `user:alice` deny for `shell:git push --force` only renders when Alice is the bundle subject. Bob never sees that deny, so he can push if another allow covers him.
 
-## Per-harness source matching behavior
+## Source matching for each coding agent {#per-harness-source-matching-behavior}
 
 | Source pattern | Who it matches for rendering |
 | -------------- | ---------------------------- |
-| `*` | Every harness |
-| `harness:*` | Every harness |
+| `*` | Every coding agent |
+| `harness:*` | Every coding agent |
 | `harness:claude_code` | Claude Code only |
 | `harness:codex` | Codex only |
 | `harness:opencode` | OpenCode only |
@@ -109,4 +109,4 @@ For example, a `user:alice` deny for `shell:git push --force` only renders when 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [Policy file syntax](/kei/reference/policy-file-syntax) — source and target pattern reference
 - [How Kei checks coding agents](/kei/reference/how-it-works) — architecture overview
-- [Connect your agent](/kei/get-started/connect-your-agent) — harness setup
+- [Connect your agent](/kei/get-started/connect-your-agent) — coding agent setup
