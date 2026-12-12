@@ -8,7 +8,7 @@ import { newestUpdated, readLatestAgentware } from './course-version.mjs';
 import { defaultCompatFile, formatWarning } from './course-validate.mjs';
 import { courseConfigs, courseJsonLd, lessonHref, lessonJsonLd, lessonMeta, loadCourse, playgroundHref, renderCourseHub, renderCourseRail, renderLesson, renderPlaygroundCard } from './course.mjs';
 import { createMarkdown, escapeHtml, neighbours, renderKeiIntroduction, renderToc, stripHtmlComments, stripLeadingTitle } from './render.mjs';
-import { communityBand, mobileMenu, nvidiaBadge, siteFooter, siteHeader } from './chrome.mjs';
+import { communityBand, externalArrow, mobileMenu, nvidiaBadge, siteFooter, siteHeader } from './chrome.mjs';
 import { appLink, consoleUrl, docsUrl, githubUrl, siteUrl } from './links.mjs';
 import { checkBuiltLinks, checkBuiltRoutes, checkLinks } from './check-links.mjs';
 
@@ -26,7 +26,7 @@ const playgroundCards = {
 const playgroundCardFor = page => playgroundCards[page.relativePath] ? renderPlaygroundCard(playgroundCards[page.relativePath]) : '';
 const allowedTypes = new Set(['read-and-use', 'make-and-maintain', 'reference']);
 const allowedProducts = new Set(['kei', 'agentware']);
-const navGroups = ['Start here', 'Get started', 'Make and maintain', 'Reference'];
+const navGroups = ['Start here', 'Get started', 'Quickstarts', 'Make and maintain', 'Reference'];
 const foldedKeiSteps = new Set([
   'kei/get-started/connect-this-machine.md',
   'kei/get-started/connect-your-agent.md',
@@ -80,7 +80,7 @@ function validatePage(relativePath, raw) {
   if (descriptionLength > maxDescriptionLength) throw new Error(`${relativePath}: description is ${descriptionLength} characters; keep it to ${maxDescriptionLength} or fewer`);
   if (!allowedTypes.has(data.type)) throw new Error(`${relativePath}: type must be read-and-use, make-and-maintain, or reference`);
   if (!allowedProducts.has(data.product)) throw new Error(`${relativePath}: product must be kei or agentware`);
-  if (data.nav_group !== undefined && !navGroups.includes(data.nav_group)) throw new Error(`${relativePath}: nav_group must be Start here, Get started, Make and maintain, or Reference`);
+  if (data.nav_group !== undefined && !navGroups.includes(data.nav_group)) throw new Error(`${relativePath}: nav_group must be Start here, Get started, Quickstarts, Make and maintain, or Reference`);
   if (data.seo_title !== undefined && (typeof data.seo_title !== 'string' || !data.seo_title.trim())) throw new Error(`${relativePath}: seo_title must be a non-empty string`);
   if (data.nav_title !== undefined && (typeof data.nav_title !== 'string' || !data.nav_title.trim())) throw new Error(`${relativePath}: nav_title must be a non-empty string`);
   if (data.nav_order !== undefined && (!Number.isInteger(data.nav_order) || data.nav_order < 0)) throw new Error(`${relativePath}: nav_order must be a non-negative integer`);
@@ -90,8 +90,9 @@ function validatePage(relativePath, raw) {
   if (parts[0] === 'kei' && data.product !== 'kei') throw new Error(`${relativePath}: Kei pages require product: kei`);
   if (parts[0] === 'agentware' && data.product !== 'agentware') throw new Error(`${relativePath}: agentware pages require product: agentware`);
   if (parts[0] === 'tutorials' && parts.length !== 2 && relativePath !== 'tutorials/agent-course/index.md') throw new Error(`${relativePath}: tutorials must use content/tutorials/<slug>.md`);
+  if (parts[0] === 'quickstart' && parts.length !== 2) throw new Error(`${relativePath}: quickstarts must use content/quickstart/<slug>.md`);
   if (parts[0] === 'research' && parts.length !== 2) throw new Error(`${relativePath}: research pages must use content/research/<slug>.md`);
-  if (!['kei', 'agentware', 'evals', 'tutorials', 'guides', 'research'].includes(parts[0]) && relativePath !== 'skills.md') throw new Error(`${relativePath}: unsupported content directory`);
+  if (!['kei', 'agentware', 'evals', 'tutorials', 'guides', 'research', 'quickstart'].includes(parts[0]) && relativePath !== 'skills.md') throw new Error(`${relativePath}: unsupported content directory`);
 
   const validated = isoDate(data.validated);
   const validatedWith = typeof data.validated_with === 'string' ? data.validated_with.trim() : '';
@@ -140,7 +141,6 @@ function navTitle(page) {
   if (page.relativePath === 'agentware/build/overview.md') return 'Agentware quickstart';
   if (page.relativePath === 'tutorials/index.md') return 'Start here';
   if (page.relativePath === 'tutorials/add-permissions-and-audit.md') return 'Build an agent you can trust';
-  if (page.relativePath === 'kei/get-started/bring-your-agent.md') return 'Bring the agent you use';
   return page.nav_title ?? courseNavLabels[page.course] ?? page.title.replace(/ \| .+$/, '');
 }
 
@@ -611,8 +611,16 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     const href = token.attrGet('href');
     if (href?.startsWith('/content/')) token.attrSet('href', href.replace(/^\/content\//, '/').replace(/\.html(?=([?#]|$))/, ''));
     if (href?.startsWith(consoleUrl) && env?.appSource) token.attrSet('href', appLink(href, env.appSource));
+    // Links that leave Haikei open in a new tab and show the arrow, as in the header.
+    const target = token.attrGet('href') ?? '';
+    env.externalLink = /^https?:\/\//.test(target) && ![docsUrl, siteUrl].includes(new URL(target).origin);
+    if (env.externalLink) {
+      token.attrSet('target', '_blank');
+      token.attrSet('rel', 'noopener noreferrer');
+    }
     return self.renderToken(tokens, index, options);
   };
+  markdown.renderer.rules.link_close = (tokens, index, options, env) => `${env.externalLink ? externalArrow : ''}</a>`;
   const pages = await loadDocs(contentDir);
   const courses = new Map();
   for (const config of Object.values(courseConfigs)) {
@@ -703,6 +711,9 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     '/agentware/build/quickstart/ /agentware/build/overview 301',
     `/kei/quickstart ${keiQuickstartHref} 301`,
     `/kei/quickstart/ ${keiQuickstartHref} 301`,
+    // The chooser keeps its address; the per-agent pages live under /quickstart/.
+    '/quickstart /kei/get-started/bring-your-agent 301',
+    '/quickstart/ /kei/get-started/bring-your-agent 301',
     // Moved pages keep their old addresses working.
     '/agentware/languages/ /agentware/reference/languages 301',
     '/agentware/languages /agentware/reference/languages 301',
