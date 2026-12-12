@@ -333,7 +333,7 @@ test('header and footer link the Discord community, opening safely in a new tab'
       const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0];
       assert.match(header, /<a [^>]*href="https:\/\/discord\.gg\/g6QaTYWXDa"[^>]*target="_blank"[^>]*rel="noopener noreferrer"[^>]*aria-label="Haikei on Discord"/);
       const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
-      assert.match(footer, /href="https:\/\/discord\.com\/invite\/g6QaTYWXDa" target="_blank" rel="noopener noreferrer"/);
+      assert.match(footer, /href="https:\/\/discord\.gg\/g6QaTYWXDa" target="_blank" rel="noopener noreferrer"/);
     }
   } finally {
     await rm(paths.root, { recursive: true, force: true });

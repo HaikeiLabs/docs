@@ -11,7 +11,7 @@ a:hover { color: var(--color-accent-hover); }
 
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: .75rem; height: 3.5rem; padding: 0 clamp(1rem, 3vw, 2rem); border-bottom: 1px solid var(--color-line); background: var(--color-ground); }
-.brand { display: flex; align-items: center; gap: .6rem; color: var(--color-content); font-weight: 600; letter-spacing: -.03em; text-decoration: none; }
+.brand { display: flex; flex: none; white-space: nowrap; align-items: center; gap: .6rem; color: var(--color-content); font-weight: 600; letter-spacing: -.03em; text-decoration: none; }
 .brand:hover { color: var(--color-content); }
 .docs-label { text-decoration: none; padding: .1rem .55rem; border: 1px solid var(--color-line-strong); border-radius: 9999px; color: var(--color-muted); font: 500 .75rem/1.4 var(--font-mono); letter-spacing: .04em; }
 .docs-label:hover { border-color: var(--color-accent-text); color: var(--color-accent-text); }
@@ -38,9 +38,9 @@ a:hover { color: var(--color-accent-hover); }
 .site-menu-panel a { display: flex; align-items: center; gap: .4rem; padding: .35rem .65rem; border-radius: .5rem; color: var(--color-content); font-size: .875rem; line-height: 1.5; text-decoration: none; }
 .site-menu-panel a:hover { background: var(--color-surface-hover); color: var(--color-content); }
 .site-menu-panel a[aria-current] { color: var(--color-accent-text); }
-.site-menu-heading { margin: 0; padding: .6rem .65rem .2rem; color: var(--color-muted); font: 500 .6875rem/1.5 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; }
+.site-menu-heading { margin: 0; padding: .6rem .65rem .2rem; }
 .site-menu-meta { margin-left: auto; padding-left: .75rem; color: var(--color-muted); font-size: .75rem; }
-.site-header .site-menu-panel { position: absolute; top: calc(100% + .4rem); left: 0; z-index: 20; width: max-content; min-width: 16rem; max-height: calc(100vh - 4.5rem); overflow-y: auto; padding: .4rem; border: 1px solid var(--color-line-strong); border-radius: 1rem; background: var(--color-surface); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.site-header .site-menu-panel { position: absolute; top: calc(100% + .4rem); left: 0; z-index: 20; width: max-content; min-width: 16rem; max-height: calc(100vh - 4.5rem); overflow-y: auto; padding: .4rem; border: 1px solid var(--color-line); border-radius: 1rem; background: var(--color-surface); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
 .external-arrow { flex: none; width: .8em; height: .8em; margin-left: .2em; }
 .sidebar-global, .menu-only { display: none; }
 .header-link { display: inline-flex; align-items: center; padding: 0 .5rem; color: var(--color-muted); font-size: .875rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
@@ -58,8 +58,9 @@ a:hover { color: var(--color-accent-hover); }
 .nav-toggle span::before { position: absolute; top: -5px; }
 .nav-toggle span::after { position: absolute; top: 5px; }
 
-/* Three-column layout: nav, content, on this page */
-.layout { display: grid; grid-template-columns: 16rem minmax(0, 1fr) 14rem; gap: 0 clamp(1.5rem, 3vw, 3rem); max-width: 84rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem); }
+/* Three-column layout: nav, content, on this page. Same container as the brand's .page-width. */
+.layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr) 13rem; gap: 0 clamp(1.5rem, 2.25vw, 2rem); max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; }
+@media (min-width: 640px) { .layout { padding: 0 2rem; } }
 .sidebar { position: sticky; top: 3.5rem; align-self: start; max-height: calc(100vh - 3.5rem); overflow-y: auto; padding: 2rem 0; }
 .nav-product { margin: 2rem 0 .25rem; color: var(--color-content); font-size: .9375rem; font-weight: 600; letter-spacing: -.01em; }
 .nav-product:first-child { margin-top: 0; }
@@ -145,14 +146,13 @@ h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-he
 .pager-title { color: var(--color-accent-text); font-weight: 500; }
 
 /* Build it with us (R10): after the page, before the footer. */
-.page-width { max-width: 84rem; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem); }
 .community-band { border-top: 1px solid var(--color-line); }
-.community-band .page-width { display: grid; gap: 1.1rem; padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.community-band .page-width { display: grid; gap: 1.25rem; padding-top: 2.5rem; padding-bottom: 2.5rem; }
 .community-band h2 { margin: 0; }
 .community-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .community-card { display: flex; align-items: center; gap: 1.25rem; padding: 1.5rem; border: 1px solid var(--color-line); border-radius: 1.5rem; background: var(--color-surface); color: var(--color-content); text-decoration: none; }
 .community-card:hover { border-color: var(--color-accent-text); color: var(--color-content); }
-.community-card > svg { flex: none; width: 2.75rem; height: 2.75rem; }
+.community-card > svg { flex: none; width: 1.75rem; height: 1.75rem; }
 .community-card > span { display: grid; gap: .25rem; min-width: 0; }
 .community-card b { font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
 .community-text { color: var(--color-muted); font-size: .875rem; line-height: 1.6; }
@@ -183,7 +183,7 @@ html:not(.js) .feedback { display: none; }
 .site-footer .page-width { padding-top: 2.5rem; padding-bottom: 2.5rem; }
 .footer-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
 .footer-marks img { display: block; flex: none; }
-.footer-lockup { display: inline-flex; align-items: center; gap: 1rem; color: var(--color-content); font-size: 1.5rem; font-weight: 600; letter-spacing: -.03em; }
+.footer-lockup { display: inline-flex; align-items: center; gap: 1.25rem; color: var(--color-content); font-size: 1.5rem; font-weight: 600; letter-spacing: -.03em; }
 .footer-lockup svg { width: 3.5rem; height: 3.5rem; }
 .footer-links { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-top: 1.5rem; line-height: 1.6; }
 .footer-links a { display: inline-flex; align-items: center; color: inherit; text-decoration: none; white-space: nowrap; }
@@ -251,8 +251,10 @@ html:not(.js) .feedback { display: none; }
 @media (max-width: 1100px) {
   .layout { grid-template-columns: 15rem minmax(0, 1fr); }
   .toc { display: none; }
-  /* The icons are also in the band below the page, and Sign in opens the console. */
-  .site-header > :is(.icon-link, .header-console) { display: none; }
+  /* Tight below 1100px: the search box gives way first. Sign in opens the console too. */
+  .site-header { gap: .35rem; }
+  .header-search { flex-shrink: 100; min-width: 5rem; }
+  .site-header > .header-console { display: none; }
 }
 @media (max-width: 800px) {
   .playground-tools ul { grid-template-columns: minmax(0, 1fr); }
@@ -274,7 +276,7 @@ html:not(.js) .feedback { display: none; }
   .home-orientation { grid-template-columns: 1fr; gap: .5rem; }
   .learn-grid { grid-template-columns: 1fr; }
   .header-link { padding: 0 .25rem; }
-  .layout { display: block; padding: 0 1rem; }
+  .layout { display: block; }
   .nav-toggle { min-width: 0; padding: 0 .65rem; font-size: .75rem; }
   .site-header { gap: .35rem; padding: 0 .5rem; }
   html.js .sidebar { display: none; }
@@ -282,7 +284,8 @@ html:not(.js) .feedback { display: none; }
   .header-search .docs-search-input { padding-left: .5rem; font-size: .75rem; }
   .header-search .search-shortcut { display: none; }
   .header-search .search-results { left: auto; right: 0; width: min(20rem, calc(100vw - 1rem)); }
-  .site-header > .header-signin { display: none; }
+  /* The Menu panel has these. */
+  .site-header > :is(.icon-link, .header-signin) { display: none; }
   .menu-only { border: 0; }
   html.js body.nav-open .sidebar { display: block; position: fixed; inset: 3.5rem 0 auto; height: calc(100vh - 3.5rem); z-index: 9; max-height: none; padding: 1rem 1.25rem 2rem; background: var(--color-ground); }
   body.nav-open { overflow: hidden; }
@@ -305,7 +308,4 @@ html:not(.js) .feedback { display: none; }
 
 @media (max-width: 800px) {
   .not-found-page .content { padding-top: 4rem; padding-bottom: 3rem; }
-}
-  .not-found-page .content { min-height: calc(100vh - 3.5rem); display: flex; flex-direction: column; padding-top: 4rem; padding-bottom: 1rem; }
-  .not-found-page .footer { margin-top: auto; padding-top: 1rem; }
 }

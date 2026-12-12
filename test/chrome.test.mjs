@@ -97,7 +97,7 @@ test('R9: the footer carries the marketing links, the copyright, the NVIDIA noti
     assert.deepEqual(entries.map((link) => [link.text, link.href.replace(/\?source=.*/, '')]), [
       ['Manifesto', 'https://haikeilabs.com/manifesto'], ['Plans &amp; Team', 'https://haikeilabs.com/team'], ['Contact', 'https://haikeilabs.com/team#contact'], ['Journal', 'https://haikeilabs.com/blog'],
       ['Context Engineering essay', 'https://haikeilabs.com/manifesto/context-engineering'], ['Docs', '/'], ['Playground', 'https://playground.haikeilabs.com/'], ['GitHub', 'https://github.com/HaikeiLabs'],
-      ['Discord', 'https://discord.com/invite/g6QaTYWXDa'], ['LinkedIn', 'https://www.linkedin.com/company/haikei-labs'], ['Terms', 'https://haikeilabs.com/terms'], ['Privacy', 'https://haikeilabs.com/privacy'],
+      ['Discord', 'https://discord.gg/g6QaTYWXDa'], ['LinkedIn', 'https://www.linkedin.com/company/haikei-labs'], ['Terms', 'https://haikeilabs.com/terms'], ['Privacy', 'https://haikeilabs.com/privacy'],
     ], file);
     for (const link of entries.filter((entry) => ['Playground', 'GitHub', 'Discord', 'LinkedIn'].includes(entry.text))) assertExternal(link);
     assert.match(foot, /© 2026 Haikei Labs, Inc\. All rights reserved\./);
@@ -141,6 +141,7 @@ test('R10: the feedback URL is one constant, and chrome styles use tokens only',
   const script = await readFile('assets/site.js', 'utf8');
   assert.equal(script.split('https://api.haikeilabs.com/api/v1/bug-reports').length - 1, 1);
   const css = await readFile('assets/site.css', 'utf8');
+  assert.equal(css.split('{').length, css.split('}').length, 'braces balance');
   assert.doesNotMatch(css, /#[0-9a-f]{6}\b/i);
   assert.doesNotMatch(css, /background(?:-color)?:\s*var\(--color-accent-text\)/);
 });

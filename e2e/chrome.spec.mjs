@@ -42,6 +42,8 @@ for (const width of [1440, 1100, 1024, 801, 800, 375, 320]) {
       for (let index = 1; index < items.length; index += 1) expect(items[index].left, `${url} header item ${index} overlaps`).toBeGreaterThanOrEqual(items[index - 1].right - 1);
       expect(items.at(-1).right, `${url} header is clipped`).toBeLessThanOrEqual(width);
       if (width <= 800) await page.getByRole('button', { name: 'Menu' }).click();
+      // The GitHub and Discord icons show in the header, or in the Menu panel where there is one.
+      for (const name of ['Haikei Labs on GitHub', 'Haikei on Discord']) await expect(page.locator(width <= 800 ? '#site-nav' : '.site-header').getByRole('link', { name })).toBeVisible();
       const scope = page.locator(width <= 800 ? '#site-nav' : '.site-header');
       await scope.locator('[data-menu="learn"] summary').click();
       await expect(scope.getByRole('link', { name: 'Tutorials and guides' })).toBeVisible();
@@ -50,6 +52,27 @@ for (const width of [1440, 1100, 1024, 801, 800, 375, 320]) {
     }
   });
 }
+
+test('the page, the band and the footer share their edges: 80rem wide, 32px gutters, 20px on mobile', async ({ page }) => {
+  for (const [width, gutter] of [[1440, 112], [1280, 32], [1024, 32], [801, 32], [640, 32], [639, 20], [375, 20]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/kei/overview');
+    const edges = await page.evaluate(() => ['.layout', '.community-band .page-width', '.site-footer .page-width'].map((selector) => {
+      const node = document.querySelector(selector), box = node.getBoundingClientRect(), style = getComputedStyle(node);
+      return [box.left + parseFloat(style.paddingLeft), innerWidth - box.right + parseFloat(style.paddingRight)];
+    }));
+    for (const edge of edges) expect(edge, `${width}px`).toEqual([gutter, gutter]);
+  }
+});
+
+test('the 404 page keeps its mobile spacing on mobile only', async ({ page }) => {
+  const top = () => page.locator('.not-found-page .content').evaluate((node) => [getComputedStyle(node).display, getComputedStyle(node).paddingTop]);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/404.html');
+  expect(await top()).toEqual(['block', '40px']);
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(await top()).toEqual(['block', '64px']);
+});
 
 test('the home shows no sidebar on desktop and keeps it in the mobile menu', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

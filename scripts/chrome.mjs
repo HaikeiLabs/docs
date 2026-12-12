@@ -88,7 +88,7 @@ function siteMenus(pages, currentPath, name) {
   return menus.map(({ key, label, groups }) => {
     const body = groups.map(([heading, entries]) => [heading, entries.filter(({ page }) => !page || exists.has(page))])
       .filter(([, entries]) => entries.length)
-      .map(([heading, entries]) => `<p class="site-menu-heading">${heading}</p><ul>${entries.map(entry(key)).join('')}</ul>`).join('');
+      .map(([heading, entries]) => `<p class="eyebrow site-menu-heading">${heading}</p><ul>${entries.map(entry(key)).join('')}</ul>`).join('');
     return `<details class="site-menu${key === currentMenu(currentPath) ? ' is-current' : ''}" data-menu="${key}" name="${name}"><summary>${label}</summary><div class="site-menu-panel">${body}</div></details>`;
   }).join('');
 }
@@ -121,7 +121,7 @@ export function communityBand() {
   return `<section class="community-band" aria-labelledby="community-title"><div class="page-width"><h2 class="eyebrow" id="community-title">Build it with us</h2><div class="community-cards">${card(githubUrl, githubIcon, 'GitHub', 'Agentware, examples and skills are open source. Found a bug? Open an issue.', 'github.com/HaikeiLabs')}${card(discordUrl, discordIcon, 'Discord', 'Stuck? Ask in Discord. The founders and other builders answer there.', 'Join the server')}</div><details class="feedback"><summary><span class="button-dark">Send feedback</span><span class="community-text">Was this page useful? Something confusing? Tell the team.</span></summary><form class="feedback-form" novalidate><fieldset><legend class="sr-only">Was this page useful?</legend><label class="feedback-choice"><input type="radio" name="useful" value="Helpful"><span>Helpful</span></label><label class="feedback-choice"><input type="radio" name="useful" value="Not helpful"><span>Not helpful</span></label></fieldset><label class="feedback-label" for="feedback-text">What should we change?</label><textarea class="field" id="feedback-text" name="message" rows="3" maxlength="3000" placeholder="The step that lost me was…"></textarea><div class="feedback-send"><button class="button-primary" type="submit">Send</button><span class="community-text">Sent with this page’s address.</span></div><p class="feedback-error" role="alert" hidden><span data-feedback-message></span><span data-feedback-help> You can also ask <a href="${discordUrl}" ${newTab}>the developer community on Discord${externalArrow}</a>.</span></p></form><p class="feedback-done" role="status"></p></details></div></section>`;
 }
 
-// Copy and links match marketing-site src/client/components/SiteFooter.jsx. Pages on
+// Copy and links match the marketing site's footer; Discord uses the docs' one invite URL. Pages on
 // haikeilabs.com open in place, as they do there; the arrow marks the other sites.
 const footerLinks = [
   ['Manifesto', `${siteUrl}/manifesto`], ['Plans &amp; Team', `${siteUrl}/team`], ['Contact', `${siteUrl}/team#contact`], ['Journal', `${siteUrl}/blog`],
@@ -129,7 +129,7 @@ const footerLinks = [
   ['Docs', '/'],
   ['Playground', playgroundHref('/', 'docs-footer'), true],
   ['GitHub', githubUrl, true],
-  ['Discord', 'https://discord.com/invite/g6QaTYWXDa', true],
+  ['Discord', discordUrl, true],
   ['LinkedIn', 'https://www.linkedin.com/company/haikei-labs', true],
   ['Terms', `${siteUrl}/terms`], ['Privacy', `${siteUrl}/privacy`],
 ];

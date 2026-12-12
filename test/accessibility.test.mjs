@@ -18,7 +18,7 @@ test('Escape closes the open menu and returns focus to its toggle', async () => 
 
 test('small text on ground uses muted rather than faint', async () => {
   const css = await readFile('assets/site.css', 'utf8');
-  for (const selector of ['validated', 'site-footer', 'site-menu-heading', 'pager-label', 'home-card span']) {
+  for (const selector of ['validated', 'site-footer', 'pager-label', 'home-card span']) {
     assert.match(css, new RegExp(`\\.${selector}\\s*\\{[^}]*color:\\s*var\\(--color-muted\\)`));
   }
 });
