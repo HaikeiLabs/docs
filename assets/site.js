@@ -220,7 +220,19 @@
 
   document.addEventListener('click', function (event) {
     var button = event.target.closest('.copy');
-    if (!button) return;
+    if (!button || button.textContent === 'Copied') return;
+    // Prompt buttons carry their text; their label comes back after "Copied".
+    var label = button.textContent;
+    var done = function () {
+      button.textContent = 'Copied';
+      setTimeout(function () { button.textContent = label; }, 1500);
+    };
+    var prompt = button.getAttribute('data-prompt');
+    if (prompt) {
+      track('docs_page_action', { action: 'copy_prompt', path: location.pathname });
+      if (navigator.clipboard) navigator.clipboard.writeText(prompt).then(done);
+      return;
+    }
     var block = button.closest('.code-block');
     var codeNode = block.querySelector('code').cloneNode(true);
     var courseLines = codeNode.querySelectorAll('.course-code-line');
@@ -228,11 +240,55 @@
     var code = courseLines.length ? Array.from(courseLines, function (line) { return line.textContent; }).join('\n') : codeNode.textContent;
     var copied = classifyCopy(code, block.getAttribute('data-assistant') || '', location.pathname);
     if (copied) track(copied.name, copied.params);
-    var done = function () {
-      button.textContent = 'Copied';
-      setTimeout(function () { button.textContent = 'Copy'; }, 1500);
-    };
     if (navigator.clipboard) navigator.clipboard.writeText(code).then(done);
+  });
+
+  // Agent tabs on the home (R3). Without JavaScript they are links to stacked panels.
+  document.querySelectorAll('[data-tabs]').forEach(function (list) {
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('a[href^="#"]'));
+    var panelOf = function (tab) { return document.getElementById(tab.getAttribute('href').slice(1)); };
+    function select(current) {
+      tabs.forEach(function (tab) {
+        var on = tab === current;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panelOf(tab).classList.toggle('is-active', on);
+      });
+    }
+    function fromHash() {
+      return tabs.filter(function (tab) { return tab.getAttribute('href') === location.hash; })[0];
+    }
+    list.setAttribute('role', 'tablist');
+    tabs.forEach(function (tab, index) {
+      var panel = panelOf(tab);
+      tab.id = panel.id + '-tab';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        select(tab);
+        history.replaceState(null, '', tab.getAttribute('href'));
+      });
+      tab.addEventListener('keydown', function (event) {
+        var next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (event.key === ' ') { event.preventDefault(); tab.click(); return; }
+        if (next === undefined) return;
+        event.preventDefault();
+        next = tabs[(next + tabs.length) % tabs.length];
+        next.focus();
+        next.click();
+      });
+    });
+    select(fromHash() || tabs[0]);
+    if (fromHash()) list.scrollIntoView();
+    window.addEventListener('hashchange', function () {
+      if (!fromHash()) return;
+      select(fromHash());
+      list.scrollIntoView();
+    });
   });
 
   document.addEventListener('click', function (event) {

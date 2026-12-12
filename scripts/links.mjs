@@ -4,6 +4,8 @@ export const docsUrl = 'https://docs.haikeilabs.com';
 export const consoleUrl = 'https://app.haikeilabs.com';
 export const discordUrl = 'https://discord.gg/g6QaTYWXDa';
 export const githubUrl = 'https://github.com/HaikeiLabs';
+// The one install line. content/kei/get-started/install-the-cli.md shows the same one.
+export const installLine = 'curl -fsSL https://haikeilabs.com/install.sh | bash';
 
 // C4 link attribution: every link into the app carries source=docs-<page>-<cta> plus UTM.
 // A link that already names its source keeps it.
