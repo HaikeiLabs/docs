@@ -86,6 +86,15 @@ test('each section fits on one screen below the header at 1440 × 900, whichever
   }
 });
 
+test('the sample audit records stay inside their card at every width', async ({ page }) => {
+  for (const width of [1440, 1101, 1100, 960, 801, 800, 375, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const spill = await page.locator('.audit-sample dl').evaluateAll((lists) => Math.max(...lists.map((list) => list.scrollWidth - list.clientWidth)));
+    expect(spill, `${width}px`).toBeLessThanOrEqual(0);
+  }
+});
+
 for (const theme of ['light', 'dark']) {
   for (const width of [1440, 375]) {
     test(`developer home and Examples screenshots, ${theme}, ${width}px`, async ({ page }) => {
