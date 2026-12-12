@@ -8,7 +8,7 @@ test('sign in button top right, docs readable as guest (M1)', async ({ page }, i
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await page.addInitScript(value => localStorage.setItem('haikei-theme', value), 'dark');
     await page.goto('/');
-    const signin = page.locator('.header-signin');
+    const signin = page.locator('.site-header .header-signin');
     await expect(signin).toHaveText('Sign in');
     await expect(signin).toHaveAttribute('href', /app\.haikeilabs\.com/);
     // Readable as a guest: the content is there without signing in.

@@ -2,11 +2,12 @@ import { expect, test } from '@playwright/test';
 
 const definition = 'Kei is the platform that adds guardrails, tool-call policies, model routing and audit logs to the coding agent you already use: no separate router in your infrastructure.';
 
-test('the Kei top-nav link opens the Kei overview', async ({ page }, info) => {
+test('the Quickstart menu opens the Kei overview', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium');
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
-  await page.locator('.global-nav').getByRole('link', { name: 'Deploy (Kei)', exact: true }).click();
+  await page.locator('.global-nav [data-menu="quickstart"] summary').click();
+  await page.locator('.global-nav').getByRole('link', { name: 'What is Kei', exact: true }).click();
   await expect(page).toHaveURL(/\/kei\/overview$/);
   await expect(page.locator('main h1')).toHaveText('What is Kei');
   await expect(page.locator('main')).toContainText(definition);

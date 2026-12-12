@@ -31,7 +31,8 @@ test('the Learn sidebar is one merged menu with a highlighted Start here entry (
     assert.match(nav, /<a href="\/agentware\/course\/">Intro to tool calls<\/a>/, file);
     assert.match(nav, /<a href="\/tutorials\/build-an-agent-you-can-trust\/">Build an agent you can trust<\/a>/, file);
     assert.match(nav, /<a href="\/evals\/course\/">Evaluate an AI agent<\/a>/, file);
-    assert.match(nav, /href="https:\/\/playground\.haikeilabs\.com\/\?source=docs-sidebar-learn-playground" data-placement="docs-sidebar-learn-playground">Try the Playground/, file);
+    // R8: the home leaves the sidebar's Playground link out.
+    if (file !== 'index.html') assert.match(nav, /href="https:\/\/playground\.haikeilabs\.com\/\?source=docs-sidebar-learn-playground" data-placement="docs-sidebar-learn-playground">Try the Playground/, file);
     assert.equal((nav.match(/Install Haikei Skills/g) ?? []).length, 1, `${file}: skills appears once`);
   }
 });

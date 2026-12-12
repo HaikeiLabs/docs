@@ -96,6 +96,29 @@
     nav.textContent = open ? 'Close menu' : 'Menu';
   });
 
+  // Header menus close on Escape, on a click elsewhere and when focus moves on.
+  // The menus in the mobile panel are accordions and stay open.
+  function closeMenus(except) {
+    document.querySelectorAll('.site-header .site-menu[open]').forEach(function (menu) {
+      if (menu !== except) menu.open = false;
+    });
+  }
+  ['click', 'focusin'].forEach(function (type) {
+    document.addEventListener(type, function (event) {
+      closeMenus(event.target.closest && event.target.closest('.site-menu'));
+    });
+  });
+  document.querySelectorAll('.site-header .site-menu').forEach(function (menu) {
+    // The name attribute does this natively; older browsers need the toggle event.
+    menu.addEventListener('toggle', function () { if (menu.open) closeMenus(menu); });
+  });
+  document.addEventListener('keydown', function (event) {
+    var open = event.key === 'Escape' && document.querySelector('.site-header .site-menu[open]');
+    if (!open) return;
+    open.open = false;
+    open.querySelector('summary').focus();
+  });
+
   document.querySelectorAll('[data-nav-product]').forEach(function (button) {
     button.addEventListener('click', function () {
       var product = button.getAttribute('data-nav-product');
@@ -266,6 +289,42 @@
     }).catch(function () {
       status.textContent = 'Copy unavailable in this browser.';
     });
+  });
+
+  // Send feedback (R10): multipart form data to the guest bug-report endpoint, with no credential.
+  // TODO(confirm): the guest endpoint is live in production.
+  var FEEDBACK_URL = 'https://api.haikeilabs.com/api/v1/bug-reports';
+  var feedback = document.querySelector('.feedback');
+  var feedbackForm = feedback && feedback.querySelector('.feedback-form');
+  if (feedbackForm) feedbackForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var error = feedback.querySelector('.feedback-error');
+    var send = feedbackForm.querySelector('button[type="submit"]');
+    var choice = feedbackForm.querySelector('input[name="useful"]:checked');
+    var message = feedbackForm.elements.message.value.trim();
+    function fail(text, help) {
+      error.querySelector('[data-feedback-message]').textContent = text;
+      error.querySelector('[data-feedback-help]').hidden = !help;
+      error.hidden = false;
+    }
+    error.hidden = true;
+    if (!choice && !message) { fail('Choose Helpful or Not helpful, or tell us what to change.', false); return; }
+    // The page path is in the text too: the endpoint masks long path segments as ":id".
+    var about = (choice ? choice.value + '\n' : '') + 'Page: ' + location.pathname;
+    var report = new FormData();
+    report.append('source', 'docs');
+    report.append('page', location.pathname);
+    report.append('description', message ? about + '\n\n' + message : about);
+    send.disabled = true;
+    fetch(FEEDBACK_URL, { method: 'POST', body: report, credentials: 'omit' }).then(function (response) {
+      if (response.ok) {
+        feedbackForm.hidden = true;
+        feedback.querySelector('.feedback-done').textContent = 'Thanks. Your feedback went to the team.';
+      } else if (response.status === 429) fail('Too many reports from your network. Try again in a few minutes.', true);
+      else throw new Error('Feedback was not accepted');
+    }).catch(function () {
+      fail('Your feedback didn’t send. Try again in a few minutes.', true);
+    }).then(function () { send.disabled = false; });
   });
 
   // tutorial_start: once the reader scrolls past the "Before you start" heading.

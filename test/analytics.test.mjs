@@ -97,7 +97,8 @@ test('ga4: app links carry C4 source and UTM', () => withSite(async (read) => {
   const html = await read('kei/get-started/sign-in.html');
   assert.match(html, /href="https:\/\/app\.haikeilabs\.com\/\?source=docs-sign-in-console&amp;utm_source=docs&amp;utm_medium=docs&amp;utm_campaign=evergreen"/);
   assert.match(html, /href="https:\/\/app\.haikeilabs\.com\/\?source=docs-x-y&amp;utm_source=docs&amp;utm_medium=docs&amp;utm_campaign=launch-2027-01"/, 'existing attribution is kept');
-  assert.match(html, /class="header-link header-signin" href="https:\/\/app\.haikeilabs\.com\/\?source=docs-header-console&amp;utm_source=docs&amp;utm_medium=docs&amp;utm_campaign=evergreen"/);
+  assert.match(html, /class="header-link header-signin" href="https:\/\/app\.haikeilabs\.com\/\?source=docs-header-signin&amp;utm_source=docs&amp;utm_medium=docs&amp;utm_campaign=evergreen"/);
+  assert.match(html, /class="header-link header-console" href="https:\/\/app\.haikeilabs\.com\/\?source=docs-header-console&amp;utm_source=docs/);
 }));
 
 // Load assets/site.js in a sandbox with a minimal DOM and read its exported classifiers.
