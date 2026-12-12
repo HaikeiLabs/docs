@@ -43,7 +43,7 @@ Use your own workspace name if it is not `Default`. Then run `kei doctor`: every
 
 ## 4. Add two policies
 
-Allow `kubectl get`, deny `git push --force`, then write both into OpenCode's own settings:
+Allow `kubectl get`, deny `git push --force`, then sync both to OpenCode:
 
 ```sh
 kei policy create --workspace Default --group autogroup:member --allow "shell:kubectl get"
@@ -51,7 +51,7 @@ kei policy create --workspace Default --group autogroup:member --deny "shell:git
 kei harness sync
 ```
 
-`autogroup:member` is everyone in your organization, so these two policies apply to all of them. Kei adds them to the `permission` block in `~/.config/opencode/opencode.json`, not to a project-level `opencode.json`. If that file does not exist after the sync, create it with `{}` in it and sync again.
+`autogroup:member` is everyone in your organization. Kei writes both policies to `~/.config/opencode/opencode.json`.
 
 ## 5. Run one allowed and one denied call
 

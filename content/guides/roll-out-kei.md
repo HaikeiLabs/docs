@@ -6,7 +6,7 @@ product: kei
 section: guides
 ---
 
-Do these four steps in order. You need to be an owner or admin of your Kei organization. Connect [your own coding agent](/kei/get-started/bring-your-agent) first, so you have seen one allow and one deny.
+You need to be a Kei owner or admin. Connect [your own coding agent](/kei/get-started/bring-your-agent) first, then do these steps in order.
 
 ## 1. Sync Google Groups
 
@@ -16,7 +16,7 @@ Go to [Sync Google Groups](/kei/connect-your-harness/sync-google-groups). On Mic
 
 ## 2. Set policies by group
 
-Decide what each group's coding agents may run. Start with a few denies that apply to everyone, such as `git push --force`, then allow what each group needs. A deny always wins.
+Start with a few denies for everyone, such as `git push --force`, then allow what each group needs. A deny always wins.
 
 Go to [Create policies](/kei/policies/create-policies), then [test them before you sync](/kei/policies/test-before-you-sync).
 
@@ -28,6 +28,4 @@ Go to [Have users install](/kei/get-started/have-users-install), and read its wa
 
 ## 4. Watch the audit log
 
-Look at what was allowed and denied in the first days. A denied call that people need means a policy to change.
-
-Go to [Audit logs](/kei/audit/logs).
+Check what was denied in the first days in [Audit logs](/kei/audit/logs). If people need a denied call, change the policy.

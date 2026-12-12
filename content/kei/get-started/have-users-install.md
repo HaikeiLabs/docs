@@ -21,7 +21,7 @@ Skip anyone you already invited with [Sync Google Groups](/kei/connect-your-harn
 
 ## 2. Send them one prompt
 
-They paste this into their coding agent. Change `claude-code` to `codex` or `opencode` if they use one of those:
+They paste this into Claude Code. For others, change `claude-code` to `codex` or `opencode`:
 
 ```text
 Read https://docs.haikeilabs.com/quickstart/claude-code.md and do steps 1 to 3 only.
@@ -30,7 +30,7 @@ then wait while I send them to my Kei admin.
 Do not add policies.
 ```
 
-To do it without a prompt, they run the one command on [Install the kei CLI](/kei/get-started/install-the-cli), then steps 2 and 3 of their [quickstart](/kei/get-started/bring-your-agent).
+Or they [install the kei CLI](/kei/get-started/install-the-cli) and do steps 2 and 3 of their [quickstart](/kei/get-started/bring-your-agent).
 
 ## 3. Approve each sign-in
 

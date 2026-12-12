@@ -9,13 +9,11 @@ nav_order: 5
 nav_title: Open WebUI
 ---
 
-Open WebUI connects through the `openwebui-kei` image, not `kei connect`. You finish with one allowed tool call and one denied tool call in your audit log.
-
-You need a container platform, a secret manager, an OpenAI-compatible model endpoint, and a Kei owner or admin.
+Open WebUI connects through the `openwebui-kei` image, not `kei connect`. You finish with one allowed and one denied tool call in your audit log. You need a container platform, a secret manager, an OpenAI-compatible model endpoint, and a Kei owner or admin.
 
 ## 1. Deploy the image
 
-Follow [Set up Open WebUI with Kei](/kei/connect-your-harness/openwebui) to create the installation, store its credential, assign a model profile and run the image. Come back when Open WebUI loads and your tools are registered.
+Follow [Set up Open WebUI with Kei](/kei/connect-your-harness/openwebui) and come back when Open WebUI loads and your tools are registered.
 
 ## 2. Allow the model and one tool
 

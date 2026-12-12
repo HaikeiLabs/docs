@@ -24,6 +24,7 @@ Building your own agent? Start with [Agentware](/agentware/build/overview). One 
 ## If the deny doesn't happen
 
 - **The agent asks instead of refusing.** The deny is missing from its settings. Run `kei harness sync --check`. A policy that does not apply to the person this machine runs as is skipped. See [Skipped-deny behavior](/kei/reference/harness-rendering#skipped-deny-behavior).
+- **OpenCode has no new rules.** Kei writes to `~/.config/opencode/opencode.json`, not to a project-level `opencode.json`. If that file is missing, create it with `{}` in it and run `kei harness sync` again.
 - **Every command is denied.** The policy bundle may have expired. `kei doctor` shows its state. See [Troubleshoot setup](/kei/get-started/troubleshooting).
 - **You are not sure the policy matches.** Run `kei policy test --as autogroup:member --workspace Default "shell:git push --force"`. `Decision: no_match` means the target or the workspace is wrong.
 - **Nothing shows up in Audit Logs.** Records upload through the runtime service. Run `kei runtime service status`.

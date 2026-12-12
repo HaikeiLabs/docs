@@ -27,7 +27,7 @@ cd my-agent
 ./setup.sh
 ```
 
-The script signs you in to Kei, builds the image, connects the sandbox and checks that Pi answers.
+The script signs you in to Kei, builds the image and creates the sandbox.
 
 > **Note:** The sandbox starts `kei-proxy serve` for you. Without the sandbox, [connect Pi yourself](/kei/connect-your-harness/harness-setup#pi). `kei connect pi` does not start `kei-proxy serve`: [start it by hand](/agentware/build/runtime-setup#start-the-daemon-and-check-readiness).
 

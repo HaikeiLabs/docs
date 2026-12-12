@@ -9,9 +9,7 @@ nav_order: 21
 
 <!-- TODO(confirm): the console shows this page only when a setting is on for the organization, and its own text says Google consent and app verification are still being validated. Confirm both are done for every customer before this page is promoted. -->
 
-Import the Google Groups you already have into a Kei workspace, then set policies by group. It is a one-time import, not a scheduled sync.
-
-You need to be a Kei owner or admin, and able to authorize read-only access to your Google Workspace groups and members. If **Settings** has no **Google Groups** page, the import is not turned on for your organization.
+Import the Google Groups you already have into a Kei workspace, then set policies by group. It is a one-time import, not a scheduled sync. You need to be a Kei owner or admin, and able to authorize read-only access to your Google Workspace groups and members. If **Settings** has no **Google Groups** page, the import is not turned on for your organization.
 
 ## Import your groups
 
@@ -29,6 +27,6 @@ You need to be a Kei owner or admin, and able to authorize read-only access to y
 
 ## Run it again
 
-Select **Start another one-time import** to bring in new groups or members. Running it again adds people. It never removes them: if someone leaves a Google Group, remove them from the Kei group yourself.
+Select **Start another one-time import** to add new groups or members. It never removes people: if someone leaves a Google Group, remove them from the Kei group yourself.
 
 Next: [Create policies](/kei/policies/create-policies) for the groups you imported.
