@@ -38,29 +38,28 @@ const everyone = `These policies apply to every member of your organization. An 
 
 // `link(page, href, label)` renders nothing when the page does not exist.
 function agents(link) {
-  const coding = (id, name, icon, { before = '', more }) => ({
+  const coding = (id, name, icon, { more }) => ({
     id, name, icon, ask: `Ask ${name}`, prompt: connectPrompt(name),
     steps: [
       ['Install, sign in and connect', `${installLine}\nkei login\nkei connect ${id} --workspace Default`],
       ['Add two policies and sync them', [...policies, 'kei harness sync'].join('\n')],
     ],
-    note: `${before}${everyone}`, results: shellResults, more,
+    note: everyone, results: shellResults, more,
   });
-  const quickstart = link('kei/get-started/bring-your-agent.md', '/kei/get-started/bring-your-agent', 'Open the quickstart');
+  const quickstart = (id) => link(`quickstart/${id}.md`, `/quickstart/${id}`, 'Open the quickstart');
   const setup = (anchor, label) => link('kei/connect-your-harness/harness-setup.md', `/kei/connect-your-harness/harness-setup#${anchor}`, label);
   return [
-    coding('claude-code', 'Claude Code', 'anthropic', { more: [quickstart] }),
-    coding('codex', 'Codex', 'openai', { more: [quickstart] }),
+    coding('claude-code', 'Claude Code', 'anthropic', { more: [quickstart('claude-code')] }),
+    coding('codex', 'Codex', 'openai', { more: [quickstart('codex')] }),
     coding('opencode', 'OpenCode', 'opencode', {
-      before: `You need an ${code('opencode.json')}: the sync edits it and does not create one. `,
-      more: [setup('opencode', 'Open the OpenCode setup')],
+      more: [quickstart('opencode'), setup('opencode', 'OpenCode setup details')],
     }),
     {
       id: 'cursor', name: 'Cursor', meta: 'skills only', icon: 'cursor', ask: 'Ask Cursor',
       prompt: `Read ${docsUrl}/skills.md, install the Haikei Skills for Cursor, and list the Haikei Skills you can see.`,
       steps: [['Install Haikei Skills', 'npx skills add HaikeiLabs/skills --skill haikei --skill agentware-sdk -a cursor -y']],
       note: 'This quickstart is skills only, so it does not end in an allow and a deny. Skills teach Cursor about Agentware and Kei; they do not allow or deny a tool call.',
-      more: [link('skills.md', '/skills/#cursor', 'Open the Cursor skills guide'), setup('cursor', 'Sync policies to the Cursor CLI')],
+      more: [quickstart('cursor'), setup('cursor', 'Sync policies to the Cursor CLI')],
     },
     {
       id: 'pi', name: 'Pi', icon: 'pi', ask: 'Ask Pi', prompt: connectPrompt('Pi'),
@@ -72,7 +71,7 @@ function agents(link) {
         setup('pi', 'install the Pi adapter'),
         link('agentware/build/runtime-setup.md', '/agentware/build/runtime-setup#start-the-daemon-and-check-readiness', 'start the daemon'),
       ].filter(Boolean).join(', then ')}.`,
-      note: everyone, results: shellResults, more: [],
+      note: everyone, results: shellResults, more: [quickstart('pi')],
     },
     {
       id: 'open-webui', name: 'Open WebUI', ask: 'Ask your coding agent',
@@ -83,7 +82,7 @@ function agents(link) {
       ],
       note: 'Open WebUI runs on a server, not a laptop. The guide covers the credential, the model profile and the image to deploy.',
       results: [['permit', 'Ask for something that uses the allowed tool. The answer has data.'], ['deny', `Ask for a tool with no policy. The model answers ${code('Refused (kei.denied)')}.`]],
-      more: [link('kei/connect-your-harness/openwebui.md', '/kei/connect-your-harness/openwebui', 'Open the Open WebUI guide')],
+      more: [quickstart('open-webui'), link('kei/connect-your-harness/openwebui.md', '/kei/connect-your-harness/openwebui', 'Full setup guide')],
     },
     {
       id: 'your-own-agent', name: 'Your own agent', ask: 'Ask your coding agent',
@@ -101,11 +100,15 @@ function agentPanel({ id, name, meta, ask, prompt, steps, warning, note, results
   return `<article class="agent-panel${index === 0 ? ' is-active' : ''}" id="agent-${id}" aria-labelledby="agent-${id}-name"><h3 id="agent-${id}-name">${name}${meta ? ` <span>${meta}</span>` : ''}</h3><div class="agent-ask">${promptBlock(ask, prompt)}</div><div class="agent-run"><p class="agent-label">Run it yourself</p>${steps.map(([title, commands]) => codeBlock(commands, { lang: 'sh', title })).join('')}</div><div class="agent-end">${warning ? `<p class="agent-warning">${warning}</p>` : ''}${results ? `<ul class="agent-results">${results.map(([effect, text]) => `<li>${pill(effect)}<span>${text}</span></li>`).join('')}</ul>` : ''}<p class="agent-note">${note}</p>${links.length ? `<p class="home-links">${links.join('')}</p>` : ''}</div></article>`;
 }
 
-// Sample rows in the shape the console shows (content/agentware/build/runtime-setup.md, "See your
-// audit entries"). Arguments are not in the record, so the request sits above it, as what you asked.
-function auditSample() {
-  const row = (effect, asked) => `<li><p class="audit-asked">You asked: ${code(asked)}</p><dl><div><dt>Result</dt><dd>${pill(effect)}</dd></div><div><dt>Action</dt><dd>Bash</dd></div><div><dt>User</dt><dd>sam@example.com</dd></div><div><dt>Agent type</dt><dd>claude_code</dd></div><div><dt>Arguments</dt><dd>Digest only</dd></div></dl></li>`;
-  return `<div class="audit-sample"><p class="eyebrow">Sample audit log</p><ul>${row('permit', 'kubectl get pods')}${row('deny', 'git push --force')}</ul></div>`;
+// Where the agent and kei-proxy run. Facts from content/kei/overview.md ("The main pieces"),
+// content/agentware/build/runtime-setup.md (Prerequisites) and content/kei/runtime/tenant-runtime.md.
+function whereItRuns(link) {
+  const rows = [
+    ['Your laptop', `Your coding agent, with ${code('kei-proxy')} beside it. ${code('kei connect')} sets it up.`],
+    ['Your hardware', `An agent you build and ${code('kei-proxy')}, on one macOS or Linux host.`],
+    ['Your cloud', `A service or bot agent, with ${code('kei-proxy')} in the same container.`],
+  ];
+  return `<div class="where-it-runs"><p class="eyebrow">Where it runs</p><dl>${rows.map(([place, text]) => `<div><dt>${place}</dt><dd>${text}</dd></div>`).join('')}</dl><p class="home-fine">Kei holds identity, policy and the audit record. ${link('agentware/build/runtime-setup.md', '/agentware/build/runtime-setup', 'Set up the runtime')}</p></div>`;
 }
 
 const section = (id, eyebrow, heading, body) => `<section class="home-section" id="${id}" aria-labelledby="${id}-title"><p class="eyebrow">${eyebrow}</p><h2 id="${id}-title">${heading}</h2>${body}</section>`;
@@ -118,7 +121,7 @@ export function homeBody(links, exists) {
   const link = (page, href, label) => exists(page) ? `<a href="${href}">${escapeHtml(label)}</a>` : '';
   const list = agents(link);
 
-  const hero = `<section class="home-hero" id="start" aria-labelledby="start-title"><div><p class="eyebrow">Developer home</p><h1 id="start-title">Guardrails for the agents your team already runs</h1><p class="home-intro">Allow or deny each tool call your agents make, and keep the record. Use Kei with the agent you have, or build your own with Agentware.</p>${codeBlock(installLine, { lang: 'sh', title: 'Install the kei CLI' })}<p class="home-buttons"><a class="button-primary" href="#pick-your-agent" data-placement="docs-home-hero-deploy">Deploy your first agent</a><a class="button-secondary" href="#rollout" data-placement="docs-home-hero-rollout">Roll out to your company</a></p></div>${auditSample()}</section>`;
+  const hero = `<section class="home-hero" id="start" aria-labelledby="start-title"><div><p class="eyebrow">Developer home</p><h1 id="start-title">Deploy trusted agents where you run them</h1><p class="home-intro">Kei is the framework engineers use to run trusted agents on their own laptops, hardware and cloud. Bring the coding agent you already use, or build your own with Agentware.</p>${codeBlock(installLine, { lang: 'sh', title: 'Install the kei CLI' })}<p class="home-buttons"><a class="button-primary" href="#pick-your-agent" data-placement="docs-home-hero-deploy">Deploy your first agent</a><a class="button-secondary" href="${exists('guides/roll-out-kei.md') ? '/guides/roll-out-kei/' : '#rollout'}" data-placement="docs-home-hero-rollout">Roll out to your company</a></p>${exists('kei/policies/policies-explained.md') ? '<p class="home-links"><a href="/kei/policies/policies-explained" data-placement="docs-home-hero-policies">Set what your agents may run: Policies</a></p>' : ''}</div>${whereItRuns(link)}</section>`;
 
   const tabs = `<div class="agent-tabs" data-tabs aria-label="Agents">${list.map(({ id, name, meta, icon }) => `<a class="agent-tab" href="#agent-${id}">${icon ? mark(icon) : ''}${name}${meta ? ` <span>${meta}</span>` : ''}</a>`).join('')}</div>`;
   const pick = section('pick-your-agent', 'Quickstarts', 'Pick your agent', `${tabs}${list.map(agentPanel).join('')}`);
@@ -144,15 +147,15 @@ export function homeBody(links, exists) {
 
   const exampleSection = section('examples', 'Examples', 'Clone one and run it', `${exampleCards(examples.filter(({ home }) => home))}${exists('examples/index.md') ? '<p class="home-links"><a href="/examples/" data-placement="docs-home-examples">All examples</a></p>' : ''}`);
 
-  // TODO(confirm): Settings → Google Groups is behind the console flag google_groups_import_ui,
-  // and the import has no docs page yet.
+  // TODO(confirm): the console shows the Google Groups import only when it is turned on for the
+  // organization. Confirm that it is on for every customer.
   const steps = [
-    ['Sync Google Groups', 'In the console, open Settings, then Google Groups. Pick the groups and review the members before you apply. Each import runs once, so repeat it when your groups change.', [link('kei/connect-your-harness/directory-sync.md', '/kei/connect-your-harness/directory-sync', 'Using Entra? Sync a security group')]],
+    ['Sync Google Groups', 'In the console, open Settings, then Google Groups. Pick the groups and review the members before you apply. Each import runs once, so repeat it when your groups change.', [link('kei/connect-your-harness/sync-google-groups.md', '/kei/connect-your-harness/sync-google-groups', 'Sync Google Groups'), link('kei/connect-your-harness/directory-sync.md', '/kei/connect-your-harness/directory-sync', 'Using Entra?')]],
     ['Set policies by group', 'Give each group only the tools and connectors it needs. Test an allow and a deny first.', [link('kei/policies/create-policies.md', '/kei/policies/create-policies', 'Create policies'), link('kei/policies/test-before-you-sync.md', '/kei/policies/test-before-you-sync', 'Test before you sync')]],
-    ['Have users install', `Send each person the install line and the prompt. An owner or admin approves each ${code('kei login')}.`, [link('kei/get-started/install-the-cli.md', '/kei/get-started/install-the-cli', 'Install the kei CLI'), `<button class="copy" type="button" data-prompt="${escapeHtml(setupPrompt)}" aria-label="Copy prompt: user setup">Copy prompt</button>`]],
+    ['Have users install', `Invite people and send them one prompt. An owner or admin approves each ${code('kei login')}.`, [link('kei/get-started/have-users-install.md', '/kei/get-started/have-users-install', 'Have users install')]],
     ['Watch the audit log', 'See each tool call with its user, agent and decision.', [link('kei/audit/logs.md', '/kei/audit/logs', 'Audit logs')]],
   ];
-  const rollout = section('rollout', 'For admins', 'Roll out to your organization', `<ol class="home-tiles">${steps.map(([title, text, actions]) => `<li><h3>${title}</h3><p>${text}</p><p class="home-links">${actions.filter(Boolean).join('')}</p></li>`).join('')}</ol>`);
+  const rollout = section('rollout', 'For admins', 'Roll out to your organization', `<ol class="home-tiles">${steps.map(([title, text, actions]) => `<li><h3>${title}</h3><p>${text}</p><p class="home-links">${actions.filter(Boolean).join('')}</p></li>`).join('')}</ol>${exists('guides/roll-out-kei.md') ? '<p class="home-links"><a href="/guides/roll-out-kei/" data-placement="docs-home-rollout-guide">Open the rollout guide</a></p>' : ''}`);
 
   const capabilities = [
     ['Tool-call tracing', 'Each call and its decision.', true],
@@ -168,7 +171,7 @@ export function homeBody(links, exists) {
 // The home's Markdown copy.
 export const homeMarkdown = `# Haikei documentation
 
-Guardrails for the agents your team already runs. Allow or deny each tool call your agents make, and keep the record.
+Deploy trusted agents where you run them. Kei is the framework engineers use to run trusted agents on their own laptops, hardware and cloud.
 
 Install the kei CLI:
 
@@ -177,10 +180,11 @@ ${installLine}
 \`\`\`
 
 - Setting up from a coding agent: read [the setup guide](${guideUrl}) and follow it.
-- Bring the coding agent you use: [Kei quickstart](${docsUrl}/kei/get-started/bring-your-agent).
+- Bring the coding agent you use: [pick a quickstart](${docsUrl}/kei/get-started/bring-your-agent).
 - Build your own agent: [Agentware](${docsUrl}/agentware/build/overview).
 - Clone and run one: [Examples](${docsUrl}/examples/).
-- Roll out to your organization: [sync a group](${docsUrl}/kei/connect-your-harness/directory-sync), [create policies](${docsUrl}/kei/policies/create-policies), [install](${docsUrl}/kei/get-started/install-the-cli), then [watch the audit log](${docsUrl}/kei/audit/logs).
+- Set what your agents may run: [Policies](${docsUrl}/kei/policies/policies-explained).
+- Roll out to your organization: [the four steps](${docsUrl}/guides/roll-out-kei/).
 - Learn: [all tutorials and courses](${docsUrl}/tutorials/), [Haikei Skills](${docsUrl}/skills/) and [Research](${docsUrl}/research/).
 - Every page: [llms.txt](${docsUrl}/llms.txt).
 `;

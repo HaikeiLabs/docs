@@ -11,7 +11,7 @@ nav_order: 14
 
 # Set up Kei with your coding agent
 
-This page is for a coding agent to follow with a person. To do it yourself, use the [Kei quickstart](/kei/get-started/bring-your-agent).
+This page is for a coding agent to follow with a person. To do it yourself, [pick your agent's quickstart](/kei/get-started/bring-your-agent).
 
 ## Rules for the agent
 
@@ -47,7 +47,7 @@ Run `kei workspaces list` and ask which workspace to use. These commands use `De
 
 - **Pi** also needs its adapter and a running `kei-proxy serve`, which `kei connect` does not start. Follow [the Pi steps](/kei/connect-your-harness/harness-setup#pi) before you go on.
 - **Cursor:** install [Haikei Skills](/skills/#cursor) and stop here. Skills do not allow or deny tool calls.
-- **Open WebUI** runs on a server: use [its guide](/kei/connect-your-harness/openwebui).
+- **Open WebUI** runs on a server: use [its quickstart](/quickstart/open-webui).
 - **An agent you build:** use [Agentware](/agentware/build/overview).
 
 Run `kei doctor`. Each line should start with `PASS`.

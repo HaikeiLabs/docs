@@ -31,19 +31,29 @@ before(async () => {
 });
 after(() => rm(outputDir, { recursive: true, force: true }));
 
-test('R1: the hero has the install line, both buttons and a labeled sample allow and deny', async () => {
+test('R1: the hero has the install line, both buttons and the policies link', async () => {
   const hero = section('start');
-  assert.match(hero, /<h1[^>]*>Guardrails for the agents your team already runs<\/h1>/);
+  assert.match(hero, /<h1[^>]*>Deploy trusted agents where you run them<\/h1>/);
   assert.ok(text(hero).includes(installLine));
   assert.match(await readFile(new URL('../content/kei/get-started/install-the-cli.md', import.meta.url), 'utf8'), new RegExp(installLine.replace(/[.|/]/g, '\\$&')));
   assert.match(hero, /<a class="button-primary" href="#pick-your-agent"[^>]*>Deploy your first agent<\/a>/);
-  assert.match(hero, /<a class="button-secondary" href="#rollout"[^>]*>Roll out to your company<\/a>/);
-  assert.match(hero, /effect-pill effect-pill-permit/);
-  assert.match(hero, /effect-pill effect-pill-deny/);
-  assert.match(text(hero), /Sample/);
-  // The documented audit row: action, result, user, agent type; arguments are a digest only.
-  for (const field of ['Action', 'User', 'Agent type', 'Arguments']) assert.ok(text(hero).includes(field), field);
-  assert.ok(text(hero).includes('Digest only'));
+  assert.match(hero, /<a class="button-secondary" href="\/guides\/roll-out-kei\/"[^>]*>Roll out to your company<\/a>/);
+  assert.match(hero, /<a href="\/kei\/policies\/policies-explained"[^>]*>Set what your agents may run: Policies<\/a>/);
+  assert.doesNotMatch(hero, /audit-sample|effect-pill/);
+});
+
+test('R1: the Where it runs panel has three rows and links the runtime setup page', () => {
+  const panelHtml = section('start').match(/<div class="where-it-runs">[\s\S]*$/)[0];
+  assert.deepEqual([...panelHtml.matchAll(/<dt>([^<]+)<\/dt>/g)].map((match) => match[1]), ['Your laptop', 'Your hardware', 'Your cloud']);
+  for (const [, row] of panelHtml.matchAll(/<dd>([\s\S]*?)<\/dd>/g)) assert.match(text(row), /agent.*kei-proxy/);
+  assert.match(text(panelHtml), /Kei holds identity, policy and the audit record/);
+  assert.match(panelHtml, /href="\/agentware\/build\/runtime-setup"/);
+});
+
+test('the home does not say "guardrails": sections, title, meta descriptions and Markdown copy', async () => {
+  assert.doesNotMatch(home.match(/<main[\s\S]*?<\/main>/)[0], /guardrail/i);
+  for (const tag of home.match(/<title>[^<]*|<meta [^>]*>/g)) assert.doesNotMatch(tag, /guardrail/i);
+  assert.doesNotMatch(await read('index.md'), /guardrail/i);
 });
 
 test('R3: seven agents, each with a prompt, commands and an ending', () => {
@@ -63,7 +73,7 @@ test('R3: seven agents, each with a prompt, commands and an ending', () => {
 
 test('R3: the commands match the docs pages', async () => {
   const source = async (name) => readFile(new URL(`../content/${name}`, import.meta.url), 'utf8');
-  const quickstart = await source('kei/get-started/bring-your-agent.md');
+  const quickstart = await source('quickstart/claude-code.md');
   const setup = await source('kei/connect-your-harness/harness-setup.md');
   for (const id of ['claude-code', 'codex', 'opencode', 'pi']) {
     const command = `kei connect ${id} --workspace Default`;
@@ -78,6 +88,10 @@ test('R3: the commands match the docs pages', async () => {
   assert.ok(text(panel('cursor')).includes(skills));
   assert.ok((await source('skills.md')).includes(skills));
   assert.ok(text(panel('your-own-agent')).includes('uv run python ../examples/python/minimal-harness/main.py --fake'));
+});
+
+test('R3: each agent tab links its quickstart', () => {
+  for (const id of ['claude-code', 'codex', 'opencode', 'cursor', 'pi', 'open-webui']) assert.ok(panel(id).includes(`href="/quickstart/${id}"`), id);
 });
 
 test('R3: Cursor claims no allow or deny, and Pi says kei-proxy serve must run', () => {
@@ -132,13 +146,15 @@ test('R6: the rollout section has the four steps, each linked to its page', () =
   const rollout = section('rollout');
   assert.match(rollout, /<h2[^>]*>Roll out to your organization<\/h2>/);
   assert.deepEqual([...rollout.matchAll(/<h3>([^<]+)<\/h3>/g)].map((match) => match[1]), ['Sync Google Groups', 'Set policies by group', 'Have users install', 'Watch the audit log']);
-  for (const href of ['/kei/connect-your-harness/directory-sync', '/kei/policies/create-policies', '/kei/policies/test-before-you-sync', '/kei/get-started/install-the-cli', '/kei/audit/logs']) assert.ok(rollout.includes(`href="${href}"`), href);
+  for (const href of ['/kei/connect-your-harness/sync-google-groups', '/kei/connect-your-harness/directory-sync', '/kei/policies/create-policies', '/kei/policies/test-before-you-sync', '/kei/get-started/have-users-install', '/kei/audit/logs', '/guides/roll-out-kei/']) assert.ok(rollout.includes(`href="${href}"`), href);
+  // Employees get the prompt on Have users install, which adds no policies.
+  assert.doesNotMatch(rollout, /data-prompt/);
 });
 
-test('R6 and R17: the header opens the rollout section and the Examples page', async () => {
+test('R6 and R17: the header opens the rollout guide and the Examples page', async () => {
   for (const file of ['index.html', 'kei/overview.html']) {
     const header = (await read(file)).match(/<header class="site-header">[\s\S]*?<\/header>/)[0];
-    assert.match(header, /<a href="\/#rollout"[^>]*><span>Roll out to your organization<\/span><\/a>/);
+    assert.match(header, /<a href="\/guides\/roll-out-kei\/"[^>]*><span>Roll out to your organization<\/span><\/a>/);
     assert.match(header, /<a href="\/examples\/"[^>]*><span>Examples<\/span><\/a>/);
     assert.doesNotMatch(header, /agentware\/tree\/main\/examples/);
   }
@@ -159,6 +175,18 @@ test('home copy: no "harness" outside commands and paths, no exclamation marks, 
   assert.doesNotMatch(visible, /harness/i);
   assert.doesNotMatch(visible, /!/);
   assert.doesNotMatch(main, /#[0-9a-f]{6}\b/i);
+});
+
+test('external links on the new pages open in a new tab and show the arrow', async () => {
+  for (const file of ['index.html', 'examples/index.html', 'get-started.html']) {
+    const main = (await read(file)).match(/<main[\s\S]*?<\/main>/)[0];
+    const external = [...main.matchAll(/<a\b[^>]*href="https?:\/\/(?!docs\.haikeilabs\.com|haikeilabs\.com)[^>]*>[\s\S]*?<\/a>/g)].map((match) => match[0]).filter((link) => !link.includes('class="markdown-link"')); // page actions are not prose
+    assert.ok(external.length > 0, `${file} has external links`);
+    for (const link of external) {
+      assert.match(link, /target="_blank" rel="noopener noreferrer"/, `${file}: ${link}`);
+      assert.equal((link.match(/class="external-arrow"/g) ?? []).length, 1, `${file}: ${link}`);
+    }
+  }
 });
 
 test('every link on the built site resolves, home anchors included', async () => {

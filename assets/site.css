@@ -197,7 +197,7 @@ html:not(.js) .feedback { display: none; }
 .home-page .content { grid-column: 1; }
 @media (min-width: 801px) { .home-page .sidebar { display: none; } }
 .home-intro { max-width: 40rem; margin: 1rem 0 0; color: var(--color-muted); font-size: 1.25rem; line-height: 1.6; }
-/* Hero (R1): install line and buttons beside a sample of the audit log. */
+/* Hero (R1): install line and buttons beside where the agent runs. */
 .home-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
 .home-hero > div { min-width: 0; }
 .home-hero .eyebrow, .home-section > .eyebrow { margin: 0 0 .5rem; }
@@ -206,17 +206,14 @@ html:not(.js) .feedback { display: none; }
 .home-buttons .button-primary:hover { color: var(--color-on-accent); }
 .home-buttons .button-secondary:hover { color: var(--color-content); }
 .home-page :not(pre) > code { font: 500 .875em var(--font-mono); overflow-wrap: anywhere; }
-.audit-sample { padding: 1.25rem 1.5rem; border: 1px solid var(--color-line); border-radius: 1.5rem; background: var(--color-surface); }
-.audit-sample ul { display: grid; margin: 0; padding: 0; list-style: none; }
-.audit-sample li { padding: .9rem 0; border-top: 1px solid var(--color-line); }
-.audit-sample li:last-child { padding-bottom: 0; }
-.audit-asked { margin: 0 0 .6rem; color: var(--color-muted); font-size: .875rem; line-height: 1.5; }
-.audit-asked code { color: var(--color-content); }
-.audit-sample dl { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: .6rem 1.5rem; margin: 0; }
-.audit-sample dt { color: var(--color-muted); font-size: .75rem; line-height: 1.5; }
-.audit-sample dd { margin: 0; font: 500 .8125rem/1.5 var(--font-mono); }
-.audit-sample .effect-pill { font-family: var(--font-sans); }
 
+.where-it-runs { padding: 1.5rem; border: 1px solid var(--color-line); border-radius: 1.5rem; background: var(--color-surface); }
+.where-it-runs > .eyebrow { margin: 0 0 1rem; }
+.where-it-runs dl { margin: 0; }
+.where-it-runs dl > div { padding: .9rem 0; border-top: 1px solid var(--color-line); }
+.where-it-runs dt { font-weight: 600; line-height: 1.4; }
+.where-it-runs dd { margin: .2rem 0 0; color: var(--color-muted); font-size: .9375rem; line-height: 1.6; }
+.where-it-runs .home-fine { margin: 0; padding-top: .9rem; border-top: 1px solid var(--color-line); }
 .deny-glyph { flex: none; width: .75rem; height: .75rem; }
 
 .home-section { margin-top: 4rem; scroll-margin-top: 5rem; }
@@ -229,7 +226,7 @@ html:not(.js) .feedback { display: none; }
 .home-page .code-block { margin: 0; }
 .home-hero .code-block { margin: 1.5rem 0 1.25rem; }
 .prompt-block > p { margin: 0; padding: .9rem 1rem; font-size: .9375rem; line-height: 1.6; overflow-wrap: anywhere; }
-.prompt-block .copy, .example-actions .copy, .home-tiles .copy { flex: none; border: 1px solid var(--color-line-strong); color: var(--color-content); }
+.prompt-block .copy, .example-actions .copy { flex: none; border: 1px solid var(--color-line-strong); color: var(--color-content); }
 
 /* Agent tabs (R3). Without JavaScript the tabs are links and every panel shows. */
 .agent-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; scroll-margin-top: 5rem; }
@@ -315,7 +312,6 @@ ol.home-tiles > li::before { counter-increment: step; content: '0' counter(step)
   .site-header > .header-console { display: none; }
 }
 @media (max-width: 1100px) {
-  .audit-sample dl { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; }
   .example-grid, .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 800px) {
