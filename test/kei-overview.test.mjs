@@ -36,11 +36,11 @@ async function withSite(check) {
 
 const read = (paths, file) => readFile(path.join(paths.outputDir, file), 'utf8');
 
-test('Kei overview: the top-nav Kei link opens the overview', () => withSite(async (paths) => {
+test('Kei overview: the Quickstart menu links the overview', () => withSite(async (paths) => {
   await buildDocs(paths);
   const html = await read(paths, 'index.html');
   const nav = html.match(/<nav class="global-nav"[\s\S]*?<\/nav>/)[0];
-  assert.match(nav, /<a href="\/kei\/overview" data-placement="docs-header-kei">Deploy \(Kei\)<\/a>/);
+  assert.match(nav, /<a href="\/kei\/overview" data-placement="docs-header-quickstart"><span>What is Kei<\/span><\/a>/);
 }));
 
 test('Kei overview: first entry of the Kei sidebar, before the quickstart', () => withSite(async (paths) => {

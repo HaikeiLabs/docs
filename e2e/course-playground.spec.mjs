@@ -12,18 +12,19 @@ test.beforeEach(async ({}, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'checks the built site rather than fixture course content');
 });
 
-test('last-lesson Playground cards and the top bar link to their attributed tools on desktop and mobile', async ({ page }) => {
+test('last-lesson Playground cards and the Learn menu link to their attributed tools on desktop and mobile', async ({ page }) => {
   await mkdir('e2e/screenshots', { recursive: true });
 
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 1000 });
-    const headerPlayground = page.locator('.site-header .global-nav a[data-placement="docs-topbar-playground"]');
     await page.goto('/agentware/course/');
-    await expect(headerPlayground).toHaveAttribute('href', 'https://playground.haikeilabs.com/?source=docs-topbar-playground');
-    if (width < 800) {
-      const mobilePlayground = page.locator('.site-header a.mobile-playground-link[data-placement="docs-topbar-playground"]');
-      await expect(mobilePlayground).toBeVisible();
-      await expect(mobilePlayground).toHaveAttribute('href', 'https://playground.haikeilabs.com/?source=docs-topbar-playground');
+    if (width < 800) await page.getByRole('button', { name: 'Menu' }).click();
+    const learn = page.locator(`${width < 800 ? '#site-nav' : '.site-header'} [data-menu="learn"]`);
+    await learn.locator('summary').click();
+    for (const [name, tool, placement] of [['Break my guardrails', 'play', 'game'], ['Agent builder', 'builder/task', 'builder'], ['Eval builder', 'evals', 'evals']]) {
+      const link = learn.getByRole('link', { name });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', `https://playground.haikeilabs.com/${tool}?source=docs-header-playground-${placement}`);
     }
 
     for (const course of courses) {
