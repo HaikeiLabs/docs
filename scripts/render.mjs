@@ -44,6 +44,46 @@ function headingsPlugin(md) {
   });
 }
 
+// --- Moved sections: [New page](/new/page#part) {#old-id}{#older-id} ------
+// When a long page is split, its overview links each new page and keeps the old section ids
+// on that link. A redirect never sees a #fragment, so this script follows an old one to the
+// new page; without JavaScript the browser still lands on the link.
+const movedScript = `<script>(function () {
+  function follow() {
+    var moved = document.getElementById(location.hash.slice(1))
+    if (moved && moved.dataset.moved) location.replace(moved.dataset.moved)
+  }
+  addEventListener('hashchange', follow)
+  follow()
+})()</script>\n`;
+
+function movedSectionsPlugin(md) {
+  md.core.ruler.push('haikei_moved_sections', (state) => {
+    let found = false;
+    for (const token of state.tokens) {
+      if (token.type !== 'inline') continue;
+      for (let i = 1; i < token.children.length; i++) {
+        const text = token.children[i];
+        const ids = text.type === 'text' && token.children[i - 1].type === 'link_close' && text.content.match(/^\s*((?:\{#[\w-]+\})+)/);
+        if (!ids) continue;
+        text.content = text.content.slice(ids[0].length);
+        let open = i - 1;
+        while (token.children[open].type !== 'link_open') open -= 1;
+        const href = escapeHtml(token.children[open].attrGet('href'));
+        const anchors = new state.Token('html_inline', '', 0);
+        anchors.content = [...ids[1].matchAll(/[\w-]+/g)].map(([id]) => `<span id="${id}" data-moved="${href}"></span>`).join('');
+        token.children.splice(open, 0, anchors);
+        i += 1;
+        found = true;
+      }
+    }
+    if (!found) return;
+    const script = new state.Token('html_block', '', 0);
+    script.content = movedScript;
+    state.tokens.push(script);
+  });
+}
+
 // --- Callouts: > **Note:** ... and > **Warning:** ... --------------------
 const CALLOUTS = { note: 'note', warning: 'warning' };
 
@@ -117,7 +157,7 @@ export function stripHtmlComments(body) {
 
 export function createMarkdown() {
   const md = new MarkdownIt({ html: false, linkify: true, typographer: true });
-  md.use(headingsPlugin).use(calloutsPlugin).use(fencePlugin);
+  md.use(headingsPlugin).use(movedSectionsPlugin).use(calloutsPlugin).use(fencePlugin);
   return md;
 }
 
