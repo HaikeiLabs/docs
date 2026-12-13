@@ -80,7 +80,7 @@ a:hover { color: var(--color-accent-hover); }
 .sidebar li a { display: block; padding: .3rem .75rem; border-left: 1px solid var(--color-line); color: var(--color-muted); font-size: .875rem; line-height: 1.5; text-decoration: none; }
 .sidebar li a:hover { border-left-color: var(--color-line-strong); color: var(--color-content); }
 .sidebar li a[aria-current="page"] { border-left: 2px solid var(--color-accent-text); padding-left: calc(.75rem - 1px); color: var(--color-accent-text); font-weight: 500; }
-.toc { position: sticky; top: 3.5rem; align-self: start; max-height: calc(100vh - 3.5rem); overflow-y: auto; padding: 2.5rem 0; font-size: .8125rem; }
+.toc { position: sticky; top: 3.5rem; align-self: start; max-height: calc(100vh - 3.5rem); overflow-y: auto; padding: 2rem 0; font-size: .8125rem; }
 .toc h2 { margin: 0 0 .6rem; color: var(--color-content); font-size: .8125rem; font-weight: 600; }
 .toc ul { margin: 0; padding: 0; list-style: none; }
 .toc a { display: block; padding: .22rem 0; color: var(--color-muted); line-height: 1.45; text-decoration: none; }
@@ -88,19 +88,19 @@ a:hover { color: var(--color-accent-hover); }
 .toc-l3 a { padding-left: .9rem; }
 
 /* Content */
-.content { grid-column: 2; min-width: 0; padding: 2.5rem 0 3.5rem; }
+.content { grid-column: 2; min-width: 0; padding: 2rem 0 2.5rem; }
 /* The title takes the full measure; the page actions sit on their own line below it. */
 .title-row { margin-bottom: .75rem; max-width: 46rem; }
 h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
-.page-links { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .85rem; margin-top: .6rem; }
+.page-links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-top: .5rem; }
 .markdown-link { font-size: .8125rem; white-space: nowrap; }
 .page-action { appearance: none; padding: 0; border: 0; background: transparent; color: var(--color-accent-text); font: inherit; font-size: .8125rem; text-decoration: underline; text-underline-offset: .16em; cursor: pointer; }
 .page-action-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.validated { margin: 0 0 1.5rem; color: var(--color-muted); font: 500 .75rem/1.5 var(--font-mono); }
+.validated { margin: 0 0 1rem; color: var(--color-muted); font: 500 .75rem/1.5 var(--font-mono); }
 .prose { max-width: 46rem; }
 .prose > :first-child { margin-top: 0; }
-.prose h2 { margin: 2.75rem 0 .75rem; padding-top: 1.75rem; border-top: 1px solid var(--color-line); font-size: 1.5rem; font-weight: 600; line-height: 1.25; letter-spacing: -.025em; }
-.prose h3 { margin: 2rem 0 .5rem; font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+.prose h2 { margin: 2rem 0 .75rem; padding-top: 1.5rem; border-top: 1px solid var(--color-line); font-size: 1.5rem; font-weight: 600; line-height: 1.25; letter-spacing: -.025em; }
+.prose h3 { margin: 1.5rem 0 .5rem; font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
 .prose h4 { margin: 1.5rem 0 .4rem; font-size: 1rem; font-weight: 600; }
 .prose p, .prose ul, .prose ol { margin: 0 0 1.1rem; }
 .prose li + li { margin-top: .3rem; }
@@ -111,6 +111,17 @@ h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-he
 .prose table { display: block; margin: 0 0 1.25rem; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: .9rem; }
 .prose th, .prose td { padding: .55rem .75rem; border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: top; }
 .prose th { border-bottom-color: var(--color-line-strong); font-weight: 600; white-space: nowrap; }
+/* Long reference tables, closed until the reader or a link opens them. */
+.disclosure { margin: 0 0 1.25rem; border: 1px solid var(--color-line); border-radius: .75rem; background: var(--color-surface); overflow: hidden; }
+.disclosure summary { display: flex; align-items: baseline; gap: .5rem; padding: .75rem 1rem; font-weight: 600; cursor: pointer; list-style: none; }
+.disclosure summary::-webkit-details-marker { display: none; }
+.disclosure summary::before { content: '›'; color: var(--color-muted); transition: transform .12s; }
+.disclosure summary:hover { background: var(--color-surface-hover); }
+.disclosure summary:focus-visible { outline-offset: -2px; border-radius: .75rem; }
+.disclosure[open] summary { border-bottom: 1px solid var(--color-line); }
+.disclosure[open] summary::before { transform: rotate(90deg); }
+.disclosure table { margin: 0; }
+.disclosure tr:last-child td { border-bottom: 0; }
 .prose img { max-width: 100%; height: auto; }
 .prose blockquote { margin: 1.25rem 0; padding: .1rem 1rem; border-left: 3px solid var(--color-line-strong); color: var(--color-muted); }
 .prose blockquote > p { margin: .6rem 0; }
@@ -138,8 +149,8 @@ h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-he
 .tok-n { color: var(--code-number); }
 
 /* Prev / next */
-.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 46rem; margin-top: 3.5rem; }
-.pager a { display: flex; flex-direction: column; gap: .15rem; padding: .9rem 1.1rem; border: 1px solid var(--color-line); border-radius: .75rem; text-decoration: none; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 46rem; margin-top: 2.5rem; }
+.pager a { display: flex; flex-direction: column; gap: .15rem; padding: .75rem 1rem; border: 1px solid var(--color-line); border-radius: .75rem; text-decoration: none; }
 .pager a:hover { border-color: var(--color-accent-text); }
 .pager-next { grid-column: 2; align-items: flex-end; text-align: right; }
 .pager-label { color: var(--color-muted); font-size: .75rem; }
@@ -147,7 +158,7 @@ h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 600; line-he
 
 /* Build it with us (R10): after the page, before the footer. */
 .community-band { border-top: 1px solid var(--color-line); }
-.community-band .page-width { display: grid; gap: 1.25rem; padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.community-band .page-width { display: grid; gap: 1rem; padding-top: 2rem; padding-bottom: 2rem; }
 .community-band h2 { margin: 0; }
 .community-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .community-card { display: flex; align-items: center; gap: 1.25rem; padding: 1.5rem; border: 1px solid var(--color-line); border-radius: 1.5rem; background: var(--color-surface); color: var(--color-content); text-decoration: none; }
@@ -180,15 +191,15 @@ html:not(.js) .feedback { display: none; }
 
 /* Footer (R9): the marketing site's footer. The lockup stays larger than the NVIDIA badge. */
 .site-footer { border-top: 1px solid var(--color-line); color: var(--color-muted); font-size: .875rem; }
-.site-footer .page-width { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+.site-footer .page-width { padding-top: 2rem; padding-bottom: 2rem; }
 .footer-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
 .footer-marks img { display: block; flex: none; }
 .footer-lockup { display: inline-flex; align-items: center; gap: 1.25rem; color: var(--color-content); font-size: 1.5rem; font-weight: 600; letter-spacing: -.03em; }
 .footer-lockup svg { width: 3.5rem; height: 3.5rem; }
-.footer-links { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-top: 1.5rem; line-height: 1.6; }
+.footer-links { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-top: 1.25rem; line-height: 1.6; }
 .footer-links a { display: inline-flex; align-items: center; color: inherit; text-decoration: none; white-space: nowrap; }
 .footer-links a:hover { color: var(--color-content); }
-.footer-bottom { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--color-line); font-size: .8125rem; line-height: 1.7; }
+.footer-bottom { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); font-size: .8125rem; line-height: 1.7; }
 .footer-bottom p { margin: 0; }
 .footer-bottom address { font-style: normal; }
 
@@ -352,7 +363,7 @@ ol.home-tiles > li::before { counter-increment: step; content: '0' counter(step)
   html.js body.nav-open .sidebar { display: block; position: fixed; inset: 3.5rem 0 auto; height: calc(100vh - 3.5rem); z-index: 9; max-height: none; padding: 1rem 1.25rem 2rem; background: var(--color-ground); }
   body.nav-open { overflow: hidden; }
   .sidebar { position: static; max-height: none; padding: 1rem 0; border-bottom: 1px solid var(--color-line); }
-  .content { padding: 1.5rem 0 3rem; }
+  .content { padding: 1rem 0 2.5rem; }
   .pager { grid-template-columns: 1fr; }
   .pager-next { grid-column: 1; }
   .prose h2 { font-size: 1.35rem; }

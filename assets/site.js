@@ -89,6 +89,19 @@
   paint();
   renderMermaid();
 
+  // A link to a closed reference table, or to something inside it, opens the table.
+  function openLinkedDisclosure() {
+    var target = document.getElementById(location.hash.slice(1));
+    var disclosure = target && target.closest('.disclosure');
+    if (!disclosure || disclosure.open) return;
+    disclosure.open = true;
+    target.scrollIntoView();
+  }
+  if (document.querySelectorAll('.disclosure').length) {
+    window.addEventListener('hashchange', openLinkedDisclosure);
+    openLinkedDisclosure();
+  }
+
   var nav = document.querySelector('.nav-toggle');
   nav.addEventListener('click', function () {
     var open = document.body.classList.toggle('nav-open');

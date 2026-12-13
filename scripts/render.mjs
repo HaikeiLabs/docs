@@ -103,6 +103,36 @@ function calloutsPlugin(md) {
   });
 }
 
+// --- Long reference tables: **Reference table:** Label {#anchor}, then the table ---
+// The table goes in a closed <details>. Its text stays in the page, so search engines and
+// find in page still reach it; assets/site.js opens it for a link to the anchor.
+function disclosuresPlugin(md) {
+  md.core.ruler.push('haikei_disclosures', (state) => {
+    const tokens = state.tokens;
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i].type !== 'paragraph_open') continue;
+      const children = tokens[i + 1].children.filter((child) => child.type !== 'text' || child.content);
+      if (children[0]?.type !== 'strong_open' || children[1]?.content !== 'Reference table:' || children[2]?.type !== 'strong_close') continue;
+      const line = tokens[i + 1].content;
+      const label = children.slice(3);
+      const last = label.at(-1);
+      const anchor = last?.type === 'text' && last.content.match(/\s*\{#([\w-]+)\}\s*$/);
+      if (!anchor) throw new Error(`Reference table line needs an anchor: "${line}" must end with {#anchor}`);
+      last.content = last.content.slice(0, anchor.index);
+      const summary = md.renderer.renderInline(label, md.options, state.env).trim();
+      if (!summary) throw new Error(`Reference table line needs a label before its anchor: "${line}"`);
+      if (tokens[i + 3]?.type !== 'table_open') throw new Error(`Reference table line must sit directly above a table: "${line}"`);
+      const open = new state.Token('html_block', '', 0);
+      open.content = `<details class="disclosure" id="${anchor[1]}"><summary>${summary}</summary>\n`;
+      const close = new state.Token('html_block', '', 0);
+      close.content = '</details>\n';
+      const end = tokens.findIndex((token, index) => index > i && token.type === 'table_close');
+      tokens.splice(end + 1, 0, close);
+      tokens.splice(i, 3, open);
+    }
+  });
+}
+
 // --- Fenced code ---------------------------------------------------------
 export function parseInfo(info) {
   const [lang = ''] = info.trim().split(/\s+/);
@@ -157,7 +187,7 @@ export function stripHtmlComments(body) {
 
 export function createMarkdown() {
   const md = new MarkdownIt({ html: false, linkify: true, typographer: true });
-  md.use(headingsPlugin).use(movedSectionsPlugin).use(calloutsPlugin).use(fencePlugin);
+  md.use(headingsPlugin).use(movedSectionsPlugin).use(calloutsPlugin).use(disclosuresPlugin).use(fencePlugin);
   return md;
 }
 

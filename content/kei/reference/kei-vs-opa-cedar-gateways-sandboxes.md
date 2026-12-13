@@ -14,6 +14,8 @@ Kei policies are deterministic guardrails for the tool calls your agent can make
 
 ## At a glance
 
+**Reference table:** Kei, OPA, Cedar, MCP gateways and sandboxes compared {#kei-opa-cedar-comparison}
+
 | | Kei | OPA | Cedar | MCP gateway | Sandbox |
 | --- | --- | --- | --- | --- | --- |
 | **What it decides** | Whether a caller may make one tool call, shell command, skill load, path access, connector call or MCP tool call. Any matching deny wins | Whatever your Rego policy computes from the input you send | Allow or deny for a principal, action, resource and context. A matching `forbid` overrides a `permit` | Which MCP tools a client can reach through the gateway, and the credentials each server gets | Which files and network hosts a process may reach |

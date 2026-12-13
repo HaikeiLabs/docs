@@ -43,6 +43,8 @@ npm run build
 npm run preview
 ```
 
+`npm run measure:pages` builds the site and writes the height of every page at desktop and mobile size to `reports/page-heights.csv`. Aim for at most 1,350 px at 1440 × 900, with reference tables closed. The report does not fail CI. It needs Chromium (`npx playwright install chromium`).
+
 The preview server serves the generated site at <http://localhost:4173>. Each rendered page has a sibling raw Markdown file for editing, review, and agent consumption.
 
 ## Search metadata
@@ -63,6 +65,7 @@ The Agentware compatibility table in `content/agentware/build/overview.md` is ge
 
 - The page `title` is rendered in the header row; a leading `# Title` in the body is dropped.
 - Callouts: start a blockquote with `**Note:**` or `**Warning:**` (`> **Warning:** this deletes the installation.`). Other blockquotes stay plain.
+- Long reference tables: put `**Reference table:** What the table lists {#anchor}` on its own line directly above a table that readers scan. The table starts closed behind that label, and a link to `#anchor` opens it. Do not use it for walkthrough steps.
 - Fenced code shows its language as a label. Use `title="file.json"` in the info string to show a filename instead (` ```json title="policy.json" `). Highlighted languages: sh/bash, json, python, dockerfile.
 - Headings get anchors and an "On this page" entry (h2/h3). `{#custom-id}` after a heading sets its id.
 - Prev/next follow the sidebar order.

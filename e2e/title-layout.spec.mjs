@@ -19,7 +19,7 @@ test.beforeEach(async ({}, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'checks the built site rather than fixture content');
 });
 
-test('titles span the content column with the page actions on the line below', async ({ page }) => {
+test('titles span the content column with the page actions on one compact row below', async ({ page }) => {
   for (const width of [1440, 1024, 375]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const [name, url] of pages) {
@@ -28,6 +28,29 @@ test('titles span the content column with the page actions on the line below', a
       expect(Math.abs(title.width - prose.width), `${name} ${width}: the title is as wide as the content`).toBeLessThan(2);
       expect(actions.y, `${name} ${width}: the actions sit below the title`).toBeGreaterThanOrEqual(title.y + title.height);
       expect(Math.abs(actions.x - title.x), `${name} ${width}: the actions start at the title edge`).toBeLessThan(2);
+    }
+  }
+});
+
+test('every page action stays visible and focusable on one compact row', async ({ page }) => {
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const [name, url] of pages) {
+      await page.goto(url);
+      const row = page.locator('.page-links').first();
+      // One row at desktop; it may wrap on narrow screens but never hides or clips an action.
+      if (width > 800) expect((await row.boundingBox()).height, `${name} ${width}: the actions stay on one row`).toBeLessThan(40);
+      const actions = row.locator('button, a');
+      await expect(actions).toHaveCount(4); // Copy Markdown, View as Markdown, Copy prompt, Edit on GitHub
+      for (const action of await actions.all()) {
+        await expect(action).toBeVisible();
+        await action.focus();
+        await expect(action).toBeFocused();
+        const box = await action.boundingBox();
+        const rowBox = await row.boundingBox();
+        expect(box.y, `${name} ${width}: the action sits in the row`).toBeGreaterThanOrEqual(rowBox.y - 1);
+        expect(box.y + box.height, `${name} ${width}: the action is not clipped`).toBeLessThanOrEqual(rowBox.y + rowBox.height + 1);
+      }
     }
   }
 });

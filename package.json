@@ -15,6 +15,7 @@
     "check:compat": "node scripts/check-compat.mjs",
     "sync:compat": "node scripts/sync-compat.mjs",
     "build": "node scripts/build.mjs",
+    "measure:pages": "npm run build && node scripts/measure-pages.mjs",
     "test": "node --test",
     "preview": "node scripts/preview.mjs",
     "check:course": "node scripts/course-validate.mjs",
