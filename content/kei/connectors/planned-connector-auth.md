@@ -21,4 +21,4 @@ Planned — `service_principal_key`. For providers that authenticate with a serv
 
 ## SAML
 
-Planned — `saml`. SAML is an identity method, not a connector credential: it is how your people sign in to Kei through your enterprise identity provider. SAML sign-in decides who a user is in Kei; it does not authenticate a connector to an external service. Connector credentials still use one of the models above.
+Planned — `saml`. SAML is an identity method, not a connector credential: it is how your people sign in to Kei through your enterprise identity provider. SAML sign-in decides who a user is in Kei; it does not authenticate a connector to an external service. Connector credentials still use one of the models in [Connector authentication](/kei/connectors/connector-auth).

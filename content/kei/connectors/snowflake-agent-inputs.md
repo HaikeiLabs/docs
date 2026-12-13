@@ -21,6 +21,6 @@ The Agentware Snowflake helper (`connectors/snowflake` in Go, `haikeilabs.agentw
 
 The helper upper-cases the account and user and caps the token's lifetime at one hour. It makes no network calls. Pass the account as `ORG-ACCOUNT`, not `ORG.ACCOUNT`, and never as a `snowflakecomputing.com` host name.
 
-How these inputs are laid out in the stored secret is set by the Snowflake connector template. This section will name the secret's fields when the template ships.
+How these inputs are laid out in the stored secret is set by the Snowflake connector template. This page will name the secret's fields when the template ships.
 
 The agent then calls `POST https://<account>.snowflakecomputing.com/api/v2/statements` with `Authorization: Bearer <token>` and `X-Snowflake-Authorization-Token-Type: KEYPAIR_JWT`, with the warehouse and role in the request body, and returns a `RunQueryResponse` with the dialect `DIALECT_SNOWFLAKE`.

@@ -13,7 +13,7 @@ nav_order: 32
 
 This is step 2 of [Grant a connector](/kei/connectors/grant-a-connector), for an OAuth connector where each user connects their own account.
 
-Each user signs in from their agent or with the Kei CLI. Open the connector in the console, choose **Connect**, and complete the OAuth flow.
+Each user signs in from their agent or with the kei CLI. Open the connector in the console, choose **Connect**, and complete the OAuth flow.
 
 With the CLI, create the connector with `--account-model per_user`, then connect your own account:
 

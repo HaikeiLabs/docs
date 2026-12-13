@@ -11,7 +11,7 @@ nav_order: 11
 
 This is step 2 of [Connect a data source](/kei/connectors/connectors): the connector exists, and now it needs an account.
 
-Open the new connector. This setup screen shows the account model and current connection status, then continues to tool review. For a shared OAuth connector, start account consent from **Data Connections → Connect OAuth** (or **Reconnect OAuth** if consent has expired); for other credential types, follow the configured tenant credential-store process. Never enter secret values in documentation or screenshots.
+Open the new connector. This setup screen shows the account model and current connection status, then continues to tool review. For a shared OAuth connector, start account consent from **Connectors → Connect OAuth** (or **Reconnect OAuth** if consent has expired); for other credential types, follow the configured tenant credential-store process. Never enter secret values in documentation or screenshots.
 
 ![Connector Connect step with its status and the next-step button](/assets/images/connector-setup/connector-connect.png)
 

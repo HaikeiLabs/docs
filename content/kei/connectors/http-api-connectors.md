@@ -11,7 +11,7 @@ nav_order: 81
 
 This is the generic REST API kind from [Connectors, explained](/kei/connectors/connectors-explained).
 
-The `http_api` kind is for any homegrown, private, or non-standard HTTP API. It wraps a REST endpoint with guarded access: you configure a base URL, allowed HTTP methods, path patterns, and query parameters, and the agent calls the API through Kei's authorized proxy.
+The `http_api` kind is for any homegrown, private, or non-standard HTTP API. It wraps a REST endpoint with protected access: you configure a base URL, allowed HTTP methods, path patterns, and query parameters, and the agent calls the API through Kei's authorized proxy.
 
 Use `http_api` when:
 

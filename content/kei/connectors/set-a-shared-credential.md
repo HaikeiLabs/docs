@@ -30,7 +30,7 @@ kei connectors create \
 
 ## Shared OAuth {#shared-oauth}
 
-Open the connector in the console and complete the organization-wide OAuth consent. Use **Data Connections → Connect OAuth** (or **Reconnect OAuth** if consent has expired).
+Open the connector in the console and complete the organization-wide OAuth consent. Use **Connectors → Connect OAuth** (or **Reconnect OAuth** if consent has expired).
 
 ## Credential store scope {#credential-store-scope}
 

@@ -223,7 +223,7 @@ test('database connector pages cover the four engines and the Snowflake preview'
     assert.ok(source.includes(dialect), `missing dialect ${dialect}`);
   }
   assert.match(source, /Per-user database credentials are not supported yet/);
-  assert.match(source, /Writes are not modelled/);
+  assert.match(source, /Writes are not modeled/);
   assert.match(source, /Available from the next kei CLI release/);
   for (const flag of ['--provider postgres', '--provider mysql', '--provider mssql', '--secret-file', '--credential-ref']) {
     assert.ok(source.includes(flag), `missing create flag ${flag}`);

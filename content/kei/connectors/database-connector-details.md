@@ -20,6 +20,6 @@ This page lists what each connector in [Set up a database connector](/kei/connec
 | Credential | `dsn`, by reference | `dsn`, by reference | `dsn`, by reference | `dsn`, by reference |
 | Account model | Shared | Shared | Shared | Shared |
 
-- **Reads only.** Each connector has one capability, `query.run`, the `database.query.run` operation in the [database contract](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/database/v1/query.proto). Writes are not modelled. Kei has no write capability to grant, so the read-only database role you create below is what keeps the connection read-only.
+- **Reads only.** Each connector has one capability, `query.run`, the `database.query.run` operation in the [database contract](https://github.com/HaikeiLabs/kei-connector-contracts/blob/main/proto/kei/connectors/database/v1/query.proto). Writes are not modeled. Kei has no write capability to grant, so the [read-only database role you create](/kei/connectors/prepare-a-database#create-a-read-only-role) is what keeps the connection read-only.
 - **Supabase is Postgres.** A Supabase database uses the `postgres` template. The agent sets the dialect to `DIALECT_SUPABASE` in the query request.
 - **Shared account only.** One database role serves every user who is allowed to query the connector. Per-user database credentials are not supported yet. Kei policies decide who may run queries, and every query runs as the connector's role.
