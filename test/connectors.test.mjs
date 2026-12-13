@@ -5,6 +5,12 @@ import test from 'node:test';
 const page = (relativePath) =>
   readFile(new URL(`../content/kei/${relativePath}`, import.meta.url), 'utf8');
 
+// Long connector pages are split by provider and task (R32): a subject is its overview plus
+// the pages that hold its sections.
+const pages = async (...slugs) => (await Promise.all(slugs.map((slug) => page(`connectors/${slug}.md`)))).join('\n');
+const catalog = () => pages('connector-catalog', 'connectors-with-contracts', 'database-catalog', 'connectors-without-contracts');
+const auth = () => pages('connector-auth', 'connector-sso-and-oauth', 'connector-secret-references', 'planned-connector-auth', 'where-connector-credentials-live', 'auth-model-by-connector');
+
 function tableRows(source) {
   return source
     .split('\n')
@@ -76,7 +82,7 @@ const PLANNED_CONTRACT_CONNECTORS = [
 ];
 
 test('catalog links every contracted operation to its proto file', async () => {
-  const source = await page('connectors/connector-catalog.md');
+  const source = await catalog();
   for (const [connector, operations] of Object.entries(CONTRACT_OPERATIONS)) {
     assert.match(
       source,
@@ -90,7 +96,7 @@ test('catalog links every contracted operation to its proto file', async () => {
 });
 
 test('catalog intro defines usable today and operation contract as separate columns', async () => {
-  const source = await page('connectors/connector-catalog.md');
+  const source = await catalog();
   assert.match(source, /"Usable today" means/);
   assert.match(source, /"Operation contract" means/);
   assert.match(source, /kei connectors create --help/);
@@ -98,7 +104,7 @@ test('catalog intro defines usable today and operation contract as separate colu
 });
 
 test('every catalog row states usable today and operation contract', async () => {
-  const source = await page('connectors/connector-catalog.md');
+  const source = await catalog();
   const rows = dataRows(source);
   assert.equal(rows.length, 20, `expected 20 catalog rows, found ${rows.length}`);
   for (const row of rows) {
@@ -116,7 +122,7 @@ test('every catalog row states usable today and operation contract', async () =>
 });
 
 test('usable today matches the kei connectors create provider list', async () => {
-  const source = await page('connectors/connector-catalog.md');
+  const source = await catalog();
   for (const name of USABLE_TODAY) {
     const row = connectorRow(source, name);
     assert.ok(row, `missing catalog row for ${name}`);
@@ -133,7 +139,7 @@ test('usable today matches the kei connectors create provider list', async () =>
 });
 
 test('operation contract is available only for connectors with protos', async () => {
-  const source = await page('connectors/connector-catalog.md');
+  const source = await catalog();
   for (const name of CONTRACTED_CONNECTORS) {
     const row = connectorRow(source, name);
     assert.ok(row, `missing catalog row for ${name}`);
@@ -147,7 +153,7 @@ test('operation contract is available only for connectors with protos', async ()
 });
 
 test('usable today and operation contract are independent', async () => {
-  const source = await page('connectors/connector-catalog.md');
+  const source = await catalog();
   const database = connectorRow(source, 'Database');
   assert.ok(database, 'missing catalog row for Database');
   assert.equal(database.at(-2), 'No', 'Database is not creatable with kei connectors create today');
@@ -161,13 +167,13 @@ test('usable today and operation contract are independent', async () => {
 });
 
 test('catalog records the pilot test gate', async () => {
-  const source = await page('connectors/connector-catalog.md');
+  const source = await catalog();
   assert.match(source, /unmarshal/i);
   assert.match(source, /Go, Python, (?:and )?Rust/);
 });
 
 test('auth page documents every credential model from the matrix', async () => {
-  const source = await page('connectors/connector-auth.md');
+  const source = await auth();
   for (const term of [
     '`sso_reuse`',
     'tier 1',
@@ -185,13 +191,13 @@ test('auth page documents every credential model from the matrix', async () => {
 });
 
 test('auth page never publishes ticket ids or banned wording', async () => {
-  const source = await page('connectors/connector-auth.md');
+  const source = await auth();
   assert.doesNotMatch(source, /HAI-\d+/);
   assert.doesNotMatch(source, /guardrails?/i);
 });
 
 test('explained and contracts pages describe operation contracts', async () => {
-  const explained = await page('connectors/connectors-explained.md');
+  const explained = await pages('connectors-explained', 'operation-contracts');
   assert.match(explained, /operation contract/i);
   assert.match(explained, /proto/i);
   assert.match(explained, /decision-only/);
@@ -208,11 +214,11 @@ test('explained and contracts pages describe operation contracts', async () => {
   assert.match(contracts, /decision-only/);
 });
 
-test('database connectors page covers the four engines and the Snowflake preview', async () => {
-  const source = await page('connectors/database-connectors.md');
-  for (const heading of ['### Postgres', '### Supabase', '### MySQL', '### Microsoft SQL Server', '## Snowflake (preview)']) {
-    assert.ok(source.includes(heading), `missing section ${heading}`);
-  }
+test('database connector pages cover the four engines and the Snowflake preview', async () => {
+  const overview = await page('connectors/database-connectors.md');
+  const engines = ['connect-postgres', 'connect-supabase', 'connect-mysql', 'connect-sql-server', 'connect-snowflake'];
+  for (const engine of engines) assert.ok(overview.includes(`](/kei/connectors/${engine})`), `missing link to ${engine}`);
+  const source = [overview, await pages(...engines, 'database-connector-details', 'snowflake-agent-inputs', 'store-a-connection-string', 'create-a-database-connector', 'deliver-a-connection-string', 'how-agents-query-a-database')].join('\n');
   for (const dialect of ['DIALECT_POSTGRES', 'DIALECT_SUPABASE', 'DIALECT_MYSQL', 'DIALECT_MSSQL', 'DIALECT_SNOWFLAKE']) {
     assert.ok(source.includes(dialect), `missing dialect ${dialect}`);
   }
@@ -229,13 +235,13 @@ test('database connectors page covers the four engines and the Snowflake preview
 });
 
 test('catalog links the database setup page', async () => {
-  const source = await page('connectors/connector-catalog.md');
+  const source = await catalog();
   assert.match(source, /\/kei\/connectors\/database-connectors/);
 });
 
 test('grant page documents naming a connector on tool grants', async () => {
-  const source = await page('connectors/grant-a-connector.md');
-  assert.match(source, /### Name the connector when you grant an agent tool/);
+  const source = await pages('name-the-connector-on-a-grant', 'name-the-connector-with-the-cli', 'name-the-connector-in-the-console');
+  assert.match(source, /^# Name the connector when you grant an agent tool/m);
   assert.match(source, /connector_not_named/);
   assert.match(source, /--allow tool:get_users --connector mysql-seed/);
   assert.match(source, /--no-connector/);
@@ -247,15 +253,16 @@ test('grant page documents naming a connector on tool grants', async () => {
 
 test('database, time-bound, and denial pages explain connector_not_named', async () => {
   for (const relativePath of [
-    'connectors/database-connectors.md',
+    'connectors/database-denial-codes.md',
+    'connectors/grant-a-database-tool-with-the-cli.md',
     'policies/time-bound-access.md',
     'policies/why-was-this-denied.md',
   ]) {
     const source = await page(relativePath);
     assert.match(source, /connector_not_named/, `${relativePath} must explain connector_not_named`);
-    assert.match(source, /grant-a-connector#name-the-connector-when-you-grant-a-harness-tool/, `${relativePath} must link the grant section`);
+    assert.match(source, /name-the-connector-on-a-grant/, `${relativePath} must link the grant section`);
   }
-  const database = await page('connectors/database-connectors.md');
+  const database = await page('connectors/grant-a-database-tool-with-the-cli.md');
   assert.match(database, /--connector analytics-ro/);
   assert.doesNotMatch(database, /use an access grant with an expiry instead/);
 });
