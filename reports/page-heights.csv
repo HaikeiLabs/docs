@@ -10,6 +10,7 @@ route,desktop_px,mobile_px,over_limit
 /kei/get-started/troubleshooting,6223,9241,yes
 /guides/catch-skill-regressions/,6214,9315,yes
 /agentware/build/runtime-setup,5443,7989,yes
+/kei/reference/kei-vs-opa-cedar-gateways-sandboxes,5265,8189,yes
 /kei/reference/policy-file-syntax,5204,8040,yes
 /kei/policies/govern-harness-commands,5093,7003,yes
 /guides/run-exported-evals/,4936,6847,yes
@@ -25,7 +26,6 @@ route,desktop_px,mobile_px,over_limit
 /agentware/reference/languages,3724,4982,yes
 /agentware/build/policy-and-audit,3627,5597,yes
 /kei/reference/glossary,3570,4863,yes
-/kei/reference/kei-vs-opa-cedar-gateways-sandboxes,3551,5999,yes
 /kei/policies/test-before-you-sync,3464,4266,yes
 /kei/policies/create-policies,3420,3722,yes
 /kei/policies/why-was-this-denied,3398,4813,yes
