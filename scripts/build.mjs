@@ -14,6 +14,7 @@ import { communityBand, externalArrow, mobileMenu, nvidiaBadge, siteFooter, site
 import { appLink, consoleUrl, docsUrl, githubUrl, siteUrl } from './links.mjs';
 import { closeLink, externalAttrs, openLink } from './external-links.mjs';
 import { mergedRedirects } from './redirects.mjs';
+import { papers, splitPaper } from './papers.mjs';
 import { checkBuiltLinks, checkBuiltRoutes, checkLinks } from './check-links.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -186,8 +187,11 @@ function navSections(pages) {
   return sections;
 }
 
+// A long paper (scripts/papers.mjs) is one sidebar entry; its sections follow it in reading order.
+const withSections = (page) => [page, ...(page.sections ?? [])];
+
 function orderedPages(pages) {
-  return navSections(pages).flatMap((section) => section.pages);
+  return navSections(pages).flatMap((section) => section.pages).flatMap(withSections);
 }
 
 // Ties would fall back to path order, so each nav_order is used once per sidebar group.
@@ -322,14 +326,15 @@ function structuredData(value) {
 function breadcrumbJsonLd(page) {
   const current = pageHref(page);
   const items = [{ name: 'Docs home', item: `${docsUrl}/` }];
-  if (current !== '/') items.push({ name: page.nav_title ?? page.title.replace(/ \| .+$/, ''), item: `${docsUrl}${current}` });
+  if (page.paper) items.push({ name: page.paper.title, item: `${docsUrl}${page.paper.href}` });
+  if (current !== '/') items.push({ name: page.paper ? page.title : page.nav_title ?? page.title.replace(/ \| .+$/, ''), item: `${docsUrl}${current}` });
   return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((entry, index) => ({ '@type': 'ListItem', position: index + 1, name: entry.name, item: entry.item })) };
 }
 
 function pageStructuredData(page, contentData) {
   const primary = contentData ?? (page.relativePath.startsWith('tutorials/')
     ? { '@context': 'https://schema.org', '@type': 'HowTo', name: page.title, description: page.description.trim() }
-    : { '@context': 'https://schema.org', '@type': 'TechArticle', headline: page.title, description: page.description.trim(), url: `${docsUrl}${pageHref(page)}`, author: { '@type': 'Organization', name: 'Haikei Labs' } });
+    : { '@context': 'https://schema.org', '@type': 'TechArticle', headline: page.title, description: page.description.trim(), url: `${docsUrl}${pageHref(page)}`, author: { '@type': 'Organization', name: 'Haikei Labs' }, ...(page.paper && { isPartOf: { '@type': 'TechArticle', headline: page.paper.title, url: `${docsUrl}${page.paper.href}` } }) });
   return [primary, breadcrumbJsonLd(page)];
 }
 
@@ -455,7 +460,7 @@ function tutorialSlug(page) {
 function pageActions(page, { lesson = false } = {}) {
   const markdownUrl = `/${page.relativePath}`;
   const prompt = lesson ? `Read the Haikei lesson “${page.title}” at ${docsUrl}${markdownUrl} and help me understand and apply it. Ask about my experience and explain the examples, citing the lesson.` : `Read the Haikei docs page “${page.title}” at ${docsUrl}${markdownUrl} and use it to help me with my setup. Ask me what I’m building and which agents I run before you suggest changes. Cite the section you rely on.`;
-  return `<div class="title-row"><h1>${escapeHtml(page.title)}</h1><div class="page-links"><button class="markdown-link page-action" type="button" data-page-action="copy_markdown" data-markdown-url="${escapeHtml(markdownUrl)}">Copy Markdown</button><a class="markdown-link page-action" href="${escapeHtml(markdownUrl)}" data-page-action="view_markdown">View as Markdown</a><button class="markdown-link page-action" type="button" data-page-action="copy_prompt" data-prompt="${escapeHtml(prompt)}">Copy prompt</button><a class="markdown-link"${externalAttrs(repoUrl)} href="${repoUrl}/edit/main/content/${escapeHtml(page.relativePath)}">Edit on GitHub${externalArrow}</a><span class="page-action-status" role="status" aria-live="polite"></span></div></div>`;
+  return `<div class="title-row"><h1>${escapeHtml(page.title)}</h1><div class="page-links"><button class="markdown-link page-action" type="button" data-page-action="copy_markdown" data-markdown-url="${escapeHtml(markdownUrl)}">Copy Markdown</button><a class="markdown-link page-action" href="${escapeHtml(markdownUrl)}" data-page-action="view_markdown">View as Markdown</a><button class="markdown-link page-action" type="button" data-page-action="copy_prompt" data-prompt="${escapeHtml(prompt)}">Copy prompt</button><a class="markdown-link"${externalAttrs(repoUrl)} href="${repoUrl}/edit/main/content/${escapeHtml(page.sourcePath ?? page.relativePath)}">Edit on GitHub${externalArrow}</a><span class="page-action-status" role="status" aria-live="polite"></span></div></div>`;
 }
 
 function renderPage(page, pages, links = siteLinks(pages)) {
@@ -464,7 +469,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
     ? `<p class="validated">Last validated ${escapeHtml(page.validated)} with ${escapeHtml(page.validated_with)}</p>`
     : '';
   const env = { appSource: `docs-${pageSlug(page).split('/').pop()}-console` };
-  let rendered = markdown.render(stripHtmlComments(stripLeadingTitle(page.body)), env);
+  let rendered = page.renderBody ? page.renderBody(markdown, env) : markdown.render(stripHtmlComments(stripLeadingTitle(page.body)), env);
   if (page.relativePath === 'tutorials/index.md') {
     rendered = tutorialsIndexContent(links);
     env.toc = []; // the Markdown body's headings are not on this page
@@ -625,6 +630,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     else pages[existing] = hub;
   }
   checkNavOrder(pages);
+  pages.forEach((page, index) => { if (papers[page.relativePath]) pages[index] = splitPaper(page, markdown); });
   await checkLinks(contentDir);
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(path.join(outputDir, 'assets'), { recursive: true });
@@ -650,7 +656,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   const lessonPaths = [];
   const markdownCopies = new Map([['/', 'index.md']]);
   const lastmod = new Map();
-  for (const page of pages) {
+  for (const page of pages.flatMap(withSections)) {
     let result = renderPage(page, pages, links);
     const entry = courses.get(page.course);
     const hubPath = entry?.course.config.contentPath ? `${entry.course.config.contentPath}/index.md` : `${page.course}/course/index.md`;
@@ -678,6 +684,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     await mkdir(path.dirname(markdownFile), { recursive: true });
     const source = course ? path.join(entry.dir, 'index.md') : path.join(contentDir, page.relativePath);
     if (page.relativePath === examplesPath) await writeFile(markdownFile, (await readFile(source, 'utf8')).replace(examplesMarker, () => examplesMarkdown()));
+    else if (page.markdownCopy) await writeFile(markdownFile, page.markdownCopy);
     else await cp(source, markdownFile);
     markdownCopies.set(pageHref(page), page.relativePath);
   }
@@ -717,16 +724,18 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     '/kei/reference/whitepaper-policy-decision-and-enforcement /research/policy-decision-and-enforcement 301',
     '/kei/reference/whitepaper-policy-decision-and-enforcement.md /research/policy-decision-and-enforcement.md 301',
     // The Principal Model v1.1 text is published as written; its banner links repository
-    // paths, which resolve relative to its page.
-    '/research/docs/whitepapers/policy-decision-and-enforcement.md /research/policy-decision-and-enforcement 301',
-    '/research/docs/whitepapers/policy-decision-and-enforcement.pdf https://haikeilabs.com/whitepapers/policy-decision-and-enforcement.pdf 301',
+    // paths, which resolve relative to its page and to the section page that has the banner.
+    ...['/research', '/research/principal-model-v1-1-2026-10-07'].flatMap((base) => [
+      `${base}/docs/whitepapers/policy-decision-and-enforcement.md /research/policy-decision-and-enforcement 301`,
+      `${base}/docs/whitepapers/policy-decision-and-enforcement.pdf https://haikeilabs.com/whitepapers/policy-decision-and-enforcement.pdf 301`,
+    ]),
     '',
   ].join('\n'));
   await writeFile(path.join(outputDir, 'index.html'), renderHome(pages));
   // Page manifest consumed by `kei docs` (HAI-735). Keep this shape stable.
-  const manifest = orderedPages(pages).map((page) => ({ slug: pageSlug(page), title: page.title, path: pageHref(page), product: page.product }));
+  const manifest = orderedPages(pages).map((page) => ({ slug: pageSlug(page), title: page.paper ? page.seo_title : page.title, path: pageHref(page), product: page.product }));
   for (const entry of manifest) {
-    const page = pages.find((candidate) => pageHref(candidate) === entry.path);
+    const page = orderedPages(pages).find((candidate) => pageHref(candidate) === entry.path);
     entry.nav_title = navTitle(page);
   }
   await writeFile(path.join(outputDir, 'index.json'), `${JSON.stringify(manifest, null, 2)}\n`);
