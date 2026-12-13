@@ -12,9 +12,9 @@ product: kei
 |---|---|---|
 | 1.0, original draft | 2026-07-23 | `81fba36fa123647fce4d136d6ff36e5856cb1577` (Kei repository, `whitepaper.md`) |
 
-Everything below the line is the paper exactly as it is at that commit, unedited. Links inside the paper are as written and may point to locations in the source repository. Every version is listed on the [Research](/research/) page.
+The paper text is exactly as it is at that commit, unedited; its links may point to the source repository. Every version is listed on the [Research](/research/) page.
 
-Also available as a [PDF](https://haikeilabs.com/whitepapers/principal-model-v1-0-2026-07-23.pdf).
+Full text in one file: [Markdown](/research/principal-model-v1-0-2026-07-23.md) or [PDF](https://haikeilabs.com/whitepapers/principal-model-v1-0-2026-07-23.pdf).
 
 ---
 

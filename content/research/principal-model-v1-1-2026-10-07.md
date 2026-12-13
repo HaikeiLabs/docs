@@ -12,11 +12,11 @@ product: kei
 |---|---|---|
 | 1.1, last revision | 2026-10-07 | `97dca0c177d0a10b32ff71bd51ebc9901f3b5117` (Kei repository, `whitepaper.md`) |
 
-Everything below the line is the paper exactly as it is at that commit, unedited. Its own footer says "Document Version: 1.1, Date: August 2026"; the historical-draft banner at its top was added on 2026-10-07. Links inside the paper are as written and may point to locations in the source repository. Every version is listed on the [Research](/research/) page.
+The paper text is exactly as it is at that commit, unedited; its links may point to the source repository. Its own footer says "Document Version: 1.1, Date: August 2026"; the historical-draft banner was added on 2026-10-07. Every version is listed on the [Research](/research/) page.
 
-Also available as a [PDF](https://haikeilabs.com/whitepapers/principal-model-v1-1-2026-10-07.pdf). The PDF holds the paper text only; the errata below are not in it.
+Full text in one file: [Markdown](/research/principal-model-v1-1-2026-10-07.md) or [PDF](https://haikeilabs.com/whitepapers/principal-model-v1-1-2026-10-07.pdf). The errata are not in the PDF.
 
-> **Note:** Errata. Three references in this version are cited incorrectly. The paper text below is left as written.
+> **Note:** Errata. Three references in this version are cited incorrectly. The paper text is left as written.
 >
 > - Reference 6, arXiv:2606.31498, is by Richard Kang and Yudho Diponegoro, not "Hu, C., et al." The title in the reference is correct but leaves out the subtitle, "What MCP, A2A, and ACP Cannot Express" ([arXiv listing](https://arxiv.org/abs/2606.31498)).
 > - Reference 9 gives arXiv:2403.07918. That identifier belongs to a different paper: [On the Societal Impact of Open Foundation Models](https://arxiv.org/abs/2403.07918), by Sayash Kapoor and 24 other authors.

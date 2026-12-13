@@ -110,7 +110,7 @@ test('R9: the footer carries the marketing links, the copyright, the NVIDIA noti
 });
 
 test('R25: research papers sit in the Research tree only, at unchanged URLs', async () => {
-  const papers = ['/research/', '/research/policy-decision-and-enforcement', '/research/principal-model-v1-0-2026-07-23', '/research/principal-model-v1-1-2026-10-07'];
+  const papers = ['/research/', '/research/policy-decision-and-enforcement', '/research/principal-model-revisions', '/research/principal-model-v1-0-2026-07-23', '/research/principal-model-v1-1-2026-10-07'];
   for (const file of ['kei/reference/cli.html', 'research/index.html']) {
     const html = await read(file);
     const tree = (name) => part(html, new RegExp(`<div class="nav-product-tree" data-nav-tree="${name}"[\\s\\S]*?</div>`), `${name} tree`);
