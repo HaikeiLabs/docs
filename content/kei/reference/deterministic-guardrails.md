@@ -19,6 +19,8 @@ For SDK and connector calls, `kei-proxy authorize` evaluates the active workspac
 
 These systems address different parts of agent security. The table summarizes their decision models and where the decision takes effect.
 
+**Reference table:** Decision models compared {#decision-model-comparison}
+
 | Model | Default | Conflict resolution | Conditions and context | Formal analysis | Enforcement point |
 | --- | --- | --- | --- | --- | --- |
 | **Kei** | Unmatched SDK and connector calls deny; unmatched desktop calls use the coding agent mode, usually ask | Deny-overrides: any matching deny wins | Identity, groups, coding agent, and registered tool, capability, resource, or connector targets | No policy analyzer or formal verification today | `kei-proxy authorize`, or rules synced to native desktop coding agent settings |
