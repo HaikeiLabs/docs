@@ -470,24 +470,53 @@ them all at once. Fix every problem before proceeding.
 
 ### 3. Register the tool with Kei
 
-Convert the validated template to a `ToolSpec` and sync it:
+Convert the validated template to a `ToolSpec`, add a plan, and sync it. The
+tool uses a connector, so it must have a `plan`: it tells Kei which connector
+operation each call is. For the registration, the agent ID and the
+`connector_id` in the template must be the UUIDs Kei gave them.
+
+> **Warning:** `replace` removes every tool this runtime installation registered that is not in the manifest. To keep them, use `toolspec.SyncModeMerge`.
 
 ```go
 import (
     "context"
+    "fmt"
+
     "github.com/haikeilabs/agentware/go/kei/calltemplate"
     "github.com/haikeilabs/agentware/go/kei/toolsync"
+    "github.com/haikeilabs/agentware/go/toolspec"
 )
 
 // Convert templates to tool specifications for one-shot registration.
-specs, err := calltemplate.ToToolSpecs(tpls, "my-agent-id")
+specs, err := calltemplate.ToToolSpecs(tpls, agentID)
 if err != nil {
     // Missing name, permission, or connector_id is a startup error.
     panic(err)
 }
 
-// Build the tool manifest v3 document.
-manifest, err := toolspec.MarshalManifestV3(specs)
+// The plan: one operation that needs the statuspage.read capability.
+specs[0].Plan = map[string]any{
+    "args_schema": map[string]any{
+        "type": "object",
+        "properties": map[string]any{
+            "page":     map[string]any{"type": "integer"},
+            "per_page": map[string]any{"type": "integer"},
+        },
+        "additionalProperties": false,
+    },
+    "context_schema": map[string]any{
+        "type": "object", "properties": map[string]any{}, "additionalProperties": false,
+    },
+    "operations": []any{map[string]any{
+        "id":                         "list-incidents",
+        "capability":                 "statuspage.read",
+        "provider_resource_template": "incidents",
+        "provider_input":             map[string]any{},
+    }},
+}
+
+// Build the kei.tool-manifest/v4 document.
+manifest, err := toolspec.MarshalManifestV4(specs, toolspec.SyncModeReplace)
 if err != nil {
     panic(err)
 }
@@ -508,7 +537,8 @@ if err != nil {
 fmt.Printf("Registered %d tools with Kei\n", result.ToolCount)
 ```
 
-The sync sends a `PUT /api/v1/runtime/tools` with the `kei.tool-manifest/v3`
+The sync sends a `PUT /api/v1/runtime/tools` with the
+[`kei.tool-manifest/v4`](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-versions.md)
 document. A network failure or non-2xx answer is retried up to 5 times with
 exponential backoff. If all attempts fail, the agent must refuse to serve.
 

@@ -62,7 +62,7 @@ Agentware implements the **kei-connector-contracts** platform specification: it 
 
 ### Register tools and run it
 
-1. Register tools: use `ToolSpec` with a `harness_executor` route over the runtime socket (`POST /v1/tools:register`), or sync a `tools.json` manifest with `kei harness sync --harness custom --manifest tools.json`. The manifest is tool metadata, not a permission grant.
+1. Register tools: use `ToolSpec` with a `harness_executor` route over the runtime socket (`POST /v1/tools:register`), or sync a `tools.json` manifest with `kei harness sync --harness custom --manifest tools.json`. The manifest is tool metadata, not a permission grant. By default, a sync removes every tool this installation registered that is not in the manifest; see [Register tools](/agentware/build/runtime-setup#register-tools-over-the-runtime-socket).
 2. Start the runtime daemon, `kei-proxy serve`. The SDK finds its Unix socket through `KEI_RUNTIME_SOCKET_PATH`.
 3. Run the agent. An explicit allow lets the tool run, a deny returns `reason_code` and `hint`, and a socket or protocol failure fails closed.
 
