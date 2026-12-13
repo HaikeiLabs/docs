@@ -16,7 +16,7 @@ export const newTab = 'target="_blank" rel="noopener noreferrer"';
 // not exist is left out, so a menu never links nowhere.
 const menus = [
   { key: 'quickstart', label: 'Quickstart', groups: [
-    ['Put guardrails on your agent', [
+    ['Set policies for your agent', [
       { label: 'Claude Code', page: 'quickstart/claude-code.md', href: '/quickstart/claude-code' },
       { label: 'Codex', page: 'quickstart/codex.md', href: '/quickstart/codex' },
       { label: 'OpenCode', page: 'quickstart/opencode.md', href: '/quickstart/opencode' },
