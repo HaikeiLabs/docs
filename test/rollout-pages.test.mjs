@@ -76,11 +76,9 @@ test('R13: the Cursor quickstart is skills only and claims no allow or deny', as
 
 test('R13: the existing quickstart page is the chooser, and every entry point opens the new pages', async () => {
   const chooser = await source('kei/get-started/bring-your-agent');
-  const connect = await source('kei/get-started/connect-your-agent');
   const slugs = ['claude-code', 'codex', 'opencode', 'pi', 'open-webui', 'cursor'];
   for (const slug of slugs) {
     assert.ok(chooser.includes(`](/quickstart/${slug})`), `chooser ${slug}`);
-    assert.ok(connect.includes(`](/quickstart/${slug})`), `connect-your-agent ${slug}`);
   }
   assert.doesNotMatch(chooser, /^## \d/m, 'the steps moved to the quickstarts');
   const menu = (await built('index.html')).match(/<details class="site-menu[^"]*" data-menu="quickstart"[\s\S]*?<\/details>/)[0];

@@ -1,12 +1,12 @@
 ---
-title: Connectors
+title: Connect a data source
 description: "Set up a connector in the Kei console: connect an account, review and approve its tools, and make it ready for agents."
 type: read-and-use
 product: kei
-nav_group: Make and maintain
-nav_order: 14
+nav_group: Connect data
+nav_order: 1
 ---
-# Connectors
+# Connect a data source
 
 ## Add, connect, and grant access {#add-connect-and-grant-access}
 
@@ -26,7 +26,7 @@ Connector setup starts after a connector has been added to the workspace. Open *
 
    ![Policies page reached from Grant access, showing the empty workspace policy state](/assets/images/connector-setup/grant-access-policies.png)
 
-The setup rail links to each step so you can return to review or adjust access later. The Grant access step is complete when an applicable policy exists. For broader workspace onboarding, start with [Sign in to Kei](/kei/get-started/sign-in). To set up or test the workspace a connector lives in, see [Workspaces, explained](/kei/workspaces).
+The setup rail links to each step so you can return to review or adjust access later. The Grant access step is complete when an applicable policy exists. For broader workspace onboarding, start with [Sign in to Kei](/kei/get-started/sign-in). To set up or test the workspace a connector lives in, see [Set up a workspace](/kei/workspaces).
 
 ## Linear {#linear}
 

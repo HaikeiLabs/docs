@@ -151,9 +151,9 @@ export function homeBody(links, exists) {
   // organization. Confirm that it is on for every customer.
   const steps = [
     ['Sync Google Groups', 'In the console, open Settings, then Google Groups. Pick the groups and review the members before you apply. Each import runs once, so repeat it when your groups change.', [link('kei/connect-your-harness/sync-google-groups.md', '/kei/connect-your-harness/sync-google-groups', 'Sync Google Groups'), link('kei/connect-your-harness/directory-sync.md', '/kei/connect-your-harness/directory-sync', 'Using Entra?')]],
-    ['Set policies by group', 'Give each group only the tools and connectors it needs. Test an allow and a deny first.', [link('kei/policies/create-policies.md', '/kei/policies/create-policies', 'Create policies'), link('kei/policies/test-before-you-sync.md', '/kei/policies/test-before-you-sync', 'Test before you sync')]],
+    ['Set policies by group', 'Give each group only the tools and connectors it needs. Test an allow and a deny first.', [link('kei/policies/create-policies.md', '/kei/policies/create-policies', 'Write a policy'), link('kei/policies/test-before-you-sync.md', '/kei/policies/test-before-you-sync', 'Test before you sync')]],
     ['Have users install', `Invite people and send them one prompt. An owner or admin approves each ${code('kei login')}.`, [link('kei/get-started/have-users-install.md', '/kei/get-started/have-users-install', 'Have users install')]],
-    ['Watch the audit log', 'See each tool call with its user, agent and decision.', [link('kei/audit/logs.md', '/kei/audit/logs', 'Audit logs')]],
+    ['Watch the audit log', 'See each tool call with its user, agent and decision.', [link('kei/audit/logs.md', '/kei/audit/logs', 'Read the audit log')]],
   ];
   const rollout = section('rollout', 'For admins', 'Roll out to your organization', `<ol class="home-tiles">${steps.map(([title, text, actions]) => `<li><h3>${title}</h3><p>${text}</p><p class="home-links">${actions.filter(Boolean).join('')}</p></li>`).join('')}</ol>${exists('guides/roll-out-kei.md') ? '<p class="home-links"><a href="/guides/roll-out-kei/" data-placement="docs-home-rollout-guide">Open the rollout guide</a></p>' : ''}`);
 

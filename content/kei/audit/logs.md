@@ -1,12 +1,12 @@
 ---
-title: Audit logs
+title: Read the audit log
 description: "Review Kei decision and admin records in the audit log: what each record holds, what is redacted, and how to search and filter it."
 type: read-and-use
 product: kei
-nav_group: Make and maintain
-nav_order: 16
+nav_group: See what happened
+nav_order: 1
 ---
-# Audit logs
+# Read the audit log
 
 Kei records decision and administration metadata to support review and incident investigation. The audit model is designed around NIST audit and accountability guidance; this describes product behavior and does not claim a compliance certification. See [NIST SP 800-53, Audit and Accountability controls](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) and the [NIST log management guide, SP 800-92](https://csrc.nist.gov/pubs/sp/800/92/final).
 

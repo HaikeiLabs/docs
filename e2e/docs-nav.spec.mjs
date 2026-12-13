@@ -60,10 +60,10 @@ test('mobile navigation switches products and expands the selected group', async
   await nav.getByRole('button', { name: 'Kei' }).click();
   await expect(nav.locator('[data-nav-tree="kei"]')).toBeVisible();
   await expect(nav.locator('[data-nav-tree="kei"] a').first()).toHaveAttribute('href', '/kei/overview');
-  const group = nav.locator('[data-nav-tree="kei"] details').filter({ hasText: 'Start here' }).first();
+  const group = nav.locator('[data-nav-tree="kei"] details').filter({ hasText: 'Get started' }).first();
   await group.locator('summary').click();
   await expect(group).toHaveAttribute('open', '');
-  const reference = nav.locator('[data-nav-tree="kei"] details').filter({ hasText: 'Reference' }).first();
+  const reference = nav.locator('[data-nav-tree="kei"] details').filter({ has: page.getByText('Reference', { exact: true }) }).first();
   await reference.locator('summary').click();
-  await expect(nav.getByRole('link', { name: 'How Kei puts guardrails on coding agents' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'How Kei applies policies to coding agents' })).toBeVisible();
 });

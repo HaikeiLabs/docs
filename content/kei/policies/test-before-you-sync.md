@@ -5,8 +5,8 @@ type: make-and-maintain
 product: kei
 validated: 2026-10-21
 validated_with: kei v0.2.5
-nav_group: Make and maintain
-nav_order: 13
+nav_group: Write policies
+nav_order: 6
 ---
 
 # Test before you sync
@@ -25,7 +25,7 @@ The command returns the decision and the policy that decided it:
 
 ```
 Decision: deny
-Decided by: Deny force-push for developers (id: abc123)
+Deciding rule: <name of the deny policy>
 ```
 
 ### Test different subjects
@@ -115,6 +115,6 @@ All commands should exit with code `0` and show the expected decisions and rende
 ## Learn more
 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
-- [Your first policy](/kei/policies/your-first-policy) — creating your first allow and deny policies
+- [Write a policy](/kei/policies/create-policies) — creating your first allow and deny policies
 - [Govern coding agent commands](/kei/policies/govern-harness-commands) — controlling shell, skill, and path policies
 - [How policies render into coding agents](/kei/reference/harness-rendering) — reference for each coding agent

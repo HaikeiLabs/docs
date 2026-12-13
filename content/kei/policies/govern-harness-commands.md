@@ -1,12 +1,13 @@
 ---
 title: Govern coding agent commands
+nav_title: Limit what an agent can run
 description: "Control which shell commands, skills, and file paths Claude Code, Codex, and OpenCode may use, written into their own settings when you sync."
 type: make-and-maintain
 product: kei
 validated: 2026-10-22
 validated_with: kei v0.2.11
-nav_group: Make and maintain
-nav_order: 12
+nav_group: Write policies
+nav_order: 5
 ---
 
 # Govern coding agent commands
@@ -128,6 +129,6 @@ kei policy test --as group:developers "shell:git push --force" --workspace my-wo
 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [How policies render into coding agents](/kei/reference/harness-rendering) — reference for each coding agent
-- [Your first policy](/kei/policies/your-first-policy) — creating your first allow and deny policies
+- [Write a policy](/kei/policies/create-policies) — creating your first allow and deny policies
 - [Test before you sync](/kei/policies/test-before-you-sync) — validating policies before syncing
 - [Policy file syntax](/kei/reference/policy-file-syntax) — source and target pattern reference

@@ -10,13 +10,13 @@ test('task-named nav screenshots (B1, D2)', async ({ page }, info) => {
     await page.goto('/kei/overview');
     await expect(page.locator('.global-nav > details > summary')).toHaveText(['Quickstart', 'Build', 'Learn']);
     await page.screenshot({ path: `e2e/screenshots/nav-task-names-${theme}-1440.png`, clip: { x: 0, y: 0, width: 1440, height: 64 } });
-    // Desktop sidebar: the kei tree opens on the highlighted Start here group.
+    // Desktop sidebar: the kei tree highlights the group to start with.
     await page.goto('/kei/reference/cli');
     const tree = page.locator('[data-nav-tree="kei"]');
-    await expect(tree.locator('details.nav-start-here summary')).toHaveText('Start here');
+    await expect(tree.locator('details.nav-start-here summary')).toHaveText('Get started');
     await page.screenshot({ path: `e2e/screenshots/nav-start-here-${theme}-1440.png`, clip: { x: 0, y: 0, width: 420, height: 900 } });
   }
-  // Mobile menu: one merged Learn menu with the highlighted Start here entry.
+  // Mobile menu: the Learn tree with the highlighted Start here entry.
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') {
       await page.addInitScript(value => localStorage.setItem('haikei-theme', value), 'dark');
@@ -28,7 +28,7 @@ test('task-named nav screenshots (B1, D2)', async ({ page }, info) => {
     const nav = page.locator('#site-nav');
     await expect(nav).toBeVisible();
     const learnTree = nav.locator('[data-nav-tree="learn"]');
-    await expect(learnTree.locator('details summary').first()).toHaveText('Learn');
+    await expect(learnTree.locator('details summary').first()).toHaveText('Courses');
     await expect(learnTree.locator('li.nav-start-here a').first()).toHaveText('Start here');
     await page.screenshot({ path: `e2e/screenshots/nav-learn-menu-${theme}-375.png` });
   }

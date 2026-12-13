@@ -68,7 +68,7 @@ test('the Quickstart menu opens the Claude Code quickstart', async ({ page }, in
 
 test('the rollout guide leads to each step', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium');
-  for (const [link, title] of [['Sync Google Groups', 'Sync Google Groups'], ['Create policies', 'Create policies'], ['Have users install', 'Have users install'], ['Audit logs', 'Audit logs']]) {
+  for (const [link, title] of [['Sync Google Groups', 'Sync Google Groups'], ['Write a policy', 'Write a policy'], ['Have users install', 'Have users install'], ['read the audit log', 'Read the audit log']]) {
     await page.goto('/guides/roll-out-kei/');
     await page.locator('main article').getByRole('link', { name: link, exact: true }).first().click();
     await expect(page.locator('main h1')).toHaveText(title);

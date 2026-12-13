@@ -14,7 +14,7 @@ A coding agent can set this up for you with the [`kei-eval-ci` Haikei Skill](htt
 npx skills add HaikeiLabs/skills --skill haikei --skill kei-eval-ci -a claude-code -y
 ```
 
-Replace `claude-code` with `codex`, `cursor`, `opencode`, or `pi`. For other ways to install, see [Install Haikei Skills in your coding assistant](/skills/).
+Replace `claude-code` with `codex`, `cursor`, `opencode`, or `pi`. For other ways to install, see [Install Haikei Skills](/skills/).
 
 ## Quickstart
 
@@ -161,4 +161,4 @@ When a run fails, the artifact for that profile tells you what changed:
 
 - Write the cases: [Why deterministic evals](/guides/why-deterministic-evals/).
 - Run one suite by hand first: [How to run exported evals](/guides/run-exported-evals/).
-- Assign the model your agent uses in production: [Model profiles](/kei/runtime/model-profiles).
+- Assign the model your agent uses in production: [Choose a model for your agent](/kei/runtime/model-profiles).

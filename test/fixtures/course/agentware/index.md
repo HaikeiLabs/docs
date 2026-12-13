@@ -3,7 +3,7 @@ title: Agentware course
 description: Learn tool calling from scratch.
 type: read-and-use
 product: agentware
-nav_group: Start here
+nav_group: Get started
 nav_order: 3
 course: agentware
 lessons:

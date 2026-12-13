@@ -137,7 +137,8 @@ test('sitemap lists the hub and every lesson page; index.json and _headers gain 
   assert.equal(manifest.filter((entry) => entry.path.startsWith('/agentware/course/')).length, 1);
   const headers = await read('_headers');
   assert.doesNotMatch(headers, /\/agentware\/course\/(basics|steps|api|loop|runtime|gaps)/);
-  assert.equal(headers.match(/^\/.*\.md$/gm).length, manifest.length + 2, 'one shared noindex rule plus one canonical rule per Markdown page and home');
+  assert.doesNotMatch(headers, /\/lessons\//);
+  assert.ok(headers.match(/^\/.*\.md$/gm).length < manifest.length, 'pages in one folder share a canonical rule');
 }));
 
 test('the course OG image ships at 1200x630 with its SVG source', () => withCourseBuild(null, async () => {

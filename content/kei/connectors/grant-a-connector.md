@@ -1,12 +1,13 @@
 ---
 title: Grant a connector
+nav_title: Grant a data source to a group
 description: "Create a connector with the kei CLI and give a group access to use it. Requires the owner or admin role."
 type: make-and-maintain
 product: kei
 validated: 2026-10-22
 validated_with: kei v0.2.10
-nav_group: Make and maintain
-nav_order: 15
+nav_group: Connect data
+nav_order: 2
 ---
 
 # Grant a connector
@@ -234,7 +235,7 @@ Decision: deny
 Deciding rule: <policy ID>
 ```
 
-> The `Reason code` and `Hint` fields are not returned by the policy test endpoint. They appear in the agent and in [Audit Logs](/kei/audit/logs) when a real call is denied.
+> The `Reason code` and `Hint` fields are not returned by the policy test endpoint. They appear in the agent and in the [audit log](/kei/audit/logs) when a real call is denied.
 
 ```bash
 # As a user outside both groups — should be denied (no match)
@@ -260,7 +261,7 @@ If you see unexpected results, review the policy target syntax and group members
 ## Learn more
 
 - [Connectors, explained](/kei/connectors/connectors-explained) — connector kinds, credentials, and how authorization works
-- [Connectors (setup guide)](/kei/connectors/connectors) — add, connect, and grant access in the console
+- [Connect a data source](/kei/connectors/connectors) — add, connect, and grant access in the console
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [Policy file syntax](/kei/reference/policy-file-syntax) — source and target pattern reference
 - [Test before you sync](/kei/policies/test-before-you-sync) — validating policies

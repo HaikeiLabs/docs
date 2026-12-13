@@ -1,10 +1,11 @@
 ---
 title: Set up a database connector
+nav_title: Connect a database
 description: "Connect Postgres, Supabase, MySQL, or Microsoft SQL Server to Kei with a read-only role, a DSN in your secret manager, and a group policy for query.run."
 type: read-and-use
 product: kei
-nav_group: Make and maintain
-nav_order: 19
+nav_group: Connect data
+nav_order: 3
 ---
 
 # Set up a database connector

@@ -1,11 +1,12 @@
 ---
 seo_title: Set up a local Kei runtime for Agentware
 title: Set up a local Kei runtime for an Agentware SDK agent
+nav_title: Run Kei locally for your agent
 description: "Connect a Go, Python, or TypeScript agent to a local kei-proxy daemon. Credentials, payloads, and content stay in your environment."
 type: read-and-use
 product: agentware
-nav_group: Make and maintain
-nav_order: 2
+nav_group: Add permissions and audit
+nav_order: 1
 ---
 
 This guide connects a custom Go, Python, or TypeScript agent to a local `kei-proxy` daemon. The daemon is the runtime and policy enforcement point; Kei stores installation and agent metadata. Provider payloads, customer content, and credentials stay out of the control plane.
@@ -125,11 +126,11 @@ In the selected workspace in the Kei console, open **Groups** → **Create Group
 1. Set **What** to **Tool call**, choose the group under **Who**, target the exact `echo` tool with **Allow** (permit effect), then create.
 2. Create a second policy for the exact `delete_everything` tool with **Deny**.
 
-If a tool is not in the picker, use its exact name without a `tool:` prefix. See the [Create policies](/kei/policies/create-policies) guide for the console workflow and policy fields.
+If a tool is not in the picker, use its exact name without a `tool:` prefix. See [Write a policy](/kei/policies/create-policies) for the console workflow and policy fields.
 
 ## See your audit entries
 
-In the Kei console, open **Audit Logs**. Find the records by the `echo` and `delete_everything` action names; each row shows its timestamp, user, agent, agent type, action, result (`permit` or `deny`), and policy. See the [Audit logs](/kei/audit/logs) page for the recent activity view and recorded fields.
+In the Kei console, open **Audit Logs**. Find the records by the `echo` and `delete_everything` action names; each row shows its timestamp, user, agent, agent type, action, result (`permit` or `deny`), and policy. See [Read the audit log](/kei/audit/logs) for the recent activity view and recorded fields.
 
 ## Understand a denial
 

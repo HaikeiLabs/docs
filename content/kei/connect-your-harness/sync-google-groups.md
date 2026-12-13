@@ -3,8 +3,8 @@ title: Sync Google Groups
 description: "Import Google Groups and the members you choose into a Kei workspace, so you can set policies by group. One import, run again when you need it."
 type: read-and-use
 product: kei
-nav_group: Make and maintain
-nav_order: 21
+nav_group: Roll out to your organization
+nav_order: 1
 ---
 
 <!-- TODO(confirm): the console shows this page only when a setting is on for the organization, and its own text says Google consent and app verification are still being validated. Confirm both are done for every customer before this page is promoted. -->
@@ -29,4 +29,4 @@ Import the Google Groups you already have into a Kei workspace, then set policie
 
 Select **Start another one-time import** to add new groups or members. It never removes people: if someone leaves a Google Group, remove them from the Kei group yourself.
 
-Next: [Create policies](/kei/policies/create-policies) for the groups you imported.
+Next: [write a policy](/kei/policies/create-policies) for the groups you imported.

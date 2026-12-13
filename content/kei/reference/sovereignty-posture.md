@@ -3,9 +3,9 @@ title: Sovereignty posture
 description: "Assess data, AI and agent sovereignty in Kei, including what depends on Haikei and how your team can leave."
 type: reference
 product: kei
-nav_group: Reference
 nav_title: Sovereignty posture
-nav_order: 12
+nav_group: Reference
+nav_order: 14
 ---
 
 # Sovereignty posture

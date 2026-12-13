@@ -3,8 +3,8 @@ title: Why was this denied?
 description: "Find out why Kei denied a tool call or command, using the audit log and kei policy test."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 10
+nav_group: See what happened
+nav_order: 2
 ---
 
 # Why was this denied?
@@ -39,7 +39,7 @@ The command returns the decision and the policy that decided it:
 
 ```
 Decision: deny
-Decided by: Deny force-push for developers (id: abc123)
+Deciding rule: <name of the deny policy>
 ```
 
 This lets you verify a denial without making the actual call.
@@ -70,4 +70,4 @@ For a Pi built-in tool denied with `no_matching_policy`, the runtime returns an 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [Ask for access](/kei/policies/ask-for-access) — request access to a workspace or capability
 - [Test before you sync](/kei/policies/test-before-you-sync) — validate policies before syncing
-- [Audit logs](/kei/audit/logs) — reviewing audit events
+- [Read the audit log](/kei/audit/logs) — reviewing audit events

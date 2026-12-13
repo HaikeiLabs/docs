@@ -4,8 +4,6 @@ seo_title: Build a Hacker News research agent | Agentware
 description: "Build a Hacker News research agent in TypeScript. No Kei account required. Needs Node 22.18+ and an OpenAI-compatible API key."
 type: read-and-use
 product: agentware
-nav_group: Start here
-nav_order: 5
 language: typescript
 ---
 

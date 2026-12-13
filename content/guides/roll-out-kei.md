@@ -1,6 +1,6 @@
 ---
 title: Roll out Kei to your company
-description: "Four steps to put guardrails on every coding agent in your company: sync Google Groups, set policies by group, have users install, watch the audit log."
+description: "Four steps to apply policies to every coding agent in your company: sync Google Groups, set policies by group, have users install, watch the audit log."
 type: read-and-use
 product: kei
 section: guides
@@ -18,7 +18,7 @@ Go to [Sync Google Groups](/kei/connect-your-harness/sync-google-groups). On Mic
 
 Start with a few denies for everyone, such as `git push --force`, then allow what each group needs. A deny always wins.
 
-Go to [Create policies](/kei/policies/create-policies), then [test them before you sync](/kei/policies/test-before-you-sync).
+[Write a policy](/kei/policies/create-policies) for each group, then [test them before you sync](/kei/policies/test-before-you-sync).
 
 ## 3. Have users install
 
@@ -28,4 +28,4 @@ Go to [Have users install](/kei/get-started/have-users-install), and read its wa
 
 ## 4. Watch the audit log
 
-Check what was denied in the first days in [Audit logs](/kei/audit/logs). If people need a denied call, change the policy.
+Check what was denied in the first days: [read the audit log](/kei/audit/logs). If people need a denied call, change the policy.

@@ -3,8 +3,8 @@ title: Sync an Entra security group to Kei
 description: "Sync one Microsoft Entra security group and its direct user members into a Kei organization as a Kei group."
 type: read-and-use
 product: kei
-nav_group: Make and maintain
-nav_order: 3
+nav_group: Roll out to your organization
+nav_order: 2
 ---
 # Sync an Entra security group to Kei
 

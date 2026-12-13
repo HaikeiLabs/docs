@@ -4,8 +4,6 @@ seo_title: "Build an AI agent with permissions and audit: a hands-on course"
 description: "Build a Hacker News research agent in TypeScript, block a tool before it runs, read the audit record, then hand the rules to Kei, in eight short lessons."
 type: read-and-use
 product: agentware
-nav_group: Start here
-nav_order: 11
 course: agent
 lessons:
   - setup

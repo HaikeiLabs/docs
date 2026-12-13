@@ -4,6 +4,7 @@ description: "Kei policies are deterministic guardrails: a fixed rule engine, no
 type: reference
 product: kei
 nav_group: Reference
+nav_order: 12
 ---
 
 # Deterministic guardrails

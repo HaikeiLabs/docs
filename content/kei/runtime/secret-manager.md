@@ -3,8 +3,8 @@ title: Read connector secrets from your secret manager
 description: "Let the Kei runtime (kei-proxy) read connector secrets from your own AWS Secrets Manager, Azure Key Vault, or GCP Secret Manager. Kei stores only the name."
 type: read-and-use
 product: kei
-nav_group: Make and maintain
-nav_order: 18
+nav_group: Connect data
+nav_order: 4
 ---
 # Read connector secrets from your secret manager
 
@@ -197,4 +197,4 @@ Run `kei-proxy credential sync` again after you create a connector or change its
 | `"listed": false` | The control plane does not list connector references for this runtime yet | No reference is checked. Contact Haikei support. |
 | Resolved in sync output, but the connector stays `pending` | The heartbeat runs with a different `KEI_RUNTIME_STATE_DIR`, or no heartbeat is running | Run sync with the same state directory as `kei-proxy serve` or `kei-proxy runtime heartbeat`, and confirm heartbeats are running. |
 
-For runtime startup and heartbeat problems, see [Troubleshoot the runtime container](/kei/runtime/troubleshooting).
+For runtime startup and heartbeat problems, see [Troubleshoot setup](/kei/get-started/troubleshooting).

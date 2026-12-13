@@ -4,6 +4,7 @@ description: "How HaikeiLabs tests skills and agents: table-test cases, determin
 type: reference
 product: agentware
 nav_group: Reference
+nav_order: 2
 ---
 
 Haikei tests what it ships with two eval systems. Both grade with deterministic checks and no LLM judge. One tests skills: does a coding agent find, load and follow a [Haikei Skill](/skills/)? The other tests agents: does a model call the right tool with the right arguments?
@@ -54,4 +55,4 @@ Cases marked with a `long` flag will run nightly only; a pull request opts in wi
 
 ## Run your own
 
-Every skill in HaikeiLabs/skills ships its cases in `evals.json`; [docs/evals.md in that repository](https://github.com/HaikeiLabs/skills/blob/main/docs/evals.md) is the full write-up of the skill system, the model profiles and the gate. [HaikeiLabs/Agentware](https://github.com/HaikeiLabs/agentware) publishes the runner, the suite format and examples. To test an agent you build, see the table-test format in the Agentware repository, or start with [Get started with Agentware](/agentware/getting-started/overview).
+Every skill in HaikeiLabs/skills ships its cases in `evals.json`; [docs/evals.md in that repository](https://github.com/HaikeiLabs/skills/blob/main/docs/evals.md) is the full write-up of the skill system, the model profiles and the gate. [HaikeiLabs/Agentware](https://github.com/HaikeiLabs/agentware) publishes the runner, the suite format and examples. To test an agent you build, see the table-test format in the Agentware repository, or start with [Get started with Agentware](/agentware/build/overview).

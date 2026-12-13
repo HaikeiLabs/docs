@@ -5,8 +5,8 @@ type: make-and-maintain
 product: kei
 validated: 2026-10-21
 validated_with: kei v0.2.5
-nav_group: Make and maintain
-nav_order: 11
+nav_group: Write policies
+nav_order: 7
 ---
 
 # Time-bound access
@@ -71,4 +71,4 @@ kei policy test --as user:<user-id> "shell:git push" --workspace my-workspace
 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
 - [Ask for access](/kei/policies/ask-for-access) — requesting access as a user
-- [Audit logs](/kei/audit/logs) — reviewing audit events
+- [Read the audit log](/kei/audit/logs) — reviewing audit events

@@ -4,6 +4,7 @@ description: "The Agentware SDKs for TypeScript, Python, Go, and Rust, with a st
 type: reference
 product: agentware
 nav_group: Reference
+nav_order: 3
 ---
 
 Agentware ships one version across four languages, and each language is at a different point on the way to a complete SDK.

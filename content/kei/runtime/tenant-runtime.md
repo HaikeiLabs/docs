@@ -3,12 +3,12 @@ title: Tenant-side connector runtime
 description: "Deploy the Kei connector runtime beside a service, bot, or Agentware agent. Credentials, payloads, and results stay in your environment."
 type: read-and-use
 product: kei
-nav_group: Make and maintain
-nav_order: 4
+nav_group: Reference
+nav_order: 5
 ---
 # Tenant-side connector runtime
 
-Use the deployed-runtime instructions here for a service, bot, or SDK (Agentware) integration; for your own machine, run `kei connect` as in [Connect this machine](/kei/get-started/connect-this-machine). The connector runtime is the local policy decision point for protected tool and data access. It runs in your environment alongside your Kei-enabled agent integration. Agentware SDK middleware sends it the authenticated invoking identity and requested tool, action, resource, and applicable context. The runtime checks those attributes against the active workspace policy before any connector operation. This follows the attribute-based access control (ABAC) model described in [NIST SP 800-162](https://csrc.nist.gov/pubs/sp/800/162/upd2/final): authorization evaluates attributes of the subject, resource, requested operation, and, where relevant, the environment.
+Use the deployed-runtime instructions here for a service, bot, or SDK (Agentware) integration; for your own machine, run `kei connect` as in [Connect your coding agent](/kei/get-started/bring-your-agent). The connector runtime is the local policy decision point for protected tool and data access. It runs in your environment alongside your Kei-enabled agent integration. Agentware SDK middleware sends it the authenticated invoking identity and requested tool, action, resource, and applicable context. The runtime checks those attributes against the active workspace policy before any connector operation. This follows the attribute-based access control (ABAC) model described in [NIST SP 800-162](https://csrc.nist.gov/pubs/sp/800/162/upd2/final): authorization evaluates attributes of the subject, resource, requested operation, and, where relevant, the environment.
 
 Provider credentials, request payloads, and results stay in your tenant environment. An allowed decision proceeds to the connector operation; a denied or invalid request stops before the provider call. Only the decision and redacted audit metadata return to the control plane.
 
@@ -60,7 +60,7 @@ An organization administrator creates a runtime installation in the web app or w
 
 Before the bot accepts work, run `kei-proxy runtime bootstrap`. Keep `kei-proxy runtime heartbeat --interval 1m` running under the container's process supervisor alongside the bot. The bot's Agentware middleware invokes the runtime for protected tool calls. Keep provider credentials in the container's protected secret store; never bake secrets into the image or pass them as arguments.
 
-For how the runtime credential works, see [What the runtime credential is](/kei/get-started/connect-this-machine#runtime-credential). If bootstrap fails inside the container, see [Troubleshoot the runtime container](/kei/runtime/troubleshooting).
+For how the runtime credential works, see [What the runtime credential is](/kei/runtime/runtime-credential#runtime-credential). If bootstrap fails inside the container, see [Troubleshoot setup](/kei/get-started/troubleshooting).
 
 If your connector secrets live in your own AWS Secrets Manager, Azure Key Vault, or GCP Secret Manager, see [Read connector secrets from your secret manager](/kei/runtime/secret-manager).
 

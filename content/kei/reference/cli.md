@@ -4,6 +4,7 @@ description: "Reference for the kei CLI: commands for signing in and administeri
 type: reference
 product: kei
 nav_group: Reference
+nav_order: 1
 ---
 
 # Reference: kei CLI
@@ -26,7 +27,7 @@ The `kei` CLI is for people administering Kei runtime installations. Use `kei he
 | Preview or apply policies in your coding agent's settings | `kei harness sync --dry-run` / `kei harness sync` |
 | Show the CLI version | `kei --version` |
 
-The CLI can manage workspaces, groups, users, policies, and connectors as shown above. It does not create organizations. When a command takes `--workspace`, the CLI uses that name, then `KEI_WORKSPACE`, then the workspace saved with `kei workspaces use`, and finally the organization's default workspace. Group management has no update command; `kei groups delete` is available and may require `--force` when policies reference the group. User commands also include `get` and identity lookup; connector commands include manifest list, show, and approve. Use `kei --help`, then `kei <command> -h`, to see the syntax supported by your installed version. Do not pass runtime credentials as command-line arguments. See [Install the kei CLI](/kei/get-started/install-the-cli) for the install command, and [Workspaces, explained](/kei/workspaces) for how workspaces are scoped.
+The CLI can manage workspaces, groups, users, policies, and connectors as shown above. It does not create organizations. When a command takes `--workspace`, the CLI uses that name, then `KEI_WORKSPACE`, then the workspace saved with `kei workspaces use`, and finally the organization's default workspace. Group management has no update command; `kei groups delete` is available and may require `--force` when policies reference the group. User commands also include `get` and identity lookup; connector commands include manifest list, show, and approve. Use `kei --help`, then `kei <command> -h`, to see the syntax supported by your installed version. Do not pass runtime credentials as command-line arguments. See [Install the kei CLI](/kei/get-started/install-the-cli) for the install command, and [Set up a workspace](/kei/workspaces) for how workspaces are scoped.
 
 ## Sign-in troubleshooting
 

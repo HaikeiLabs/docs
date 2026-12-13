@@ -4,9 +4,9 @@ title: Connect Codex to Kei
 description: "Connect Codex to Kei with one command, add two policies, and finish with one allowed and one denied call in your audit log."
 type: read-and-use
 product: kei
-nav_group: Quickstarts
-nav_order: 2
 nav_title: Codex
+nav_group: Get started
+nav_order: 4
 ---
 
 You finish with one allowed call and one denied call in your audit log. You need Codex on macOS or Linux, and an owner or admin of your Kei organization to approve the sign-in.

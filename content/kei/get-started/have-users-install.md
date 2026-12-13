@@ -3,8 +3,8 @@ title: Have users install
 description: "Invite people to Kei, send them one prompt that connects their coding agent, and approve each sign-in as an owner or admin."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 15
+nav_group: Roll out to your organization
+nav_order: 3
 ---
 
 <!-- TODO(confirm): an owner or admin has to approve kei login, and the token is issued to the person who approves. Confirm this is the intended flow for employees' machines, or replace step 3 when members can approve their own sign-in. -->

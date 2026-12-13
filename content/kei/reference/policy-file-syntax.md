@@ -4,7 +4,7 @@ description: "Reference for the source and target patterns in a Kei policy: grou
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 20
+nav_order: 2
 ---
 
 # Policy file syntax
@@ -29,7 +29,7 @@ A policy source is a group: `group:<name>` (or a bare group name), or one of the
 | ------ | ---- | ------- | --------------- |
 | `*` | any | `*` | Every principal |
 | `group:<name>` | group | `group:developers` | Members of the named group (bare names also resolve as groups) |
-| `autogroup:<name>` | autogroup | `autogroup:member` | Organization role-based membership — see [Autogroups](/kei/reference/autogroups) |
+| `autogroup:<name>` | autogroup | `autogroup:member` | Organization role-based membership — see [Use autogroups](/kei/policies/groups-and-autogroups#autogroups) |
 | `harness:<kind>` | coding agent | `harness:claude_code` | Sessions running in the named coding agent kind |
 
 > **Bare names** without a scheme prefix are treated as `group:<name>`. For example, `developers` is equivalent to `group:developers`.
@@ -45,7 +45,7 @@ A policy source is a group: `group:<name>` (or a bare group name), or one of the
 
 There is no `autogroup:owner` or `autogroup:agent`. Put agents and service principals in a custom group and use `group:<name>`.
 
-See [Autogroups](/kei/reference/autogroups) for details on the resolved set and hierarchy.
+See [Use autogroups](/kei/policies/groups-and-autogroups#autogroups) for details on the resolved set and hierarchy.
 
 ### How source patterns are matched
 
@@ -139,6 +139,6 @@ Existing policies with these forms keep working until they are migrated to group
 ## Learn more
 
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
-- [Autogroups](/kei/reference/autogroups) — autogroup source resolution
+- [Use autogroups](/kei/policies/groups-and-autogroups#autogroups) — autogroup source resolution
 - [How policies render into coding agents](/kei/reference/harness-rendering) — how policies map to each coding agent
 - [Tools and capabilities](/kei/reference/tools-and-capabilities) — tool and capability target semantics

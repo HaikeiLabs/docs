@@ -4,9 +4,9 @@ title: Connect Pi to Kei
 description: "Run Pi in an OpenShell sandbox with the Pi agent template, add two Kei policies, and finish with one allowed and one denied call."
 type: read-and-use
 product: kei
-nav_group: Quickstarts
-nav_order: 4
 nav_title: Pi
+nav_group: Get started
+nav_order: 6
 ---
 
 <!-- TODO(confirm): which group covers the sandbox's Pi agent. This page uses autogroup:member; the template's docs/security.md says a group that holds the agent. -->

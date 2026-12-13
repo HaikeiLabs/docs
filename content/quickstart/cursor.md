@@ -4,9 +4,9 @@ title: Add Haikei Skills to Cursor
 description: "Install Haikei Skills in Cursor with one command, so it knows how to work with Kei and Agentware. Skills do not allow or deny a tool call."
 type: read-and-use
 product: kei
-nav_group: Quickstarts
-nav_order: 6
 nav_title: Cursor
+nav_group: Get started
+nav_order: 8
 ---
 
 Cursor support here is skills only. Haikei Skills teach Cursor how Kei and Agentware work. They do not allow or deny a tool call, so this quickstart does not end with one.

@@ -4,7 +4,7 @@ description: "How Kei policies match tool: and capability: targets, how required
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 50
+nav_order: 9
 ---
 
 # Tools and capabilities
@@ -93,4 +93,4 @@ If both capabilities are allowed, the tool call proceeds.
 - [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence, including capability AND semantics
 - [Policy file syntax](/kei/reference/policy-file-syntax) — source and target pattern reference
 - [How policies render into coding agents](/kei/reference/harness-rendering) — how policies map to each coding agent
-- [How Kei checks coding agents](/kei/reference/how-it-works) — architecture overview
+- [How Kei applies policies to coding agents](/kei/reference/how-it-works) — architecture overview

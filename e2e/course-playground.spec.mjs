@@ -73,7 +73,7 @@ test('Tutorial 2 starts at lesson 1, walks through lesson 8, and old tutorial UR
     }
     await expect(page.locator('.lesson h1')).toHaveText('Add your own tool');
   }
-  for (const oldRoute of ['/tutorials/hacker-news-research-agent', '/tutorials/add-permissions-and-audit']) {
+  for (const oldRoute of ['/tutorials/hacker-news-research-agent']) {
     const response = await request.get(new URL(oldRoute, testInfo.project.use.baseURL).href, { maxRedirects: 0 });
     expect(response.status()).toBe(301);
     expect(response.headers().location).toBe('/tutorials/build-an-agent-you-can-trust/');

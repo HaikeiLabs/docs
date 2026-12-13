@@ -1,16 +1,18 @@
 ---
 seo_title: Install Haikei Skills for your coding assistant
 description: One command teaches your coding assistant to build with Agentware and Kei. Pick your assistant, copy the command, and try a starter prompt.
-title: Install Haikei Skills in Claude Code, Codex, Cursor, OpenCode or Pi
+title: Install Haikei Skills
 type: reference
 product: kei
-nav_group: Start here
-nav_order: 6
+nav_group: Get started
+nav_order: 11
 ---
 
-# Install Haikei Skills in your coding assistant
+# Install Haikei Skills
 
-One command teaches your coding assistant to build with Agentware and Kei. Pick your assistant, copy the command, and try a starter prompt.
+One command teaches your coding assistant to build with Agentware and Kei. Skills are reusable instructions in the [Agent Skills format](https://agentskills.io/home). They do not install a runtime, connect an agent or grant access.
+
+You need Node.js. Pick your assistant and run its command.
 
 ## Claude Code
 
@@ -25,6 +27,8 @@ You can also use the Claude Code plugin: `/plugin marketplace add HaikeiLabs/ski
 ```sh
 npx skills add HaikeiLabs/skills --skill haikei --skill agentware-sdk -a codex -y
 ```
+
+Codex can also use the [plugin marketplace instructions](https://github.com/HaikeiLabs/skills#installing).
 
 ## Cursor
 
@@ -46,15 +50,9 @@ npx skills add HaikeiLabs/skills --skill haikei --skill agentware-sdk -a pi -y
 
 You can also install the Pi package: `pi install git:github.com/HaikeiLabs/skills`.
 
-## Try a starter prompt
+## Choose other skills {#add-the-kei-setup-skill-for-your-assistant}
 
-```text
-Use the Haikei Skills to build a small Agentware agent in TypeScript with one tool that reads the Hacker News top stories. Add a test and run it.
-```
-
-## Add the Kei setup skill for your assistant
-
-For the Kei setup path, add the `kei-harness-setup` skill to the same command:
+Always install the `haikei` router with the skill for your task. To set up Kei, add `kei-harness-setup`:
 
 ```sh
 npx skills add HaikeiLabs/skills --skill haikei --skill kei-harness-setup -a claude-code -y
@@ -64,6 +62,12 @@ Replace `claude-code` with `codex`, `cursor`, `opencode`, or `pi`.
 
 ## Check it worked
 
-Ask your coding assistant to list its Haikei Skills. It should name the `haikei` router and the skills you installed.
+Restart or reload your assistant, then ask it to list its Haikei Skills. It should name the `haikei` router and the skills you installed.
 
-Next: [Build your first agent](/agentware/build/overview) or [Connect your coding assistant to Kei](/kei/get-started/connect-your-agent).
+## Try a starter prompt
+
+```text
+Use the Haikei Skills to build a small Agentware agent in TypeScript with one tool that reads the Hacker News top stories. Add a test and run it.
+```
+
+Next: [Build your first agent](/agentware/build/overview) or [Connect your coding agent to Kei](/kei/get-started/bring-your-agent).

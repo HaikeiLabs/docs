@@ -5,6 +5,7 @@
 //   (→ Kei policies), lowercase "agentware" in prose (→ Agentware);
 // - "harness" in visible copy (→ coding agent). Published papers in research/ keep
 //   their wording.
+// - "guardrails" for the policy feature in titles and descriptions (→ policies).
 // Fenced code blocks and inline code are stripped before matching, so code
 // identifiers (governed_call, JSON keys, shipped error strings) are never
 // flagged. Lowercase agentware is allowed in URLs and paths: preceded by
@@ -28,6 +29,13 @@ const PRODUCT_PATTERNS = [
 // Link targets, URLs and {#anchors} keep the word: they are addresses, not copy.
 const HARNESS_PATTERN = /\bharness(?:es|ed|ing)?\b/gi;
 const ADDRESS_PATTERN = /\]\([^)]*\)|https?:\/\/\S+|\{#[\w-]+\}/g;
+
+// Titles and descriptions call the policy feature "policies", never "guardrails". Allowed:
+// the playground name, the "deterministic guardrails" category, and Agentware pages, whose
+// SDK has guardrails of its own.
+const GUARDRAIL_PATTERN = /\bguardrails?\b/gi;
+const GUARDRAIL_NAMES = /\b(?:break my|deterministic) guardrails\b/gi;
+const TITLE_FIELD = /^(?:title|seo_title|nav_title|description):/;
 
 const AGENTWARE_PATTERN = /\bagentware\b/g; // lowercase only; prose uses Agentware
 
@@ -86,6 +94,8 @@ export function findViolations(source) {
   const stripped = stripCode(source);
   const violations = [];
   const lines = stripped.split('\n');
+  const frontMatterEnd = lines[0].trim() === '---' ? lines.findIndex((line, i) => i > 0 && line.trim() === '---') : -1;
+  const agentwarePage = /^---\r?\n(?:(?!---).*\r?\n)*product:\s*agentware\s*\r?\n/.test(source);
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
     PATTERN.lastIndex = 0;
@@ -101,6 +111,11 @@ export function findViolations(source) {
     }
     for (const found of line.replace(ADDRESS_PATTERN, (address) => ' '.repeat(address.length)).matchAll(HARNESS_PATTERN)) {
       violations.push({ line: i + 1, word: found[0], fix: 'coding agent' });
+    }
+    if (!agentwarePage && ((i < frontMatterEnd && TITLE_FIELD.test(line)) || /^# /.test(line))) {
+      for (const found of line.replace(GUARDRAIL_NAMES, (name) => ' '.repeat(name.length)).matchAll(GUARDRAIL_PATTERN)) {
+        if (!violations.some((violation) => violation.line === i + 1 && /guardrail/i.test(violation.word))) violations.push({ line: i + 1, word: found[0], fix: 'policies' });
+      }
     }
     AGENTWARE_PATTERN.lastIndex = 0;
     while ((match = AGENTWARE_PATTERN.exec(line)) !== null) {
@@ -161,7 +176,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     console.error(
       `check:language failed: ${problems.length} wording violation(s). ` +
         'Use the C1 replacement table: protected tool call, a tool call that Kei checks, Kei policies, operations Kei allows or denies. ' +
-        'Product names: Haikei Skills (never Kei skills), Kei policies (never Kei guardrails), Agentware (never lowercase in prose), coding agent (never harness).',
+        'Product names: Haikei Skills (never Kei skills), Kei policies (never Kei guardrails), Agentware (never lowercase in prose), coding agent (never harness). Titles and descriptions: policies (never guardrails).',
     );
     process.exitCode = 1;
   } else {

@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { buildDocs } from '../scripts/build.mjs';
+import { headersFor, parseHeaders } from '../scripts/headers.mjs';
 
 const assetsDir = new URL('../assets/', import.meta.url).pathname;
 const docs = 'https://docs.haikeilabs.com';
@@ -128,7 +129,6 @@ test('robots.txt allows everything and names the sitemap', () => withBuild({}, a
 
 test('each Markdown copy gets a canonical Link header pointing at its HTML page', () => withBuild({}, async (paths) => {
   await buildDocs({ ...paths, assetsDir });
-  const headers = await readFile(path.join(paths.outputDir, '_headers'), 'utf8');
-  assert.match(headers, new RegExp(`^/kei/setup/example\\.md\\n  Link: <${docs}/kei/setup/example>; rel="canonical"$`, 'm'));
-  assert.match(headers, new RegExp(`^/agentware/build/overview\\.md\\n  Link: <${docs}/agentware/build/overview>; rel="canonical"$`, 'm'));
+  const rules = parseHeaders(await readFile(path.join(paths.outputDir, '_headers'), 'utf8'));
+  for (const page of ['/kei/setup/example', '/agentware/build/overview']) assert.equal(headersFor(rules, `${page}.md`).link, `<${docs}${page}>; rel="canonical"`);
 }));

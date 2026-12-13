@@ -3,8 +3,6 @@ title: Add permissions and audit to your agent | Agentware
 description: "Add Kei policies to the Hacker News agent: deny a tool, read the audit record, then let Kei decide. Needs Node 22.18+ and an OpenAI-compatible API key."
 type: read-and-use
 product: agentware
-nav_group: Start here
-nav_order: 10
 language: typescript
 ---
 
@@ -139,7 +137,7 @@ kei harness add --kind custom --installation INSTALLATION_ID
 kei-proxy serve
 ```
 
-If the CLI reports no assigned agent for the installation, run `kei bot agents add --installation INSTALLATION_ID --agent AGENT_ID --default` first. Register each tool so the policy bundle lists it. [Runtime setup](/agentware/build/runtime-setup) covers ToolSpec registration, group policies and audit entries. Then write the policies that allow and deny your tools; see [Create policies](/kei/policies/create-policies).
+If the CLI reports no assigned agent for the installation, run `kei bot agents add --installation INSTALLATION_ID --agent AGENT_ID --default` first. Register each tool so the policy bundle lists it. [Runtime setup](/agentware/build/runtime-setup) covers ToolSpec registration, group policies and audit entries. Then write the policies that allow and deny your tools; see [Write a policy](/kei/policies/create-policies).
 
 ## 4. See an allowed and a denied call
 
@@ -164,7 +162,7 @@ export KEI_RUNTIME_TOKEN="your-runtime-token"
 npm start
 ```
 
-The same two calls run, and the decisions come from the policy bundle in your workspace. The allow carries the ID of the policy that matched, and a denial carries its reason code and hint. Every decision is recorded in the Kei audit log. Open **Audit Logs** in the [Kei console](https://app.haikeilabs.com/?source=docs-add-permissions-and-audit-audit-logs&utm_source=docs&utm_medium=docs&utm_campaign=launch-2027-01). Each record shows the time, the person who started the call (the `invoking_subject`), the agent, the tool, `permit` or `deny`, the policy that matched and, on a denial, the reason code and hint. See [Audit logs](/kei/audit/logs) for the recorded fields.
+The same two calls run, and the decisions come from the policy bundle in your workspace. The allow carries the ID of the policy that matched, and a denial carries its reason code and hint. Every decision is recorded in the Kei audit log. Open **Audit Logs** in the [Kei console](https://app.haikeilabs.com/?source=docs-add-permissions-and-audit-audit-logs&utm_source=docs&utm_medium=docs&utm_campaign=launch-2027-01). Each record shows the time, the person who started the call (the `invoking_subject`), the agent, the tool, `permit` or `deny`, the policy that matched and, on a denial, the reason code and hint. See [Read the audit log](/kei/audit/logs) for the recorded fields.
 
 [checkpoint:run]
 
@@ -172,8 +170,8 @@ The same two calls run, and the decisions come from the policy bundle in your wo
 
 - [Policy and audit for Agentware SDK agents](/agentware/build/policy-and-audit) — how the socket check works, and what the runtime records.
 - [Runtime setup](/agentware/build/runtime-setup) — installations, ToolSpec registration, group policies and audit entries.
-- [Create policies](/kei/policies/create-policies) — write the allow and deny policies for your tools.
-- [Audit logs](/kei/audit/logs) — the fields Kei records for every decision.
+- [Write a policy](/kei/policies/create-policies) — write the allow and deny policies for your tools.
+- [Read the audit log](/kei/audit/logs) — the fields Kei records for every decision.
 - [Bring the agent you use](/kei/get-started/bring-your-agent) — connect Claude Code or Codex to Kei and watch it allow one command and deny another.
 
 More step by step guides are in the [tutorials index](/tutorials/).

@@ -4,12 +4,10 @@ title: Connect OpenCode to Kei
 description: "Connect OpenCode to Kei with one command, add two policies, and finish with one allowed and one denied call in your audit log."
 type: read-and-use
 product: kei
-nav_group: Quickstarts
-nav_order: 3
 nav_title: OpenCode
+nav_group: Get started
+nav_order: 5
 ---
-
-<!-- TODO(confirm): whether the policy sync creates opencode.json when it is missing. The kei 0.7.2 source creates it; the agent setup page says it only edits an existing file. -->
 
 You finish with one allowed call and one denied call in your audit log. You need OpenCode on macOS or Linux, and an owner or admin of your Kei organization to approve the sign-in.
 

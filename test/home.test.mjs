@@ -11,17 +11,17 @@ const docs = 'https://docs.haikeilabs.com';
 const page = ({ title, product = 'kei', type = 'read-and-use', nav = '', extra = '', body = 'Body.' }) =>
   `---\ntitle: "${title}"\ndescription: Test page.\ntype: ${type}\nproduct: ${product}\n${nav}${extra}---\n\n${body}\n`;
 
-// A small site shaped like the real one: the Agentware Start here pages, Kei
+// A small site shaped like the real one: the Agentware Get started pages, Kei
 // Get started pages, the skills page and the tutorials folder.
 const site = {
-  'agentware/build/overview.md': page({ title: 'Build on Agentware', product: 'agentware', nav: 'nav_group: Start here\nnav_order: 1\n' }),
-  'tutorials/index.md': page({ title: 'Build an agent that does a real job', product: 'agentware', nav: 'nav_group: Start here\nnav_order: 2\n', extra: 'seo_title: "Agentware tutorials: build task-specific AI agents"\n' }),
-  'tutorials/hacker-news-research-agent.md': page({ title: 'Build a Hacker News research agent', product: 'agentware', nav: 'nav_group: Start here\nnav_order: 3\n' }),
+  'agentware/build/overview.md': page({ title: 'Build on Agentware', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 1\n' }),
+  'tutorials/index.md': page({ title: 'Build an agent that does a real job', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 2\n', extra: 'seo_title: "Agentware tutorials: build task-specific AI agents"\n' }),
+  'tutorials/hacker-news-research-agent.md': page({ title: 'Build a Hacker News research agent', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 3\n' }),
   'tutorials/add-permissions-and-audit.md': page({ title: 'Build an agent you can trust', product: 'agentware' }),
-  'skills.md': page({ title: 'Install Haikei Skills in Claude Code, Codex, Cursor, OpenCode or Pi', nav: 'nav_group: Start here\nnav_order: 4\n' }),
-  'agentware/build/typescript.md': page({ title: 'Set up a TypeScript harness', product: 'agentware', nav: 'nav_group: Start here\nnav_order: 5\n' }),
-  'agentware/build/go.md': page({ title: 'Set up a Go harness', product: 'agentware', nav: 'nav_group: Start here\nnav_order: 6\n' }),
-  'agentware/make-and-maintain/intro.md': page({ title: 'Introduction to Agentware', product: 'agentware', nav: 'nav_group: Make and maintain\nnav_order: 1\n' }),
+  'skills.md': page({ title: 'Install Haikei Skills in Claude Code, Codex, Cursor, OpenCode or Pi', nav: 'nav_group: Get started\nnav_order: 4\n' }),
+  'agentware/build/typescript.md': page({ title: 'Set up a TypeScript harness', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 5\n' }),
+  'agentware/build/go.md': page({ title: 'Set up a Go harness', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 6\n' }),
+  'agentware/make-and-maintain/intro.md': page({ title: 'Introduction to Agentware', product: 'agentware', nav: 'nav_group: Add permissions and audit\nnav_order: 1\n' }),
   'kei/get-started/sign-in.md': page({ title: 'Sign in to Kei', nav: 'nav_group: Get started\nnav_order: 1\n' }),
   'kei/get-started/bring-your-agent.md': page({ title: 'Bring the agent you use', nav: 'nav_group: Get started\nnav_order: 2\n' }),
   'kei/reference/cli.md': page({ title: 'Reference: kei CLI', type: 'reference' }),
@@ -88,16 +88,14 @@ test('sidebar: Learn comes first, then the Agentware and Kei product trees', () 
   const products = [...sidebar.matchAll(/<p class="nav-product">([^<]+)<\/p>/g)].map((match) => match[1]);
   assert.deepEqual(products, ['Learn', 'Agentware', 'Kei']);
   const sections = [...sidebar.matchAll(/<summary class="nav-section">([^<]+)<\/summary>/g)].map((match) => match[1]);
-  assert.ok(sections.includes('Learn'));
-  assert.ok(!sections.includes('Courses'), 'B1+D2: Courses merged into the single Learn menu');
-  const startHere = sidebar.slice(sidebar.indexOf('>Start here<', sidebar.indexOf('<p class="nav-product">Agentware</p>')), sidebar.indexOf('>Make and maintain<'));
+  assert.deepEqual(sections, ['Courses', 'Guides', 'Get started', 'Add permissions and audit', 'Get started', 'Reference']);
+  const startHere = sidebar.slice(sidebar.indexOf('>Get started<', sidebar.indexOf('<p class="nav-product">Agentware</p>')), sidebar.indexOf('>Add permissions and audit<'));
   assert.deepEqual([...startHere.matchAll(/<li><a href="([^"]+)"/g)].map((match) => match[1]), [
     '/agentware/build/overview',
-    '/skills/',
     '/agentware/build/typescript',
     '/agentware/build/go',
   ]);
-  assert.ok(sidebar.indexOf('>Start here<', sidebar.indexOf('<p class="nav-product">Agentware</p>')) < sidebar.indexOf('<p class="nav-product">Kei</p>'));
+  assert.ok(sidebar.indexOf('>Get started<', sidebar.indexOf('<p class="nav-product">Agentware</p>')) < sidebar.indexOf('<p class="nav-product">Kei</p>'));
   // index.json and prev/next follow the same order.
   const manifest = JSON.parse(await read(paths, 'index.json'));
   assert.equal(manifest[0].path, '/tutorials/');
@@ -184,20 +182,21 @@ test('/agentware/ and /agentware/build/ redirect to one canonical URL', () => wi
   }
 }));
 
-test('real content: Install Haikei Skills continues to the next step, not the previous one', async () => {
+test('real content: Install Haikei Skills continues to building or connecting an agent', async () => {
   const pages = await loadDocs();
-  const install = pages.find((entry) => entry.relativePath === 'kei/get-started/install-skills.md');
-  const continueLine = install.body.split('\n').find((line) => line.includes('Continue with'));
-  assert.match(continueLine, /\[Prove access with an allow and a deny\]\(\/kei\/get-started\/prove-it\)/);
-  const startHere = pages.filter((entry) => entry.nav_group === 'Start here').map((entry) => entry.relativePath);
-  for (const required of ['agentware/build/overview.md', 'tutorials/index.md', 'skills.md', 'agentware/build/typescript.md', 'agentware/build/go.md', 'agentware/build/python.md']) {
-    assert.ok(startHere.includes(required), `${required} is in Start here`);
+  const install = pages.find((entry) => entry.relativePath === 'skills.md');
+  const next = install.body.split('\n').find((line) => line.startsWith('Next:'));
+  assert.match(next, /\]\(\/agentware\/build\/overview\)/);
+  assert.match(next, /\]\(\/kei\/get-started\/bring-your-agent\)/);
+  const getStarted = pages.filter((entry) => entry.nav_group === 'Get started').map((entry) => entry.relativePath);
+  for (const required of ['agentware/build/overview.md', 'skills.md', 'agentware/build/typescript.md', 'agentware/build/go.md', 'agentware/build/python.md']) {
+    assert.ok(getStarted.includes(required), `${required} is in Get started`);
   }
 });
 
 test('home paths use the mockup labels and the entry page defines coding agent', async () => {
   const build = await readFile(new URL('../scripts/home.mjs', import.meta.url), 'utf8');
-  const entry = await readFile(new URL('../content/kei/get-started/connect-your-agent.md', import.meta.url), 'utf8');
+  const entry = await readFile(new URL('../content/kei/get-started/bring-your-agent.md', import.meta.url), 'utf8');
   assert.match(build, /eyebrow: 'Kei'/);
   assert.match(build, /Claude Code, Codex, OpenCode, Pi or Open WebUI\. Connect it, add a policy, and see one allow and one deny\./);
   assert.match(entry, /\[coding agent\]\([^)]*glossary[^)]*\)/);
