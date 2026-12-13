@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test, { after, before } from 'node:test';
 import { buildDocs } from '../scripts/build.mjs';
+import { findViolations } from '../scripts/check-language.mjs';
 import { headersFor, parseHeaders } from '../scripts/headers.mjs';
 import { papers } from '../scripts/papers.mjs';
 import { createMarkdown, stripHtmlComments, stripLeadingTitle } from '../scripts/render.mjs';
@@ -150,5 +151,16 @@ test('R32: repository links in the v1.1 banner still resolve from its section pa
   const rules = (await built('_redirects')).split('\n');
   for (const [file, to] of [['md', '/research/policy-decision-and-enforcement'], ['pdf', 'https://haikeilabs.com/whitepapers/policy-decision-and-enforcement.pdf']]) {
     assert.ok(rules.includes(`/research/principal-model-v1-1-2026-10-07/docs/whitepapers/policy-decision-and-enforcement.${file} ${to} 301`));
+  }
+});
+
+// check:language reads content/ only. A title that is a paper's own heading keeps its words
+// ("6.3 Agent Harness Tokens"); a title written in scripts/papers.mjs is docs copy.
+test('R32: section titles written for the reading edition follow the docs wording ("coding agent", not "harness")', async () => {
+  for (const [file, { sections }] of Object.entries(papers)) {
+    const headings = new Set([...(await readFile(path.join(contentDir, file), 'utf8')).matchAll(/^#{2,6} (.+)$/gm)].map((match) => match[1].trim()));
+    const written = sections.map(({ title }) => title).filter((title) => !headings.has(title));
+    assert.ok(written.length, `${file} has written titles`);
+    for (const title of written) assert.deepEqual(findViolations(title), [], `${file}: ${title}`);
   }
 });

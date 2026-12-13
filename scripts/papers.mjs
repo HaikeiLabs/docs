@@ -15,32 +15,32 @@ const s = (from, title, options = {}) => ({ from, title, ...options });
 const openingChapters = [
   s('1-introduction', '1. Introduction'),
   s('12-problem-statement', '1.2 Problem Statement'),
-  s('13-scope', '1.3–1.4 Scope and Non-Goals'),
+  s('13-scope', '1.3–1.4 Scope and non-goals'),
   s('15-terminology', '1.5 Terminology'),
   s('2-background', '2. Background'),
   s('22-architectural-limitations-of-prior-art', '2.2 Architectural Limitations of Prior Art'),
   s('23-related-research-and-standards', '2.3 Related Research and Standards'),
   s('3-system-model', '3. System Model'),
-  s('33-delegation', '3.3–3.4 Delegation, Resources and Actions'),
+  s('33-delegation', '3.3–3.4 Delegation, resources and actions'),
   s('35-policy', '3.5 Policy'),
   s('4-architecture', '4. Architecture'),
 ];
 const closingChapters = [
   s('52-authorization-flow', '5.2 Authorization Flow'),
-  s('53-authorization-model', '5.3–5.4 Authorization and Failure Handling'),
+  s('53-authorization-model', '5.3–5.4 Authorization and failure handling'),
   s('55-observability', '5.5 Observability'),
   s('6-the-principal-delegation-protocol', '6. The Principal Delegation Protocol'),
   s('62-consent-based-authorization', '6.2 Consent-Based Authorization'),
   s('63-agent-harness-tokens', '6.3 Agent Harness Tokens'),
-  s('64-policy-enforcement-point', '6.4–6.5 Enforcement Point and Audit'),
+  s('64-policy-enforcement-point', '6.4–6.5 Enforcement point and audit'),
   s('7-security-analysis', '7. Security Analysis'),
   s('72-security-properties', '7.2 Security Properties'),
-  s('73-comparison-to-prior-art', '7.3–7.4 Prior Art and Limitations'),
+  s('73-comparison-to-prior-art', '7.3–7.4 Prior art and limitations'),
   s('8-related-work', '8. Related Work'),
   s('84-model-context-protocol-mcp', '8.4–8.5 MCP and Tailscale ACLs'),
   s('9-limitations-and-open-questions', '9. Limitations and Open Questions'),
   s('10-future-enhancements', '10. Future Enhancements'),
-  s('102-ephemeral-key-handshake', '10.2–10.4 Key Handshake, MCP and Analysis'),
+  s('102-ephemeral-key-handshake', '10.2–10.4 Key handshake, MCP and analysis'),
   s('11-conclusion', '11. Conclusion'),
 ];
 const paperTitle = 'the-principal-model-user-delegated-attribute-based-access-control-for-agentic-ai-systems';
@@ -52,7 +52,7 @@ export const papers = {
       s('executive-summary', 'Executive summary'),
       s('1-pdp-and-pep-in-plain-language', '1. PDP and PEP in plain language'),
       s('2-two-enforcement-paths', '2. Two enforcement paths'),
-      s('custom-harnesses-and-connectors-runtime-local-decision-and-enforcement', '2. Custom harnesses and connectors', { slug: 'custom-harnesses-and-connectors' }),
+      s('custom-harnesses-and-connectors-runtime-local-decision-and-enforcement', '2. Custom agents and connectors', { slug: 'custom-harnesses-and-connectors' }),
       s('3-how-policies-combine-deny-overrides', '3. How policies combine: deny overrides'),
       s('3-how-policies-combine-deny-overrides', '3. Deny overrides: worked example', { at: 'Worked example.', slug: 'deny-overrides-worked-example' }),
       s('4-what-kei-controlsand-what-it-does-not', '4. What Kei controls—and what it does not', { slug: '4-what-kei-controls' }),
@@ -70,7 +70,7 @@ export const papers = {
       s('42-architecture-overview', '4.2 Architecture Overview'),
       s('43-component-responsibilities', '4.3 Component Responsibilities'),
       s('432-abac-engine-cmdabac-engine', '4.3.2 ABAC Engine', { slug: '432-abac-engine' }),
-      s('432-abac-engine-cmdabac-engine', '4.3.2–4.3.3 More Endpoints and Config UI', { at: 'Additional Endpoints:', slug: '433-config-ui' }),
+      s('432-abac-engine-cmdabac-engine', '4.3.2–4.3.3 More endpoints and Config UI', { at: 'Additional Endpoints:', slug: '433-config-ui' }),
       s('44-trust-boundaries', '4.4 Trust Boundaries'),
       s('5-technical-mechanisms', '5. Technical Mechanisms'),
       s('51-data-model', '5.1 Data Model: policies and audit logs', { at: 'policies: ACL rules', slug: '51-data-model-policies-and-audit-logs' }),
@@ -80,7 +80,7 @@ export const papers = {
       s('appendix-a-component-specifications', 'Appendix A: Component Specifications'),
       s('a2-oidc-bridge', 'A.2–A.3 OIDC Bridge and Config UI'),
       s('appendix-b-api-reference', 'Appendix B: API Reference'),
-      s('b2-policy-management', 'B.2–B.3 Policy Management and Audit Logs'),
+      s('b2-policy-management', 'B.2–B.3 Policy management and audit logs'),
       s('appendix-c-database-schema', 'Appendix C: Database Schema'),
       s('appendix-d-deployment', 'Appendix D: Deployment'),
     ],
@@ -104,7 +104,7 @@ export const papers = {
       s('appendix-a-conceptual-architecture', 'Appendix A: Conceptual Architecture'),
       s('appendix-b-policy-language', 'Appendix B: Policy Language'),
       s('appendix-c-research-context', 'Appendix C: Research Context'),
-      s('c2-compliance-standards', 'C.2–C.3 Standards and Protocols'),
+      s('c2-compliance-standards', 'C.2–C.3 Standards and protocols'),
     ],
   },
 };
@@ -166,7 +166,7 @@ const openFragment = `<script>(function () {
 })()</script>`;
 
 // Two columns on desktop, one on a phone, so that every section is listed above the fold.
-const contentsStyle = 'columns: 2 18rem; padding-left: 0; list-style: none; font-size: .875rem; line-height: 1.25;';
+const contentsStyle = 'columns: 2 18rem; column-gap: 1.25rem; padding-left: 0; list-style: none; font-size: .875rem; line-height: 1.25;';
 
 function contentsHtml(sections) {
   const items = sections.map(({ href, title, ids }) => `<li>${ids.map((id) => `<span id="${escapeHtml(id)}" data-section="${escapeHtml(`${href}#${id}`)}"></span>`).join('')}<a href="${href}">${escapeHtml(title)}</a></li>`).join('');
