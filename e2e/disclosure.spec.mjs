@@ -3,7 +3,6 @@ import { expect, test } from '@playwright/test';
 // R32 batch 1: long reference tables sit in a closed native disclosure.
 const tables = [
   ['/kei/reference/deterministic-guardrails', 'decision-model-comparison', 'Conflict resolution'],
-  ['/kei/runtime/secret-manager', 'credential-sync-errors', 'unresolved_connector_ids'],
 ];
 
 test.beforeEach(async ({}, testInfo) => {

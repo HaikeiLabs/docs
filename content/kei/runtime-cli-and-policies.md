@@ -8,7 +8,7 @@ nav_group: Reference
 nav_order: 3
 ---
 
-Three things protect an agent with Kei: the runtime that decides each call in your environment, the `kei` CLI that sets it up, and the policies it enforces. This page shows each one and links to the full guide.
+Three things protect an agent with Kei: the runtime that decides each call in your environment, the `kei` CLI that sets it up, and the policies it enforces.
 
 ## The runtime
 
@@ -22,12 +22,8 @@ The `kei` CLI is Kei in your terminal, for the people who administer it. Sign in
 
 A policy says who (a group) may do what (run a shell command, invoke a tool, or use a connector capability), with an allow or deny effect. Kei uses deny-overrides: any matching deny wins, and there are no priorities to tune. Test a policy with `kei policy test` before you sync it. See [Policies, explained](/kei/policies/policies-explained), [Policy file syntax](/kei/reference/policy-file-syntax), and [Test before you sync](/kei/policies/test-before-you-sync).
 
-## Data protection
-
-For CLI commands and tool calls that may carry sensitive data, you can encrypt the call arguments in the audit log to age keys you hold, while tool names and decisions stay searchable. With no key registered, Kei stores only a one-way digest. See [Audit tool-argument encryption](/kei/audit/encryption) and [Read the audit log](/kei/audit/logs).
-
 ## Next
 
-- [Add guardrails to your agent](/tutorials/add-permissions-and-audit) — allow, deny, audit
-- [Sign in to Kei](https://app.haikeilabs.com) — get started in the console
-- [Policy decision and enforcement (whitepaper)](/research/policy-decision-and-enforcement)
+- [Encrypt tool arguments in the audit log](/kei/audit/encryption) {#data-protection} to age keys you hold. With no key registered, Kei stores only a one-way digest. To read the records, see [Read the audit log](/kei/audit/logs).
+- [Add permissions and audit to your agent](/tutorials/add-permissions-and-audit), or [sign in to Kei](https://app.haikeilabs.com)
+- [Policy decision and enforcement (white paper)](/research/policy-decision-and-enforcement)

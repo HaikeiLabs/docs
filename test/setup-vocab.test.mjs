@@ -40,7 +40,7 @@ test('R18: kei connect is the only setup flow', () => {
   assert.deepEqual(filesWith(/setup-(?:claude-code|codex|opencode|lib)\.sh/), [], 'setup scripts');
   assert.deepEqual(filesWith(/0\.1\.17/), [], 'kei-cli 0.1.17');
   // Replacing a workstation's credential: no other kei 0.7.2 command writes a new one to kei.yaml.
-  assert.deepEqual(filesWith(/kei setup/), ['kei/runtime/runtime-credential.md'], 'kei setup');
+  assert.deepEqual(filesWith(/kei setup/), ['kei/runtime/replace-the-runtime-credential.md'], 'kei setup');
   // Open WebUI is a server deployment: kei connect and the console wizard do not offer its platform.
   assert.deepEqual(filesWith(/kei bot init/), ['kei/connect-your-harness/openwebui.md'], 'kei bot init');
   for (const agent of ['claude-code', 'codex', 'opencode', 'pi']) assert.ok(sources.get('kei/connect-your-harness/harness-setup.md').includes(`kei connect ${agent}`), agent);
