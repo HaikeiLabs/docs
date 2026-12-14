@@ -59,13 +59,12 @@ test('the home does not say "guardrails": sections, title, meta descriptions and
 test('R3: seven agents, each with a prompt, commands and an ending', () => {
   const pick = section('pick-your-agent');
   assert.deepEqual([...pick.matchAll(/<a class="agent-tab"[^>]*href="#agent-([\w-]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, id, label]) => [id, text(label)]), [
-    ['claude-code', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['cursor', 'Cursor skills only'], ['pi', 'Pi'], ['open-webui', 'Open WebUI'], ['your-own-agent', 'Your own agent'],
+    ['claude-code', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['cursor', 'Cursor CLI'], ['pi', 'Pi'], ['open-webui', 'Open WebUI'], ['your-own-agent', 'Your own agent'],
   ]);
   for (const id of ['claude-code', 'codex', 'opencode', 'cursor', 'pi', 'open-webui', 'your-own-agent']) {
     const html = panel(id);
     assert.match(text(html), /^\S.*Ask .*Copy prompt/, `${id} prompt`);
     assert.ok(text(html).includes('Run it yourself'), `${id} commands`);
-    if (id === 'cursor') continue;
     assert.equal((html.match(/effect-pill-permit/g) ?? []).length, 1, `${id} allow`);
     assert.equal((html.match(/effect-pill-deny/g) ?? []).length, 1, `${id} deny`);
   }
@@ -84,9 +83,11 @@ test('R3: the commands match the docs pages', async () => {
     assert.ok(text(panel('claude-code')).includes(command), command);
     assert.ok(quickstart.includes(command), `${command} is documented`);
   }
-  const skills = 'npx skills add HaikeiLabs/skills --skill haikei --skill agentware-sdk -a cursor -y';
-  assert.ok(text(panel('cursor')).includes(skills));
-  assert.ok((await source('skills.md')).includes(skills));
+  const cursor = await source('quickstart/cursor.md') + await source('quickstart/cursor-first-policies.md');
+  for (const command of ['kei connect cursor --workspace Default', 'kei policy create --workspace Default --group autogroup:member --allow "shell:ls"', 'kei policy create --workspace Default --group autogroup:member --deny "shell:sudo"', 'kei harness sync']) {
+    assert.ok(text(panel('cursor')).includes(command), command);
+    assert.ok(cursor.includes(command), `${command} is documented`);
+  }
   assert.ok(text(panel('your-own-agent')).includes('uv run python ../examples/python/minimal-harness/main.py --fake'));
 });
 
@@ -94,10 +95,11 @@ test('R3: each agent tab links its quickstart', () => {
   for (const id of ['claude-code', 'codex', 'opencode', 'cursor', 'pi', 'open-webui']) assert.ok(panel(id).includes(`href="/quickstart/${id}"`), id);
 });
 
-test('R3: Cursor claims no allow or deny, and Pi says kei-proxy serve must run', () => {
+test('R3: the Cursor panel names its limits and opens its own guide, and Pi says kei-proxy serve must run', () => {
   const cursor = panel('cursor');
-  assert.doesNotMatch(cursor, /effect-pill/);
-  assert.match(text(cursor), /skills only/i);
+  assert.match(cursor, /quickstart\/cursor\.md and follow it/);
+  assert.match(text(cursor), /not the Cursor desktop app/);
+  assert.match(text(cursor), /one-word commands/);
   const pi = panel('pi');
   assert.match(text(pi), /Pi needs kei-proxy serve running/);
   assert.match(text(pi), /kei connect does not start it/);

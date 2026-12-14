@@ -74,11 +74,40 @@ test('R13: the Open WebUI quickstart is short and ends in an allow and a deny', 
   assert.ok(text.split('\n').length < 80);
 });
 
-test('R13: the Cursor quickstart is skills only and claims no allow or deny', async () => {
-  const text = await source('quickstart/cursor');
-  assert.ok(text.includes('npx skills add HaikeiLabs/skills --skill haikei --skill agentware-sdk -a cursor -y'));
-  assert.match(text, /do not allow or deny a tool call/);
-  assert.doesNotMatch(text, /kei policy create|Audit Logs/);
+test('R13: the Cursor quickstart syncs policies to the Cursor CLI and ends in an allow and a deny', async () => {
+  const first = await source('quickstart/cursor');
+  const next = await source('quickstart/cursor-first-policies');
+  const text = first + next;
+  assert.deepEqual(headings(first), ['1. Install the kei CLI', '2. Sign in', '3. Connect the Cursor CLI']);
+  assert.deepEqual(headings(next), ['4. Add two policies', '5. Run one allowed and one denied call']);
+  for (const anchor of ['4-add-two-policies', '5-run-one-allowed-and-one-denied-call']) assert.ok(first.includes(`](/quickstart/cursor-first-policies#${anchor})`), anchor);
+  assert.ok(text.includes('](/kei/get-started/install-the-cli)'));
+  assert.ok(text.includes('Read https://docs.haikeilabs.com/quickstart/cursor.md and follow it'), 'one prompt to paste');
+  const commands = fences(text, 'sh').join('\n').split('\n');
+  assert.deepEqual(commands, [
+    'kei login',
+    'kei connect cursor --workspace Default',
+    'kei policy create --workspace Default --group autogroup:member --allow "shell:ls"',
+    'kei policy create --workspace Default --group autogroup:member --deny "shell:sudo"',
+    'kei harness sync',
+  ]);
+  // kei-cli internal/harness/cursor.go: only a one-word shell command has a native Cursor form,
+  // and one policy without a native form stops the whole sync.
+  for (const [, target] of text.matchAll(/--(?:allow|deny) "shell:([^"]+)"/g)) assert.doesNotMatch(target, /\s/, target);
+  assert.match(sections(next).at(-1).body, /\*\*Allowed:\*\* `Run ls\.`[^\n]*\n2\. \*\*Denied:\*\* `Run sudo ls\.`/);
+  assert.equal(text.match(/desktop app/g)?.length, 1, 'the desktop app limit, once');
+  assert.equal(text.match(/one-word/g)?.length, 1, 'the one-word limit, once');
+  assert.ok(text.includes('`~/.cursor/cli-config.json`'));
+  assert.ok(text.includes('](/kei/connect-your-harness/connect-cursor-cli)'));
+  assert.ok(text.includes('](/skills/#cursor)'));
+  assert.doesNotMatch(await built('quickstart/cursor-first-policies.html'), /TODO/);
+});
+
+test('no page or menu calls Cursor "skills only"', async () => {
+  for (const name of ['quickstart/cursor', 'kei/get-started/bring-your-agent', 'get-started', 'kei/connect-your-harness/connect-cursor-cli']) assert.doesNotMatch(await source(name), /skills only|Skills do not allow or deny/i, name);
+  assert.doesNotMatch(await built('index.html'), /skills only/i);
+  // The shared guide's policies have two-word commands, which Cursor cannot enforce.
+  assert.match(await source('get-started'), /\*\*Cursor CLI:\*\* follow \[its own quickstart\]\(\/quickstart\/cursor\)/);
 });
 
 test('R13: the existing quickstart page is the chooser, and every entry point opens the new pages', async () => {
@@ -130,7 +159,7 @@ test('R16: the rollout guide has the four steps, each linked to its page', async
 });
 
 test('the new pages use "coding agent" copy, no exclamation marks, and no second install command', async () => {
-  for (const name of ['quickstart/claude-code', 'quickstart/codex', 'quickstart/opencode', 'quickstart/pi', 'quickstart/first-policies', 'quickstart/pi-first-policies', 'quickstart/open-webui', 'quickstart/cursor', groupsPage, usersPage, 'guides/roll-out-kei']) {
+  for (const name of ['quickstart/claude-code', 'quickstart/codex', 'quickstart/opencode', 'quickstart/pi', 'quickstart/first-policies', 'quickstart/pi-first-policies', 'quickstart/open-webui', 'quickstart/cursor', 'quickstart/cursor-first-policies', groupsPage, usersPage, 'guides/roll-out-kei']) {
     const prose = (await source(name)).replace(/^```[\s\S]*?^```/gm, '').replace(/<!--.*?-->/g, '').replace(/`[^`]*`/g, '').replace(/\]\([^)]*\)/g, ']');
     assert.doesNotMatch(prose, /!/, name);
     assert.doesNotMatch(prose, /harness/i, name);
