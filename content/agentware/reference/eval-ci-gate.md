@@ -19,4 +19,4 @@ Suites are split into shards so each job fits its timeout. The jobs run on self-
 
 ## Long cases
 
-Cases marked with a `long` flag will run nightly only; a pull request opts in with the `evals:long` label. This is being added; until it lands, pull requests run long cases too.
+Cases marked with a `long` flag run nightly only. A pull request runs them when it has the `evals:long` label.

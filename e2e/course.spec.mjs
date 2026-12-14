@@ -397,13 +397,13 @@ test('a lesson page reports one lesson view to GA4', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.__events)).toEqual([['course_lesson_view', { course: 'agentware', lesson_id: 'api' }]]);
 });
 
-test('wide gaps code shows a scroll affordance at 390px', async ({ page }) => {
+test('wide gaps code scrolls at 390px with no gradient shade', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/agentware/course/gaps/');
   await mounted(page, 'gaps', 'gaps');
   const details = page.locator('#gaps .gaps-repro');
   if (await details.count()) await details.first().locator('summary').click();
-  const style = await page.locator('#gaps .gaps-code pre').first().evaluate(el => ({ image: getComputedStyle(el).backgroundImage, attachment: getComputedStyle(el).backgroundAttachment }));
-  expect(style.image).toContain('gradient');
-  expect(style.attachment).toContain('local');
+  const style = await page.locator('#gaps .gaps-code pre').first().evaluate(el => ({ image: getComputedStyle(el).backgroundImage, overflow: getComputedStyle(el).overflowX }));
+  expect(style.image).not.toContain('gradient');
+  expect(style.overflow).toBe('auto');
 });

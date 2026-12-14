@@ -42,6 +42,8 @@ test('course styles keep the brand radii and the spacing scale, with no scroll-s
   assert.match(course, /\.course-rail a\[aria-current="true"\] \{ color: var\(--color-content\); \}/);
   const compare = await read('assets/course/widgets/compare.css');
   assert.doesNotMatch(compare, /gradient/);
+  const gaps = await read('assets/course/widgets/gaps.css');
+  assert.doesNotMatch(gaps, /gradient/);
   // 4 · 8 · 12 · 16 · 20 · 24: every gap, padding and margin in the rules the review lists.
   const scale = new Set(['0', '.25rem', '.5rem', '.75rem', '1rem', '1.25rem', '1.5rem']);
   const desktop = (css) => css.slice(css.search(/@media \(min-width/));
