@@ -9,8 +9,6 @@ nav_order: 203
 
 # Test an allow and a deny in Pi
 
-<!-- TODO(confirm): which group covers the sandbox's Pi agent. This page uses autogroup:member; the template's docs/security.md says a group that holds the agent. -->
-
 These are the last two steps of [Connect Pi to Kei](/quickstart/pi). The sandbox must exist first.
 
 ## 3. Add two policies

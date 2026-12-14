@@ -198,7 +198,7 @@ test('home paths use the mockup labels and the entry page defines coding agent',
   const build = await readFile(new URL('../scripts/home.mjs', import.meta.url), 'utf8');
   const entry = await readFile(new URL('../content/kei/get-started/bring-your-agent.md', import.meta.url), 'utf8');
   assert.match(build, /eyebrow: 'Kei'/);
-  assert.match(build, /Claude Code, Codex, OpenCode, Pi or Open WebUI\. Connect it, add a policy, and see one allow and one deny\./);
+  assert.match(build, /Claude Code, Codex, OpenCode, Cursor CLI, Pi or Open WebUI\. Connect it, add a policy, and see one allow and one deny\./);
   assert.match(entry, /\[coding agent\]\([^)]*glossary[^)]*\)/);
   for (const language of ['typescript', 'go', 'python']) {
     const page = await readFile(new URL(`../content/agentware/build/${language}.md`, import.meta.url), 'utf8');

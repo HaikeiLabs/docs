@@ -1,36 +1,45 @@
 ---
-seo_title: "Add Haikei Skills to Cursor: quickstart"
-title: Add Haikei Skills to Cursor
-description: "Install Haikei Skills in Cursor with one command, so it knows how to work with Kei and Agentware. Skills do not allow or deny a tool call."
+seo_title: "Connect the Cursor CLI to Kei: quickstart"
+title: Connect the Cursor CLI to Kei
+description: "Connect the Cursor CLI to Kei with one command, add two policies, and finish with one allowed and one denied call."
 type: read-and-use
 product: kei
-nav_title: Cursor
+nav_title: Cursor CLI
 nav_group: Get started
 nav_order: 8
 ---
 
-Cursor support here is skills only. Haikei Skills teach Cursor how Kei and Agentware work. They do not allow or deny a tool call, so this quickstart does not end with one.
+You finish with one allowed and one denied call. You need the Cursor CLI, not the desktop app, on macOS or Linux, and a Kei owner or admin to approve the sign-in.
 
-## 1. Install the skills
-
-You need Node.js. Run this in your project:
-
-```sh
-npx skills add HaikeiLabs/skills --skill haikei --skill agentware-sdk -a cursor -y
-```
-
-## 2. Check it worked
-
-Start a new Cursor session and ask:
+Paste this into the Cursor CLI, or follow the steps yourself:
 
 ```text
-List your Haikei Skills.
+Read https://docs.haikeilabs.com/quickstart/cursor.md and follow it.
+Then follow https://docs.haikeilabs.com/quickstart/cursor-first-policies.md.
+Stop when I need to approve the sign-in.
+Show me each policy before you create it.
 ```
 
-It should name `haikei` and `agentware-sdk`. To choose other skills, see [Haikei Skills](/skills/#cursor).
+## 1. Install the kei CLI
 
-## If you use the Cursor CLI
+Run the one command on [Install the kei CLI](/kei/get-started/install-the-cli). It also installs the Kei runtime, `kei-proxy`.
 
-Kei can write command policies into the Cursor CLI's permission settings. See [Connect Cursor](/kei/connect-your-harness/connect-cursor-cli).
+## 2. Sign in
 
-For a coding agent that ends in an allow and a deny, pick one from [Connect your coding agent](/kei/get-started/bring-your-agent).
+```sh
+kei login
+```
+
+Your browser opens. Check that the code matches your terminal, then approve.
+
+## 3. Connect the Cursor CLI
+
+```sh
+kei connect cursor --workspace Default
+```
+
+Use your own workspace name if it is not `Default`. Then run `kei doctor`: every line should start with `PASS`.
+
+Cursor enforces [one-word commands](/kei/connect-your-harness/connect-cursor-cli) only. `shell:kubectl get` stops the sync.
+
+Next: [Add two policies](/quickstart/cursor-first-policies#4-add-two-policies), then [run one allowed and one denied call](/quickstart/cursor-first-policies#5-run-one-allowed-and-one-denied-call).

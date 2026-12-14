@@ -34,7 +34,7 @@ Then run `kei login`. The person approves the request in their browser, and must
 Run `kei workspaces list` and ask which workspace to use. These commands use `Default`. Run `kei connect claude-code --workspace Default`, or replace `claude-code` with `codex`, `opencode` or `pi`. It asks for confirmation. If you can't answer its prompt, add `--yes` after the person agrees.
 
 - **Pi** also needs its adapter and a running `kei-proxy serve`. Follow [the Pi steps](/kei/connect-your-harness/connect-pi) first.
-- **Cursor:** install [Haikei Skills](/skills/#cursor) and stop here. Skills do not allow or deny tool calls.
+- **Cursor CLI:** follow [its own quickstart](/quickstart/cursor) instead. Cursor cannot enforce the two policies in this guide.
 - **Open WebUI** has [its own quickstart](/quickstart/open-webui). For an agent you build, use [Agentware](/agentware/build/overview).
 
 Run `kei doctor`: each line should start with `PASS`. Then read https://docs.haikeilabs.com/kei/get-started/add-policies-with-your-agent.md and follow it: [add two policies](/kei/get-started/add-policies-with-your-agent#3-add-one-allow-and-one-deny) {#3-add-one-allow-and-one-deny}, [sync them](/kei/get-started/add-policies-with-your-agent#4-sync-the-policies) {#4-sync-the-policies}, and [show both calls](/kei/get-started/add-policies-with-your-agent#5-show-one-allow-and-one-deny) {#5-show-one-allow-and-one-deny}.

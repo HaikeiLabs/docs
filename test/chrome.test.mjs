@@ -47,7 +47,7 @@ test('R2: every page has the logo, the three action menus, search, icons, Consol
 test('R2: the menus carry the mockup entries, and every section stays reachable', async () => {
   const html = header(await read('index.html'));
   const texts = (name) => links(menu(html, name)).map((link) => link.text);
-  assert.deepEqual(texts('quickstart').slice(0, 6), ['Claude Code', 'Codex', 'OpenCode', 'Cursor skills only', 'Pi', 'Open WebUI']);
+  assert.deepEqual(texts('quickstart').slice(0, 6), ['Claude Code', 'Codex', 'OpenCode', 'Cursor CLI', 'Pi', 'Open WebUI']);
   assert.deepEqual(texts('build'), ['Build your first agent', 'TypeScript', 'Go', 'Python', 'Examples', 'Add Kei to your agent', 'Agentware reference']);
   assert.deepEqual(texts('learn'), ['Intro to tool calls 50 min', 'Build an agent you can trust 35 min', 'Evaluate an AI agent 8 lessons', 'Break my guardrails', 'Agent builder', 'Eval builder', 'Tutorials and guides', 'Research']);
   const hrefs = links(html).map((link) => link.href);

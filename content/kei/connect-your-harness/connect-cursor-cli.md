@@ -9,14 +9,14 @@ nav_order: 211
 
 # Connect the Cursor CLI
 
-This is the Cursor part of [Set up your coding agent](/kei/connect-your-harness/harness-setup). It is for the Cursor CLI. To teach Cursor about Kei and Agentware instead, [install Haikei Skills](/quickstart/cursor).
+This is the Cursor part of [Set up your coding agent](/kei/connect-your-harness/harness-setup). It covers the Cursor CLI, not the desktop app. For every step through one allowed and one denied call, follow [the quickstart](/quickstart/cursor). To teach Cursor about Kei and Agentware, [install Haikei Skills](/skills/#cursor).
 
 ```sh
 kei login
 kei connect cursor --workspace Default
 ```
 
-Policies go into your user-level Cursor CLI permission settings. If Cursor cannot enforce one of your policies, such as a `skill:` policy, the sync stops and writes nothing.
+Policies go into your user-level Cursor CLI permission settings, `~/.cursor/cli-config.json`. Cursor matches only the first word of a command. If it cannot enforce one of your policies, such as `shell:git push --force` or a `skill:` policy, the sync stops, names the policy and writes nothing.
 
 ## Check it worked
 
