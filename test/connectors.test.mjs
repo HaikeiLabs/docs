@@ -255,8 +255,8 @@ test('database, time-bound, and denial pages explain connector_not_named', async
   for (const relativePath of [
     'connectors/database-denial-codes.md',
     'connectors/grant-a-database-tool-with-the-cli.md',
-    'policies/time-bound-access.md',
-    'policies/why-was-this-denied.md',
+    'policies/time-bound-access-limits.md',
+    'policies/common-denial-reasons.md',
   ]) {
     const source = await page(relativePath);
     assert.match(source, /connector_not_named/, `${relativePath} must explain connector_not_named`);

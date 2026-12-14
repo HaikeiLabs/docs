@@ -4,16 +4,12 @@ description: "Kei policies are deterministic guardrails: a fixed rule engine, no
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 12
+nav_order: 1200
 ---
 
 # Deterministic guardrails
 
 Kei policies are deterministic guardrails for tool-call authorization. A fixed rule engine makes the decision; the agent's model does not. Given the same policy, subject, and call, the result is the same because Kei decides with deny-overrides: any matching deny wins over every matching allow, whatever the order. This makes a narrow deny able to override a broad allow.
-
-## Where Kei enforces policy
-
-For SDK and connector calls, `kei-proxy authorize` evaluates the active workspace policy before the operation proceeds. A missing match denies these calls. For Claude Code, Codex, and OpenCode desktop command policies, `kei harness sync` renders eligible rules into each coding agent's native permission settings, and the coding agent makes its own allow, deny, or ask decision. Kei's desktop hook reports activity; it does not decide or block a call. Group membership changes reach desktop settings at the next sync.
 
 ## How the models compare
 
@@ -31,15 +27,7 @@ These systems address different parts of agent security. The table summarizes th
 
 The systems also differ in the properties they govern. Kei answers who may call which tool or connector operation. OpenAPPA focuses on how information from one action may flow into later actions. It also describes reusable policy batteries, remedy plans, and child branches inspired by the Dual-LLM pattern. Kei's own benchmark comparison is not included here; OpenAPPA reports its benchmark figures on its [evaluation page](https://www.openappa.com/evaluation). For example, OpenAPPA reports 88–90% task completion for its guarded setup and 37–45% for tested FIDES configurations on Bench-Corp. Those are OpenAPPA-reported results, not an independent comparison.
 
-## Where Kei fits
-
-Kei provides identity- and group-based authorization for agent tool calls. It can limit which users or groups may invoke registered tools and connector capabilities. It does not track the flow of information read by one tool into a later tool call. Information-flow labels, as used by OpenAPPA, can complement identity-based authorization: one controls who may act, while the other controls where data may flow.
-
-For how Kei relates to Open Policy Agent, Cedar, MCP gateways and sandboxes, and how to use them together, see [Kei compared with OPA, Cedar, MCP gateways and sandboxes](/kei/reference/kei-vs-opa-cedar-gateways-sandboxes).
-
-## Not yet supported
-
-Kei policies do not yet support conditions such as time windows or transaction amounts, time-bound just-in-time grants, or formal or SMT policy analysis. Decisions made by desktop coding agents also do not yet include Kei policy-ID attribution.
+For [where Kei enforces policy](/kei/reference/what-kei-policies-cover#where-kei-enforces-policy) {#where-kei-enforces-policy}, what Kei limits and what it leaves to other tools, see [What Kei policies cover](/kei/reference/what-kei-policies-cover) {#where-kei-fits} and [what is not yet supported](/kei/reference/what-kei-policies-cover#not-yet-supported) {#not-yet-supported}.
 
 ## References
 

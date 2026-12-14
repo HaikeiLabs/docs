@@ -4,7 +4,7 @@ description: "A tool call or command was denied and you need access. Learn how K
 type: read-and-use
 product: kei
 nav_group: Write policies
-nav_order: 8
+nav_order: 80
 ---
 
 # Ask for access
@@ -21,45 +21,10 @@ Access in Kei is granted through **policies** and **group membership**:
 
 ## Steps to get access
 
-### 1. Check what you need
-
-When a call is denied, the audit log or coding agent output may indicate:
-
-- Which policy matched and denied the call
-- Which capability or tool was requested
-- Which group (if any) would have the needed access
-
-See [Why was this denied?](/kei/policies/why-was-this-denied) for help interpreting denials.
-
-### 2. Contact an owner or admin
-
-Only organization owners and workspace admins can create policies and manage group membership. Reach out to them with:
-
-- The specific operation you need (for example, `shell:git push` or `capability:pull_request.read`)
-- The workspace you are working in
-- Why you need access
-
-### 3. Admin grants access
-
-The admin can:
-
-- Add you to an existing group that already has the right policies
-- Create a new policy for your group
-- Grant time-bound access through the console (see [Time-bound access](/kei/policies/time-bound-access))
-
-### 4. Sync your coding agent {#4-sync-your-harness}
-
-After the policy change, run `kei harness sync` on your machine to pick up updated permissions:
-
-```bash
-kei harness sync
-```
-
-The sync writes the latest policy bundle into your desktop coding agent's native settings.
-
-## Access requests through the console
-
-When a chat identity requests access to a workspace, the request appears in the **Approvals** page under the user access section. An authorized reviewer can assign the user to a compatible workspace, optionally add them to groups, and approve or deny the access request. The outcome is recorded in the audit log.
+1. [Check what you need](/kei/policies/request-access#check-what-you-need) {#1-check-what-you-need}.
+2. [Contact an owner or admin](/kei/policies/request-access#contact-an-owner-or-admin) {#2-contact-an-owner-or-admin}.
+3. The admin [grants access](/kei/policies/answer-an-access-request) {#3-admin-grants-access}. Requests from a chat identity [appear in the console](/kei/policies/answer-an-access-request#access-requests-through-the-console) {#access-requests-through-the-console}.
+4. [Sync your coding agent](/kei/policies/request-access#sync-your-coding-agent) {#4-sync-your-harness}.
 
 ## Learn more
 
