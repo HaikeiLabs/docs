@@ -1,6 +1,6 @@
 ---
 title: Sync command policies
-description: "Preview and apply Kei command policies with kei harness sync, and make Kei the only source of command permissions."
+description: "Preview and apply Kei command policies in your coding agent, and make Kei the only source of command permissions."
 type: read-and-use
 product: kei
 nav_group: Get started

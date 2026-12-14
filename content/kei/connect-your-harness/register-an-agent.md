@@ -1,6 +1,6 @@
 ---
 title: Register an agent you built
-description: "List an agent built with the Agentware SDK on a runtime installation with kei harness add, and fix the two common errors."
+description: "List an agent built with the Agentware SDK on a runtime installation, and fix the two common errors."
 type: read-and-use
 product: kei
 nav_group: Get started

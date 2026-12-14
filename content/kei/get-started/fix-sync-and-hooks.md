@@ -1,6 +1,6 @@
 ---
 title: Fix sync and hooks
-description: "Fix an empty kei harness list and Kei hooks that stay inactive after a sync."
+description: "Fix an empty agent list and Kei hooks that stay inactive after a sync."
 type: read-and-use
 product: kei
 nav_group: Get started
