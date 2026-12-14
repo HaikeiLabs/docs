@@ -14,7 +14,7 @@ Use this when the last step of your quickstart from [Connect your coding agent](
 ## The denied call is not denied
 
 - **The agent asks instead of refusing.** The deny is missing from its settings. Run `kei harness sync --check`. A policy that does not apply to the person this machine runs as is skipped. See [Skipped-deny behavior](/kei/reference/harness-rendering#skipped-deny-behavior).
-- **OpenCode has no new rules.** Kei writes rules to `~/.config/opencode/opencode.json`, not to a project-level `opencode.json` or an `opencode.jsonc`. If one of those is your only OpenCode config, create the global file with `{}` in it and run `kei harness sync` again.
+- **OpenCode has no new rules.** Check [which config Kei edits](/kei/connect-your-harness/where-policies-are-written#opencode-config). Before kei 0.8.1, a project config or an `opencode.jsonc` got no rules: run `kei upgrade`, then `kei harness sync` again.
 
 ## A call gets the wrong decision
 

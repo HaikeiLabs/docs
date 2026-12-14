@@ -13,9 +13,19 @@ When you [set up your coding agent](/kei/connect-your-harness/harness-setup) or 
 
 - **Claude Code:** `~/.claude/settings.json`, in `permissions.allow` and `permissions.deny`.
 - **Codex:** `~/.codex/rules/kei.rules`; deny policies render as `prefix_rule(..., decision="forbidden")`. Only `shell:` command policies are enforceable in Codex; `skill:`, `path:`, and tool policies are not rendered.
-- **OpenCode:** the `permission` block in `opencode.json`, resolved from the `OPENCODE_CONFIG` environment variable, falling back to `XDG_CONFIG_HOME` (default `~/.config/opencode/`).
+- **OpenCode:** the `permission` block in one config file. See [which file](#opencode-config).
 
 Start a new session afterward so the agent loads them.
+
+## Which OpenCode config Kei edits {#opencode-config}
+
+If `OPENCODE_CONFIG` names a file, Kei edits that file. Otherwise it edits the first of these that exists, as `opencode.json` or `opencode.jsonc`:
+
+1. `$XDG_CONFIG_HOME/opencode/`, when that variable is set
+2. `~/.config/opencode/`
+3. your project: the current folder, then each parent up to the Git root
+
+If none exists, Kei creates `opencode.json` in your user config folder. Before kei 0.8.1, a project config or an `opencode.jsonc` got no rules: run `kei upgrade`.
 
 ## Hooks that report tool calls {#hooks}
 

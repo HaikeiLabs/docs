@@ -11,7 +11,7 @@ nav_order: 203
 
 This is step 3 of [Sync an Entra security group to Kei](/kei/connect-your-harness/directory-sync). You need the IDs from [step 1](/kei/connect-your-harness/register-an-entra-app).
 
-Install a kei-cli version that supports `--group-id` and sign in as an organization admin. Set the tenant, sync app, and group IDs. The default is dry run; state it explicitly for the first configuration:
+Install a version of the kei CLI that supports `--group-id` and sign in as an organization admin. Set the tenant, sync app, and group IDs. The default is dry run; state it explicitly for the first configuration:
 
 ```bash
 kei directory-sync set \

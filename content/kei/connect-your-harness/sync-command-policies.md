@@ -27,5 +27,5 @@ To make Kei the only source of command permissions, remove your own allow and de
 ## Known limitations (as of 2026-10-07) {#known-limitations}
 
 - Plain `kei harness sync` never adds an OpenCode catch-all permission.
-- It edits your global `opencode.json`, and creates it with the Kei permission block when you have no OpenCode config. It writes no rules to a project-level `opencode.json` or an `opencode.jsonc`.
+- It edits one OpenCode config: see [which file](/kei/connect-your-harness/where-policies-are-written#opencode-config). Sync removes comments from an `opencode.jsonc` it changes, and keeps a backup.
 - It does not write an empty Codex rules file.

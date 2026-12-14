@@ -11,6 +11,8 @@ nav_order: 205
 
 Do this after [Connect your coding agent](/kei/get-started/bring-your-agent). The quickstarts test shell commands. To test a tool or a connector, you need one call your group's policy allows and one it does not.
 
+> **Note:** Connectors are behind a feature flag and may not be on for your organization.
+
 ## Ask for both calls
 
 1. Ask the agent for the allowed call, such as `Read the list of open issues from the <connector-name> connector.` It runs.

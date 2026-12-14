@@ -16,7 +16,7 @@ kei login
 kei connect cursor --workspace Default
 ```
 
-Policies go into the Cursor CLI's permission settings. If Cursor cannot enforce one of your policies, such as a `skill:` policy, the sync stops and writes nothing.
+Policies go into your user-level Cursor CLI permission settings. If Cursor cannot enforce one of your policies, such as a `skill:` policy, the sync stops and writes nothing.
 
 ## Check it worked
 
