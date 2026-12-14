@@ -55,6 +55,22 @@ test('R2: the menus carry the mockup entries, and every section stays reachable'
   for (const link of links(menu(html, 'learn') + menu(html, 'build')).filter((entry) => entry.href.startsWith('https://'))) assertExternal(link);
 });
 
+test('R2: the quickstart policy group is "Set policies for your agent" and no menu label says guardrails except the game', async () => {
+  const html = header(await read('index.html'));
+  const headings = (block) => [...block.matchAll(/<p class="eyebrow site-menu-heading">([^<]+)<\/p>/g)].map((match) => match[1]);
+  assert.deepEqual(headings(menu(html, 'quickstart')), ['Set policies for your agent', 'For admins', 'Kei']);
+  // "guardrails" is the policies feature's word only; the one exception is the
+  // playground's product name, "Break my guardrails".
+  const labels = (block) => headings(block).concat(links(block).map((link) => link.text));
+  for (const file of ['index.html', 'kei/reference/cli.html']) {
+    const page = await read(file);
+    for (const name of ['quickstart', 'build', 'learn']) {
+      const offenders = labels(menu(header(page), name)).filter((label) => /guardrails/i.test(label) && label !== 'Break my guardrails');
+      assert.deepEqual(offenders, [], `${file} ${name} menu`);
+    }
+  }
+});
+
 test('R2: menu links open pages and anchors that exist', async () => {
   for (const link of links(header(await read('index.html'))).filter((entry) => entry.href.startsWith('/'))) {
     const [pathname, anchor] = link.href.split('#');
@@ -110,7 +126,7 @@ test('R9: the footer carries the marketing links, the copyright, the NVIDIA noti
 });
 
 test('R25: research papers sit in the Research tree only, at unchanged URLs', async () => {
-  const papers = ['/research/', '/research/policy-decision-and-enforcement', '/research/principal-model-v1-0-2026-07-23', '/research/principal-model-v1-1-2026-10-07'];
+  const papers = ['/research/', '/research/policy-decision-and-enforcement', '/research/principal-model-revisions', '/research/principal-model-v1-0-2026-07-23', '/research/principal-model-v1-1-2026-10-07'];
   for (const file of ['kei/reference/cli.html', 'research/index.html']) {
     const html = await read(file);
     const tree = (name) => part(html, new RegExp(`<div class="nav-product-tree" data-nav-tree="${name}"[\\s\\S]*?</div>`), `${name} tree`);

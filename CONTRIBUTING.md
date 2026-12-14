@@ -43,6 +43,8 @@ npm run build
 npm run preview
 ```
 
+`npm run measure:pages` builds the site and writes the height of every page at desktop and mobile size to `reports/page-heights.csv`. Aim for at most 1,350 px at 1440 × 900, with reference tables closed. The report does not fail CI. It needs Chromium (`npx playwright install chromium`).
+
 The preview server serves the generated site at <http://localhost:4173>. Each rendered page has a sibling raw Markdown file for editing, review, and agent consumption.
 
 ## Search metadata
@@ -63,11 +65,13 @@ The Agentware compatibility table in `content/agentware/build/overview.md` is ge
 
 - The page `title` is rendered in the header row; a leading `# Title` in the body is dropped.
 - Callouts: start a blockquote with `**Note:**` or `**Warning:**` (`> **Warning:** this deletes the installation.`). Other blockquotes stay plain.
+- Long reference tables: put `**Reference table:** What the table lists {#anchor}` on its own line directly above a table that readers scan. The table starts closed behind that label, and a link to `#anchor` opens it. Do not use it for walkthrough steps.
 - Fenced code shows its language as a label. Use `title="file.json"` in the info string to show a filename instead (` ```json title="policy.json" `). Highlighted languages: sh/bash, json, python, dockerfile.
 - Headings get anchors and an "On this page" entry (h2/h3). `{#custom-id}` after a heading sets its id.
 - Prev/next follow the sidebar order.
 - Sidebar: one tree per product, with groups named by task. `nav_group` is one of the product's groups in `navGroups` (`scripts/build.mjs`): `Get started`, `Add permissions and audit` or `Reference` for Agentware; `Get started`, `Roll out to your organization`, `Write policies`, `Connect data`, `See what happened` or `Reference` for Kei. `Reference` is the default. Courses and guides are grouped by path. Two pages never share a title: use `nav_title` for a shorter or clearer sidebar name.
 - Merging pages: delete the old file and add its address and new home to `mergedPages` in `scripts/redirects.mjs`. The build then redirects the page, its trailing-slash form and its Markdown copy.
+- Splitting a long page: keep the old page as a short overview and put each section on a page of its own, with one sentence of context and a link back. On the overview, write the old section ids after the link to the new page: `[Postgres](/kei/connectors/connect-postgres) {#postgres}`. The build keeps the id as an anchor on that link and follows an old `#postgres` link to the new page. `test/connector-split.test.mjs` shows how to list and check them.
 - Header, footer and the "Build it with us" band: `scripts/chrome.mjs`. The Quickstart, Build and Learn menus are the `menus` list there; an entry names its content file and is left out while that file does not exist.
 - Order: add `nav_order: <non-negative integer>` to place a page in its sidebar group (the legacy `order` field still works). Ordered pages come first, ascending; pages without one follow by path. Each `nav_order` is used once per group: the build fails on a duplicate. The sidebar, prev/next links and `index.json` all use this order.
 - Tutorial checkpoints: set `language: typescript`, `go`, or `python` in front matter, then place `[checkpoint:run]` on its own line after the run step and, only in tutorials that have an add-your-own-tool step, `[checkpoint:tool]` after that step. They render buttons that report only the tutorial slug and language.

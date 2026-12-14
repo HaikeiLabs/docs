@@ -205,7 +205,8 @@ never depend on contracts directly. It provides the generic engine that:
 
    ```go
    specs, err := calltemplate.ToToolSpecs(tpls, "my-agent-id")
-   // specs is []toolspec.ToolSpec — send it through toolsync.Sync()
+   // specs is []toolspec.ToolSpec. Set a Plan on each spec, then build the
+   // manifest with toolspec.MarshalManifestV4 and send it with toolsync.Sync.
    ```
 
 3. **Builds the provider call after an allow** — `calltemplate.BuildRequest`
@@ -365,6 +366,12 @@ Create a file `schemas/statuspage.tool-definition.v1.json`:
     "description": "List current incidents from the governed Statuspage",
     "parameters": [
       {
+        "name": "page_id",
+        "description": "ID of the Statuspage page",
+        "type": "string",
+        "required": true
+      },
+      {
         "name": "page",
         "description": "Page number (starts at 1)",
         "type": "integer",
@@ -473,7 +480,8 @@ them all at once. Fix every problem before proceeding.
 Convert the validated template to a `ToolSpec`, add a plan, and sync it. The
 tool uses a connector, so it must have a `plan`: it tells Kei which connector
 operation each call is. For the registration, the agent ID and the
-`connector_id` in the template must be the UUIDs Kei gave them.
+`connector_id` in the template must be the UUIDs Kei gave them. This code needs
+Agentware 0.21.0 or later.
 
 > **Warning:** `replace` removes every tool this runtime installation registered that is not in the manifest. To keep them, use `toolspec.SyncModeMerge`.
 
@@ -499,9 +507,11 @@ specs[0].Plan = map[string]any{
     "args_schema": map[string]any{
         "type": "object",
         "properties": map[string]any{
+            "page_id":  map[string]any{"type": "string"},
             "page":     map[string]any{"type": "integer"},
             "per_page": map[string]any{"type": "integer"},
         },
+        "required":             []any{"page_id"},
         "additionalProperties": false,
     },
     "context_schema": map[string]any{
@@ -549,8 +559,8 @@ from the same template:
 
 ```go
 import (
-    "io"
     "net/http"
+    "net/url"
 
     "github.com/haikeilabs/agentware/go/kei/calltemplate"
 )
@@ -579,9 +589,15 @@ func executeAfterAllow(tpl calltemplate.Template, args map[string]any, credentia
                 req.Headers[auth.Name] = credential
             }
         case "query":
-            // For query placement, append to URL.
-            q := req.URL + "?" + auth.Name + "=" + credential
-            req.URL = q
+            // For query placement, add it to the query string.
+            u, err := url.Parse(req.URL)
+            if err != nil {
+                return nil, err
+            }
+            q := u.Query()
+            q.Set(auth.Name, credential)
+            u.RawQuery = q.Encode()
+            req.URL = u.String()
         // case "none": no injection needed
         }
     }
@@ -636,7 +652,7 @@ my-agent/
 The `go.mod` depends only on Agentware:
 
 ```
-require github.com/haikeilabs/agentware/go v0.18.1
+require github.com/haikeilabs/agentware/go v0.21.0
 ```
 
 No direct dependency on `kei-connector-contracts` is needed — Agentware wraps

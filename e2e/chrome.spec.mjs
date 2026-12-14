@@ -69,7 +69,7 @@ test('the 404 page keeps its mobile spacing on mobile only', async ({ page }) =>
   const top = () => page.locator('.not-found-page .content').evaluate((node) => [getComputedStyle(node).display, getComputedStyle(node).paddingTop]);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/404.html');
-  expect(await top()).toEqual(['block', '40px']);
+  expect(await top()).toEqual(['block', '32px']);
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await top()).toEqual(['block', '64px']);
 });

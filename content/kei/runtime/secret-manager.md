@@ -186,6 +186,8 @@ Run `kei-proxy credential sync` again after you create a connector or change its
 
 `kei-proxy credential sync` never prints why a secret could not be read, so the error can't leak the reference. To narrow it down, try the same read with your cloud's own CLI while signed in as the runtime's identity.
 
+**Reference table:** Credential sync symptoms, causes and fixes {#credential-sync-errors}
+
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | Connector in `unresolved_connector_ids`; the secret exists | The secret is in another region (AWS) or project (GCP), or the name is misspelled | AWS: put the secret in the runtime's default region. GCP: check the project in `projects/<project>/secrets/<secret>`. Then rerun sync. |

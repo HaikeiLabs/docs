@@ -152,7 +152,7 @@ The image runs as user `kei`, **UID 10001, GID 10001**. Set your platform's cont
 | `KEI_RUNTIME_TOKEN` | yes | The runtime credential, from your secret manager |
 | `KEI_RUNTIME_CONTROL_PLANE_URL` | yes | The Kei control plane base URL |
 | `WEBUI_SECRET_KEY` | yes | Open WebUI's secret key, from your secret manager. Without it the supervisor refuses to start. Replicas must share it |
-| `KEI_OPENWEBUI_TOOLS_FILE` | no | Path inside the container to a `kei.tool-manifest/v4` YAML file. Supply it during deployment and mount or inject it read-only |
+| `KEI_OPENWEBUI_TOOLS_FILE` | no | Path inside the container to a `kei.tool-manifest/v4` YAML file, for a release newer than v0.4.3-rc.1. Supply it during deployment and mount or inject it read-only |
 | `KEI_PROXY_EGRESS_PROXY` | no | An HTTP proxy for `kei-proxy`'s calls to Kei, e.g. `http://localhost:1055`. Given to `kei-proxy` and the boot tool sync only, never to Open WebUI |
 | `KEI_PROXY_NO_PROXY` | no | Hosts that bypass that proxy, e.g. `169.254.169.254`, plus the Kei control plane host if it is public |
 | `KEI_PROXY_AUDIT` | recommended | `kei-proxy`'s audit spool path. Put it on a mounted volume, so a killed container doesn't lose unshipped records |
@@ -169,6 +169,8 @@ To provide tool specs from a file, set `KEI_OPENWEBUI_TOOLS_FILE` to the file pa
 container. Your deployment CI/CD can generate or retrieve the file during deployment and mount it
 read-only, or use the platform's equivalent file injection. Keep it outside the image. The plugin
 reads and registers it once at boot; changes take effect after restart.
+
+> **Note:** The v4 tools file below needs an `openwebui-kei` release newer than v0.4.3-rc.1, which is not out yet. Releases up to v0.4.3-rc.1 cannot read it.
 
 > **Warning:** Each start replaces this installation's tools. A tool you registered before that is not in the file is removed from Kei.
 
@@ -192,9 +194,8 @@ tools:
 `sync_mode` is optional. The only value this image accepts is `replace`. Every tool here uses a
 `harness_executor` route, so it has no `plan`.
 
-v4 files need an `openwebui-kei` release newer than v0.4.3-rc.1. That release refuses v3 files, so
-change the file and the image in the same deployment. The format's v2 and v3 were sunset on
-2026-12-11; see [how to move a file to v4](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-v3.md).
+The release that reads v4 refuses v3 files, so change the file and the image in the same
+deployment. The format's v2 and v3 were sunset on 2026-12-11; see [how to move a file to v4](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-v3.md).
 
 The [Acme example](https://github.com/HaikeiLabs/kei-openwebui/blob/main/examples/tools.example.yaml)
 shows two tools. The plugin supports `haikeilabs-agentware >=0.13,<0.14`.
