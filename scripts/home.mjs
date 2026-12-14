@@ -144,7 +144,7 @@ export function homeBody(links, exists) {
     }),
     buildCard({
       eyebrow: 'Kei', heading: 'Bring the agent you use', id: 'bring-the-agent-you-use', path: 'bring',
-      text: 'Claude Code, Codex, OpenCode, Pi or Open WebUI. Connect it, add a policy, and see one allow and one deny.',
+      text: 'Claude Code, Codex, OpenCode, Cursor CLI, Pi or Open WebUI. Connect it, add a policy, and see one allow and one deny.',
       actions: [
         links.bring && [links.bring.href, 'Connect your agent →', 'docs-home-connect-agent'],
         links.harnessCommands && [links.harnessCommands, 'Limit what your agent can run', 'docs-home-limit-agent'],

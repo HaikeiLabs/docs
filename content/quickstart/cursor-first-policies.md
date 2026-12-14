@@ -9,8 +9,6 @@ nav_order: 210
 
 # Test an allow and a deny in the Cursor CLI
 
-<!-- TODO(confirm): run the Cursor quickstart in a live Cursor CLI session, and check how Audit Logs shows the denied call. The runtime has no live Cursor fixture, so this page does not promise a denied record. -->
-
 These are the last two steps of [Connect the Cursor CLI to Kei](/quickstart/cursor).
 
 ## 4. Add two policies

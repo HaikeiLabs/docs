@@ -103,6 +103,10 @@ test('R13: the Cursor quickstart syncs policies to the Cursor CLI and ends in an
   assert.doesNotMatch(await built('quickstart/cursor-first-policies.html'), /TODO/);
 });
 
+test('the published Markdown of the allow and deny pages has no TODO notes', async () => {
+  for (const name of ['cursor-first-policies', 'pi-first-policies']) assert.doesNotMatch(await built(`quickstart/${name}.md`), /TODO/, name);
+});
+
 test('no page or menu calls Cursor "skills only"', async () => {
   for (const name of ['quickstart/cursor', 'kei/get-started/bring-your-agent', 'get-started', 'kei/connect-your-harness/connect-cursor-cli']) assert.doesNotMatch(await source(name), /skills only|Skills do not allow or deny/i, name);
   assert.doesNotMatch(await built('index.html'), /skills only/i);

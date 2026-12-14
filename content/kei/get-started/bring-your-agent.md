@@ -1,7 +1,7 @@
 ---
 seo_title: "Connect your coding agent to Kei"
 title: Connect your coding agent
-description: "Pick your coding agent and connect it to Kei. Each quickstart ends with one allowed and one denied call in your audit log."
+description: "Pick your coding agent and connect it to Kei. Each quickstart ends with one allowed and one denied call."
 type: read-and-use
 product: kei
 nav_group: Get started
