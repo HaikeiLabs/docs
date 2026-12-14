@@ -54,6 +54,10 @@ const CONTRACTED_CONNECTORS = [
 // Connectors in preview: documented, not creatable yet.
 const PREVIEW = ['Snowflake'];
 
+// Connectors shipped behind a feature flag (owner decision, 2026-12-14):
+// creatable, but not generally available yet.
+const SHIPPED_BEHIND_FLAG = ['Notion', 'Postgres', 'Supabase', 'MySQL', 'Microsoft SQL Server'];
+
 // Connectors creatable today with `kei connectors create`: the CLI's built-in
 // provider list plus MCP catalog templates. Source of truth:
 // `kei connectors create --help`.
@@ -110,8 +114,8 @@ test('every catalog row states usable today and operation contract', async () =>
   for (const row of rows) {
     assert.match(
       row.at(-2),
-      /^(?:Yes|No|Preview)$/,
-      `${row[0]} must state Usable today Yes, No, or Preview`,
+      /^(?:Yes|No|Preview|Behind a feature flag)$/,
+      `${row[0]} must state Usable today Yes, No, Behind a feature flag, or Preview`,
     );
     assert.match(
       row.at(-1),
@@ -132,6 +136,10 @@ test('usable today matches the kei connectors create provider list', async () =>
     if (USABLE_TODAY.some((n) => row[0].startsWith(n))) continue;
     if (PREVIEW.some((n) => row[0].startsWith(n))) {
       assert.equal(row.at(-2), 'Preview', `${row[0]} is in preview`);
+      continue;
+    }
+    if (SHIPPED_BEHIND_FLAG.some((n) => row[0].startsWith(n))) {
+      assert.equal(row.at(-2), 'Behind a feature flag', `${row[0]} ships behind a feature flag`);
       continue;
     }
     assert.equal(row.at(-2), 'No', `${row[0]} is not in the kei connectors create provider list yet`);
@@ -224,7 +232,7 @@ test('database connector pages cover the four engines and the Snowflake preview'
   }
   assert.match(source, /Per-user database credentials are not supported yet/);
   assert.match(source, /Writes are not modeled/);
-  assert.match(source, /Available from the next kei CLI release/);
+  assert.match(source, /shipped behind a feature flag and are not generally available yet/);
   for (const flag of ['--provider postgres', '--provider mysql', '--provider mssql', '--secret-file', '--credential-ref']) {
     assert.ok(source.includes(flag), `missing create flag ${flag}`);
   }

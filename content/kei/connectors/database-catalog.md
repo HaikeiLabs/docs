@@ -14,14 +14,14 @@ These rows are part of the [Connector catalog](/kei/connectors/connector-catalog
 | Connector | Auth method | Dialect | Usable today | Operation contract |
 | --------- | ----------- | ---------- | ------------ | ------------------ |
 | Database (generic contract) | `secret_ref` (read-only DSN) | Any | No | Available |
-| Postgres | `secret_ref` (DSN, read-only role) | `DIALECT_POSTGRES` | No | Available |
-| Supabase (Postgres template) | `secret_ref` (DSN, read-only role) | `DIALECT_SUPABASE` | No | Available |
-| MySQL | `secret_ref` (DSN, read-only user) | `DIALECT_MYSQL` | No | Available |
-| Microsoft SQL Server | `secret_ref` (DSN, read-only login) | `DIALECT_MSSQL` | No | Available |
+| Postgres | `secret_ref` (DSN, read-only role) | `DIALECT_POSTGRES` | Behind a feature flag | Available |
+| Supabase (Postgres template) | `secret_ref` (DSN, read-only role) | `DIALECT_SUPABASE` | Behind a feature flag | Available |
+| MySQL | `secret_ref` (DSN, read-only user) | `DIALECT_MYSQL` | Behind a feature flag | Available |
+| Microsoft SQL Server | `secret_ref` (DSN, read-only login) | `DIALECT_MSSQL` | Behind a feature flag | Available |
 | Snowflake | `service_principal_key` (key-pair JWT minted agent-side) | `DIALECT_SNOWFLAKE` | Preview | Available |
 
 - The generic contract is in the pilot gate: its request and response fixtures unmarshal in Go, Python, and Rust.
-- The Postgres, Supabase, MySQL, and Microsoft SQL Server templates are live in the catalog; create steps arrive in the next kei CLI release.
+- The Postgres, Supabase, MySQL, and Microsoft SQL Server templates are shipped behind a feature flag and are not generally available yet.
 - Snowflake has an agent-side JWT helper in Agentware; its template is in review.
 
 For the setup steps, see [Set up a database connector](/kei/connectors/database-connectors).

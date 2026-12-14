@@ -13,7 +13,7 @@ Part of [Policy and audit for Agentware SDK agents](/agentware/build/policy-and-
 
 Record each authorization outcome with its agent or framework and the invoking user preserved through delegation. Keep the decision and its reason available for audit. Do not log the runtime token or other credentials.
 
-The agent and Agentware run on the tenant side. Kei is a metadata-only control plane: provider payloads and results, customer content, credentials, embeddings, and indexes never enter Kei. The proxy may use metadata and credential references from the control plane, but resolves credentials and executes providers within the tenant runtime.
+The agent and Agentware run on the tenant side. Kei is a metadata-only control plane: provider payloads and results, customer content, credentials, embeddings, and indexes never enter Kei. `kei-proxy` uses metadata and credential references from the control plane to decide each call and release the credential. Your agent then calls the provider itself, so provider data never passes through `kei-proxy`.
 
 ## View audit entries
 

@@ -9,6 +9,8 @@ nav_group: Reference
 
 These are the connector and OAuth codes from [Deny reason codes and hints](/agentware/reference/deny-hints). The hint on each row is the text the response carries.
 
+> **Feature flag.** Connectors are shipped behind a feature flag and are not generally available yet.
+
 | Reason code | Hint |
 |---|---|
 | `agent_not_bound_to_connector` | Bind the agent to the connector on the console Connectors page (kei-cli has no bind command). |
