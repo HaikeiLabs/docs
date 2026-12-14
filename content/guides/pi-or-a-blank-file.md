@@ -10,7 +10,7 @@ Part of [Why build your own agent?](/guides/why-build-your-own-harness/). You do
 
 | | Build on Pi | Start from a blank file with Agentware |
 | --- | --- | --- |
-| What you get | A working coding-agent: the loop, sessions, model providers, a terminal UI and built-in `read`, `write`, `edit` and `bash` tools. | A library: tool registry and schemas, a model backend for OpenAI-compatible endpoints, policy and audit middleware, and eval suites. You write the loop. |
+| What you get | A working coding agent: the loop, sessions, model providers, a terminal UI and built-in `read`, `write`, `edit` and `bash` tools. | A library: tool registry and schemas, a model backend for OpenAI-compatible endpoints, policy and audit middleware, and eval suites. You write the loop. |
 | How you extend it | Install packages that add extensions and skills. An extension can add tools and hook into the loop. | Register your own tools and call the model and the evaluator from your own loop. |
 | How Kei applies | The `kei-lime-pi` extension asks `kei-proxy` before Pi's built-in tools run. | `KeiProxyEvaluator` asks `kei-proxy` before each protected tool call. |
 | Good for | An interactive agent for a developer, where a shell and file access are the point. | A narrow agent in a service or a pipeline, where the tool list should be closed and every call testable. |

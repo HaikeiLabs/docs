@@ -11,7 +11,7 @@ nav_order: 58
 
 This is step 4 of [Set up a database connector](/kei/connectors/database-connectors). Prefer the console? See [Add a database in the console](/kei/connectors/add-a-database-in-the-console).
 
-> **Available from the next kei CLI release.** The `postgres`, `mysql`, and `mssql` providers arrive in the next kei CLI release. Earlier releases reject them with `--provider must be one of …`. Run `kei connectors create --help` and look for the database providers before you start.
+> **Feature flag.** Connectors are shipped behind a feature flag and are not generally available yet.
 
 If the DSN is already in your secret manager, pass the secret's name:
 

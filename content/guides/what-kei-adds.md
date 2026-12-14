@@ -21,7 +21,7 @@ Kei does not fail over between models on its own. A profile names one endpoint, 
 ## What stays in your environment
 
 - **Model calls.** The coding agent calls the model itself. Kei tells it which profile to use; prompts and completions do not pass through Kei.
-- **Tool execution.** Allowed tools run in your coding agent or in the runtime in your environment.
+- **Tool execution.** Allowed tools run in your coding agent, or in the agent you build. `kei-proxy` decides; it does not run the tool.
 - **Data and credentials.** Provider payloads, results and customer content stay with you. Kei holds policies, connector metadata and redacted audit records.
 
 If Kei is unreachable, the runtime keeps deciding with the policy bundle it already has until that bundle expires. See [What depends on Haikei](/kei/reference/sovereignty-posture#what-depends-on-haikei).

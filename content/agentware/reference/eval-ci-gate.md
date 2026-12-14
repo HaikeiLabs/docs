@@ -15,7 +15,7 @@ Part of [How Haikei evals work](/agentware/reference/how-haikei-evals-work). Eac
 - **While a pull request carries the `evals:tuning` label, nothing runs** and the gate fails until the label is removed. Remove it only when the suite reaches the local bar on both models at 3 repeats.
 - **A model server that does not answer is "models unreachable", never a score.**
 
-Suites are split into shards so each job fits its timeout. The jobs run on self-hosted runner scale sets in the Kei cluster, on a runner image built from kei `infra/images/agent-evals-runner`: node, python with uv, opencode 1.18.32.
+Suites are split into shards so each job fits its timeout. The jobs run on self-hosted runner scale sets in the Kei cluster, on a runner image built from kei `infra/images/agent-evals-runner`: node, python with uv, OpenCode 1.18.32.
 
 ## Long cases
 

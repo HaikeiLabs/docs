@@ -11,7 +11,7 @@ nav_order: 59
 
 Use this instead of `--credential-ref` in step 4 of [Set up a database connector](/kei/connectors/database-connectors), when the DSN is not in your secret manager yet.
 
-> **Available from the next kei CLI release.** The `postgres`, `mysql`, and `mssql` providers arrive in the next kei CLI release. Earlier releases reject them with `--provider must be one of …`. Run `kei connectors create --help` and look for the database providers before you start.
+> **Feature flag.** Connectors are shipped behind a feature flag and are not generally available yet.
 
 Leave out `--credential-ref`. The CLI reads the DSN in one of three ways:
 

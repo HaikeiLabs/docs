@@ -12,7 +12,7 @@ nav_order: 2
 
 A database connector lets an agent run read-only SQL against one of your databases. Kei decides whether each query is allowed. On allow, the Kei runtime (`kei-proxy`) releases the connection string to your agent for that call, and the agent runs the query itself. Kei never connects to your database, and query results never pass through Kei.
 
-> **Release status.** The Postgres, MySQL, and Microsoft SQL Server connector templates are live in Kei, and the runtime releases their connection strings today. You can create, edit, and rotate these connectors in the Kei console. The matching kei CLI commands are available from the next kei CLI release. Until then, the [Connector catalog](/kei/connectors/connector-catalog) lists these connectors as not yet usable. You can do the other steps now: create the read-only role, store the DSN, and prepare the runtime.
+> **Feature flag.** Connectors are shipped behind a feature flag and are not generally available yet.
 
 ## Steps {#steps}
 
