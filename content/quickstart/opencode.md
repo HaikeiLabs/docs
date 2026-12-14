@@ -15,6 +15,7 @@ Paste this into OpenCode, or follow the steps yourself:
 
 ```text
 Read https://docs.haikeilabs.com/quickstart/opencode.md and follow it.
+Then follow https://docs.haikeilabs.com/quickstart/first-policies.md.
 Stop when I need to approve the sign-in.
 Show me each policy before you create it.
 ```
@@ -39,25 +40,4 @@ kei connect opencode --workspace Default
 
 Use your own workspace name if it is not `Default`. Then run `kei doctor`: every line should start with `PASS`.
 
-## 4. Add two policies
-
-Allow `kubectl get`, deny `git push --force`, then sync both to OpenCode:
-
-```sh
-kei policy create --workspace Default --group autogroup:member --allow "shell:kubectl get"
-kei policy create --workspace Default --group autogroup:member --deny "shell:git push --force"
-kei harness sync
-```
-
-`autogroup:member` is everyone in your organization. Kei writes both policies to `~/.config/opencode/opencode.json`.
-
-## 5. Run one allowed and one denied call
-
-Start a new OpenCode session in an empty Git repository with no remote, so nothing can be pushed. Ask for each call:
-
-1. **Allowed:** `Run kubectl get pods.` It runs without asking you, even if `kubectl` cannot reach a cluster.
-2. **Denied:** `Run git push --force.` OpenCode refuses. The command never runs.
-
-Open **Audit Logs** in the [Kei console](https://app.haikeilabs.com) to see both calls. Not what you saw? See [If the deny doesn't happen](/kei/get-started/bring-your-agent#if-the-deny-doesnt-happen).
-
-Next: [Roll out Kei to your company](/guides/roll-out-kei/).
+Next: [Add two policies](/quickstart/first-policies#add-two-policies) {#4-add-two-policies}, then [run one allowed and one denied call](/quickstart/first-policies#run-one-allowed-and-one-denied-call) {#5-run-one-allowed-and-one-denied-call}.

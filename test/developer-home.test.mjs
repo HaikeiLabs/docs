@@ -73,7 +73,7 @@ test('R3: seven agents, each with a prompt, commands and an ending', () => {
 
 test('R3: the commands match the docs pages', async () => {
   const source = async (name) => readFile(new URL(`../content/${name}`, import.meta.url), 'utf8');
-  const quickstart = await source('quickstart/claude-code.md');
+  const quickstart = await source('quickstart/first-policies.md');
   const setup = await source('kei/connect-your-harness/harness-setup.md');
   for (const id of ['claude-code', 'codex', 'opencode', 'pi']) {
     const command = `kei connect ${id} --workspace Default`;
@@ -102,7 +102,7 @@ test('R3: Cursor claims no allow or deny, and Pi says kei-proxy serve must run',
   assert.match(text(pi), /Pi needs kei-proxy serve running/);
   assert.match(text(pi), /kei connect does not start it/);
   assert.match(pi, /href="\/agentware\/build\/runtime-setup#start-the-daemon-and-check-readiness"/);
-  assert.match(pi, /href="\/kei\/connect-your-harness\/harness-setup#pi"/);
+  assert.match(pi, /href="\/kei\/connect-your-harness\/connect-pi"/);
 });
 
 test('R4: the copy prompt reads get-started.md, which exists with the install line, and llms.txt is linked', async () => {
@@ -110,7 +110,8 @@ test('R4: the copy prompt reads get-started.md, which exists with the install li
   assert.ok(text(block).includes('Read https://docs.haikeilabs.com/get-started.md and follow it'));
   assert.match(block, /href="\/llms\.txt"/);
   assert.match(block, /href="\/get-started\.md"/);
-  const guide = await read('get-started.md');
+  // R32: the guide is two files; the first one names the second.
+  const guide = (await read('get-started.md')) + (await read('kei/get-started/add-policies-with-your-agent.md'));
   for (const step of [installLine, 'kei login', 'kei connect claude-code', 'kei policy create', 'kei harness sync --dry-run', 'kei-proxy serve', 'kei doctor']) assert.ok(guide.includes(step), step);
   const llms = await read('llms.txt');
   assert.ok(llms.includes('https://docs.haikeilabs.com/get-started.md'));
@@ -178,7 +179,7 @@ test('home copy: no "harness" outside commands and paths, no exclamation marks, 
 });
 
 test('external links on the new pages open in a new tab and show the arrow', async () => {
-  for (const file of ['index.html', 'examples/index.html', 'get-started.html']) {
+  for (const file of ['index.html', 'examples/index.html', 'kei/get-started/add-policies-with-your-agent.html']) {
     const main = (await read(file)).match(/<main[\s\S]*?<\/main>/)[0];
     const external = [...main.matchAll(/<a\b[^>]*href="https?:\/\/(?!docs\.haikeilabs\.com|haikeilabs\.com)[^>]*>[\s\S]*?<\/a>/g)].map((match) => match[0]).filter((link) => !link.includes('class="markdown-link"')); // page actions are not prose
     assert.ok(external.length > 0, `${file} has external links`);

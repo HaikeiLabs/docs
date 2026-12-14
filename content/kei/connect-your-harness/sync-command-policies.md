@@ -1,0 +1,31 @@
+---
+title: Sync command policies
+description: "Preview and apply Kei command policies with kei harness sync, and make Kei the only source of command permissions."
+type: read-and-use
+product: kei
+nav_group: Get started
+nav_order: 223
+---
+
+# Sync command policies
+
+[Set up your coding agent](/kei/connect-your-harness/harness-setup) runs the first sync. After that, sync by hand each time a policy changes: there is no automatic re-sync today.
+
+Preview the changes, then write them:
+
+```sh
+kei harness sync --dry-run
+kei harness sync
+```
+
+The runtime reuses the current bundle while policies and coding agents are unchanged (up to 6 hours); after a change, run `kei harness sync` again. `kei-proxy policy show` shows the bundle version and state.
+
+## Use Kei as the only permission source
+
+To make Kei the only source of command permissions, remove your own allow and deny entries from the coding agent settings, and keep its permission mode at the default **ask**. Kei only edits the entries it manages. For Claude Code, Kei keeps a backup at `~/.claude/settings.json.kei-backup-<timestamp>`.
+
+## Known limitations (as of 2026-10-07) {#known-limitations}
+
+- Plain `kei harness sync` never adds an OpenCode catch-all permission.
+- It edits your global `opencode.json`, and creates it with the Kei permission block when you have no OpenCode config. It writes no rules to a project-level `opencode.json` or an `opencode.jsonc`.
+- It does not write an empty Codex rules file.
