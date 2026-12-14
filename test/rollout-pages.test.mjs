@@ -29,13 +29,18 @@ const headings = (text) => [...text.matchAll(/^## (.+)$/gm)].map((match) => matc
 const sections = (text) => text.split(/^## /m).slice(1).map((part) => ({ heading: part.split('\n')[0], body: part.slice(part.indexOf('\n')) }));
 
 for (const [slug, name, connect] of [['claude-code', 'Claude Code', 'claude-code'], ['codex', 'Codex', 'codex'], ['opencode', 'OpenCode', 'opencode']]) {
-  test(`R13: the ${name} quickstart runs from install to one allow and one deny`, async () => {
+  test(`R13: the ${name} quickstart runs from install to one allow and one deny, over two pages`, async () => {
     const text = await source(`quickstart/${slug}`);
-    assert.deepEqual(headings(text), ['1. Install the kei CLI', '2. Sign in', `3. Connect ${name}`, '4. Add two policies', '5. Run one allowed and one denied call']);
+    // R32: the allow and the deny are on one page that the three agents share.
+    const next = await source('quickstart/first-policies');
+    assert.deepEqual(headings(text), ['1. Install the kei CLI', '2. Sign in', `3. Connect ${name}`]);
+    assert.deepEqual(headings(next), ['Add two policies', 'Run one allowed and one denied call']);
+    assert.ok(text.includes('](/quickstart/first-policies#add-two-policies)'));
+    assert.ok(next.includes(`**${name}:**`), 'says where the policies go');
     assert.ok(text.includes('](/kei/get-started/install-the-cli)'));
-    const commands = fences(text, 'sh').join('\n').split('\n').filter((line) => line.startsWith('kei '));
+    const commands = [...fences(text, 'sh'), ...fences(next, 'sh')].join('\n').split('\n').filter((line) => line.startsWith('kei '));
     assert.deepEqual(commands, ['kei login', `kei connect ${connect} --workspace Default`, allow, deny, 'kei harness sync']);
-    const last = sections(text).at(-1).body;
+    const last = sections(next).at(-1).body;
     assert.match(last, /\*\*Allowed:\*\* `Run kubectl get pods\.`[^\n]*\n2\. \*\*Denied:\*\* `Run git push --force\.`/);
     assert.match(last, /\*\*Audit Logs\*\*/);
     assert.ok(text.includes(`Read https://docs.haikeilabs.com/quickstart/${slug}.md and follow it`), 'one prompt to paste');
@@ -49,12 +54,14 @@ test('R13: the Pi quickstart uses the sandbox template and says when kei-proxy s
   assert.ok(text.includes('https://github.com/HaikeiLabs/pi-agent-template'));
   assert.ok(text.includes('./setup.sh'));
   assert.match(text, /`kei connect pi` does not start `kei-proxy serve`/);
-  assert.ok(text.includes('](/kei/connect-your-harness/harness-setup#pi)'), 'adapter steps');
+  assert.ok(text.includes('](/kei/connect-your-harness/connect-pi)'), 'adapter steps');
   assert.ok(text.includes(daemon), 'daemon steps');
-  const last = sections(text).at(-1);
+  assert.ok(text.includes('](/quickstart/pi-first-policies#3-add-two-policies)'), 'next page');
+  const next = await source('quickstart/pi-first-policies');
+  const last = sections(next).at(-1);
   assert.match(last.heading, /Run one allowed and one denied call$/);
   assert.match(last.body, /\*\*Allowed:\*\* `Run ls\.`[^\n]*\n2\. \*\*Denied:\*\* `Run git push --force\.`/);
-  assert.doesNotMatch(text, /kei harness sync\n/, 'Pi asks the runtime; there is nothing to sync');
+  assert.doesNotMatch(text + next, /kei harness sync\n/, 'Pi asks the runtime; there is nothing to sync');
 });
 
 test('R13: the Open WebUI quickstart is short and ends in an allow and a deny', async () => {
@@ -123,7 +130,7 @@ test('R16: the rollout guide has the four steps, each linked to its page', async
 });
 
 test('the new pages use "coding agent" copy, no exclamation marks, and no second install command', async () => {
-  for (const name of ['quickstart/claude-code', 'quickstart/codex', 'quickstart/opencode', 'quickstart/pi', 'quickstart/open-webui', 'quickstart/cursor', groupsPage, usersPage, 'guides/roll-out-kei']) {
+  for (const name of ['quickstart/claude-code', 'quickstart/codex', 'quickstart/opencode', 'quickstart/pi', 'quickstart/first-policies', 'quickstart/pi-first-policies', 'quickstart/open-webui', 'quickstart/cursor', groupsPage, usersPage, 'guides/roll-out-kei']) {
     const prose = (await source(name)).replace(/^```[\s\S]*?^```/gm, '').replace(/<!--.*?-->/g, '').replace(/`[^`]*`/g, '').replace(/\]\([^)]*\)/g, ']');
     assert.doesNotMatch(prose, /!/, name);
     assert.doesNotMatch(prose, /harness/i, name);

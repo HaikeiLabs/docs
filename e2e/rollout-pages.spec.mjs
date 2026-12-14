@@ -6,22 +6,14 @@ const pages = [
   ['/quickstart/codex', 'Connect Codex to Kei', 'quickstart-codex'],
   ['/quickstart/opencode', 'Connect OpenCode to Kei', 'quickstart-opencode'],
   ['/quickstart/pi', 'Connect Pi to Kei', 'quickstart-pi'],
+  ['/quickstart/first-policies', 'Test an allow and a deny', 'quickstart-first-policies'],
+  ['/quickstart/pi-first-policies', 'Test an allow and a deny in Pi', 'quickstart-pi-first-policies'],
   ['/quickstart/open-webui', 'Connect Open WebUI to Kei', 'quickstart-open-webui'],
   ['/quickstart/cursor', 'Add Haikei Skills to Cursor', 'quickstart-cursor'],
   ['/kei/connect-your-harness/sync-google-groups', 'Sync Google Groups', 'sync-google-groups'],
   ['/kei/get-started/have-users-install', 'Have users install', 'have-users-install'],
   ['/guides/roll-out-kei/', 'Roll out Kei to your company', 'roll-out-kei'],
 ];
-
-// The target is 1,350px (one and a half screens). These pages keep every setup step on one
-// page and are taller; the numbers stop them from growing.
-const tallPages = {
-  '/quickstart/claude-code': 2150,
-  '/quickstart/codex': 2150,
-  '/quickstart/opencode': 2150,
-  '/quickstart/pi': 2150,
-  '/kei/get-started/have-users-install': 1700,
-};
 
 // Each H2 section's height, from its heading to the next one.
 const sectionHeights = () => {
@@ -50,7 +42,7 @@ for (const [url, title, name] of pages) {
         for (const { heading, height } of heights) expect(height, `${heading} fits in half a screen`).toBeLessThanOrEqual(450);
         const height = await page.locator('main').evaluate((main) => main.scrollHeight);
         info.annotations.push({ type: 'main height', description: `${url} ${height}px` });
-        expect(height, 'page height').toBeLessThanOrEqual(tallPages[url] ?? 1350);
+        expect(height, 'page height').toBeLessThanOrEqual(1350);
       }
     });
   }

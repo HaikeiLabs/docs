@@ -31,6 +31,6 @@ It should name `haikei` and `agentware-sdk`. To choose other skills, see [Haikei
 
 ## If you use the Cursor CLI
 
-Kei can write command policies into the Cursor CLI's permission settings. See [Connect Cursor](/kei/connect-your-harness/harness-setup#cursor).
+Kei can write command policies into the Cursor CLI's permission settings. See [Connect Cursor](/kei/connect-your-harness/connect-cursor-cli).
 
 For a coding agent that ends in an allow and a deny, pick one from [Connect your coding agent](/kei/get-started/bring-your-agent).

@@ -27,9 +27,9 @@ test('R12: the install page shows the one install line first', () => {
   assert.equal(firstBlock, installLine);
 });
 
-test('R12: only the install page and the agent-readable guide carry the install command, and the setup pages link the install page', () => {
+test('R12: only the install pages and the agent-readable guide carry the install command, and the setup pages link the install page', () => {
   // get-started.md is one file an agent fetches, so it repeats the same line (R4).
-  assert.deepEqual(filesWith(/haikeilabs\.com\/install\.sh/), ['get-started.md', installPage]);
+  assert.deepEqual(filesWith(/haikeilabs\.com\/install\.sh/), ['get-started.md', installPage, 'kei/get-started/installer-options.md']);
   assert.ok(sources.get('get-started.md').includes(`\n${installLine}\n`));
   for (const name of ['kei/get-started/bring-your-agent.md', 'kei/get-started/troubleshooting.md', 'kei/connect-your-harness/harness-setup.md', 'kei/runtime/tenant-runtime.md', 'kei/reference/cli.md', 'agentware/build/runtime-setup.md', 'agentware/build/overview.md']) {
     assert.match(sources.get(name), /\]\(\/kei\/get-started\/install-the-cli(?:#[\w-]+)?\)/, name);
@@ -59,7 +59,7 @@ test('R19: Agentware and evals pages do not open with the Kei introduction', asy
   }
 });
 
-test('R22: harness setup no longer mentions policy weights', () => {
+test('R22: the command policy page does not mention policy weights', () => {
   assert.deepEqual(filesWith(/policy weights/i), []);
-  assert.ok(sources.get('kei/connect-your-harness/harness-setup.md').includes('deny-overrides, matching rules, and worked examples'));
+  assert.ok(sources.get('kei/connect-your-harness/how-command-policies-apply.md').includes('deny-overrides, matching rules, and worked examples'));
 });

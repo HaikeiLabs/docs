@@ -1,0 +1,26 @@
+---
+title: Fix sync and hooks
+description: "Fix an empty agent list and Kei hooks that stay inactive after a sync."
+type: read-and-use
+product: kei
+nav_group: Get started
+nav_order: 232
+---
+
+# Fix sync and hooks
+
+Part of [Troubleshoot setup](/kei/get-started/troubleshooting). To see what a sync changes, read [Sync command policies](/kei/connect-your-harness/sync-command-policies).
+
+## `kei harness list` is empty after a sync {#empty-list}
+
+This is expected for Claude Code, Codex and OpenCode. They are sessions of the runtime installation, and `kei harness sync` configures them. Run `kei doctor` and look for `PASS  harness <kind>: Kei hook installed`.
+
+Only agents you built with the SDK appear in the list. Register one yourself:
+
+```sh
+kei harness add --kind custom --installation <installation-id> --agent <agent-id>
+```
+
+## Hooks are not active after `kei harness sync` {#hooks-not-active}
+
+The sync installs the hook files, but a running agent session keeps the configuration it started with. Close the session and start a new one after the sync.

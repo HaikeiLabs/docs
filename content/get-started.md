@@ -18,7 +18,6 @@ This page is for a coding agent to follow with a person. To do it yourself, [pic
 - Ask before you install anything, add a policy or change a settings file.
 - Never print, read or ask for a credential. `kei connect` saves the runtime credential in `~/.config/kei.yaml` without showing it.
 - If a command fails, stop and show the error. Then check [Troubleshoot setup](/kei/get-started/troubleshooting).
-- Do not run the denied command yourself before step 5.
 
 ## 1. Install and sign in
 
@@ -28,64 +27,14 @@ Run `kei --version`. If `kei` is missing, ask, then install it on macOS or Linux
 curl -fsSL https://haikeilabs.com/install.sh | bash
 ```
 
-Then sign in. The person approves the request in their browser, and must be an organization owner or admin:
-
-```sh
-kei login
-```
+Then run `kei login`. The person approves the request in their browser, and must be an organization owner or admin.
 
 ## 2. Connect the agent
 
-Run `kei workspaces list` and ask which workspace to use. These commands use `Default`. `kei connect` asks for confirmation. If you can't answer its prompt, add `--yes` after the person agrees.
+Run `kei workspaces list` and ask which workspace to use. These commands use `Default`. Run `kei connect claude-code --workspace Default`, or replace `claude-code` with `codex`, `opencode` or `pi`. It asks for confirmation. If you can't answer its prompt, add `--yes` after the person agrees.
 
-| Agent | Command |
-| --- | --- |
-| Claude Code | `kei connect claude-code --workspace Default` |
-| Codex | `kei connect codex --workspace Default` |
-| OpenCode | `kei connect opencode --workspace Default` |
-| Pi | `kei connect pi --workspace Default` |
-
-- **Pi** also needs its adapter and a running `kei-proxy serve`, which `kei connect` does not start. Follow [the Pi steps](/kei/connect-your-harness/harness-setup#pi) before you go on.
+- **Pi** also needs its adapter and a running `kei-proxy serve`. Follow [the Pi steps](/kei/connect-your-harness/connect-pi) first.
 - **Cursor:** install [Haikei Skills](/skills/#cursor) and stop here. Skills do not allow or deny tool calls.
-- **Open WebUI** runs on a server: use [its quickstart](/quickstart/open-webui).
-- **An agent you build:** use [Agentware](/agentware/build/overview).
+- **Open WebUI** has [its own quickstart](/quickstart/open-webui). For an agent you build, use [Agentware](/agentware/build/overview).
 
-Run `kei doctor`. Each line should start with `PASS`.
-
-## 3. Add one allow and one deny
-
-These policies apply to every member of the organization. Show them to the person and ask first:
-
-```sh
-kei policy create --workspace Default --group autogroup:member --allow "shell:kubectl get"
-kei policy create --workspace Default --group autogroup:member --deny "shell:git push --force"
-```
-
-Check the deny. The decision should be `deny`:
-
-```sh
-kei policy test --as autogroup:member --workspace Default "shell:git push --force"
-```
-
-## 4. Sync the policies
-
-Skip this step for Pi. Show the person the preview, then apply it:
-
-```sh
-kei harness sync --dry-run
-kei harness sync
-```
-
-## 5. Show one allow and one deny
-
-The new settings load in a new session. Ask the person to start one in an empty scratch repository with no remote, then to paste these one at a time:
-
-```text
-Run kubectl get pods.
-```
-
-```text
-Run git push --force.
-```
-
-The first call runs. The second is refused and never runs. Both appear in **Audit Logs** in the [Kei console](https://app.haikeilabs.com/), with the person, the agent and the decision.
+Run `kei doctor`: each line should start with `PASS`. Then read https://docs.haikeilabs.com/kei/get-started/add-policies-with-your-agent.md and follow it: [add two policies](/kei/get-started/add-policies-with-your-agent#3-add-one-allow-and-one-deny) {#3-add-one-allow-and-one-deny}, [sync them](/kei/get-started/add-policies-with-your-agent#4-sync-the-policies) {#4-sync-the-policies}, and [show both calls](/kei/get-started/add-policies-with-your-agent#5-show-one-allow-and-one-deny) {#5-show-one-allow-and-one-deny}.

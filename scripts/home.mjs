@@ -47,19 +47,19 @@ function agents(link) {
     note: everyone, results: shellResults, more,
   });
   const quickstart = (id) => link(`quickstart/${id}.md`, `/quickstart/${id}`, 'Open the quickstart');
-  const setup = (anchor, label) => link('kei/connect-your-harness/harness-setup.md', `/kei/connect-your-harness/harness-setup#${anchor}`, label);
+  const setup = (page, label) => link(`kei/connect-your-harness/${page}.md`, `/kei/connect-your-harness/${page}`, label);
   return [
     coding('claude-code', 'Claude Code', 'anthropic', { more: [quickstart('claude-code')] }),
     coding('codex', 'Codex', 'openai', { more: [quickstart('codex')] }),
     coding('opencode', 'OpenCode', 'opencode', {
-      more: [quickstart('opencode'), setup('opencode', 'OpenCode setup details')],
+      more: [quickstart('opencode'), setup('where-policies-are-written', 'OpenCode setup details')],
     }),
     {
       id: 'cursor', name: 'Cursor', meta: 'skills only', icon: 'cursor', ask: 'Ask Cursor',
       prompt: `Read ${docsUrl}/skills.md, install the Haikei Skills for Cursor, and list the Haikei Skills you can see.`,
       steps: [['Install Haikei Skills', 'npx skills add HaikeiLabs/skills --skill haikei --skill agentware-sdk -a cursor -y']],
       note: 'This quickstart is skills only, so it does not end in an allow and a deny. Skills teach Cursor about Agentware and Kei; they do not allow or deny a tool call.',
-      more: [quickstart('cursor'), setup('cursor', 'Sync policies to the Cursor CLI')],
+      more: [quickstart('cursor'), setup('connect-cursor-cli', 'Sync policies to the Cursor CLI')],
     },
     {
       id: 'pi', name: 'Pi', icon: 'pi', ask: 'Ask Pi', prompt: connectPrompt('Pi'),
@@ -68,7 +68,7 @@ function agents(link) {
         ['Add two policies', policies.join('\n')],
       ],
       warning: `Pi needs ${code('kei-proxy serve')} running on this machine, and ${code('kei connect')} does not start it. Do these two steps by hand: ${[
-        setup('pi', 'install the Pi adapter'),
+        setup('connect-pi', 'install the Pi adapter'),
         link('agentware/build/runtime-setup.md', '/agentware/build/runtime-setup#start-the-daemon-and-check-readiness', 'start the daemon'),
       ].filter(Boolean).join(', then ')}.`,
       note: everyone, results: shellResults, more: [quickstart('pi')],
