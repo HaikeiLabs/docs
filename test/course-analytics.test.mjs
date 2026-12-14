@@ -28,11 +28,11 @@ test('both courses mark their lesson pages and hub with the course id', async ()
 });
 
 // Run course.js against a minimal lesson page and collect what it sends.
-async function runLessonPage(course, key) {
+async function runLessonPage(course, key, part) {
   const events = [], listeners = [];
   const nav = { dataset: { course, courseLessons: 'a-case graders', courseData: `/${course}/course/data/` } };
   const quiz = { dataset: { answer: '1' }, querySelector: sel => (sel === '[data-quiz-reveal]' || sel === '[data-feedback]' ? { dataset: {}, hidden: false, setAttribute: () => {} } : null), querySelectorAll: () => [] };
-  const lesson = { id: 'a-case', querySelector: sel => (sel === '.course-quiz' ? quiz : null), querySelectorAll: () => [] };
+  const lesson = { id: 'a-case', dataset: part ? { part } : {}, querySelector: sel => (sel === '.course-quiz' ? quiz : null), querySelectorAll: () => [] };
   const store = new Map();
   globalThis.window = {
     localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
@@ -61,4 +61,11 @@ test('lesson view and newly complete events send course and lesson_id', async ()
       ['course_lesson_complete', { course, lesson_id: 'a-case' }],
     ], course);
   }
+});
+
+test('a part of a lesson reports its own event, so a lesson still counts one view', async () => {
+  assert.deepEqual(await runLessonPage('evals', 'case=part', 'forbid-a-tool'), [
+    ['course_lesson_part_view', { course: 'evals', lesson_id: 'a-case', part_id: 'forbid-a-tool' }],
+    ['course_lesson_complete', { course: 'evals', lesson_id: 'a-case' }],
+  ]);
 });

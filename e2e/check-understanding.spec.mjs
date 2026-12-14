@@ -5,7 +5,7 @@ test('check-your-understanding block screenshots (B4)', async ({ page }, info) =
   test.skip(info.project.name !== 'chromium');
   await mkdir('e2e/screenshots', { recursive: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/agentware/course/build-time/');
+  await page.goto('/agentware/course/build-time/one-call-shape/');
   const quiz = page.locator('#build-time .course-quiz');
   await expect(quiz.locator('legend')).toHaveText('Check your understanding');
   await quiz.scrollIntoViewIfNeeded();

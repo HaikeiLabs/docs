@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import { newestUpdated, readLatestAgentware } from './course-version.mjs';
 import { defaultCompatFile, formatWarning } from './course-validate.mjs';
-import { courseConfigs, courseJsonLd, lessonHref, lessonJsonLd, lessonMeta, loadCourse, playgroundHref, renderCourseHub, renderCourseRail, renderLesson, renderPlaygroundCard } from './course.mjs';
+import { courseConfigs, courseJsonLd, lessonJsonLd, lessonMarkdownCopy, lessonMeta, loadCourse, partJsonLd, partMeta, playgroundHref, renderCourseHub, renderCourseRail, renderLesson, renderPlaygroundCard } from './course.mjs';
 import { createMarkdown, escapeHtml, neighbours, renderKeiIntroduction, renderToc, stripHtmlComments, stripLeadingTitle } from './render.mjs';
 import { examples, exampleCards, examplesMarkdown } from './examples.mjs';
 import { homeBody, homeMarkdown } from './home.mjs';
@@ -25,7 +25,7 @@ export const GA4_MEASUREMENT_ID = 'G-EV3X1G9P73';
 const repoUrl = `${githubUrl}/docs`;
 // Standalone tutorials only. In a course the card goes on the last lesson, never the hub (B3, D2b).
 const playgroundCards = {
-  'tutorials/add-permissions-and-audit.md': { path: '/policy', tool: 'Policy playground', placement: 'docs-tutorial-trust-playground', description: 'Try allow and deny rules on a tool call before you wire policies into your agent.' },
+  'tutorials/deny-a-tool-in-your-code.md': { path: '/policy', tool: 'Policy playground', placement: 'docs-tutorial-trust-playground', description: 'Try allow and deny rules on a tool call before you wire policies into your agent.' },
   'tutorials/hacker-news-research-agent.md': { path: '/builder/task', tool: 'Agent builder', placement: 'docs-tutorial-hacker-news-playground', description: 'Build an agent that reads today’s top Hacker News stories and answers questions about them.' },
 };
 const playgroundCardFor = page => playgroundCards[page.relativePath] ? renderPlaygroundCard(playgroundCards[page.relativePath]) : '';
@@ -187,23 +187,24 @@ function navSections(pages) {
   return sections;
 }
 
-// A long paper (scripts/papers.mjs) or guide is one sidebar entry; its sections follow it in reading order.
+// A long paper (scripts/papers.mjs), guide or tutorial is one sidebar entry; its sections follow it in reading order.
 const withSections = (page) => [page, ...(page.sections ?? [])];
 
-// A guide split by task (R32) lists its other pages, in reading order, as `parts` in its front matter.
-// They leave the sidebar and the Learn index and become the guide's sections.
+// A guide or tutorial split by task (R32) lists its other pages, in reading order, as `parts` in its front matter.
+// They leave the sidebar and the Learn index and become the sections of the guide or tutorial.
 export function attachGuideParts(pages) {
+  const partPath = (page, slug) => `${path.posix.dirname(page.relativePath)}/${slug}.md`;
   const owners = new Map();
   for (const guide of pages.filter((page) => page.parts !== undefined)) {
-    if (!guide.relativePath.startsWith('guides/') || !Array.isArray(guide.parts)) throw new Error(`${guide.relativePath}: parts must be a list of guide slugs, on a page in content/guides/`);
+    if (!/^(guides|tutorials)\//.test(guide.relativePath) || !Array.isArray(guide.parts)) throw new Error(`${guide.relativePath}: parts must be a list of page slugs, on a page in content/guides/ or content/tutorials/`);
     for (const slug of guide.parts) {
-      const part = pages.find((page) => page.relativePath === `guides/${slug}.md`);
-      if (!part || part.parts || owners.has(part)) throw new Error(`${guide.relativePath}: part "${slug}" must be one page in content/guides/ that no other guide lists`);
+      const part = pages.find((page) => page.relativePath === partPath(guide, slug));
+      if (!part || part.parts || owners.has(part)) throw new Error(`${guide.relativePath}: part "${slug}" must be one page in the same folder that no other page lists`);
       owners.set(part, guide);
     }
   }
   return pages.filter((page) => !owners.has(page)).map((page) => page.parts
-    ? { ...page, sections: page.parts.map((slug) => ({ ...pages.find((part) => part.relativePath === `guides/${slug}.md`), guide: page.relativePath })) }
+    ? { ...page, sections: page.parts.map((slug) => ({ ...pages.find((part) => part.relativePath === partPath(page, slug)), guide: page.relativePath })) }
     : page);
 }
 
@@ -231,12 +232,13 @@ function checkNavOrder(pages) {
 function sidebar(pages, currentPath = '') {
   const currentProduct = pages.find(page => page.relativePath === currentPath && navProduct(page) === 'learn') || currentPath.startsWith('tutorials/') || currentPath.startsWith('guides/') || currentPath.startsWith('agentware/course/') || currentPath.startsWith('evals/course/') || currentPath === '' ? 'learn' : /^(agentware|examples)\//.test(currentPath) ? 'agentware' : currentPath.startsWith('research/') ? 'research' : 'kei';
   const sections = navSections(pages);
+  const hasSection = (page) => Boolean(page.sections?.some((section) => section.relativePath === currentPath));
   const products = navProducts.filter(([key]) => sections.some((section) => section.product === key)).map(([key, label]) => `<button type="button" class="nav-product-tab" data-nav-product="${key}" aria-pressed="${key === currentProduct}">${label}</button>`).join('');
   const trees = navProducts.map(([product, label]) => {
     const currentSections = sections.filter((section) => section.product === product);
     if (!currentSections.length) return '';
     const groups = currentSections.map((section) => {
-      const entries = section.pages.map((page) => `<li${page.relativePath === 'tutorials/index.md' ? ' class="nav-start-here"' : ''}><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : ''}>${escapeHtml(navTitle(page))}</a></li>`).join('');
+      const entries = section.pages.map((page) => `<li${page.relativePath === 'tutorials/index.md' ? ' class="nav-start-here"' : ''}><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : hasSection(page) ? ' aria-current="true"' : ''}>${escapeHtml(navTitle(page))}</a></li>`).join('');
       const playgroundPlacement = 'docs-sidebar-learn-playground';
       // R8: on the home the header's Learn menu is the one way into the Playground.
       const playground = section.group === 'Courses' && currentPath !== '' ? `<li><a${externalAttrs(playgroundHref('/', playgroundPlacement))} href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground${externalArrow}</a></li>` : '';
@@ -445,17 +447,19 @@ function pager(ordered, page) {
   return `<nav class="pager" aria-label="Previous and next pages">${link(prev, 'prev', 'Previous')}${link(next, 'next', 'Next')}</nav>`;
 }
 
+const displayTitle = (page) => page.title.replace(/ \| Agentware$/, '');
+
 function tutorialList(pages) {
   const tutorials = pages.filter((entry) => (entry.relativePath.startsWith('tutorials/') || entry.relativePath.startsWith('guides/') || entry.section === 'guides') && entry.relativePath !== 'tutorials/index.md' && !entry.course).sort((a, b) => a.relativePath.localeCompare(b.relativePath));
   if (!tutorials.length) return '';
-  return `<ul class="tutorial-list">${tutorials.map((entry) => `<li><a href="${pageHref(entry)}"><strong>${escapeHtml(entry.title)}</strong><span>${escapeHtml(entry.description.trim())}</span></a></li>`).join('')}</ul>`;
+  return `<ul class="tutorial-list is-compact">${tutorials.map((entry) => `<li><a href="${pageHref(entry)}"><strong>${escapeHtml(displayTitle(entry))}</strong></a></li>`).join('')}</ul>`;
 }
 
 function tutorialsIndexContent(links) {
   const rows = [
-    links.course && [links.course.href, '1. Intro to tool calls', 'Ten short lessons, from a plain function to a running agent loop, with step-through code and a debugger. No account or API key. About 50 minutes.'],
-    links.trustCourse && [links.trustCourse.href, '2. Build an agent you can trust', 'Build a Hacker News research agent, block a tool before it runs, read the audit record, then hand the rules to Kei. About 35 minutes.'],
-    links.evalsCourse && [links.evalsCourse.href, '3. Evaluate an AI agent', 'Write cases and expectations, grade a scripted model offline, then compare model profiles.'],
+    links.course && [links.course.href, '1. Intro to tool calls', 'Ten short lessons, from a plain function to a running agent loop. About 50 minutes.'],
+    links.trustCourse && [links.trustCourse.href, '2. Build an agent you can trust', 'Build a research agent, block a tool, then hand the rules to Kei. About 35 minutes.'],
+    links.evalsCourse && [links.evalsCourse.href, '3. Evaluate an AI agent', 'Write cases, grade a scripted model offline, then compare model profiles.'],
   ].filter(Boolean).map(([href, title, description]) => `<li><a href="${href}"><strong>${title}</strong><span>${description}</span></a></li>`).join('');
   const playgroundTools = [
     ['/builder/task', 'Agent builder', 'Build an agent where the tool-calling course leaves off.', 'agent-builder'],
@@ -469,8 +473,9 @@ function tutorialsIndexContent(links) {
   return `<p>Explore courses and guides for building and protecting agents.</p><section class="callout callout-note playground-tools"><strong>Try a tool in the Playground</strong><ul>${playgroundTools}</ul></section><h2>Courses</h2><ul class="tutorial-list">${rows}</ul><h2>Guides</h2>`;
 }
 
-// tutorial_start (C4) fires on a tutorial page, not the tutorials index.
+// tutorial_start (C4) fires on a tutorial page, not the tutorials index. A step reports its tutorial.
 function tutorialSlug(page) {
+  if (page.guide?.startsWith('tutorials/')) return path.posix.basename(page.guide, '.md');
   return page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md' ? pageSlug(page).split('/').pop() : '';
 }
 
@@ -504,8 +509,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
     });
   }
   const listing = page.relativePath === 'tutorials/index.md' ? tutorialList(pages) : page.relativePath === examplesPath ? exampleCards(examples, { heading: 'h2' }) : '';
-  const displayTitle = page.relativePath === 'tutorials/index.md' ? 'Learn' : page.title.replace(/ \| Agentware$/, '');
-  const actionsPage = { ...page, title: displayTitle };
+  const actionsPage = { ...page, title: page.relativePath === 'tutorials/index.md' ? 'Learn' : displayTitle(page) };
   const body = `${pageActions(actionsPage)}${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
   const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
   return { outputPath, html: layout(page.title, sidebar(pages, page.relativePath), body, { toc: renderToc(env.toc), mermaid: rendered.includes('class="mermaid"'), description: page.description.trim(), canonical: pageHref(page), ogType: 'article', fullTitle, pages, currentPath: page.relativePath, tutorial: tutorialSlug(page), jsonLd: pageStructuredData(page) }) };
@@ -520,11 +524,13 @@ function renderCourseHubPage(page, course, pages) {
   return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro, pageActions(page)), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(page, courseJsonLd(course)) }) };
 }
 
-function renderLessonPage(page, course, lesson, pages, assetVersion) {
-  const meta = lessonMeta(lesson, course.config);
-  const lessonPage = { ...page, title: lesson.title, nav_title: lesson.title, description: meta.description, relativePath: `${course.config.id}/course/${lesson.id}/index.md` };
-  const sourcePage = { ...lessonPage, relativePath: `${course.config.contentPath ?? `${course.config.id}/course`}/lessons/${lesson.id}.md` };
-  return { outputPath: `${meta.path.slice(1)}index.html`, html: layout(lesson.title, renderCourseRail(course, lesson.id), renderLesson(course, lesson, { assetVersion, titleActions: pageActions(sourcePage, { lesson: true }) }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(lessonPage, lessonJsonLd(course, lesson)) }) };
+// One page of a lesson; part is null for the lesson's first page.
+function renderLessonPage(page, course, lesson, part, pages, assetVersion) {
+  const meta = part ? partMeta(lesson, part, course.config) : lessonMeta(lesson, course.config);
+  const { title, file } = part ?? lesson;
+  const lessonPage = { ...page, title, nav_title: title, description: meta.description, relativePath: `${course.config.id}/course/${lesson.id}/${part ? `${part.id}/` : ''}index.md` };
+  const sourcePage = { ...lessonPage, relativePath: `${course.config.contentPath ?? `${course.config.id}/course`}/lessons/${file}` };
+  return { url: meta.path, source: sourcePage.relativePath, outputPath: `${meta.path.slice(1)}index.html`, html: layout(title, renderCourseRail(course, lesson.id, part?.id), renderLesson(course, lesson, { part, assetVersion, titleActions: pageActions(sourcePage, { lesson: true }) }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(lessonPage, part ? partJsonLd(course, lesson, part) : lessonJsonLd(course, lesson)) }) };
 }
 
 function renderHome(pages) {
@@ -681,16 +687,16 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     if (course) {
       result = renderCourseHubPage(page, course, pages);
       if (newestUpdated(course.lessons)) lastmod.set(pageHref(page), newestUpdated(course.lessons));
-      for (const lesson of course.lessons) {
-        const lessonPage = renderLessonPage(page, course, lesson, pages, version);
+      for (const [lesson, part] of course.lessons.flatMap((entry) => [null, ...entry.parts].map((item) => [entry, item]))) {
+        const lessonPage = renderLessonPage(page, course, lesson, part, pages, version);
         await mkdir(path.dirname(path.join(outputDir, lessonPage.outputPath)), { recursive: true });
         await writeFile(path.join(outputDir, lessonPage.outputPath), lessonPage.html);
-        const lessonSource = `${course.config.contentPath ?? `${course.config.id}/course`}/lessons/${lesson.id}.md`;
-        await mkdir(path.dirname(path.join(outputDir, lessonSource)), { recursive: true });
-        await cp(path.join(entry.dir, 'lessons', `${lesson.id}.md`), path.join(outputDir, lessonSource));
-        lessonPaths.push(lessonHref(lesson.id, course.config));
-        markdownCopies.set(lessonHref(lesson.id, course.config), lessonSource);
-        if (lesson.updated) lastmod.set(lessonHref(lesson.id, course.config), lesson.updated);
+        await mkdir(path.dirname(path.join(outputDir, lessonPage.source)), { recursive: true });
+        const source = await readFile(path.join(entry.dir, 'lessons', (part ?? lesson).file), 'utf8');
+        await writeFile(path.join(outputDir, lessonPage.source), lessonMarkdownCopy(source, lesson, part, course.config));
+        lessonPaths.push(lessonPage.url);
+        markdownCopies.set(lessonPage.url, lessonPage.source);
+        if (lesson.updated) lastmod.set(lessonPage.url, lesson.updated);
       }
     }
     const { outputPath, html } = result;

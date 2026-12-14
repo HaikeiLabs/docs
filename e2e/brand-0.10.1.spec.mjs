@@ -2,6 +2,9 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 
+// The debugger is on a part of the lesson; the fixture lesson has no parts.
+const runtimePage = (info) => `/agentware/course/runtime/${info.project.name === 'fixture' ? '' : 'step-through-the-checks/'}`;
+
 async function showPolicyOutcome(root, outcome) {
   const stops = root.locator('.rt-stop');
   for (let index = 0; index < await stops.count(); index += 1) {
@@ -14,9 +17,9 @@ async function showPolicyOutcome(root, outcome) {
   throw new Error(`Could not find ${outcome} policy outcome in runtime trace`);
 }
 
-test('runtime debugger shows K2 deny and allow states with 0.10.1 tokens', async ({ page }) => {
+test('runtime debugger shows K2 deny and allow states with 0.10.1 tokens', async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/agentware/course/#runtime');
+  await page.goto(runtimePage(info));
   const root = page.locator('#runtime [data-widget="rtdebugger"]');
   await expect(root.locator('.rt-stop')).not.toHaveCount(0);
   await mkdir('e2e/screenshots', { recursive: true });

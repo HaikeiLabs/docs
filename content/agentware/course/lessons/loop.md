@@ -4,6 +4,9 @@ num: 7
 title: "How does an agent loop work, step by step?"
 seo_title: "How does an agent loop work? Step through one"
 description: "Step through an agent loop under a debugger and see how tool calls, tool results and messages flow in Claude, GPT-OSS Harmony and Qwen3 ChatML formats."
+parts:
+  - step-through-the-loop
+  - how-results-go-back
 mins: 12
 updated: 2026-11-27
 lede: "An agent loop calls the model, runs the tools it asks for, appends the results and calls the model again until it answers in plain text. Step through a recorded loop under a debugger, in three formats: Claude's Messages API, GPT-OSS Harmony and Qwen3 ChatML."
@@ -19,9 +22,3 @@ quiz:
 ---
 
 To see how the model learns which city is warmer, follow one weather result into the next request. The debugger lets you pause the Python loop and inspect its history. The model replies are scripted so you can replay the same calls.
-
-Start with Claude. Its first reply asks for Tokyo and Seoul together. Step past `run_tool` for both cities, then past `tool_results`. The next request carries both `tool_result` blocks in one user message. Qwen3 also asks for both cities together and puts two `<tool_response>` blocks in one user turn.
-
-Switch to GPT-OSS. In this run it asks for Tokyo first and Seoul on the next lap, so each result goes back alone. For GPT-OSS and Qwen3, compare **Messages · chat API**, the conversation as chat messages, with **Raw tokens**, the text those messages become for the model.
-
-[widget:debugger]

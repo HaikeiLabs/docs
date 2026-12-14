@@ -21,7 +21,7 @@ export function readProgress(storage) {
 export function saveProgress(storage, done) { try { storage.setItem('aw-course-done', JSON.stringify([...done])); } catch {} }
 if (typeof document !== 'undefined') {
   const ids = (document.querySelector('[data-course-lessons]')?.dataset.courseLessons ?? '').split(' ').filter(Boolean);
-  const hubTarget = document.querySelector('[data-course-hub]') ? lessonUrlForHash(location.hash, ids) : null;
+  const hubTarget = document.querySelector('[data-course-hub]') ? lessonUrlForHash(location.hash, ids, location.pathname) : null;
   if (hubTarget) location.replace(hubTarget);
   else initCourse(ids);
 }
@@ -93,5 +93,11 @@ function initCourse(ids) {
     saveProgress(storage, done); track('course_lesson_complete', lesson.id); progress();
   });
   progress();
-  if (current) { track('course_lesson_view', current.id); mountWidgets(current); }
+  if (current) {
+    // A lesson counts one view, on its first page; its parts send an event of their own.
+    const part = current.dataset?.part;
+    if (part) window.haikeiAnalytics?.track('course_lesson_part_view', { course, lesson_id: current.id, part_id: part });
+    else track('course_lesson_view', current.id);
+    mountWidgets(current);
+  }
 }

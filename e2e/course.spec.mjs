@@ -373,12 +373,12 @@ test('progress survives moving between lesson pages and shows on the hub', async
   await page.goto('/agentware/course/basics/');
   await page.locator('#basics [data-quiz-reveal]').click();
   await expect(page.locator('[data-progress]')).toHaveText('1 of 6');
-  await page.getByRole('link', { name: /^Next: Steps/ }).click();
+  await page.getByRole('link', { name: /^Next Steps/ }).click();
   await expect(page).toHaveURL(/\/agentware\/course\/steps\/$/);
   await expect(page.locator('[data-progress]')).toHaveText('1 of 6');
   await expect(page.locator('[data-lesson-link="basics"] [data-check]')).toContainText('✓');
   await page.locator('#steps [data-quiz-reveal]').click();
-  await page.getByRole('link', { name: /^Previous: Basics/ }).click();
+  await page.getByRole('link', { name: /^Previous Basics/ }).click();
   await expect(page.locator('#basics [data-feedback]')).toBeVisible();
   await expect(page.locator('[data-progress]')).toHaveText('2 of 6');
   await page.goto('/agentware/course/');

@@ -30,6 +30,16 @@
       "type": "integer",
       "minimum": 1
     },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Optional pages that follow the lesson's first page, in order. Each is lessons/<id>/<part>.md, served at <course>/<id>/<part>/."
+    },
     "updated": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",

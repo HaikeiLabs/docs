@@ -141,7 +141,7 @@ for (const slug of (await readdir(new URL('guides/', contentDir))).map((file) =>
 
 // Course lessons that point readers to a guide.
 const courseCallouts = [
-  { lesson: 'agentware/course/lessons/build-time.md', href: '/guides/tool-call-middleware/' },
+  { lesson: 'agentware/course/lessons/build-time/one-call-shape.md', href: '/guides/tool-call-middleware/' },
 ];
 
 for (const { lesson, href } of courseCallouts) {

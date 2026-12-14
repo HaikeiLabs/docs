@@ -3,6 +3,8 @@ id: your-tool
 num: 8
 finish: true
 title: "Add your own tool"
+parts:
+  - allow-your-tool
 mins: 4
 lede: "Add a tool, give it an allow rule, and ask the model to use it. Then decide what it should never do."
 quiz:
@@ -31,7 +33,3 @@ Use `storyTool` from lesson 2 as the template: a name [[1]], an input schema [[2
     },
   };
 ```
-
-Add its implementation to the client's executor and an allow rule to `evaluate`, or a Kei policy if you finished lesson 6. Try a prompt that asks the model to use it.
-
-The model proposed; your rule decided; the record shows what happened and on whose authority. That is agent sovereignty, in about 35 minutes.

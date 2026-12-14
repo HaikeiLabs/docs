@@ -14,16 +14,17 @@
 .course-step { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 1.5rem; align-items: start; padding: 1.5rem 0; border-top: 1px solid var(--color-line); }
 .course-step > * { min-width: 0; }
 .prose .course-step h2 { margin-top: 0; padding-top: 0; border-top: 0; }
-.course-step.has-widget { grid-template-columns: minmax(0, 1fr); }
+.course-step.has-widget, .course-step.is-text { grid-template-columns: minmax(0, 1fr); }
+.course-step-text > :last-child { margin-bottom: 0; }
 /* Give the first lesson's introduction and examples the full reading width. */
-#tool-call .course-step { grid-template-columns: minmax(0, 1fr); }
+:is(#tool-call, #api, #mcp) .course-step { grid-template-columns: minmax(0, 1fr); }
 .course-step .code-block { margin: 0; }
 .course-code-line { display: grid; grid-template-columns: 4.5rem max-content; gap: .5rem; min-width: max-content; align-items: start; white-space: pre; }
 .course-code-line > span:last-child { white-space: pre; }
 .course-mark, .mk { font: 500 .75rem var(--font-mono); color: var(--kei-permit-ink); background: var(--kei-permit-bg); border-radius: var(--course-radius); padding: .12rem .35rem; }
 .course-mark { justify-self: start; align-self: start; }
-.course-reference { border-top: 1px solid var(--color-line); padding: 1rem 0; }
-.course-reference summary { cursor: pointer; font-weight: 600; }
+.course-reference .course-step { padding: 1.5rem 1rem; }
+.course-reference .course-step:first-of-type { border-top: 0; }
 .course-quiz { border: 1px solid var(--color-line); border-radius: var(--course-radius); padding: 1rem; display: grid; gap: .75rem; }
 .course-quiz legend { font-weight: 600; }
 .course-quiz-question { margin: 0; }
@@ -31,8 +32,28 @@
 .course-quiz [data-feedback] strong { font-weight: 600; }
 /* The reveal button carries .button-secondary, whose display beats the hidden attribute. */
 .course-quiz [data-quiz-reveal][hidden] { display: none; }
-.course-pager, .course-finish { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
+.course-finish { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+/* B5: Previous and Next are two equal buttons in the same place on every page; Next is the main one. */
+.course-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.course-pager a { display: flex; flex-direction: column; gap: .15rem; padding: .75rem 1rem; border: 1px solid var(--color-line-strong); border-radius: 1rem; color: var(--color-content); line-height: 1.4; text-decoration: none; }
+.course-pager a:hover { background: var(--color-surface-hover); }
+.course-pager .pager-title { color: inherit; font-weight: 600; }
+.course-pager a[rel="next"] { grid-column: 2; align-items: flex-end; border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); text-align: right; }
+.course-pager a[rel="next"]:hover { background: var(--color-accent-hover); }
+.course-pager a[rel="next"] .pager-label { color: inherit; }
+/* The pages of a split lesson: on its first page, and under the open lesson in the rail. */
+.lesson-parts { margin: 0 0 1.25rem; padding: .75rem 1rem; border: 1px solid var(--color-line); border-radius: .75rem; background: var(--color-surface); font-size: .9375rem; }
+.lesson-parts p { margin: 0 0 .25rem; font-weight: 600; }
+.lesson-parts ol { margin: 0; padding-left: 1.25rem; }
+.lesson-parts li + li { margin-top: .15rem; }
+.course-parts { display: grid; gap: .15rem; margin: .2rem 0 0; padding-left: 1rem; list-style: disc; font-size: .8125rem; }
+/* The hub lists lessons as one-line rows. */
+.course-hub .tutorial-list { gap: .35rem; margin: 0; }
+.course-hub .tutorial-list a { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .35rem .9rem; }
+.course-hub .tutorial-list a > span { flex: none; font-size: .875rem; }
+.course-hub .prose h2 { margin: 1.25rem 0 .5rem; padding-top: 0; border-top: 0; font-size: 1.125rem; }
 @media (max-width: 860px) { .course-step { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .course-pager { grid-template-columns: minmax(0, 1fr); } .course-pager a[rel="next"] { grid-column: 1; } }
 .course-code-line.is-highlighted { background: var(--course-hl-line); }
 .lesson > p:first-child { font: 500 .875rem/1.5 var(--font-mono); }
 /* Token text must render literally: JetBrains Mono ligatures turn <|im_start|> into arrow glyphs.

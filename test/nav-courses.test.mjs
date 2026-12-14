@@ -35,27 +35,41 @@ test('the Learn sidebar lists the courses, then the guides, with a highlighted S
   }
 });
 
+// A course's pages in reading order: each lesson, then the parts its first page lists.
+async function pagesOf(dir, ids) {
+  const pages = [];
+  for (const id of ids) {
+    const list = (await read(`${dir}/${id}/index.html`)).match(/<nav class="lesson-parts"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    pages.push(id, ...[...list.matchAll(/<a href="[^"]*\/([^/"]+)\/"/g)].map((match) => `${id}/${match[1]}`));
+  }
+  return pages;
+}
+
 test('lesson previous/next render as buttons on every lesson (B5)', async () => {
   for (const [dir, ids] of [
     ['agentware/course', ['tool-call', 'schema', 'api', 'tags', 'reasoning', 'mcp', 'loop', 'build-time', 'runtime', 'gaps']],
     ['evals/course', ['what-to-evaluate', 'a-case', 'graders', 'skill-evals', 'same-cases-many-models', 'reading-a-report', 'release-gate', 'build-one']],
     ['tutorials/build-an-agent-you-can-trust', ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool']],
   ]) {
-    for (const id of ids) {
+    const pages = await pagesOf(dir, ids);
+    for (const id of pages) {
       const html = await read(`${dir}/${id}/index.html`);
       const pager = html.match(/<nav class="course-pager"[\s\S]*?<\/nav>/)[0];
       const links = pager.match(/<a [^>]*>/g) ?? [];
       assert.ok(links.length >= 1, `${dir}/${id}: the pager has a link`);
       for (const link of links) {
-        assert.match(link, /class="button-secondary"/, `${dir}/${id}: ${link} is a button`);
-        assert.match(link, /rel="(?:prev|next)"/, `${dir}/${id}: ${link} keeps its rel`);
+        // The first page goes back to the course overview, which is not a previous lesson.
+        if (id === ids[0] && link === links[0]) assert.doesNotMatch(link, /rel=/, `${dir}/${id}: ${link}`);
+        else assert.match(link, /rel="(?:prev|next)"/, `${dir}/${id}: ${link} keeps its rel`);
       }
     }
     const first = await read(`${dir}/${ids[0]}/index.html`);
     assert.doesNotMatch(first, /rel="prev"/, `${dir}: the first lesson has no previous`);
-    const last = await read(`${dir}/${ids[ids.length - 1]}/index.html`);
-    assert.doesNotMatch(last, /rel="next"/, `${dir}: the last lesson has no next`);
+    const last = await read(`${dir}/${pages.at(-1)}/index.html`);
+    assert.doesNotMatch(last, /rel="next"/, `${dir}: the last page has no next`);
   }
+  const css = await readFile('assets/course/course.css', 'utf8');
+  assert.match(css, /\.course-pager a \{[^}]*border: 1px solid[^}]*border-radius: 1rem/, 'the links look like buttons');
 });
 
 test('course hub lesson groups render as ordered lists (D3)', async () => {
@@ -89,7 +103,7 @@ test('Tutorial 2 builds a course hub and eight lesson routes with the agent even
     assert.match(lesson, new RegExp(`href="/tutorials/build-an-agent-you-can-trust/${id}/"`));
   }
   const sitemap = await read('sitemap.xml');
-  assert.equal(sitemap.match(/<loc>[^<]*\/tutorials\/build-an-agent-you-can-trust\//g).length, 9);
+  assert.equal(sitemap.match(/<loc>[^<]*\/tutorials\/build-an-agent-you-can-trust\//g).length, 1 + (await pagesOf('tutorials/build-an-agent-you-can-trust', ids)).length);
 });
 
 test('the learning index lists courses before the hands-on tutorial listing', async () => {
@@ -148,15 +162,16 @@ test('course hubs go from the intro to Start lesson 1 with no Playground card (B
   }
 });
 
-test('only the last lesson of each course carries the playground card (D2b)', async () => {
+test('only the last page of each course carries the playground card (D2b)', async () => {
   for (const [dir, ids, target] of [
     ['agentware/course', ['tool-call', 'schema', 'api', 'tags', 'reasoning', 'mcp', 'loop', 'build-time', 'runtime', 'gaps'], '/loop'],
     ['evals/course', ['what-to-evaluate', 'a-case', 'graders', 'skill-evals', 'same-cases-many-models', 'reading-a-report', 'release-gate', 'build-one'], '/evals'],
     ['tutorials/build-an-agent-you-can-trust', ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool'], '/builder'],
   ]) {
-    for (const [index, id] of ids.entries()) {
+    const pages = await pagesOf(dir, ids);
+    for (const [index, id] of pages.entries()) {
       const html = await read(`${dir}/${id}/index.html`);
-      if (index === ids.length - 1) {
+      if (index === pages.length - 1) {
         assert.match(html, /class="playground-card"/, `${dir}/${id}`);
         assert.ok(html.includes(`https://playground.haikeilabs.com${target}?source=docs-lesson-playground`), `${dir}/${id} target`);
       } else {
@@ -168,9 +183,13 @@ test('only the last lesson of each course carries the playground card (D2b)', as
 
 test('course lessons keep outbound links at the lesson end (B3)', async () => {
   for (const dir of ['agentware/course/lessons', 'evals/course/lessons', 'tutorials/agent-course/lessons']) {
-    const files = (await readdir(new URL(`../content/${dir}`, import.meta.url))).filter(name => name.endsWith('.md'));
+    const files = (await readdir(new URL(`../content/${dir}`, import.meta.url), { recursive: true })).filter(name => name.endsWith('.md'));
     for (const name of files) {
       const raw = await readFile(new URL(`../content/${dir}/${name}`, import.meta.url), 'utf8');
+      // A lesson with parts ends on its last part.
+      const [lesson, part] = name.replace(/\.md$/, '').split('/');
+      const parts = [...((await readFile(new URL(`../content/${dir}/${lesson}.md`, import.meta.url), 'utf8')).match(/^parts:\n((?:  - .+\n)+)/m)?.[1] ?? '').matchAll(/- (.+)/g)].map(match => match[1]);
+      if (part !== parts.at(-1)) assert.doesNotMatch(raw, /\]\((\/|https?:)/, `${dir}/${name}: only the last page of a lesson links out (B3)`);
       const lastWidget = raw.lastIndexOf('[widget:');
       for (const match of raw.matchAll(/\]\((\/[^)#]*|https?:[^)#]*)/g)) {
         const position = match.index;
