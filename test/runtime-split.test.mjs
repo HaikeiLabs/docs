@@ -129,3 +129,23 @@ test('a new page sits in the same sidebar group as its overview', async () => {
   const group = async (pathname) => (await built(`${pathname.slice(1)}.md`)).match(/^nav_group: (.+)$/m)?.[1];
   for (const [child, overview] of parents) assert.equal(await group(child), await group(overview), child);
 });
+
+test('kei-proxy decides and the agent calls the data source itself', async () => {
+  const flow = await built('kei/runtime/how-kei-checks-a-connector-call.md');
+  assert.match(flow, /the agent or its tool calls the data source directly/);
+  for (const page of ['how-kei-checks-a-connector-call', 'tenant-runtime', 'what-protects-a-service', 'protected-and-local-tool-calls']) {
+    assert.doesNotMatch(await built(`kei/runtime/${page}.md`), /runtime performs the connector operation|(?:calls?|route it) (?:go(?:es)? )?through (?:the|`kei-proxy)/, page);
+  }
+});
+
+test('no runtime or workspace page prints raw HTML', async () => {
+  for (const page of [...Object.keys(sections), ...parents.keys()]) assert.doesNotMatch(await html(page), /&lt;\/?(?:div|span)\b/, page);
+});
+
+test('the workspace setup pages say connectors are behind a feature flag', async () => {
+  for (const page of ['set-up-in-the-console', 'set-up-with-the-cli']) {
+    const source = await built(`kei/workspaces/${page}.md`);
+    const note = source.indexOf('> **Note:** Connectors are behind a feature flag and may not be on for your organization.');
+    assert.ok(note > 0 && note < source.search(/^(?:1\. |```bash)/m), page);
+  }
+});

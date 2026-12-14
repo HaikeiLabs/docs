@@ -11,6 +11,8 @@ nav_order: 505
 
 These commands do the whole setup in the terminal. To use the console, or to test first, see [Set up a workspace](/kei/workspaces).
 
+> **Note:** Connectors are behind a feature flag and may not be on for your organization.
+
 ```bash
 # 1. Create the workspace
 kei workspaces create --name payments-team

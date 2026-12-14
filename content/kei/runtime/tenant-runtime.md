@@ -8,9 +8,9 @@ nav_order: 5
 ---
 # Tenant-side connector runtime
 
-Use the deployed-runtime instructions here for a service, bot, or SDK (Agentware) integration; for your own machine, run `kei connect` as in [Connect your coding agent](/kei/get-started/bring-your-agent). The connector runtime is the local policy decision point for protected tool and data access. It runs in your environment alongside your Kei-enabled agent integration. Agentware SDK middleware sends it the authenticated invoking identity and requested tool, action, resource, and applicable context. The runtime checks those attributes against the active workspace policy before any connector operation.
+Use the deployed-runtime instructions here for a service, bot, or SDK (Agentware) integration; for your own machine, run `kei connect` as in [Connect your coding agent](/kei/get-started/bring-your-agent). The connector runtime is the local policy decision point for protected tool and data access: it decides, and the agent or its tool makes the call. It runs in your environment alongside your Kei-enabled agent integration. Agentware SDK middleware sends it the authenticated invoking identity and requested tool, action, resource, and applicable context. The runtime checks those attributes against the active workspace policy before any connector operation.
 
-Provider credentials, request payloads, and results stay in your tenant environment. An allowed decision proceeds to the connector operation; a denied or invalid request stops before the provider call. Only the decision and redacted audit metadata return to the control plane.
+Provider credentials, request payloads, and results stay in your tenant environment. After an allow, the agent or its tool calls the data source directly, so data never passes through `kei-proxy`. A denied or invalid request stops before that call. Only the decision and redacted audit metadata return to the control plane.
 
 The model is resolved from the active model profile assigned to the runtime's default agent. The `kei-proxy` model-profile flow delivers the profile to the runtime, including its endpoint, default model, and provider key. Agents do not store provider keys.
 

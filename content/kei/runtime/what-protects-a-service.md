@@ -17,4 +17,4 @@ Three separate parts protect a service such as Gmail. None replaces another:
 - **Runtime credential: which installation is calling?** An organization owner or admin creates it. `kei-proxy` reads it from an owner-only file or your secret manager.
 - **Policy rule: may this person's agent use this tool?** An organization owner or admin writes it. Kei holds it and sends the rules to the runtime.
 
-`kei-proxy` keeps a released provider token in memory only. A valid runtime credential with no matching policy rule gets no connector data.
+`kei-proxy` keeps a released provider token in memory only. After Kei allows a call, the agent or its tool calls the service directly. A valid runtime credential with no matching policy rule gets no provider token, so that call is not made.
