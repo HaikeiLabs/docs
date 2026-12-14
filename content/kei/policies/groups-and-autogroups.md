@@ -13,87 +13,14 @@ nav_order: 4
 
 A policy names a group, never a person. Put people, agents and service principals in a group, then write the policy for the group. Two built-in autogroups, `autogroup:member` and `autogroup:admin`, cover everyone and your admins.
 
-## Create a group
+## Steps
 
-A group belongs to one workspace. In the console:
+1. [Create a group](/kei/policies/create-a-group) {#create-a-group}. You can also [nest groups](/kei/policies/create-a-group#group-nesting) {#group-nesting}.
+2. [Add members](/kei/policies/add-group-members) {#add-members-to-a-group}, then [see the group's members and policies](/kei/policies/see-group-policies) {#see-a-groups-members-and-policies}.
+3. [Write a policy for the group](/kei/policies/write-a-group-policy) {#write-a-policy-for-a-group}, for example [with the CLI](/kei/policies/write-a-group-policy#create-one-with-the-cli) {#create-one-with-the-cli}.
+4. [Check it worked](/kei/policies/write-a-group-policy#check-it-worked) {#check-it-worked}.
 
-1. Open **Groups** in the workspace and select **Create Group**.
-2. Enter a name and optional description.
-3. Add members by selecting users.
-4. Click **Save**.
-
-Or with the CLI:
-
-```bash
-kei groups create --name developers --workspace my-workspace --description "Software engineering team"
-```
-
-## See a group's members and policies
-
-The group drawer shows its members and related policies. Its **Effective** tab shows every policy that reaches the group.
-
-![Engineering group detail with example members and the policies that use the group](/assets/images/policy-docs/group-detail-engineering.png)
-
-## Add members with the CLI {#add-members-to-a-group}
-
-`kei groups members add` takes the group UUID and user ID, not names or emails. Look them up first:
-
-```bash
-kei groups list --workspace my-workspace --json
-kei users list --json
-kei groups members add <group-id> <user-id> --workspace my-workspace
-kei groups members list <group-id> --workspace my-workspace --json
-```
-
-To fill groups from your directory, see [Sync Google Groups](/kei/connect-your-harness/sync-google-groups) or [Sync an Entra security group](/kei/connect-your-harness/directory-sync).
-
-## Write a policy for a group
-
-Write the broad rule as an allow and the exceptions as denies. There is no priority to choose:
-
-| Layer | Example |
-| ----- | ------- |
-| Baseline allow | `shell:git` allow for `autogroup:member` |
-| Group allow | `shell:git log` allow for `group:junior-devs` |
-| Deny | `shell:git push --force` deny for `autogroup:member` |
-
-### Create one with the CLI
-
-`--group` takes a group name or an autogroup:
-
-```bash
-kei policy create --group autogroup:member --deny "shell:git push --force" --workspace my-workspace
-```
-
-[Write a policy](/kei/policies/create-policies) has the console steps.
-
-## Check it worked
-
-```bash
-kei policy list --workspace my-workspace
-kei policy test --as autogroup:member "shell:git push --force" --workspace my-workspace
-```
-
-The test prints `Decision: deny` and a `Deciding rule:` line that names the deny policy.
-
-## Use autogroups {#autogroups}
-
-An autogroup's members come from each caller's organization role when a call is made. Nothing is stored, and you can use it in every workspace.
-
-| Autogroup | Who is included |
-| --------- | --------------- |
-| `autogroup:member` | Every organization member, including admins and owners |
-| `autogroup:admin` | Workspace admins and owners |
-
-![Definitions autogroups table listing autogroup:member and autogroup:admin](/assets/images/policy-docs/autogroup-member.png)
-
-### What autogroups leave out
-
-These are the only two. There is no `autogroup:owner` and no `autogroup:agent`: the Owner counts as an admin for policy (the two roles differ only in the console), and agents and service principals go in a custom group.
-
-> **Warning:** A deny for `autogroup:member` also applies to admins and owners, and an allow for `autogroup:admin` cannot lift it. To exempt admins, deny a custom group that does not contain them.
-
-`autogroup:harness:<kind>` (one coding agent) and `autogroup:auditor` (the auditor role) have been proposed but are **not yet shipped**.
+To cover everyone, or only your admins, skip steps 1 and 2 and [use an autogroup](/kei/policies/use-autogroups) {#autogroups}. Read [what autogroups leave out](/kei/policies/autogroup-limits) {#what-autogroups-leave-out} before you deny one.
 
 ## How groups and autogroups differ {#how-autogroups-differ-from-regular-groups}
 
@@ -103,10 +30,6 @@ These are the only two. There is no `autogroup:owner` and no `autogroup:agent`: 
 | Nesting | Yes, within one workspace | No |
 | Scope | One workspace | Every workspace |
 | In a policy | `group:<name>`, or the bare name | `autogroup:<name>` |
-
-## Nest groups {#group-nesting}
-
-Groups can inherit policies from other groups. A member of a nested group gets everything granted to the groups it inherits from. Nesting stays within one workspace, cycles are rejected when groups are updated, and the maximum depth is bounded.
 
 ## Learn more
 

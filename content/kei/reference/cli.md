@@ -4,12 +4,12 @@ description: "Reference for the kei CLI: commands for signing in and administeri
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 1
+nav_order: 0
 ---
 
 # Reference: kei CLI
 
-The `kei` CLI is for people administering Kei runtime installations. Use `kei help` or a command's `--help` output to see commands and flags supported by your installed version.
+The `kei` CLI is for people administering Kei runtime installations. [Install it](/kei/get-started/install-the-cli), then use `kei help` or a command's `--help` output to see what your version supports.
 
 | Task | Command |
 | --- | --- |
@@ -27,19 +27,4 @@ The `kei` CLI is for people administering Kei runtime installations. Use `kei he
 | Preview or apply policies in your coding agent's settings | `kei harness sync --dry-run` / `kei harness sync` |
 | Show the CLI version | `kei --version` |
 
-The CLI can manage workspaces, groups, users, policies, and connectors as shown above. It does not create organizations. When a command takes `--workspace`, the CLI uses that name, then `KEI_WORKSPACE`, then the workspace saved with `kei workspaces use`, and finally the organization's default workspace. Group management has no update command; `kei groups delete` is available and may require `--force` when policies reference the group. User commands also include `get` and identity lookup; connector commands include manifest list, show, and approve. Use `kei --help`, then `kei <command> -h`, to see the syntax supported by your installed version. Do not pass runtime credentials as command-line arguments. See [Install the kei CLI](/kei/get-started/install-the-cli) for the install command, and [Set up a workspace](/kei/workspaces) for how workspaces are scoped.
-
-## Sign-in troubleshooting
-
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| Approval page asks you to confirm the code | The page requires an explicit match confirmation. | Compare the displayed verification code with the terminal, select **The code matches my terminal**, then approve. If you did not start the login or the codes differ, close the page. |
-| CLI keeps waiting after browser sign-in | The activation page was not completed in the signed-in browser session. | Reopen the activation URL printed by `kei login` and finish the approval. |
-| `kei login` prints kubectl or AWS errors | A shell alias such as oh-my-zsh's `kei='kubectl edit ingress'` shadows the Kei CLI. | Run `type -a kei`; remove the alias after oh-my-zsh loads, or invoke `command kei login` / the CLI's full path. |
-| **Code not recognized** (404) | The code was not issued or has already been consumed. | Run `kei login` again and use the new code. |
-| **Code expired** (409) | The code expired or was already used. | Run `kei login` again and use the new code. |
-| **Approval not allowed** (403) | The approving account is not an organization owner or admin. | Ask an owner or admin to approve the code. |
-
-## Upgrade the CLI
-
-Run `kei upgrade` to download and verify the matching macOS or Linux release binary. Pin a version with `kei upgrade --version 0.7.2` (a leading `v` is also accepted). The CLI executable's directory must be writable; Go is not required.
+See also [sign-in errors](/kei/reference/cli-sign-in-errors) {#sign-in-troubleshooting}, [how to upgrade](/kei/reference/cli-scope-and-upgrades#upgrade-the-cli) {#upgrade-the-cli}, and [which workspace a command uses](/kei/reference/cli-scope-and-upgrades#which-workspace-a-command-uses).
