@@ -11,7 +11,7 @@ nav_order: 901
 
 Part of [Tools and capabilities](/kei/reference/tools-and-capabilities).
 
-A `capability:<name>` target matches a specific capability exposed by a connector. Capabilities represent discrete actions a connector supports.
+A `capability:<name>` target matches a specific capability exposed by a connector. Capabilities represent discrete actions a connector supports. Connectors are behind a feature flag and may not be on for your organization.
 
 | Pattern | Example | Matches |
 | ------- | ------- | ------- |

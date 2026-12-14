@@ -8,10 +8,13 @@ const trace = [{"kind":"lap","lap":1},{"kind":"complete","messages":[{"role":"sy
 const code = "while lap < max_laps:\n    resp = backend.complete(messages)\n    clean = reasoning.strip(resp)\n    check = validator.validate(resp.tool_calls or clean)\n    if check.needs_retry:\n        messages += [user(check.nudge), assistant(clean)]\n        continue\n    messages.append(assistant(resp))\n    for call in resp.tool_calls:\n        # inside AuditedToolClient.Execute()\n        decision = policy.evaluate(call.name, call.args, caller)\n        auditor.record(AuditRecord(call, decision, caller))\n        if decision.action == \"deny\":\n            out = {\"error\": f\"denied by policy: {decision.reason}\"}\n        else:\n            out = tool(**call.args)\n        messages.append(tool_message(call.id, out))\n    if final_answer_called:\n        return answer";
 const expected = [["complete",1,1,2],["reasoning",1,1,2],["validate",1,1,2],["retry",1,1,4],["complete",1,2,4],["reasoning",1,2,4],["validate",1,2,4],["policy",1,2,5],["audit",1,2,5],["run",1,2,5],["append",1,2,6],["policy",1,2,6],["audit",1,2,6],["run",1,2,6],["append",1,2,7],["complete",2,1,7],["reasoning",2,1,7],["validate",2,1,7],["policy",2,1,8],["audit",2,1,8],["denied",2,1,8],["append",2,1,9],["complete",3,1,9],["reasoning",3,1,9],["validate",3,1,9],["retry",3,1,11],["complete",3,2,11],["reasoning",3,2,11],["validate",3,2,11],["policy",3,2,12],["audit",3,2,12],["run",3,2,12],["append",3,2,13],["done",3,2,13]];
 
-test('runtime stops match the mockup and flag retries and denials', () => {
+test('runtime stops match the mockup and separate denials from warnings', () => {
  const stops = rtStops(trace);
  assert.deepEqual(stops.map(s => [s.kind,s.lap,s.attempt,s.count]), expected);
- for (const s of stops) assert.equal(s.deny, s.kind === 'retry' || s.kind === 'denied' || (s.kind === 'validate' && !s.e.ok) || (s.kind === 'policy' && s.e.action === 'deny'));
+ for (const s of stops) {
+  assert.equal(s.deny, s.kind === 'denied' || (s.kind === 'policy' && s.e.action === 'deny'));
+  assert.equal(s.warn, s.kind === 'retry' || (s.kind === 'validate' && !s.e.ok));
+ }
 });
 
 test('retry messages retain their actual order', () => {

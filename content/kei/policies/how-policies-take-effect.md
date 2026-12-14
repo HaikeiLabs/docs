@@ -27,7 +27,7 @@ This page follows a policy from [Policies, explained](/kei/policies/policies-exp
 2. Kei sends the policy to each runtime installation in a policy bundle ([how bundles reach a runtime](/kei/reference/how-policy-bundles-reach-a-runtime)).
 3. When an agent makes a call, the matching policies decide it. A deny wins; otherwise an allow lets it run.
 
-Claude Code, Codex and OpenCode receive the policy as native permission settings and make their own decision from them. Agents built with the SDK (Agentware) and connector calls go through `kei-proxy authorize`, which evaluates the policy bundle and returns a decision.
+Claude Code, Codex and OpenCode receive the policy as native permission settings and make their own decision from them. `kei-proxy authorize` checks calls from agents built with the SDK (Agentware) and connector calls against the policy bundle and returns a decision. Connector data does not pass through it.
 
 ## What happens when no policy matches
 

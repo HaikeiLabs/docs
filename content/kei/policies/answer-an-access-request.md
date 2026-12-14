@@ -13,10 +13,10 @@ For organization owners and workspace admins, after someone follows [Ask for acc
 
 ## Grant the access
 
-The admin can:
+You can:
 
-- Add you to an existing group that already has the right policies
-- Create a new policy for your group
+- Add the person to an existing group that already has the right policies
+- Create a new policy for their group
 - Grant time-bound access through the console (see [Time-bound access](/kei/policies/time-bound-access))
 
 ## Access requests through the console

@@ -305,11 +305,11 @@ ol.home-tiles > li::before { counter-increment: step; content: '0' counter(step)
 .prose .playground-tools li + li { margin-top: 0; }
 .playground-tools li a { display: inline-block; font-weight: 600; }
 .playground-tools li span { display: block; color: var(--color-muted); font-size: .875rem; line-height: 1.45; }
-.tutorial-list a { display: flex; flex-direction: column; gap: .15rem; padding: .7rem 1rem; border: 1px solid var(--color-line); border-radius: .75rem; background: var(--color-surface); color: var(--color-content); text-decoration: none; }
+.tutorial-list a { display: flex; flex-direction: column; gap: .25rem; padding: .75rem 1rem; border: 1px solid var(--color-line); border-radius: .75rem; background: var(--color-surface); color: var(--color-content); text-decoration: none; }
 .tutorial-list a:hover { border-color: var(--color-accent-text); }
 /* Titles only, in two columns, so the Learn page stays short as guides are added. */
-.tutorial-list.is-compact { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: .5rem .75rem; margin-top: .75rem; }
-.tutorial-list.is-compact a { padding: .45rem .9rem; }
+.tutorial-list.is-compact { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: .25rem .75rem; margin-top: .75rem; }
+.tutorial-list.is-compact a { padding: .5rem 1rem; }
 .tutorial-list strong { color: var(--color-accent-text); }
 .tutorial-list span { color: var(--color-muted); font-size: .9375rem; line-height: 1.55; }
 .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .75rem; }
