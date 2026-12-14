@@ -11,6 +11,8 @@ nav_order: 0
 
 A connector links your workspace to one data source. Add it, connect an account, approve its tools, then let a group use it.
 
+> **Feature flag.** Connectors are shipped behind a feature flag and are not generally available yet.
+
 ## Add, connect, and grant access {#add-connect-and-grant-access}
 
 1. [Add a connector in the console](/kei/connectors/add-a-connector-in-the-console).

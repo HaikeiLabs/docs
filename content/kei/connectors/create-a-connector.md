@@ -13,6 +13,8 @@ nav_order: 30
 
 This is step 1 of [Grant a connector](/kei/connectors/grant-a-connector). Prefer the console? See [Add a connector in the console](/kei/connectors/add-a-connector-in-the-console).
 
+> **Feature flag.** Connectors are shipped behind a feature flag and are not generally available yet.
+
 Use `kei connectors create`. Choose a provider or a template:
 
 ```bash

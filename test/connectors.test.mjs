@@ -55,19 +55,19 @@ const CONTRACTED_CONNECTORS = [
 const PREVIEW = ['Snowflake'];
 
 // Connectors shipped behind a feature flag (owner decision, 2026-12-14):
-// creatable, but not generally available yet.
-const SHIPPED_BEHIND_FLAG = ['Notion', 'Postgres', 'Supabase', 'MySQL', 'Microsoft SQL Server'];
-
-// Connectors creatable today with `kei connectors create`: the CLI's built-in
-// provider list plus MCP catalog templates. Source of truth:
-// `kei connectors create --help`.
-const USABLE_TODAY = [
+// nothing is generally available yet.
+const SHIPPED_BEHIND_FLAG = [
   'GitHub',
   'Linear',
   'Generic HTTP API',
   'Google Drive',
   'Gmail',
   'Generic MCP server',
+  'Notion',
+  'Postgres',
+  'Supabase',
+  'MySQL',
+  'Microsoft SQL Server',
 ];
 
 // Connectors whose operation contract has not landed yet.
@@ -101,7 +101,7 @@ test('catalog links every contracted operation to its proto file', async () => {
 
 test('catalog intro defines usable today and operation contract as separate columns', async () => {
   const source = await catalog();
-  assert.match(source, /"Usable today" means/);
+  assert.match(source, /"Usable today" shows/);
   assert.match(source, /"Operation contract" means/);
   assert.match(source, /kei connectors create --help/);
   assert.match(source, /proto\/kei\/connectors\//);
@@ -125,15 +125,9 @@ test('every catalog row states usable today and operation contract', async () =>
   }
 });
 
-test('usable today matches the kei connectors create provider list', async () => {
+test('every catalog row that is neither shipped nor preview states not usable today', async () => {
   const source = await catalog();
-  for (const name of USABLE_TODAY) {
-    const row = connectorRow(source, name);
-    assert.ok(row, `missing catalog row for ${name}`);
-    assert.equal(row.at(-2), 'Yes', `${name} is creatable with kei connectors create today`);
-  }
   for (const row of dataRows(source)) {
-    if (USABLE_TODAY.some((n) => row[0].startsWith(n))) continue;
     if (PREVIEW.some((n) => row[0].startsWith(n))) {
       assert.equal(row.at(-2), 'Preview', `${row[0]} is in preview`);
       continue;
@@ -169,7 +163,7 @@ test('usable today and operation contract are independent', async () => {
   for (const name of ['Google Drive', 'Gmail', 'Generic MCP server']) {
     const row = connectorRow(source, name);
     assert.ok(row, `missing catalog row for ${name}`);
-    assert.equal(row.at(-2), 'Yes', `${name} is creatable today`);
+    assert.equal(row.at(-2), 'Behind a feature flag', `${name} ships behind a feature flag`);
     assert.equal(row.at(-1), 'Planned', `${name} has no proto contract yet`);
   }
 });

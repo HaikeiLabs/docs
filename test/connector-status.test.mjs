@@ -96,6 +96,11 @@ test('agentware and guides pages never route data through a proxy', async () => 
 
 // The one consistent status note, on every page that states connector status.
 const STATUS_PAGES = [
+  'kei/connectors/connectors.md',
+  'kei/connectors/connectors-explained.md',
+  'kei/connectors/connector-catalog.md',
+  'kei/connectors/create-a-connector.md',
+  'kei/connectors/http-api-connectors.md',
   'kei/connectors/database-connectors.md',
   'kei/connectors/database-catalog.md',
   'kei/connectors/create-a-database-connector.md',
@@ -113,10 +118,16 @@ test('every status page carries the feature-flag note', async () => {
   }
 });
 
-// Shipped connectors (owner decision, 2026-12-14): Notion and the postgres,
-// mysql and mssql providers. The catalog marks them behind a feature flag
-// instead of usable today or not usable today.
+// Connectors shipped behind a feature flag (owner decision, 2026-12-14):
+// every connector. The catalog marks them behind a feature flag instead of
+// usable today or not usable today.
 const SHIPPED_ROWS = [
+  ['connectors-with-contracts.md', 'GitHub'],
+  ['connectors-with-contracts.md', 'Linear'],
+  ['connectors-with-contracts.md', 'Generic HTTP API'],
+  ['connectors-without-contracts.md', 'Google Drive'],
+  ['connectors-without-contracts.md', 'Gmail'],
+  ['connectors-without-contracts.md', 'Generic MCP server'],
   ['connectors-without-contracts.md', 'Notion'],
   ['database-catalog.md', 'Postgres'],
   ['database-catalog.md', 'Supabase'],
@@ -131,4 +142,21 @@ test('the catalog marks shipped connectors as behind a feature flag', async () =
     assert.ok(row, `missing ${name} row in ${file}`);
     assert.match(row, /Behind a feature flag/, `${name} must be marked behind a feature flag`);
   }
+});
+
+// The agent sends the HTTP API credential itself: the runtime never places or
+// forwards it (review 2026-12-14).
+test('the HTTP API page makes the agent the caller of the request', async () => {
+  const source = await readFile(new URL('kei/connectors/http-api-connectors.md', root), 'utf8');
+  assert.match(source, /Header the agent sends the API key in/);
+  assert.doesNotMatch(source, /runtime places/);
+  assert.match(source, /kei-proxy` releases the API key, and the agent sends it as an HTTP header on each request/);
+});
+
+// Connector payloads and credentials stay in your environment, not in a
+// tenant-side runtime (review 2026-12-14).
+test('connectors-explained keeps payloads in your environment', async () => {
+  const source = await readFile(new URL('kei/connectors/connectors-explained.md', root), 'utf8');
+  assert.match(source, /Connector payloads and credentials stay in your environment/);
+  assert.doesNotMatch(source, /tenant-side runtime/);
 });

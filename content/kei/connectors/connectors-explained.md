@@ -9,7 +9,9 @@ nav_order: 5
 
 # Connectors, explained
 
-Kei lets you decide which business systems an agent can reach. Connector payloads and credentials stay in your tenant-side runtime; Kei holds the connector registration and the rules. Today, this works with the connectors in the [catalog](/kei/connectors/connector-catalog).
+Kei lets you decide which business systems an agent can reach. Connector payloads and credentials stay in your environment; Kei holds the connector registration and the rules. See the [catalog](/kei/connectors/connector-catalog) for each connector's status.
+
+> **Feature flag.** Connectors are shipped behind a feature flag and are not generally available yet.
 
 ## How connectors work
 

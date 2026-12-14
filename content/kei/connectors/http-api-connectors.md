@@ -13,6 +13,8 @@ This is the generic REST API kind from [Connectors, explained](/kei/connectors/c
 
 The `http_api` kind is for any homegrown, private, or non-standard HTTP API. It wraps a REST endpoint with protected access: you configure a base URL, allowed HTTP methods, path patterns, and query parameters. Kei decides whether each call is allowed; on allow, the agent calls the API itself.
 
+> **Feature flag.** Connectors are shipped behind a feature flag and are not generally available yet.
+
 Use `http_api` when:
 
 - Your organization has an internal CRM, billing, or inventory API.
@@ -27,10 +29,10 @@ Configuration options include:
 | `--methods` | Allowed HTTP methods (`GET`, `HEAD`, `POST`, `PATCH`) |
 | `--paths` | Allowed path patterns relative to the base URL (a trailing `*` matches a prefix) |
 | `--query` | Allowlisted query parameter names |
-| `--auth-header` | Header the runtime places the API key in (default `Authorization`) |
+| `--auth-header` | Header the agent sends the API key in (default `Authorization`) |
 | `--auth-scheme` | Scheme before the key (default `Bearer` for Authorization) |
 | `--credential-ref` | Reference to the API key in your secret manager |
 
-Credentials are injected as an HTTP header on each request. The header name and value are redacted from audit logs.
+On allow, `kei-proxy` releases the API key, and the agent sends it as an HTTP header on each request. The header name and value are redacted from audit logs.
 
 To create one, see [Create a connector with the CLI](/kei/connectors/create-a-connector).
