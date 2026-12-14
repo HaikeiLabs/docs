@@ -8,14 +8,14 @@ nav_order: 4
 ---
 # Read connector secrets from your secret manager
 
-Use this page when a connector's secret, such as an API key for an `http_api` connector, already lives in your own secret manager and you want the Kei runtime (`kei-proxy`) to read it from there.
+Use this page when a connector's secret, such as an API key, already lives in your own secret manager and the Kei runtime (`kei-proxy`) should read it from there.
 
 Kei never sees the secret value. The connector stores only the secret's name, and the runtime reads the value with its own cloud identity when it needs it.
 
 The setup has five steps. It assumes the runtime is already installed, bootstrapped, and sending heartbeats. If it isn't, start with [Tenant-side connector runtime](/kei/runtime/tenant-runtime).
 
 1. Pick the runtime's one secret backend with `KEI_SECRETS_BACKEND`. See the table below.
-2. Give the runtime's cloud identity read access to the secret. The page for your backend has the steps.
+2. Give the runtime's cloud identity read access to the secret.
 3. [Enter the credential reference](/kei/runtime/enter-a-credential-reference) {#enter-the-credential-reference}: create the connector with the secret's name.
 4. [Run `kei-proxy credential sync`](/kei/runtime/check-connector-secrets) {#verify}, which checks that the secret exists.
 5. Wait for the next heartbeat, which reports the connector as active. If it doesn't, see [Fix credential sync](/kei/runtime/fix-credential-sync) {#troubleshooting}{#credential-sync-errors}.
@@ -31,5 +31,4 @@ Each runtime install uses exactly one secret store. Set it with `KEI_SECRETS_BAC
 | `gcp-secret-manager` | [GCP Secret Manager](/kei/runtime/gcp-secret-manager) {#gcp-secret-manager} |
 | unset (default) | No secret store. Every secret lookup fails closed. Use it only on a runtime that never reads a secret, such as a local coding agent that signs in with SSO. |
 
-- Any other value stops the runtime at startup with an error that names the value.
-- The runtime cannot read a secret from a second cloud. If your secrets live in two clouds, run one runtime per cloud.
+Any other value stops the runtime at startup with an error that names the value. A runtime cannot read from a second cloud, so if your secrets live in two clouds, run one runtime per cloud.
