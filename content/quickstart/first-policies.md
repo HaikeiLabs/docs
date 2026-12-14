@@ -13,7 +13,7 @@ Do this after you connect [Claude Code](/quickstart/claude-code), [Codex](/quick
 
 ## Add two policies
 
-Allow `kubectl get`, deny `git push --force`, then write both into your agent's own settings:
+Allow `kubectl get`, deny `git push --force`, then sync both:
 
 ```sh
 kei policy create --workspace Default --group autogroup:member --allow "shell:kubectl get"
@@ -21,7 +21,7 @@ kei policy create --workspace Default --group autogroup:member --deny "shell:git
 kei harness sync
 ```
 
-`autogroup:member` is everyone in your organization. Kei writes both policies to:
+They apply to everyone in your organization. Kei writes them to:
 
 - **Claude Code:** `~/.claude/settings.json`. Kei leaves your own entries alone.
 - **Codex:** `~/.codex/rules/kei.rules`, with the deny as `forbidden`.
