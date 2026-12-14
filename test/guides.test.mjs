@@ -4,7 +4,7 @@
 // Rendering is covered by e2e/guides.spec.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import YAML from 'yaml';
 import { findViolations, stripCode } from '../scripts/check-language.mjs';
 import { findInternalNotes } from '../scripts/check-internal-notes.mjs';
@@ -21,11 +21,7 @@ export const guides = [
     product: 'kei',
     headings: [
       'Three words to know',
-      'What Kei adds',
-      'Where Kei sits in the loop',
-      'How each coding agent connects',
-      'What stays in your environment',
-      'Do you need Kei to start?',
+      'In this guide',
       'Next steps',
     ],
   },
@@ -35,10 +31,7 @@ export const guides = [
     product: 'agentware',
     headings: [
       'Fewer tools, less room to go wrong',
-      'Saved functions run the same way every time',
-      'Fewer tokens on every turn',
-      'Why MCP and a shell are hard to limit',
-      'Pi or a blank file',
+      'In this guide',
       'Next steps',
     ],
   },
@@ -47,13 +40,7 @@ export const guides = [
     title: 'Agentware tool-call middleware',
     product: 'agentware',
     headings: [
-      'Quickstart',
-      'Every family writes tool calls differently',
-      'Write the tool once',
-      'Pick a formatter once',
-      'Every call comes back in one shape',
-      'Reasoning is kept apart from the answer',
-      'Why one shape matters',
+      'In this guide',
       'Next steps',
     ],
   },
@@ -62,12 +49,7 @@ export const guides = [
     title: 'Why deterministic evals',
     product: 'agentware',
     headings: [
-      'Quickstart',
-      'An eval is a table test',
-      'Why not ask a model to grade?',
-      'What a case can check',
-      'Example: a code-review agent',
-      'Repeats and a pass rate',
+      'In this guide',
       'Next steps',
     ],
   },
@@ -77,11 +59,7 @@ export const guides = [
     product: 'agentware',
     headings: [
       'Quickstart',
-      'What the export contains',
-      'Run it on your machine',
-      'Use a Kei model profile',
-      'Run it from Pi',
-      'Run it in CI',
+      'In this guide',
       'Next steps',
     ],
   },
@@ -90,12 +68,7 @@ export const guides = [
     title: 'Catch skill regressions',
     product: 'agentware',
     headings: [
-      'Quickstart',
-      'When to rerun your evals',
-      'Profiles for each model',
-      'A workflow with a model matrix',
-      'Choose where it runs',
-      'Read a drop',
+      'In this guide',
       'Next steps',
     ],
   },
@@ -149,9 +122,12 @@ for (const guide of guides) {
     const headings = [...outside.matchAll(/^## (.+)$/gm)].map((m) => m[1].replace(/\s*\{#[\w-]+\}$/, '').trim());
     assert.deepEqual(headings, guide.headings);
   });
+}
 
-  test(`guide ${guide.slug}: copy rules`, async () => {
-    const raw = await readGuide(guide.slug);
+// The overviews above and the pages they were split into (R32).
+for (const slug of (await readdir(new URL('guides/', contentDir))).map((file) => file.replace(/\.md$/, ''))) {
+  test(`guide ${slug}: copy rules`, async () => {
+    const raw = await readGuide(slug);
     assert.deepEqual(findViolations(raw), [], 'wording contract (check:language)');
     const text = prose(raw);
     assert.ok(!/!(?!\[)/.test(text), 'no exclamation marks in prose');
