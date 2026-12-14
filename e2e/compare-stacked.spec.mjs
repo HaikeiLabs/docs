@@ -7,7 +7,7 @@ test('stacked compare screenshots (B14)', async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await page.addInitScript(value => localStorage.setItem('haikei-theme', value), 'dark');
-    await page.goto('/agentware/course/api/');
+    await page.goto('/agentware/course/api/compare-the-formats/');
     const widget = page.locator('[data-widget="compare"]').first();
     await expect(widget.locator('.compare-pane')).toHaveCount(2);
     await widget.scrollIntoViewIfNeeded();

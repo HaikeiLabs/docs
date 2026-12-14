@@ -11,7 +11,11 @@ test('lesson pager buttons render in dark mode (B5)', async ({ page }, info) => 
   const next = page.locator('.course-pager a[rel="next"]');
   await expect(prev).toBeVisible();
   await expect(next).toBeVisible();
-  expect(await prev.evaluate(el => getComputedStyle(el).borderRadius)).toBe('9999px');
+  expect(await prev.evaluate(el => getComputedStyle(el).borderRadius)).toBe('16px');
+  // Two equal buttons, Previous on the left and Next on the right.
+  const [left, right] = [await prev.boundingBox(), await next.boundingBox()];
+  expect(Math.abs(left.width - right.width)).toBeLessThan(2);
+  expect(right.x).toBeGreaterThan(left.x + left.width);
   await page.locator('.course-pager').scrollIntoViewIfNeeded();
   await page.locator('.course-pager').screenshot({ path: 'e2e/screenshots/lesson-pager-dark-1440.png' });
 });

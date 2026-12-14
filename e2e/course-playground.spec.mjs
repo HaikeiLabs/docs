@@ -3,9 +3,9 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const courses = [
-  { name: 'agentware', base: '/agentware/course/', last: '/agentware/course/gaps/', middle: '/agentware/course/tool-call/' },
-  { name: 'evals', base: '/evals/course/', last: '/evals/course/build-one/', middle: '/evals/course/a-case/' },
-  { name: 'agent', base: '/tutorials/build-an-agent-you-can-trust/', last: '/tutorials/build-an-agent-you-can-trust/your-tool/', middle: '/tutorials/build-an-agent-you-can-trust/policy/' },
+  { name: 'agentware', base: '/agentware/course/', last: '/agentware/course/gaps/check-a-model-family/', middle: '/agentware/course/tool-call/' },
+  { name: 'evals', base: '/evals/course/', last: '/evals/course/build-one/run-your-suite/', middle: '/evals/course/a-case/' },
+  { name: 'agent', base: '/tutorials/build-an-agent-you-can-trust/', last: '/tutorials/build-an-agent-you-can-trust/your-tool/allow-your-tool/', middle: '/tutorials/build-an-agent-you-can-trust/policy/' },
 ];
 
 test.beforeEach(async ({}, testInfo) => {
@@ -67,11 +67,20 @@ test('Tutorial 2 starts at lesson 1, walks through lesson 8, and old tutorial UR
     await expect(page).toHaveURL(/\/tutorials\/build-an-agent-you-can-trust\/setup\/$/);
     await expect(page.locator('.lesson h1')).toHaveText('Set up the project');
     await page.screenshot({ path: path.resolve(`e2e/screenshots/docs-agent-course-lesson-${width}.png`), fullPage: width < 800 });
-    for (let lesson = 2; lesson <= 8; lesson += 1) {
-      await page.locator('.course-pager a[rel="next"]').click();
-      await expect(page.locator('.lesson > p').first()).toContainText(`Lesson ${lesson} of 8`);
+    // Next goes through every lesson and its parts, in order.
+    const seen = [];
+    for (;;) {
+      const place = await page.locator('.lesson > p').first().textContent();
+      const lesson = Number(place.match(/Lesson (\d) of 8/)[1]);
+      if (seen.at(-1) !== lesson) seen.push(lesson);
+      const next = page.locator('.course-pager a[rel="next"]');
+      if (!await next.count()) break;
+      const href = await next.getAttribute('href');
+      await next.click();
+      await page.waitForURL(`**${href}`);
     }
-    await expect(page.locator('.lesson h1')).toHaveText('Add your own tool');
+    expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    await expect(page.locator('.lesson h1')).toHaveText('Allow your tool and try it');
   }
   for (const oldRoute of ['/tutorials/hacker-news-research-agent']) {
     const response = await request.get(new URL(oldRoute, testInfo.project.use.baseURL).href, { maxRedirects: 0 });

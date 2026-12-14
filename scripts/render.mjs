@@ -48,7 +48,7 @@ function headingsPlugin(md) {
 // When a long page is split, its overview links each new page and keeps the old section ids
 // on that link. A redirect never sees a #fragment, so this script follows an old one to the
 // new page; without JavaScript the browser still lands on the link.
-const movedScript = `<script>(function () {
+export const movedScript = `<script>(function () {
   function follow() {
     var moved = document.getElementById(location.hash.slice(1))
     if (moved && moved.dataset.moved) location.replace(moved.dataset.moved)

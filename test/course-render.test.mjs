@@ -8,7 +8,7 @@ test('renders markers, code gutter, collapsed reference, widgets and the check-y
   const html = renderAll(loadCourse('test/fixtures/course/agentware'));
   assert.match(html, /class="mk"[^>]*>1<\/span>/);
   assert.match(html, /class="course-mark"[^>]*>1<\/span>/);
-  assert.match(html, /<details class="course-reference">/);
+  assert.match(html, /<details class="course-reference disclosure">/);
   assert.match(html, /data-widget="compare" data-src="\/agentware\/course\/data\/compare-fixture.json"/);
   assert.match(html, /<legend>Check your understanding<\/legend>/);
   assert.match(html, /<button type="button" class="button-secondary" data-quiz-reveal aria-expanded="false" aria-controls="basics-quiz-answer">Reveal<\/button>/);

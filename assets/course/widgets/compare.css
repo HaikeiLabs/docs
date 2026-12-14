@@ -6,16 +6,32 @@
 .compare-tabs button[aria-selected="true"] { color: var(--kei-permit-ink); background: var(--kei-permit-bg); border-color: var(--kei-permit-line); }
 .compare-tabs small { display: block; font-size: .75rem; }
 .compare-widget :focus-visible { outline: 2px solid var(--color-accent-text); outline-offset: 2px; }
-.compare-note { margin: 1rem 0; padding: .8rem 1rem; border: 1px solid var(--color-line); border-radius: .5rem; background: var(--color-ground); overflow-wrap: anywhere; }
+.compare-note { margin: .75rem 0; padding: .8rem 1rem; border: 1px solid var(--color-line); border-radius: .5rem; background: var(--color-ground); overflow-wrap: anywhere; }
 .compare-note code { font: 500 .875em var(--font-mono); }
 /* B14: comparison panes stack — one above the other — so neither column squeezes the code. */
 .compare-panes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .compare-pane { min-width: 0; }
 .compare-label, .compare-file { font: 500 .75rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
-.compare-label { margin-bottom: .5rem; color: var(--color-muted); }
 .compare-block { min-width: 0; border: 1px solid var(--color-line); border-radius: .5rem; background: var(--color-surface); overflow: hidden; }
-.compare-file { padding: .55rem .8rem; color: var(--color-muted); background: var(--color-surface-hover); border-bottom: 1px solid var(--color-line); }
+.compare-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding: .45rem .8rem; color: var(--color-muted); background: var(--color-surface-hover); border-bottom: 1px solid var(--color-line); }
 .compare-widget pre { margin: 0; padding: .75rem 0; max-width: 100%; overflow: auto; font: 500 .8rem/1.6 var(--font-mono); }
 .compare-line { display: block; min-width: max-content; padding: 0 .8rem; }
 .compare-line.is-highlighted { background: var(--kei-permit-bg); box-shadow: inset 3px 0 var(--kei-permit-line); }
 .compare-source { color: var(--color-muted); font-size: .8rem; overflow-wrap: anywhere; }
+/* On a desktop the stacked panes share one height (R32), so a tab fits without a long scroll: a pane
+   with more lines than its share scrolls on its own. --lines is the number of lines it holds.
+   Below that width the page has one column and every pane shows all of its lines. */
+@media (min-width: 861px) {
+  .compare-panes { display: flex; flex-direction: column; gap: .75rem; max-height: 30.5rem; }
+  .compare-pane { display: flex; flex: 0 1 auto; min-height: calc(min(var(--lines), 4) * 1.28rem + 3.9rem); }
+  .compare-block { display: flex; flex: 1; flex-direction: column; }
+  /* A shade at the top or bottom edge shows there is more to scroll to, as in gaps.css. */
+  .compare-pane pre {
+    background:
+      linear-gradient(to bottom, var(--color-surface) 40%, transparent) top / 100% 2rem no-repeat local,
+      linear-gradient(to top, var(--color-surface) 40%, transparent) bottom / 100% 2rem no-repeat local,
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-content) 22%, transparent), transparent) top / 100% .6rem no-repeat scroll,
+      linear-gradient(to top, color-mix(in srgb, var(--color-content) 22%, transparent), transparent) bottom / 100% .6rem no-repeat scroll;
+  }
+  .compare-pane pre { flex: 0 1 auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+}

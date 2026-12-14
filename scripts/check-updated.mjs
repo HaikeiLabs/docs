@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lessonDataStems, parseFrontMatter } from './course-validate.mjs';
+import { lessonDataStems, lessonFiles, parseFrontMatter } from './course-validate.mjs';
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 const lines = text => text.split('\n').filter(Boolean);
@@ -32,7 +32,10 @@ export function checkUpdated({ base = 'origin/main', cwd = process.cwd(), course
     const id = name.slice(0, -3);
     const file = `${course}/lessons/${name}`;
     const text = fs.readFileSync(path.join(top, file), 'utf8');
-    const touched = [file, ...[...new Set(lessonDataStems(text))].map(stem => `${course}/data/${stem}.json`)].filter(f => changed.has(f));
+    // A lesson's date covers its parts, which have no date of their own.
+    const files = lessonFiles(id, parseFrontMatter(text, file)[0]).map(entry => `${course}/${entry}`);
+    const body = files.map(entry => fs.readFileSync(path.join(top, entry), 'utf8')).join('\n');
+    const touched = [...files, ...[...new Set(lessonDataStems(body))].map(stem => `${course}/data/${stem}.json`)].filter(f => changed.has(f));
     if (!touched.length) continue;
     let before;
     try { before = git(top, 'show', `${since}:${file}`); } catch { continue; } // a new lesson: its date is new too

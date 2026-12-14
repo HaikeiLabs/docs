@@ -36,3 +36,16 @@
   .rt-bp, .rt-bp-space { width: 2.75rem; }
   .rt-bp { min-height: 2.75rem; }
 }
+/* R32: on a desktop the debugger fits on one screen. The code scrolls to the paused line, and the
+   inspector keeps the height of the code and variables beside it and scrolls on its own. */
+@media (min-width: 861px) {
+  .rt-bar { margin: .5rem 0; }
+  .rt-bar .rt-status { padding: .4rem .7rem; font-size: .9375rem; line-height: 1.4; }
+  .rt-code { max-height: 17rem; overflow: auto; padding: .75rem; }
+  .rt-vars { margin-top: .75rem; padding: .75rem; }
+  .rt-vars dl { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); }
+  .rt-vars dd { max-height: 2.6rem; overflow: auto; }
+  .rt-inspector { height: 0; min-height: 100%; overflow: auto; }
+  .rt-timeline { gap: .3rem; margin-top: .75rem; }
+  .rt-stop { padding: .2rem .45rem; font-size: .75rem; }
+}
