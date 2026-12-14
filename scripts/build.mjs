@@ -187,8 +187,25 @@ function navSections(pages) {
   return sections;
 }
 
-// A long paper (scripts/papers.mjs) is one sidebar entry; its sections follow it in reading order.
+// A long paper (scripts/papers.mjs) or guide is one sidebar entry; its sections follow it in reading order.
 const withSections = (page) => [page, ...(page.sections ?? [])];
+
+// A guide split by task (R32) lists its other pages, in reading order, as `parts` in its front matter.
+// They leave the sidebar and the Learn index and become the guide's sections.
+export function attachGuideParts(pages) {
+  const owners = new Map();
+  for (const guide of pages.filter((page) => page.parts !== undefined)) {
+    if (!guide.relativePath.startsWith('guides/') || !Array.isArray(guide.parts)) throw new Error(`${guide.relativePath}: parts must be a list of guide slugs, on a page in content/guides/`);
+    for (const slug of guide.parts) {
+      const part = pages.find((page) => page.relativePath === `guides/${slug}.md`);
+      if (!part || part.parts || owners.has(part)) throw new Error(`${guide.relativePath}: part "${slug}" must be one page in content/guides/ that no other guide lists`);
+      owners.set(part, guide);
+    }
+  }
+  return pages.filter((page) => !owners.has(page)).map((page) => page.parts
+    ? { ...page, sections: page.parts.map((slug) => ({ ...pages.find((part) => part.relativePath === `guides/${slug}.md`), guide: page.relativePath })) }
+    : page);
+}
 
 function orderedPages(pages) {
   return navSections(pages).flatMap((section) => section.pages).flatMap(withSections);
@@ -225,7 +242,7 @@ function sidebar(pages, currentPath = '') {
       const playground = section.group === 'Courses' && currentPath !== '' ? `<li><a${externalAttrs(playgroundHref('/', playgroundPlacement))} href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground${externalArrow}</a></li>` : '';
       // B1: each product tree highlights the group to start with.
       const startHere = section.group === 'Get started';
-      return `<details class="nav-group${startHere ? ' nav-start-here' : ''}"${['Overview', 'Papers'].includes(section.group) || section.pages.some((page) => page.relativePath === currentPath) ? ' open' : ''}><summary class="nav-section">${section.group}</summary><ul>${entries}${playground}</ul></details>`;
+      return `<details class="nav-group${startHere ? ' nav-start-here' : ''}"${['Overview', 'Papers'].includes(section.group) || section.pages.flatMap(withSections).some((page) => page.relativePath === currentPath) ? ' open' : ''}><summary class="nav-section">${section.group}</summary><ul>${entries}${playground}</ul></details>`;
     }).join('');
     return `<div class="nav-product-tree" data-nav-tree="${product}"${product !== currentProduct ? ' hidden' : ''}><p class="nav-product">${label}</p>${groups}</div>`;
   }).join('');
@@ -477,8 +494,8 @@ function renderPage(page, pages, links = siteLinks(pages)) {
   const playgroundCard = playgroundCardFor(page);
   if (playgroundCard) rendered = rendered.replace(/(<p(?:\s[^>]*)?>[\s\S]*?<\/p>)/, match => `${match}${playgroundCard}`);
   // The one-line Kei introduction opens every guide and tutorial. Agentware and evals
-  // pages leave it out (HAI-1367): they are not about Kei.
-  if (page.section === 'guides' || page.relativePath.startsWith('guides/') || (page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md')) rendered = `${renderKeiIntroduction()}${rendered}`;
+  // pages leave it out (HAI-1367): they are not about Kei. A part of a guide links back to it instead.
+  if (!page.guide && (page.section === 'guides' || page.relativePath.startsWith('guides/') || (page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md'))) rendered = `${renderKeiIntroduction()}${rendered}`;
   if (tutorialSlug(page)) {
     const checkpoints = { run: ['tutorial_success', 'It ran'], tool: ['first_custom_tool', 'I added a tool'] };
     rendered = rendered.replace(/<p>\[checkpoint:(run|tool)\]<\/p>/g, (_, kind) => {
@@ -612,7 +629,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     return openLink(tokens, index, options, env, self);
   };
   markdown.renderer.rules.link_close = closeLink;
-  const pages = await loadDocs(contentDir);
+  const pages = attachGuideParts(await loadDocs(contentDir));
   const courses = new Map();
   for (const config of Object.values(courseConfigs)) {
     const dir = config.contentPath ? path.join(contentDir, config.contentPath) : config.id === 'agentware' ? courseDir : path.join(contentDir, config.id, 'course');
