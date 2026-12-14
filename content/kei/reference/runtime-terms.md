@@ -25,7 +25,7 @@ A boundary for a team's connectors, users, groups, policies, and setup activity.
 
 ## Connector
 
-A data source or service an agent reads from or writes to through Kei, such as GitHub or Linear. Connectors live inside a workspace boundary.
+A data source or service an agent reads from or writes to, such as GitHub or Linear. Kei decides each call and releases the credential; the data never passes through `kei-proxy`. Connectors live inside a workspace boundary. Connectors are behind a feature flag and may not be on for your organization.
 
 ## Inference adapter
 

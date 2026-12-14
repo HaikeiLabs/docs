@@ -47,6 +47,29 @@ test('compare panes stay inside their widget, and the source line follows them',
   }
 });
 
+test('the focus ring of a compare pane is drawn around its box, not clipped by it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/agentware/course/api/compare-the-formats/');
+  const block = page.locator('.compare-block').first();
+  await expect(block).toBeVisible();
+  // From the last tab, the next stop is the first pane.
+  await page.locator('.compare-widget [role="tab"][aria-selected="true"]').focus();
+  await page.keyboard.press('Tab');
+  await expect(block.locator('pre')).toBeFocused();
+  await expect(block).toHaveCSS('outline-style', 'solid');
+  await expect(block).toHaveCSS('outline-width', '2px');
+  await expect(block).toHaveCSS('outline-offset', '2px');
+  await expect(block.locator('pre')).toHaveCSS('outline-style', 'none');
+});
+
+test('the rail has one active item on a part page', async ({ page }) => {
+  await page.goto('/evals/course/graders/grade-three-answers/');
+  const color = (selector) => page.locator(`.course-rail ${selector}`).evaluate((el) => getComputedStyle(el).color);
+  const ink = await page.evaluate(() => getComputedStyle(document.querySelector('.lesson h1')).color);
+  expect(await color('[aria-current="true"]')).toBe(ink);
+  expect(await color('[aria-current="page"]')).not.toBe(ink);
+});
+
 for (const [from, to] of [
   ['/agentware/course/api/#api-how-do-you-send-the-result-back-to-openai', '/agentware/course/api/send-the-result/#api-how-do-you-send-the-result-back-to-openai'],
   // A hub sends #<lesson>-<section> to the lesson in its own course.

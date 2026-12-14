@@ -118,4 +118,4 @@ The same agent exists in Go: [examples/go/first-agent](https://github.com/Haikei
 
 ### Related tutorials
 
-See the [tutorials index](/tutorials/) for more step by step guides.
+See the [tutorials index](/tutorials/) for more step-by-step guides.

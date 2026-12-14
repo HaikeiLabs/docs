@@ -36,6 +36,6 @@ flowchart TD
   SYNC --> N3["OpenCode permission block"]
 ```
 
-- Admins create policy in the console or with the Kei CLI, and Kei records each change as a policy revision.
+- Admins create policy in the console or with the kei CLI, and Kei records each change as a policy revision.
 - Kei distributes a versioned, expiring policy bundle to the machine's runtime.
 - `kei harness sync` translates the bundle into native coding agent permissions.

@@ -24,8 +24,17 @@ test('runtime debugger shows K2 deny and allow states with 0.10.1 tokens', async
   await expect(root.locator('.rt-stop')).not.toHaveCount(0);
   await mkdir('e2e/screenshots', { recursive: true });
 
-  const denied = await showPolicyOutcome(root, 'Denied');
+  const denied = await showPolicyOutcome(root, '⊘ Denied');
   await expect(denied).toHaveCSS('background-color', 'rgb(254, 242, 242)');
+  // Red with ⊘ is for denials only; a retry or a failed validation is an amber warning.
+  for (const stop of await root.locator('.rt-stop.rt-deny').all()) {
+    await expect(stop).toContainText('⊘');
+    await expect(stop).toHaveCSS('background-color', 'rgb(254, 242, 242)');
+  }
+  await expect(root.locator('.rt-stop.rt-deny', { hasText: 'Denied' })).not.toHaveCount(0);
+  const retry = root.locator('.rt-stop', { hasText: 'Retry' }).first();
+  await expect(retry).toHaveCSS('background-color', 'rgb(255, 251, 235)');
+  await expect(retry).not.toContainText('⊘');
   await root.scrollIntoViewIfNeeded();
   await page.screenshot({ path: path.resolve('e2e/screenshots/brand-0.10.1-deny-1440.png') });
 

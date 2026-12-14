@@ -30,4 +30,4 @@ The same two calls run, and the decisions come from the policy bundle in your wo
 - [Read the audit log](/kei/audit/logs) — the fields Kei records for every decision.
 - [Bring the agent you use](/kei/get-started/bring-your-agent) — connect Claude Code or Codex to Kei and watch it allow one command and deny another.
 
-More step by step guides are in the [tutorials index](/tutorials/).
+More step-by-step guides are in the [tutorials index](/tutorials/).

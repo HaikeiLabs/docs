@@ -21,8 +21,9 @@ flowchart LR
   C -->|"yes"| D["⊘ Deny"]
   C -->|"no"| E{"Any matching<br/>allow?"}
   E -->|"yes"| F["Allow"]
-  E -->|"no"| G["Nothing matched:<br/>fail closed, or the<br/>agent's own mode"]
-  class D deny
+  E -->|"no · desktop"| G["The coding agent<br/>asks"]
+  E -->|"no · SDK (Agentware)<br/>or connector"| H["⊘ Deny · fail closed"]
+  class D,H deny
   class G warn
 ```
 

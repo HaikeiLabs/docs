@@ -25,7 +25,7 @@ Instructions you install into a coding assistant (Claude Code, Codex, Cursor, Op
 
 ## Kei
 
-The platform that protects agents: shared permissions, identity, audit, and data protection for every tool call, enforced by a runtime in your environment.
+The platform that protects agents: shared permissions, identity, audit, and data protection for tool calls, enforced by a runtime in your environment.
 
 ## Sovereign AI
 

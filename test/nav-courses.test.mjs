@@ -69,7 +69,7 @@ test('lesson previous/next render as buttons on every lesson (B5)', async () => 
     assert.doesNotMatch(last, /rel="next"/, `${dir}: the last page has no next`);
   }
   const css = await readFile('assets/course/course.css', 'utf8');
-  assert.match(css, /\.course-pager a \{[^}]*border: 1px solid[^}]*border-radius: 1rem/, 'the links look like buttons');
+  assert.match(css, /\.course-pager a \{[^}]*border: 1px solid[^}]*border-radius: 9999px/, 'the links look like buttons');
 });
 
 test('course hub lesson groups render as ordered lists (D3)', async () => {

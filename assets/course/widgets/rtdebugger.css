@@ -26,7 +26,7 @@
 .rt-inspector h4 { margin: 0; font-size: 1.05rem; }.rt-inspector p { margin: .5rem 0 1rem; }
 .rt-block { margin: .75rem 0; min-width: 0; }.rt-block pre { background: var(--color-field); border: 1px solid var(--color-line); border-radius: .3rem; padding: .75rem; margin: 0; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 .8rem/1.55 var(--font-mono); }
 .rt-inspector details { margin-top: .75rem; }.rt-inspector summary { cursor: pointer; }
-.rt-decision { display: inline-block; border: 1px solid; border-radius: .3rem; padding: .2rem .5rem; font-weight: 600; }.rt-permit { background: var(--kei-permit-bg); border-color: var(--kei-permit-line); color: var(--kei-permit-ink); }.rt-deny, .rt-bad { background: var(--kei-deny-bg); border-color: var(--kei-deny-line); color: var(--kei-deny-ink); }.rt-warning { border-color: var(--kei-deny-line); }
+.rt-decision { display: inline-block; border: 1px solid; border-radius: .3rem; padding: .2rem .5rem; font-weight: 600; }.rt-permit { background: var(--kei-permit-bg); border-color: var(--kei-permit-line); color: var(--kei-permit-ink); }.rt-deny { background: var(--kei-deny-bg); border-color: var(--kei-deny-line); color: var(--kei-deny-ink); }.rt-warn { background: var(--color-risk-bg); border-color: var(--color-risk-line); color: var(--color-risk-ink); }.rt-inspector.is-deny { border-color: var(--kei-deny-line); }.rt-inspector.is-warn { border-color: var(--color-risk-line); }
 .rt-timeline { margin-top: 1rem; align-items: center; }.rt-stop { font-size: .8rem; }.rt-stop[aria-current] { outline: 2px solid var(--color-accent-text); outline-offset: 1px; }.rt-lap { margin: 0 .25rem; }
 @media (max-width: 860px) {
   .rt-grid { grid-template-columns: minmax(0,1fr); }
@@ -40,12 +40,12 @@
    inspector keeps the height of the code and variables beside it and scrolls on its own. */
 @media (min-width: 861px) {
   .rt-bar { margin: .5rem 0; }
-  .rt-bar .rt-status { padding: .4rem .7rem; font-size: .9375rem; line-height: 1.4; }
+  .rt-bar .rt-status { padding: .5rem .75rem; font-size: .9375rem; line-height: 1.4; }
   .rt-code { max-height: 17rem; overflow: auto; padding: .75rem; }
   .rt-vars { margin-top: .75rem; padding: .75rem; }
   .rt-vars dl { grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); }
   .rt-vars dd { max-height: 2.6rem; overflow: auto; }
   .rt-inspector { height: 0; min-height: 100%; overflow: auto; }
-  .rt-timeline { gap: .3rem; margin-top: .75rem; }
-  .rt-stop { padding: .2rem .45rem; font-size: .75rem; }
+  .rt-timeline { gap: .25rem; margin-top: .75rem; }
+  .rt-stop { padding: .25rem .5rem; font-size: .75rem; }
 }

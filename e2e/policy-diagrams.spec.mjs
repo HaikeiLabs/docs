@@ -5,7 +5,7 @@ const expected = {
   light: { deny: ['rgb(254, 242, 242)', 'rgb(254, 202, 202)', 'rgb(185, 28, 28)'], warn: ['rgb(255, 251, 235)', 'rgb(253, 230, 138)', 'rgb(180, 83, 9)'] },
   dark: { deny: ['rgba(248, 113, 113, 0.14)', 'rgba(248, 113, 113, 0.45)', 'rgb(248, 113, 113)'], warn: ['rgba(180, 83, 9, 0.12)', 'rgba(253, 230, 138, 0.22)', 'rgb(252, 211, 77)'] },
 };
-const pages = { '/kei/reference/example-deny-beats-allow': { deny: 1 }, '/kei/reference/example-nothing-matches': { deny: 1, warn: 1 }, '/kei/reference/how-kei-decides': { deny: 1, warn: 1 } };
+const pages = { '/kei/reference/example-deny-beats-allow': { deny: 1 }, '/kei/reference/example-nothing-matches': { deny: 1, warn: 1 }, '/kei/reference/how-kei-decides': { deny: 2, warn: 1 } };
 
 for (const theme of ['light', 'dark']) {
   test(`deny nodes are red with ⊘ in the ${theme} theme`, async ({ page }, info) => {
