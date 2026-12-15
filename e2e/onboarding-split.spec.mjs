@@ -6,15 +6,13 @@ test.beforeEach(async ({}, testInfo) => {
 
 // R32: nobody scrolls more than about half a page. 1.5 x 900 px.
 const maxHeight = 1350;
-// openwebui.md waits for PR #180, which edits it.
-const waiting = ['/kei/connect-your-harness/openwebui'];
 const inScope = /^\/(?:kei\/(?:get-started|connect-your-harness)\/|kei\/overview|quickstart\/|skills\/|get-started$|guides\/roll-out-kei\/)/;
 
 test('every onboarding page fits 1,350 px at 1440x900', async ({ page, request }) => {
   test.setTimeout(120_000);
   const listed = (await (await request.get('/index.json')).json()).map((entry) => entry.path);
   // These two steps stay out of the sidebar and index.json.
-  const paths = [...listed.filter((path) => inScope.test(path) && !waiting.includes(path)), '/kei/get-started/sign-in', '/kei/get-started/give-a-group-access'];
+  const paths = [...listed.filter((path) => inScope.test(path)), '/kei/get-started/sign-in', '/kei/get-started/give-a-group-access'];
   expect(paths.length).toBeGreaterThan(40);
   await page.setViewportSize({ width: 1440, height: 900 });
   const tall = [];
@@ -28,6 +26,7 @@ test('every onboarding page fits 1,350 px at 1440x900', async ({ page, request }
 });
 
 for (const [from, to] of [
+  ['/kei/connect-your-harness/openwebui#3-tool-implementations-and-definitions', '/kei/connect-your-harness/openwebui-tools-file'],
   ['/kei/connect-your-harness/harness-setup#pi', '/kei/connect-your-harness/connect-pi'],
   ['/kei/connect-your-harness/directory-sync#3-configure-the-kei-directory-sync', '/kei/connect-your-harness/configure-entra-sync'],
   ['/kei/get-started/bring-your-agent#if-the-deny-doesnt-happen', '/kei/get-started/fix-a-missing-deny'],

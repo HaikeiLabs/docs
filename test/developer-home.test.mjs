@@ -94,7 +94,7 @@ test('R3: the Pi panel says kei-proxy serve must run', () => {
   const pi = panel('pi');
   assert.match(text(pi), /Pi needs kei-proxy serve running/);
   assert.match(text(pi), /kei connect does not start it/);
-  assert.match(pi, /href="\/agentware\/build\/runtime-setup#start-the-daemon-and-check-readiness"/);
+  assert.match(pi, /href="\/agentware\/build\/start-the-runtime-daemon"/);
   assert.match(pi, /href="\/kei\/connect-your-harness\/connect-pi"/);
 });
 

@@ -73,7 +73,7 @@ const sections = {
     'model-providers': '/agentware/reference/openai-compatible-endpoints',
     'openai-compatible-endpoints': '/agentware/reference/openai-compatible-endpoints',
     'native-anthropic-messages': '/agentware/reference/anthropic-messages',
-    versions: '/agentware/build/overview#compatible-versions',
+    versions: '/agentware/build/compatible-versions',
   },
   '/guides/why-deterministic-evals/': {
     quickstart: '/guides/run-your-first-eval/',
@@ -143,8 +143,8 @@ const built = (file) => readFile(path.join(outputDir, file), 'utf8');
 const html = (pathname) => built(pathname.endsWith('/') ? `${pathname.slice(1)}index.html` : `${pathname.slice(1)}.html`);
 const markdown = (pathname) => built(`${pathname.slice(1).replace(/\/$/, '')}.md`);
 const ids = (text) => [...text.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
-// The version list was already on the overview; every other target is a page this split made.
-const children = (map) => [...new Set(Object.values(map).filter(Boolean).map((target) => target.split('#')[0]))].filter((target) => target !== '/agentware/build/overview');
+// The version list moved off the overview in the last split (test/last-split.test.mjs); every other target is a page this split made.
+const children = (map) => [...new Set(Object.values(map).filter(Boolean).map((target) => target.split('#')[0]))].filter((target) => target !== '/agentware/build/compatible-versions');
 const fenced = (text, lang) => [...text.matchAll(new RegExp(`^\`\`\`${lang}[^\\n]*\\n([\\s\\S]*?)^\`\`\``, 'gm'))].map((match) => match[1]);
 
 for (const [page, fragments] of Object.entries(sections)) {

@@ -8,7 +8,7 @@ nav_order: 2
 nav_group: Add permissions and audit
 ---
 
-An Agentware SDK agent sends every protected tool call through `kei-proxy authorize`. The proxy evaluates the active policy and returns an allow or deny decision; every decision is recorded in the Kei audit log. Check the [compatible versions](/agentware/build/overview#compatible-versions).
+An Agentware SDK agent sends every protected tool call through `kei-proxy authorize`. The proxy evaluates the active policy and returns an allow or deny decision; every decision is recorded in the Kei audit log. Check the [compatible versions](/agentware/build/compatible-versions).
 
 ## How policy evaluation works
 

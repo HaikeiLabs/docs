@@ -42,4 +42,4 @@ The commands check the download's checksum. Pi loads the adapter from that folde
 
 ## 3. Start the daemon and Pi
 
-Pi asks the local runtime about each call, so `kei-proxy serve` must be running on the machine. `kei connect` does not start it: see [Start the daemon](/agentware/build/runtime-setup#start-the-daemon-and-check-readiness). Then restart Pi or run `/reload`. Next: [what the adapter checks, and how to update it](/kei/connect-your-harness/pi-adapter).
+Pi asks the local runtime about each call, so `kei-proxy serve` must be running on the machine. `kei connect` does not start it: see [Start the daemon](/agentware/build/start-the-runtime-daemon). Then restart Pi or run `/reload`. Next: [what the adapter checks, and how to update it](/kei/connect-your-harness/pi-adapter).

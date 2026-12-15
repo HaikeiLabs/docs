@@ -12,7 +12,7 @@ const allow = 'kei policy create --workspace Default --group autogroup:member --
 const deny = 'kei policy create --workspace Default --group autogroup:member --deny "shell:git push --force"';
 const groupsPage = 'kei/connect-your-harness/sync-google-groups';
 const usersPage = 'kei/get-started/have-users-install';
-const daemon = '](/agentware/build/runtime-setup#start-the-daemon-and-check-readiness)';
+const daemon = '](/agentware/build/start-the-runtime-daemon)';
 
 let outputDir;
 before(async () => {
