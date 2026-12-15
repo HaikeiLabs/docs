@@ -25,6 +25,6 @@ installed Python packages. Each service package exposes its `Tools` class as a
 `kei_openwebui.tool_implementations` entry point named for the definition's `service`. Boot resolves
 the implementation, seeds the tools, and syncs their names to Kei. Missing or invalid implementations
 stop the container before Open WebUI serves. Missing implementations or a failed tool sync fail boot
-closed, so Open WebUI never serves tools Kei cannot govern.
+closed, so Open WebUI never serves tools Kei cannot check.
 
 Next: [verify the deployment](/kei/connect-your-harness/openwebui-verify).

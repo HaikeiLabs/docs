@@ -16,7 +16,7 @@ This is step 1 of the worked example in [Contracts, Agentware, and how to build 
   {
     "schema": "kei.tool-definition/v1",
     "name": "statuspage.list_incidents",
-    "description": "List current incidents from the governed Statuspage",
+    "description": "List current incidents from the protected Statuspage",
     "parameters": [
       {
         "name": "page_id",
@@ -43,7 +43,7 @@ This is step 1 of the worked example in [Contracts, Agentware, and how to build 
     "category": "statuspage",
     "service": "statuspage",
     "version": "1.0.0",
-    "tags": ["incidents-read", "governed-connector"],
+    "tags": ["incidents-read", "protected-connector"],
     "binding": {
       "connector_id": "conn_statuspage_1",
       "transport": {

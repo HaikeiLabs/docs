@@ -12,13 +12,15 @@ nav_order: 10
 
 Kei checks agent tool calls through three layers: the **kei-connector-contracts** platform specification, the **Agentware** SDK that implements it, and the runtime, **`kei-proxy`**, which only decides: it authorizes, releases credentials and audits.
 
+> **Feature flag.** Connectors are shipped behind a feature flag and are not generally available yet.
+
 **Reference table:** Contract vs SDK vs runtime: each layer, its repository, and who uses it {#contract-vs-sdk-vs-runtime}
 
 | Layer | Repository | What it is | Who uses it |
 |-------|-----------|------------|-------------|
 | **Contracts** | `github.com/HaikeiLabs/kei-connector-contracts` | Platform spec: operation contracts (proto), tool definition schemas, call template validator, capability declarations, provider client interfaces, conformance tests | Every agent that goes through the runtime must meet this contract. The catalog uses it as a spec library. |
 | **Agentware** | `github.com/HaikeiLabs/agentware` | SDK and generic engine: imports contracts, validates templates, converts them to tool registrations, builds provider requests after an allow, syncs tool manifests | Agent developers who add Kei policies to a custom agent. |
-| **Runtime** | `github.com/HaikeiLabs/kei-connector-runtime` | `kei-proxy`, the local decision point (authorize, credential pass-through, audit). No provider calls, no data storage. | Every agent installation on a developer machine or server. |
+| **Runtime** | `github.com/HaikeiLabs/kei-connector-runtime` | `kei-proxy`, the local decision point (authorize, release credentials, audit). No provider calls, no data storage. | Every agent installation on a developer machine or server. |
 
 ## Each layer {#contents}
 

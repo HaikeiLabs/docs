@@ -21,10 +21,12 @@ route,desktop_px,mobile_px,over_limit
 /kei/connect-your-harness/register-an-entra-app,1286,1996,no
 /agentware/build/tool-schema-types,1285,1805,no
 /kei/get-started/have-users-install,1285,1842,no
+/agentware/build/what-agentware-does,1284,1895,no
 /kei/runtime/check-connector-secrets,1284,1905,no
 /kei/reference/kei-vs-opa-cedar-gateways-sandboxes,1281,2425,no
 /kei/reference/validate-a-connector-template,1281,1493,no
 /kei/connect-your-harness/connect-pi,1280,1559,no
+/kei/reference/contracts-vs-agentware,1280,2003,no
 /kei/connectors/http-api-connectors,1279,1884,no
 /kei/runtime/secret-manager,1278,2041,no
 /research/principal-model-v1-1-2026-10-07,1278,2108,no
@@ -135,7 +137,6 @@ route,desktop_px,mobile_px,over_limit
 /kei/policies/how-command-policies-are-written,1206,1220,no
 /research/principal-model-v1-1-2026-10-07/references,1205,1964,no
 /kei/policies/test-a-policy-decision,1204,1406,no
-/agentware/build/what-agentware-does,1201,1756,no
 /agentware/course/tags/,1200,1609,no
 /kei/policies/check-command-policies,1199,1604,no
 /kei/policies/request-access,1199,1535,no
@@ -163,7 +164,6 @@ route,desktop_px,mobile_px,over_limit
 /agentware/build/run-the-python-example,1180,1490,no
 /kei/connectors/prepare-a-database,1179,1826,no
 /kei/get-started/troubleshooting,1179,1652,no
-/kei/reference/contracts-vs-agentware,1179,1874,no
 /agentware/course/build-time/prepare-a-tool/,1176,1410,no
 /kei/connect-your-harness/openwebui-image,1176,1694,no
 /tutorials/test-an-allowed-and-a-denied-call,1176,1581,no

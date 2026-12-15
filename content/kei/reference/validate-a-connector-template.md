@@ -46,7 +46,7 @@ Output:
 
 ```
 Validated 1 templates:
-  - statuspage.list_incidents (List current incidents from the governed Statuspage)
+  - statuspage.list_incidents (List current incidents from the protected Statuspage)
 ```
 
 Next: [register the tool with Kei](/kei/reference/register-a-connector-tool).

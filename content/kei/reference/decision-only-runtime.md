@@ -17,7 +17,7 @@ The `kei-proxy` binary (kei-connector-runtime) implements ADR-039: it is a
 - **Authorizes** tool calls via `kei-proxy authorize` — evaluating the local
   policy bundle against the caller identity, requested tool, action, and
   resource. Returns allow or deny with a `reason_code` and optional `hint`.
-- **Passes credentials through** — for OAuth connectors the catalog proxies
+- **Releases credentials** — for OAuth connectors the catalog sends
   the access token to the runtime (in memory, for one call). For
   secret-backed connectors the runtime resolves the credential from the
   configured secret manager. The credential is released to the agent only

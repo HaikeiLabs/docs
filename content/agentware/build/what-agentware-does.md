@@ -7,7 +7,7 @@ nav_group: Get started
 nav_order: 101
 ---
 
-This page explains the middleware from [Build your first agent](/agentware/build/overview). Agentware puts one control point around your agent's tool calls:
+From [Build your first agent](/agentware/build/overview): Agentware puts one control point around your agent's tool calls.
 
 - **A closed tool registry.** You register each tool once with its name, input schema and executor. Every call reuses them.
 - **Checks on each call.** The middleware validates inputs, then allows or denies the call and records redacted audit metadata.
@@ -21,6 +21,8 @@ Add Kei when your agent reaches external systems. Each language has a `KeiProxyE
 Only the decision and redacted metadata go back to Kei. Provider payloads, customer content and credentials stay in your environment.
 
 ### Allow what your agent needs
+
+> **Feature flag.** Connectors are shipped behind a feature flag and are not generally available yet.
 
 Register the connectors and operations your agent needs in the [Kei console](https://app.haikeilabs.com), then allow them with a [policy](/kei/policies/create-policies). Test one allowed and one denied operation before you give the agent to users.
 

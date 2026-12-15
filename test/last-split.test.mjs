@@ -163,7 +163,8 @@ test('every troubleshooting row on the Open WebUI page survives the split', asyn
 test('every worked-example code block from the long contracts page is whole on one page', async () => {
   const before = execFileSync('git', ['show', 'e15964d1:content/kei/reference/contracts-vs-agentware.md'], { encoding: 'utf8' });
   const worked = before.slice(before.indexOf('## Worked example'));
-  const blocks = [...worked.matchAll(/^```[^\n]*\n[\s\S]*?^```$/gm)].map((match) => match[0]).filter((block) => !block.startsWith('```mermaid'));
+  // Brand review (#197): the made-up example says protected, not governed.
+  const blocks = [...worked.replaceAll('governed', 'protected').matchAll(/^```[^\n]*\n[\s\S]*?^```$/gm)].map((match) => match[0]).filter((block) => !block.startsWith('```mermaid'));
   assert.ok(blocks.length >= 5);
   const targets = [...Object.values(sections[`${r}contracts-vs-agentware`]).filter(Boolean).map((target) => target.split('#')[0]), ...continued[`${r}contracts-vs-agentware`]];
   const pages = await Promise.all(targets.map((target) => built(`${target.slice(1)}.md`)));
