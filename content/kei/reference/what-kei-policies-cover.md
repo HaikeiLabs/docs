@@ -23,4 +23,4 @@ For how Kei relates to Open Policy Agent, Cedar, MCP gateways and sandboxes, and
 
 ## Not yet supported
 
-Kei policies do not yet support conditions such as time windows or transaction amounts, time-bound just-in-time grants, or formal or SMT policy analysis. Decisions made by desktop coding agents also do not yet include Kei policy-ID attribution.
+Kei policies do not yet support conditions such as time windows or transaction amounts, or formal or SMT policy analysis. [Time-bound access](/kei/policies/time-bound-access) (just-in-time grants) is in beta. Decisions made by desktop coding agents also do not yet include Kei policy-ID attribution.

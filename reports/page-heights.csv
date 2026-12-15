@@ -40,7 +40,7 @@ route,desktop_px,mobile_px,over_limit
 /evals/course/build-one/,1271,1761,no
 /guides/how-kei-fits-your-harness/,1270,2037,no
 /kei/runtime/tenant-runtime,1269,2143,no
-/guides/run-exported-evals/,1265,1727,no
+/guides/run-exported-evals/,1265,1755,no
 /kei/connectors/build-a-connection-string,1265,2026,no
 /kei/get-started/add-policies-with-your-agent,1265,1748,no
 /kei/reference/cli,1265,2148,no
@@ -89,11 +89,12 @@ route,desktop_px,mobile_px,over_limit
 /kei/policies/check-a-policy,1241,1211,no
 /kei/reference/how-kei-decides,1241,1651,no
 /research/principal-model-v1-0-2026-07-23/5-technical-mechanisms,1241,1623,no
+/kei/policies/time-bound-access,1239,1970,no
 /agentware/build/describe-a-tool,1237,1632,no
 /kei/workspaces/set-up-with-the-cli,1237,1505,no
 /guides/what-kei-adds/,1236,2828,no
 /kei/reference/product-terms,1236,1682,no
-/evals/course/release-gate/,1235,1833,no
+/evals/course/release-gate/,1235,1861,no
 /kei/policies/how-policies-take-effect,1234,1751,no
 /kei/get-started/install-the-cli,1233,1687,no
 /kei/runtime/run-the-runtime-in-docker,1233,2117,no
@@ -119,10 +120,8 @@ route,desktop_px,mobile_px,over_limit
 /evals/course/graders/no-tool-or-no-assertion/,1216,1498,no
 /kei/policies/test-before-you-sync,1216,1636,no
 /kei/reference/example-only-an-allow-matches,1215,1219,no
-/kei/reference/policies-a-desktop-agent-receives,1215,2009,no
 /kei/connectors/connectors,1213,1776,no
 /kei/policies/create-policies,1213,1686,no
-/kei/policies/time-bound-access,1211,1914,no
 /kei/reference/planned-agent-kind-registry,1211,1793,no
 /tutorials/build-an-agent-you-can-trust/audit/,1211,1648,no
 /kei/connect-your-harness/openwebui-verify,1209,1589,no
@@ -136,7 +135,7 @@ route,desktop_px,mobile_px,over_limit
 /kei/policies/groups-and-autogroups,1206,1826,no
 /kei/policies/how-command-policies-are-written,1206,1220,no
 /research/principal-model-v1-1-2026-10-07/references,1205,1964,no
-/kei/policies/test-a-policy-decision,1204,1406,no
+/kei/policies/test-a-policy-decision,1204,1434,no
 /agentware/course/tags/,1200,1609,no
 /kei/policies/check-command-policies,1199,1604,no
 /kei/policies/request-access,1199,1535,no
@@ -172,6 +171,7 @@ route,desktop_px,mobile_px,over_limit
 /agentware/course/reasoning/separate-reasoning/,1173,1532,no
 /tutorials/build-an-agent-you-can-trust/run/,1173,1757,no
 /agentware/course/gaps/,1170,1848,no
+/kei/reference/policies-a-desktop-agent-receives,1169,1907,no
 /kei/connectors/add-a-connector-in-the-console,1168,1320,no
 /kei/runtime/enter-a-credential-reference,1168,1671,no
 /kei/reference/agentware-policy-checks,1166,1653,no
@@ -190,6 +190,7 @@ route,desktop_px,mobile_px,over_limit
 /research/principal-model-v1-0-2026-07-23/3-system-model,1153,1660,no
 /research/principal-model-v1-1-2026-10-07/3-system-model,1153,1660,no
 /kei/connectors/create-a-database-connector,1152,1682,no
+/kei/policies/when-a-deny-is-skipped,1152,1691,no
 /kei/reference/agentware-build-and-sync,1149,1595,no
 /research/principal-model-v1-0-2026-07-23/abstract,1149,1959,no
 /agentware/build/register-an-sdk-agent,1148,1636,no
@@ -235,6 +236,7 @@ route,desktop_px,mobile_px,over_limit
 /kei/connectors/grant-a-database-to-an-agent-tool,1108,1260,no
 /kei/audit/encryption,1106,1757,no
 /evals/course/a-case/forbid-a-tool/,1104,1622,no
+/evals/course/release-gate/read-the-exit-code/,1104,1462,no
 /kei/connectors/connect-postgres,1101,1471,no
 /kei/policies/find-a-denial-in-the-audit-log,1101,1169,no
 /kei/connectors/connectors-without-contracts,1100,1563,no
@@ -242,7 +244,7 @@ route,desktop_px,mobile_px,over_limit
 /research/principal-model-v1-1-2026-10-07/44-trust-boundaries,1100,1277,no
 /kei/connectors/grant-a-database,1099,1423,no
 /kei/reference/agentware-connector-engine,1097,1701,no
-/kei/reference/what-kei-policies-cover,1097,1713,no
+/kei/reference/what-kei-policies-cover,1097,1741,no
 /agentware/course/tags/more-formats/,1095,1485,no
 /guides/write-tools-once/,1094,1776,no
 /kei/connectors/connectors-with-contracts,1094,1446,no
@@ -360,14 +362,11 @@ route,desktop_px,mobile_px,over_limit
 /kei/reference/policy-effect-and-state,951,1303,no
 /tutorials/build-an-agent-you-can-trust/your-tool/allow-your-tool/,951,1179,no
 /guides/when-to-rerun-evals/,947,1624,no
-/kei/policies/when-a-deny-is-skipped,947,1233,no
-/evals/course/release-gate/read-the-exit-code/,946,1332,no
 /agentware/build/check-runtime-readiness,942,1322,no
 /research/principal-model-v1-0-2026-07-23/a2-oidc-bridge,942,1092,no
 /agentware/build/start-the-runtime-daemon,940,1404,no
 /agentware/reference/go-and-rust-sdks,939,1334,no
 /guides/what-an-eval-case-can-check/,939,1537,no
-/kei/audit/logs,939,1418,no
 /tutorials/build-an-agent-you-can-trust/the-tool/,937,1277,no
 /agentware/course/tags/how-models-mark-tool-calls/,934,1046,no
 /tutorials/build-an-agent-you-can-trust/kei/,931,1234,no
@@ -384,6 +383,7 @@ route,desktop_px,mobile_px,over_limit
 /research/principal-model-v1-1-2026-10-07/64-policy-enforcement-point,915,1317,no
 /agentware/reference/anthropic-messages,914,1360,no
 /agentware/reference/openai-compatible-endpoints,914,1304,no
+/kei/audit/logs,911,1362,no
 /research/policy-decision-and-enforcement/2-two-enforcement-paths,906,1590,no
 /kei/runtime/credential-sync-messages,901,1665,no
 /tutorials/build-an-agent-you-can-trust/kei/run-only-on-allow/,901,1178,no
@@ -447,7 +447,7 @@ route,desktop_px,mobile_px,over_limit
 /kei/reference/kei-and-mcp-gateways,844,1348,no
 /kei/reference/kei-and-opa,844,1215,no
 /kei/reference/kei-and-sandboxes,844,1152,no
-/kei/reference/leave-kei,844,1261,no
+/kei/reference/leave-kei,844,1373,no
 /kei/reference/missing-policy-bundle-fields,844,1260,no
 /kei/reference/operation-contract-versions,844,1029,no
 /kei/reference/policy-bundle-delivery,844,1182,no
@@ -473,7 +473,7 @@ route,desktop_px,mobile_px,over_limit
 /research/principal-model-v1-1-2026-10-07/22-architectural-limitations-of-prior-art,832,1351,no
 /agentware/course/loop/,831,1064,no
 /agentware/course/loop/how-results-go-back/,831,1081,no
-/kei/audit/export-the-audit-log,827,1213,no
+/kei/audit/export-the-audit-log,827,1286,no
 /guides/self-hosted-eval-runners/,824,1484,no
 /research/policy-decision-and-enforcement/3-how-policies-combine-deny-overrides,824,1389,no
 /tutorials/build-an-agent-you-can-trust/kei/ask-kei-proxy/,813,1230,no
