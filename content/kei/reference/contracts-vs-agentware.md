@@ -30,10 +30,10 @@ Kei checks agent tool calls through three layers: the **kei-connector-contracts*
 
 ## Worked example: a custom connector end to end
 
-1. [Write the tool definition](/kei/reference/write-a-connector-tool-definition) {#1-write-the-tool-definition} for a fictional status page API.
+1. [Write the tool definition](/kei/reference/write-a-connector-tool-definition) {#1-write-the-tool-definition} for a fictional status page API, and see [what it declares](/kei/reference/connector-tool-definition-fields).
 2. [Validate the template](/kei/reference/validate-a-connector-template) {#2-validate-the-template}.
-3. [Register the tool with Kei](/kei/reference/register-a-connector-tool) {#3-register-the-tool-with-kei}: [add its plan](/kei/reference/add-a-connector-tool-plan) and [sync the manifest](/kei/reference/sync-a-connector-tool-manifest).
-4. [Authorize and build the provider call](/kei/reference/build-a-provider-call) {#4-authorize-and-build-the-provider-call}, then [inject the credential](/kei/reference/inject-a-released-credential).
+3. [Register the tool with Kei](/kei/reference/register-a-connector-tool) {#3-register-the-tool-with-kei}, with [the complete code](/kei/reference/connector-registration-example).
+4. [Authorize and build the provider call](/kei/reference/build-a-provider-call) {#4-authorize-and-build-the-provider-call}, then check [the key invariants](/kei/reference/provider-call-invariants).
 5. [Follow the full startup flow](/kei/reference/connector-startup-flow) {#5-the-full-startup-flow} and the [example layout](/kei/reference/connector-example-layout) {#complete-example-directory-structure}.
 
 ## Learn more

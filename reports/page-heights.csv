@@ -1,5 +1,8 @@
 route,desktop_px,mobile_px,over_limit
 /,3046,6555,yes
+/kei/reference/write-a-connector-tool-definition,1839,2033,yes
+/kei/reference/connector-registration-example,1763,1901,yes
+/kei/reference/build-a-provider-call,1615,1827,yes
 /kei/connectors/connector-catalog,1342,2185,no
 /kei/connectors/connectors-explained,1327,2027,no
 /kei/workspaces,1321,1794,no
@@ -10,8 +13,6 @@ route,desktop_px,mobile_px,over_limit
 /kei/reference/providers-or-templates,1297,2476,no
 /kei/runtime/replace-the-runtime-credential,1296,1751,no
 /kei/reference/operation-contracts,1295,1909,no
-/kei/reference/validate-a-connector-template,1294,1590,no
-/kei/reference/write-a-connector-tool-definition,1293,1627,no
 /tutorials/,1293,1740,no
 /kei/policies/policies-explained,1292,1964,no
 /kei/reference/capability-targets,1291,1922,no
@@ -22,6 +23,7 @@ route,desktop_px,mobile_px,over_limit
 /kei/get-started/have-users-install,1285,1842,no
 /kei/runtime/check-connector-secrets,1284,1905,no
 /kei/reference/kei-vs-opa-cedar-gateways-sandboxes,1281,2425,no
+/kei/reference/validate-a-connector-template,1281,1493,no
 /kei/connect-your-harness/connect-pi,1280,1559,no
 /kei/connectors/http-api-connectors,1279,1884,no
 /kei/runtime/secret-manager,1278,2041,no
@@ -36,7 +38,6 @@ route,desktop_px,mobile_px,over_limit
 /evals/course/build-one/,1271,1761,no
 /guides/how-kei-fits-your-harness/,1270,2037,no
 /kei/runtime/tenant-runtime,1269,2143,no
-/kei/reference/build-a-provider-call,1266,1506,no
 /guides/run-exported-evals/,1265,1727,no
 /kei/connectors/build-a-connection-string,1265,2026,no
 /kei/get-started/add-policies-with-your-agent,1265,1748,no
@@ -127,7 +128,6 @@ route,desktop_px,mobile_px,over_limit
 /evals/course/graders/grade-three-answers/,1207,1860,no
 /evals/course/reading-a-report/find-what-broke/,1207,1738,no
 /kei/connectors/connect-a-connector-account,1207,1356,no
-/kei/reference/inject-a-released-credential,1207,1503,no
 /kei/reference/policy-sources,1207,1947,no
 /agentware/course/schema/name-to-python-call/,1206,1582,no
 /kei/connectors/add-a-database-in-the-console,1206,1262,no
@@ -157,14 +157,13 @@ route,desktop_px,mobile_px,over_limit
 /kei/connect-your-harness/openwebui,1188,1758,no
 /kei/connectors/name-the-connector-with-the-cli,1185,1817,no
 /kei/get-started/fix-runtime-status,1185,1884,no
-/kei/reference/sync-a-connector-tool-manifest,1185,1491,no
 /tutorials/run-your-agent-with-kei,1183,1806,no
 /kei/audit/manage-encryption-keys,1181,1972,no
 /kei/connectors/connect-your-own-account,1181,1925,no
 /agentware/build/run-the-python-example,1180,1490,no
 /kei/connectors/prepare-a-database,1179,1826,no
 /kei/get-started/troubleshooting,1179,1652,no
-/kei/reference/contracts-vs-agentware,1179,1846,no
+/kei/reference/contracts-vs-agentware,1179,1874,no
 /agentware/course/build-time/prepare-a-tool/,1176,1410,no
 /kei/connect-your-harness/openwebui-image,1176,1694,no
 /tutorials/test-an-allowed-and-a-denied-call,1176,1581,no
@@ -273,7 +272,6 @@ route,desktop_px,mobile_px,over_limit
 /kei/policies/ask-for-access,1051,1471,no
 /tutorials/connect-your-agent-to-kei-proxy,1051,1459,no
 /kei/connect-your-harness/sync-command-policies,1048,1525,no
-/kei/reference/add-a-connector-tool-plan,1046,1212,no
 /kei/connectors/check-connector-access,1045,1495,no
 /kei/reference/cli-scope-and-upgrades,1042,1573,no
 /quickstart/pi-first-policies,1040,1357,no
@@ -378,7 +376,6 @@ route,desktop_px,mobile_px,over_limit
 /research/principal-model-v1-1-2026-10-07/23-related-research-and-standards,926,1726,no
 /kei/connectors/connector-create-flags,925,1401,no
 /kei/reference/connector-example-layout,925,1133,no
-/kei/reference/register-a-connector-tool,924,1202,no
 /agentware/build/register-tools-in-typescript,922,1134,no
 /kei/reference/tool-call-templates,920,1486,no
 /tutorials/build-an-agent-you-can-trust/see-it/run-with-kei/,918,1154,no
@@ -442,6 +439,7 @@ route,desktop_px,mobile_px,over_limit
 /kei/policies/time-bound-access-limits,844,1299,no
 /kei/policies/write-a-policy-with-the-cli,844,947,no
 /kei/reference/connector-startup-flow,844,691,no
+/kei/reference/connector-tool-definition-fields,844,1068,no
 /kei/reference/decision-only-runtime,844,1438,no
 /kei/reference/example-deny-for-one-group,844,1054,no
 /kei/reference/glossary,844,891,no
@@ -453,6 +451,8 @@ route,desktop_px,mobile_px,over_limit
 /kei/reference/missing-policy-bundle-fields,844,1260,no
 /kei/reference/operation-contract-versions,844,1029,no
 /kei/reference/policy-bundle-delivery,844,1182,no
+/kei/reference/provider-call-invariants,844,938,no
+/kei/reference/register-a-connector-tool,844,1354,no
 /kei/reference/use-kei-with-other-tools,844,1177,no
 /kei/reference/what-depends-on-haikei,844,1243,no
 /kei/reference/why-agentware-wraps-contracts,844,1040,no

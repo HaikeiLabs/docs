@@ -14,26 +14,58 @@ This is step 1 of the worked example in [Contracts, Agentware, and how to build 
 ```json title="schemas/statuspage.tool-definition.v1.json"
 [
   {
-    "schema": "kei.tool-definition/v1", "name": "statuspage.list_incidents",
+    "schema": "kei.tool-definition/v1",
+    "name": "statuspage.list_incidents",
     "description": "List current incidents from the governed Statuspage",
     "parameters": [
-      { "name": "page_id", "description": "ID of the Statuspage page", "type": "string", "required": true },
-      { "name": "page", "description": "Page number (starts at 1)", "type": "integer", "required": false, "default": 1 },
-      { "name": "per_page", "description": "Incidents per page", "type": "integer", "required": false, "default": 25 }
+      {
+        "name": "page_id",
+        "description": "ID of the Statuspage page",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "page",
+        "description": "Page number (starts at 1)",
+        "type": "integer",
+        "required": false,
+        "default": 1
+      },
+      {
+        "name": "per_page",
+        "description": "Incidents per page",
+        "type": "integer",
+        "required": false,
+        "default": 25
+      }
     ],
-    "permission": "statuspage.read", "category": "statuspage",
-    "service": "statuspage", "version": "1.0.0",
+    "permission": "statuspage.read",
+    "category": "statuspage",
+    "service": "statuspage",
+    "version": "1.0.0",
     "tags": ["incidents-read", "governed-connector"],
     "binding": {
       "connector_id": "conn_statuspage_1",
       "transport": {
         "method": "GET",
         "url_template": "https://api.statuspage.io/v1/pages/{page_id}/incidents",
-        "auth": { "placement": "header", "name": "Authorization", "scheme": "OAuth" },
+        "auth": {
+          "placement": "header",
+          "name": "Authorization",
+          "scheme": "OAuth"
+        },
         "args": {
-          "page_id": { "in": "path" },
-          "page": { "in": "query", "name": "page" },
-          "per_page": { "in": "query", "name": "per_page" }
+          "page_id": {
+            "in": "path"
+          },
+          "page": {
+            "in": "query",
+            "name": "page"
+          },
+          "per_page": {
+            "in": "query",
+            "name": "per_page"
+          }
         }
       }
     }
@@ -41,4 +73,4 @@ This is step 1 of the worked example in [Contracts, Agentware, and how to build 
 ]
 ```
 
-The template declares a permission gate (`statuspage.read`) that the policy bundle checks, an HTTP GET to `https://api.statuspage.io/v1/pages/{page_id}/incidents`, two query parameters (`page`, `per_page`) mapped from tool arguments, and an auth placement: the agent injects the credential into the `Authorization: OAuth <token>` header after the allow. The template holds only the placement metadata, never the credential value. Next: [validate the template](/kei/reference/validate-a-connector-template).
+Next: [what the definition declares](/kei/reference/connector-tool-definition-fields).

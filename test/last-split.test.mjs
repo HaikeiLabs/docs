@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test, { after, before } from 'node:test';
+import { execFileSync } from 'node:child_process';
 import { buildDocs } from '../scripts/build.mjs';
 
 // R32, last pages: docs#180 owned these four, so every batch skipped them. Each is now a short
@@ -86,7 +87,7 @@ export const sections = {
 export const continued = {
   [`${o}openwebui`]: [`${o}openwebui-tool-loading`, `${o}openwebui-test-calls`],
   [`${b}runtime-setup`]: [`${b}check-runtime-readiness`, `${b}sync-a-tools-manifest`],
-  [`${r}contracts-vs-agentware`]: [`${r}operation-contract-versions`, `${r}agentware-build-and-sync`, `${r}add-a-connector-tool-plan`, `${r}sync-a-connector-tool-manifest`, `${r}inject-a-released-credential`],
+  [`${r}contracts-vs-agentware`]: [`${r}operation-contract-versions`, `${r}agentware-build-and-sync`, `${r}connector-tool-definition-fields`, `${r}connector-registration-example`, `${r}provider-call-invariants`],
 };
 
 let outputDir;
@@ -143,7 +144,7 @@ test('the tool-manifest v4 content from docs#180 is kept word for word on the sp
   assert.ok((await built('kei/connect-your-harness/openwebui-policies.md')).includes('From v0.5.0, the image runs `kei-proxy` 0.18.0, which evaluates v2 policy bundles.'));
   assert.ok((await built('kei/connect-your-harness/openwebui-environment.md')).includes('YAML file. Needs v0.5.0 or later.'));
   assert.ok((await built('kei/connect-your-harness/openwebui-tool-loading.md')).includes('installs `haikeilabs-agentware` from Agentware commit `3ba92fd2`'));
-  const register = (await built('kei/reference/register-a-connector-tool.md')) + (await built('kei/reference/sync-a-connector-tool-manifest.md'));
+  const register = (await built('kei/reference/register-a-connector-tool.md')) + (await built('kei/reference/connector-registration-example.md'));
   assert.ok(register.includes('toolspec.MarshalManifestV4(specs, toolspec.SyncModeReplace)'));
   assert.ok(register.includes('This code needs\nAgentware 0.21.0 or later.') || register.includes('This code needs Agentware 0.21.0 or later.'));
 });
@@ -155,4 +156,16 @@ test('the Agentware overview does not name Cursor', async () => {
 test('every troubleshooting row on the Open WebUI page survives the split', async () => {
   const rows = (await built('kei/connect-your-harness/openwebui-troubleshooting.md')).split('\n').filter((line) => /^\| (?!---|Symptom)/.test(line));
   assert.equal(rows.length, 15);
+});
+
+// R32 (#186): a runnable example stays whole and copyable on one page. These are the fenced
+// blocks of the worked example as docs#180 left them on the long page (main at e15964d).
+test('every worked-example code block from the long contracts page is whole on one page', async () => {
+  const before = execFileSync('git', ['show', 'e15964d1:content/kei/reference/contracts-vs-agentware.md'], { encoding: 'utf8' });
+  const worked = before.slice(before.indexOf('## Worked example'));
+  const blocks = [...worked.matchAll(/^```[^\n]*\n[\s\S]*?^```$/gm)].map((match) => match[0]).filter((block) => !block.startsWith('```mermaid'));
+  assert.ok(blocks.length >= 5);
+  const targets = [...Object.values(sections[`${r}contracts-vs-agentware`]).filter(Boolean).map((target) => target.split('#')[0]), ...continued[`${r}contracts-vs-agentware`]];
+  const pages = await Promise.all(targets.map((target) => built(`${target.slice(1)}.md`)));
+  for (const block of blocks) assert.ok(pages.some((text) => text.includes(block)), `kept whole on one page:\n${block.split('\n').slice(0, 3).join('\n')}`);
 });

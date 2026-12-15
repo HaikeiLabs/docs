@@ -294,7 +294,7 @@ test('every new page is in search, the sitemap and llms.txt, has a Markdown copy
 const contractsPages = ['kei-connector-contracts', 'tool-call-templates', 'use-tool-call-templates', 'operation-contracts', 'operation-contract-versions',
   'agentware-connector-engine', 'agentware-build-and-sync', 'why-agentware-wraps-contracts', 'decision-only-runtime', 'connector-authorize-flow',
   'go-providers-package', 'providers-or-templates', 'write-a-connector-tool-definition', 'validate-a-connector-template', 'register-a-connector-tool',
-  'add-a-connector-tool-plan', 'sync-a-connector-tool-manifest', 'build-a-provider-call', 'inject-a-released-credential', 'connector-startup-flow',
+  'connector-tool-definition-fields', 'connector-registration-example', 'build-a-provider-call', 'provider-call-invariants', 'connector-startup-flow',
   'connector-example-layout'].map((slug) => `/kei/reference/${slug}`);
 
 test('every page split off in these folders is in the map above', () => {
