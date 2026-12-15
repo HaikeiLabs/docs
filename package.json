@@ -21,7 +21,8 @@
     "check:course": "node scripts/course-validate.mjs",
     "check:updated": "node scripts/check-updated.mjs",
     "build:fixture": "node scripts/build-fixture.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "audit:setup": "npm ci --no-audit --no-fund && playwright install chromium && node tools/discovery-audit/browse.mjs check"
   },
   "dependencies": {
     "@haikeilabs/brand": "file:vendor/haikeilabs-brand-0.12.0.tgz",

@@ -25,6 +25,12 @@ const pages = {
 <button>Show more</button>
 <span style="display:none"><a href="/secret/">secret link</a></span>
 <p><a href="/agentware/course/">Intro to tool calls</a></p>
+<p><a href="/agentware/course">Course without a slash</a></p>
+</body></html>`,
+  // The live docs serve many pages without a trailing slash.
+  '/agentware/course': `<!doctype html><html><head><title>Agentware course</title></head><body>
+<h1>Intro to tool calls</h1>
+<p>Learn what a tool call is and how an agent makes one.</p>
 </body></html>`,
   '/agentware/course/': `<!doctype html><html><head><title>Agentware course</title></head><body>
 <h1>Intro to tool calls</h1>
@@ -385,3 +391,152 @@ test('run.sh gives each task its own state and log and verifies the final page',
     assert.equal(second.result.final_url, `${base}/guides/`);
     assert.equal(existsSync(path.join(dir, '.browse-state.json')), false, 'no shared default state file');
   }));
+
+test('run.sh verifies a success_url whether or not the page has a trailing slash', { skip: !browserReady }, () =>
+  withRunDir(async (dir) => {
+    const { result } = await runTask(dir, 'find-course-tool-calls', 'Course without a slash');
+    assert.equal(result.final_url, `${base}/agentware/course`);
+    assert.equal(result.verified, true);
+  }));
+
+// --- setup: a fresh checkout gets a clear error, not a stack trace -------------
+
+const ROOT = new URL('..', import.meta.url).pathname;
+
+// An empty browsers folder is what a fresh machine looks like to Playwright.
+async function withNoBrowser(fn) {
+  return withRunDir(async (dir) => {
+    const browsers = path.join(dir, 'no-browsers');
+    await mkdir(browsers);
+    return fn(dir, { ...process.env, PLAYWRIGHT_BROWSERS_PATH: browsers });
+  });
+}
+
+test('open without an installed Chromium exits 3 and names the setup command', () =>
+  withNoBrowser(async (dir, env) => {
+    await assert.rejects(
+      exec('node', [BROWSE, 'open', `${base}/`], {
+        env: { ...env, BROWSE_STATE: path.join(dir, 'state.json'), AUDIT_LOG: path.join(dir, 'log.jsonl') },
+        encoding: 'utf8',
+      }),
+      (err) => {
+        assert.equal(err.code, 3);
+        assert.match(err.stderr, /Chromium is not installed/);
+        assert.match(err.stderr, /npm run audit:setup/);
+        assert.doesNotMatch(err.stderr, /╔/);
+        return true;
+      },
+    );
+    assert.equal(existsSync(path.join(dir, 'state.json')), false, 'a setup failure is not a step');
+  }));
+
+test('check reports a missing Chromium without touching the session', () =>
+  withNoBrowser(async (dir, env) => {
+    await assert.rejects(
+      exec('node', [BROWSE, 'check'], {
+        env: { ...env, BROWSE_STATE: path.join(dir, 'state.json'), AUDIT_LOG: path.join(dir, 'log.jsonl') },
+        encoding: 'utf8',
+      }),
+      (err) => {
+        assert.equal(err.code, 3);
+        assert.match(err.stderr, /npm run audit:setup/);
+        return true;
+      },
+    );
+    assert.equal(existsSync(path.join(dir, 'state.json')), false);
+    assert.equal(existsSync(path.join(dir, 'log.jsonl')), false);
+  }));
+
+test('check starts Chromium and does not count as a step', { skip: !browserReady }, () =>
+  withRunDir(async (dir) => {
+    const { stdout } = await browse(dir, ['check']);
+    assert.match(stdout, /Chromium ready/);
+    assert.equal(existsSync(path.join(dir, 'state.json')), false);
+    assert.equal(existsSync(path.join(dir, 'log.jsonl')), false);
+  }));
+
+test('browse without installed packages exits 3 and says to run setup', () =>
+  withRunDir(async (dir) => {
+    // A copy outside the repo cannot resolve @playwright/test, like a fresh
+    // checkout before npm ci.
+    const copy = path.join(dir, 'browse.mjs');
+    await writeFile(copy, await readFile(BROWSE, 'utf8'));
+    await assert.rejects(
+      exec('node', [copy, 'open', `${base}/`], {
+        env: { ...process.env, BROWSE_STATE: path.join(dir, 'state.json'), AUDIT_LOG: path.join(dir, 'log.jsonl') },
+        encoding: 'utf8',
+      }),
+      (err) => {
+        assert.equal(err.code, 3);
+        assert.match(err.stderr, /npm run audit:setup/);
+        assert.doesNotMatch(err.stderr, /ERR_MODULE_NOT_FOUND|at packageResolve/);
+        return true;
+      },
+    );
+  }));
+
+test('run.sh stops before starting pi when Chromium cannot start', () =>
+  withNoBrowser(async (dir, env) => {
+    const bin = path.join(dir, 'bin');
+    await mkdir(bin, { recursive: true });
+    const marker = path.join(dir, 'pi-started');
+    await writeFile(path.join(bin, 'pi'), `#!/bin/sh\ntouch "${marker}"\n`);
+    await chmod(path.join(bin, 'pi'), 0o755);
+    await assert.rejects(
+      exec('bash', [RUN_SH, 'what-is-kei', `docs=${base}`], {
+        cwd: dir,
+        env: { ...env, PATH: `${bin}:${process.env.PATH}`, AUDIT_RESULTS_DIR: path.join(dir, 'results') },
+        encoding: 'utf8',
+      }),
+      (err) => {
+        assert.equal(err.code, 3);
+        assert.match(err.stderr, /npm run audit:setup/);
+        return true;
+      },
+    );
+    assert.equal(existsSync(marker), false, 'pi must not run with a broken browser');
+  }));
+
+test('package.json has an audit:setup script that installs Chromium', async () => {
+  const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.match(pkg.scripts['audit:setup'] ?? '', /playwright install chromium/);
+});
+
+// --- tasks: personas A-F plus rollout and deploy ------------------------------
+
+const TASKS_DIR = path.join(ROOT, 'tools/discovery-audit/tasks');
+
+function frontMatter(text) {
+  const match = text.match(/^---\n([\s\S]*?)\n---\n/);
+  assert.ok(match, 'task file starts with front matter');
+  const fields = {};
+  for (const line of match[1].split('\n')) {
+    const at = line.indexOf(':');
+    if (at < 0) continue;
+    fields[line.slice(0, at).trim()] = line.slice(at + 1).trim().replace(/^"(.*)"$/, '$1');
+  }
+  return { fields, body: text.slice(match[0].length).trim() };
+}
+
+test('every task has the fields run.sh needs and starts on a known site', async () => {
+  for (const file of await readdir(TASKS_DIR)) {
+    const { fields, body } = frontMatter(await readFile(path.join(TASKS_DIR, file), 'utf8'));
+    for (const key of ['persona', 'persona_id', 'start', 'goal', 'max_steps']) {
+      assert.ok(fields[key], `${file}: ${key} is set`);
+    }
+    assert.ok(fields.success_url || fields.success_text, `${file}: has a success criterion`);
+    assert.match(fields.start, /^\{\{(docs|marketing|playground)\}\}\//, `${file}: start is on a known site`);
+    assert.match(fields.max_steps, /^\d+$/, `${file}: max_steps is a number`);
+    assert.ok(body.length > 0, `${file}: has a persona body`);
+  }
+});
+
+test('the task set covers personas A-F plus rollout and deploy', async () => {
+  const ids = new Set();
+  for (const file of await readdir(TASKS_DIR)) {
+    ids.add(frontMatter(await readFile(path.join(TASKS_DIR, file), 'utf8')).fields.persona_id);
+  }
+  for (const id of ['A', 'B', 'C', 'D', 'E', 'F', 'rollout', 'deploy']) {
+    assert.ok(ids.has(id), `a task with persona_id ${id}`);
+  }
+});

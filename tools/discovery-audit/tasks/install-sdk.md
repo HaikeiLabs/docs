@@ -1,5 +1,6 @@
 ---
 persona: A developer who just decided to try the product and wants to install the SDK or run the quickstart.
+persona_id: A
 start: "{{marketing}}/"
 goal: Find the download or install instructions for the SDK or the quickstart.
 success_url: "{{docs}}/agentware/build/,{{docs}}/agentware/getting-started/"

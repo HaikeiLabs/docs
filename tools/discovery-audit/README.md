@@ -16,6 +16,24 @@ show which changes actually helped discovery.
 - `run.sh <task> <base-url-map>` — runs one task with `pi -p` and writes the
   result JSON plus the step log.
 
+## Setup
+
+Run once on a fresh checkout, from the repo root:
+
+```
+npm run audit:setup
+```
+
+It installs the packages (`npm ci`), downloads Playwright's Chromium and runs
+`browse check` to prove the browser starts. On Linux, if `check` says system
+libraries are missing, run `npx playwright install --with-deps chromium`.
+
+`browse` exits 3 when it cannot start a browser (no `node_modules`, no
+Chromium, missing system libraries) and prints what to run. `run.sh` runs
+`browse check` before it starts pi and stops with exit 3 if the browser is not
+ready, so a broken setup never costs a whole auditor run. It also needs `pi` on
+your `PATH`.
+
 ## browse commands
 
 ```
@@ -27,6 +45,7 @@ node tools/discovery-audit/browse.mjs click guides # follow the first link match
 node tools/discovery-audit/browse.mjs back
 node tools/discovery-audit/browse.mjs find "Kei"   # exit 1 (normal) when the text is absent
 node tools/discovery-audit/browse.mjs where        # current URL + steps used (free)
+node tools/discovery-audit/browse.mjs check        # start Chromium and exit (not a step)
 ```
 
 State lives in `$BROWSE_STATE` (default `./.browse-state.json`); every command
@@ -78,8 +97,25 @@ Outputs per run, under `results/<date>/`:
 
 `found` is the auditor's own verdict; `verified` is a mechanical check run by
 `run.sh` afterwards (final URL matches `success_url`, and `success_text` is on
-the final page). They can disagree: `verified` only checks the page the auditor
+the final page). The URL match ignores a trailing slash, a query and a
+fragment, because the live docs serve many pages without the slash. They can disagree: `verified` only checks the page the auditor
 ended on.
+
+## Tasks and personas
+
+Each task names a `persona_id`. The set covers personas A-F plus a rollout and
+a deploy task:
+
+| `persona_id` | Persona | Tasks |
+| --- | --- | --- |
+| A | New to agents, building a first one | `install-sdk`, `find-course-tool-calls` |
+| B | Has their own agent or framework and needs guardrails on its tool calls | `add-guardrails-to-agent` |
+| C | Runs coding agents and has to limit what they do | `limit-local-agent`, `how-kei-fits-harness` |
+| D | Runs evals and wants them in the browser or in CI | `find-playground-eval-builder`, `run-eval-in-ci` |
+| E | Has never heard of Kei | `what-is-kei` |
+| F | Security reviewer checking the audit trail | `find-audit-records` |
+| rollout | Rolls Kei out to a whole company | `rollout-kei-company` |
+| deploy | Deploys an agent on their own hardware or cloud | `deploy-own-infra` |
 
 ## Run all tasks
 
@@ -89,8 +125,9 @@ for task in $(ls tools/discovery-audit/tasks | sed 's/\.md$//'); do
 done
 ```
 
-Results are gitignored; the orchestrator summarizes findings into
-`docs/discovery-audit/<date>.md` in a separate PR.
+This is a public repo: never commit audit results or write-ups. Results are
+gitignored; set `AUDIT_RESULTS_DIR` to a folder outside the repo and keep the
+report there.
 
 ## Tests
 
