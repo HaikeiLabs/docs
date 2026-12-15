@@ -39,6 +39,6 @@ kei policy test --as autogroup:member "capability:pull_request.read"
 kei policy test --as group:engineering "shell:deploy"
 ```
 
-The `--as` flag accepts a source pattern: `group:<name>`, `autogroup:member`, `autogroup:admin`, `harness:<kind>`, or `*`. Policies name groups, so test a person or agent through a group they belong to.
+The `--as` flag accepts a subject: `user:<id>`, `sp:<id>` (a service principal), `agent:<id>`, `group:<name>`, `autogroup:member`, or `autogroup:admin`. Testing as a user or service principal uses the groups they belong to.
 
 Next: [Preview a policy sync](/kei/policies/preview-a-policy-sync).

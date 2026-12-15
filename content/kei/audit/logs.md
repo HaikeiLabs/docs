@@ -13,7 +13,7 @@ Kei records decision and administration metadata to support review and incident 
 
 ## Review recent activity
 
-Open **Audit Logs** in the web app to review recent decision records and administrative events. Search the retrieved activity by action or resource, filter decision records to permit or deny, and choose the page size (25 by default, up to 200). The live database view is a short-term recent-activity window (about 30 minutes); use the durable export for investigations that need older history. The UI reads the current recent slice rather than downloading the full audit archive.
+Open **Audit Logs** in the web app to review recent decision records and administrative events. Search the retrieved activity by action or resource, filter decision records to permit or deny, and choose the page size (25 by default, up to 200). The page shows the last 30 days. For anything older, choose **Download full history**, which pulls a workspace's records from the S3 audit archive; see [Export the audit log](/kei/audit/export-the-audit-log).
 
 ## Look up a detail {#details}
 

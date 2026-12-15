@@ -13,7 +13,7 @@ Knowing how to leave is part of your [sovereignty posture](/kei/reference/sovere
 
 An organization owner or admin can download workspace policies from **Policies → Policies as JSON → Download**. The file is HuJSON. This is a read-only workspace snapshot; there is no CLI policy export command.
 
-An organization owner or admin can download a workspace's audit history from **Audit → Download full history** as CSV or JSON. Kei keeps audit records for 30 days, so export what you need before you leave. If audit arguments were encrypted with your public key, the export contains ciphertext; only someone with the matching private key can decrypt it.
+An organization owner or admin can download a workspace's audit history from the **Audit logs** page (**Observability** in the sidebar): choose **Download full history**, then CSV or JSON. The download pulls the workspace's records from the S3 audit archive; the console itself shows only the last 30 days. Export what you need before you ask us to delete your organization. If audit arguments were encrypted with your public key, the export contains ciphertext; only someone with the matching private key can decrypt it.
 
 Delete each runtime installation in Kei to revoke its credential, then run `kei runtime service uninstall` on its machine to stop and remove the service. Uninstalling the service does not erase the runtime's local state or audit spool; remove local files separately if you no longer need them.
 
