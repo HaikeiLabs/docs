@@ -99,13 +99,17 @@ kei harness add --kind custom --installation INSTALLATION_ID
 
 From Agentware 0.11.0, you can register tools directly with `kei-proxy` over its Unix socket. Use `ToolSpec` with an explicit `harness_executor` route; the tool name must match the name your agent authorizes. The socket API is `POST /v1/tools:register`, available in `kei-proxy` v0.3.0 or later.
 
+Agentware 0.21.0 or later sends a `kei.tool-manifest/v4` manifest and needs `kei-proxy` v0.17.0 or later. By default, it removes every tool this installation registered that is not in the list. [How to keep them with each SDK](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-versions.md#choose-merge-in-an-sdk).
+
 See the language-specific setup pages for code examples:
 
 - [Go: register tools](/agentware/build/go#register-tools-over-the-socket)
 - [Python: register tools](/agentware/build/python#register-tools-over-the-socket)
 - [TypeScript: register tools](/agentware/build/typescript#register-tools-over-the-socket)
 
-As an alternative, maintain a `tools.json` manifest and sync it with the CLI:
+As an alternative, keep a `tools.json` manifest in the [`kei.tool-manifest/v4` format](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-versions.md) and sync it with the CLI. This needs `kei` 0.8.0 or later.
+
+> **Warning:** By default, a sync replaces. Every tool this runtime installation registered that is not in the file is removed. To keep them, set `"sync_mode": "merge"` in the file.
 
 ```sh
 kei harness sync --harness custom --manifest tools.json

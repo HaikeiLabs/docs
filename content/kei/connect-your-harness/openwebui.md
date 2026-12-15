@@ -94,7 +94,7 @@ kei policy create --workspace <workspace> --group chat-users --allow tool:acme.o
 kei policy list --workspace <workspace>
 ```
 
-- The `kei-proxy` in current images evaluates v1 policy bundles, where `model:invoke` permits decide model calls. In v2 bundles the agent's model profile assignment decides them instead (HAI-459), so keep the assignment from step 1.3 either way.
+- From v0.5.0, the image runs `kei-proxy` 0.18.0, which evaluates v2 policy bundles. In v2 bundles a `model:invoke` permit decides model calls. Keep the model profile assignment from step 1.3 too.
 - Put the chat agent in the group the permits name (`chat-users`) so it is covered like any member: `kei groups members add chat-users <user> --workspace <workspace>` (use `--service-principal <name>` instead of a user for a principal). `--agent-id` is deprecated and ignored: kei-cli v0.3.2 and later accept it but print a warning, and the catalog rejects an `agent_id` scope on a policy, so an agent gets access by being a member of a group the policy names.
 - Kei policy alone decides. There is no confirmation step: a write tool runs as soon as a permit allows it.
 - A policy only applies to a tool that is registered for the installation. The image registers its pack's tools at boot ([section 3](#3-tool-implementations-and-definitions)). Until then a call is refused `tool_not_registered` whatever the policies say.
@@ -152,7 +152,7 @@ The image runs as user `kei`, **UID 10001, GID 10001**. Set your platform's cont
 | `KEI_RUNTIME_TOKEN` | yes | The runtime credential, from your secret manager |
 | `KEI_RUNTIME_CONTROL_PLANE_URL` | yes | The Kei control plane base URL |
 | `WEBUI_SECRET_KEY` | yes | Open WebUI's secret key, from your secret manager. Without it the supervisor refuses to start. Replicas must share it |
-| `KEI_OPENWEBUI_TOOLS_FILE` | no | Path inside the container to an Agentware `kei.tool-manifest/v3` YAML file. Supply it during deployment and mount or inject it read-only |
+| `KEI_OPENWEBUI_TOOLS_FILE` | no | Path inside the container to a `kei.tool-manifest/v4` YAML file. Needs v0.5.0 or later. Supply it during deployment and mount or inject it read-only |
 | `KEI_PROXY_EGRESS_PROXY` | no | An HTTP proxy for `kei-proxy`'s calls to Kei, e.g. `http://localhost:1055`. Given to `kei-proxy` and the boot tool sync only, never to Open WebUI |
 | `KEI_PROXY_NO_PROXY` | no | Hosts that bypass that proxy, e.g. `169.254.169.254`, plus the Kei control plane host if it is public |
 | `KEI_PROXY_AUDIT` | recommended | `kei-proxy`'s audit spool path. Put it on a mounted volume, so a killed container doesn't lose unshipped records |
@@ -170,10 +170,36 @@ container. Your deployment CI/CD can generate or retrieve the file during deploy
 read-only, or use the platform's equivalent file injection. Keep it outside the image. The plugin
 reads and registers it once at boot; changes take effect after restart.
 
-Use Agentware's existing [`kei.tool-manifest/v3` format](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-v3.md)
-and [shared fixture](https://github.com/HaikeiLabs/agentware/blob/main/fixtures/kei/tool-manifest.v3.json).
+> **Note:** The v4 tools file below needs `openwebui-kei` v0.5.0 or later. Earlier releases cannot read it.
+
+> **Warning:** Each start replaces this installation's tools. A tool you registered before that is not in the file is removed from Kei.
+
+Write the file in the [`kei.tool-manifest/v4` format](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-versions.md). For example:
+
+```yaml title="tools.yaml"
+schema: kei.tool-manifest/v4
+sync_mode: replace
+tools:
+  - name: acme.orders.list_orders
+    service: acme_orders
+    source: orders_api
+    operation_class: read
+    description: List recent orders for the signed-in Acme account.
+    route:
+      harness_executor:
+        executor: openwebui
+        registration: acme.orders.list_orders
+```
+
+`sync_mode` is optional. The only value this image accepts is `replace`. Every tool here uses a
+`harness_executor` route, so it has no `plan`.
+
+v0.5.0 and later refuse v3 files, so change the file and the image in the same deployment. The format's v2 and v3 were sunset on 2026-12-11; see [how to move a file to v4](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-v3.md).
+
 The [Acme example](https://github.com/HaikeiLabs/kei-openwebui/blob/main/examples/tools.example.yaml)
-shows two `harness_executor` tools. The plugin supports `haikeilabs-agentware >=0.13,<0.14`.
+shows two tools. v0.5.0 installs `haikeilabs-agentware` from Agentware commit `3ba92fd2`, not
+from a release. That build reports version 0.20.0 and already sends v4. A tool pack that requires
+another Agentware version can't be installed beside it.
 
 When `KEI_OPENWEBUI_TOOLS_FILE` is set, this file is the only definition source; the generated
 catalog and `tool_definitions` entry points are ignored. When unset, existing behavior is unchanged.
