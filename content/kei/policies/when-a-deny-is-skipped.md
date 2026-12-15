@@ -11,7 +11,7 @@ nav_order: 54
 
 # When a deny is skipped
 
-Part of [Govern coding agent commands](/kei/policies/govern-harness-commands).
+Part of [Set policies for coding agent commands](/kei/policies/govern-harness-commands).
 
 When Kei syncs policies into a coding agent, it writes the policies that apply to the person on that machine. A deny is **skipped** when it is not written into the agent's settings. That happens when its source names someone else, such as a `group:admins` deny on the machine of someone outside `admins`, or a `user:alice` deny on Bob's machine. It also happens when the policy bundle does not name the person.
 
