@@ -27,6 +27,6 @@ cd my-agent
 
 The script signs you in to Kei, builds the image and creates the sandbox.
 
-> **Note:** The sandbox starts `kei-proxy serve` for you. Without the sandbox, [connect Pi yourself](/kei/connect-your-harness/connect-pi). `kei connect pi` does not start `kei-proxy serve`: [start it by hand](/agentware/build/runtime-setup#start-the-daemon-and-check-readiness).
+> **Note:** The sandbox starts `kei-proxy serve` for you. Without the sandbox, [connect Pi yourself](/kei/connect-your-harness/connect-pi). `kei connect pi` does not start `kei-proxy serve`: [start it by hand](/agentware/build/start-the-runtime-daemon).
 
 Next: [Add two policies](/quickstart/pi-first-policies#3-add-two-policies) {#3-add-two-policies}, then [run one allowed and one denied call](/quickstart/pi-first-policies#4-run-one-allowed-and-one-denied-call) {#4-run-one-allowed-and-one-denied-call}.

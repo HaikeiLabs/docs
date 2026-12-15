@@ -76,9 +76,9 @@ test('the docs carry the generated block and no stale Agentware versions', async
   assert.deepEqual(result.problems, []);
 });
 
-test('the vendored copy matches the generated block in overview.md', async () => {
+test('the vendored copy matches the generated block in compatible-versions.md', async () => {
   const vendored = await readCompatData();
-  const overview = await readFile(new URL('../content/agentware/build/overview.md', import.meta.url), 'utf8');
+  const overview = await readFile(new URL('../content/agentware/build/compatible-versions.md', import.meta.url), 'utf8');
   assert.ok(overview.includes(renderCompatBlock(vendored)));
 });
 

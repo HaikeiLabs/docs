@@ -9,7 +9,7 @@ nav_group: Get started
 
 Add Kei policies to a Go agent with the `runtimesocket` client. Kei policies are deterministic guardrails for the tool calls your agent can make: the socket client sends each tool call to `kei-proxy authorize` over the local Unix socket and returns the decision.
 
-For the Agentware, kei-proxy and kei-cli versions that work together, see [Compatible versions](/agentware/build/overview#compatible-versions). For the full API reference, see the [Go module documentation](https://github.com/haikeilabs/agentware/tree/main/go).
+For the Agentware, kei-proxy and kei-cli versions that work together, see [Compatible versions](/agentware/build/compatible-versions). For the full API reference, see the [Go module documentation](https://github.com/haikeilabs/agentware/tree/main/go).
 
 ## Install
 

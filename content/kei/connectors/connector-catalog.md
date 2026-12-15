@@ -28,4 +28,4 @@ Two columns track two independent questions:
 
 The two answers are independent: Gmail and Google Drive ship behind a feature flag and still await their contracts, while the database connectors ship behind a feature flag and already have one.
 
-To add a connector, see [Connect a data source](/kei/connectors/connectors). For how each authentication model works, see [Connector authentication](/kei/connectors/connector-auth). For the rules every operation contract follows, see [Contracts, Agentware, and how to build a custom connector](/kei/reference/contracts-vs-agentware#operation-contracts).
+To add a connector, see [Connect a data source](/kei/connectors/connectors). For how each authentication model works, see [Connector authentication](/kei/connectors/connector-auth). For the rules every operation contract follows, see [Contracts, Agentware, and how to build a custom connector](/kei/reference/operation-contracts).

@@ -6,12 +6,13 @@ test.beforeEach(async ({}, testInfo) => {
 
 // R32: nobody scrolls more than about half a page. 1.5 x 900 px.
 const maxHeight = 1350;
-// Another change owns this page; it is split later.
-const later = ['/kei/reference/contracts-vs-agentware'];
+// A runnable example stays whole and copyable on one page (R32, #186). Each of these pages is
+// one complete example that is taller than the limit by itself, so its height is not checked.
+const wholeExamples = ['/kei/reference/write-a-connector-tool-definition', '/kei/reference/connector-registration-example', '/kei/reference/build-a-provider-call'];
 
 test('every policy, audit and reference page fits 1,350 px at 1440x900', async ({ page, request }) => {
   test.setTimeout(180_000);
-  const pages = (await (await request.get('/index.json')).json()).filter((entry) => /^\/kei\/(?:policies|audit|reference)\//.test(entry.path) && !later.includes(entry.path));
+  const pages = (await (await request.get('/index.json')).json()).filter((entry) => /^\/kei\/(?:policies|audit|reference)\//.test(entry.path) && !wholeExamples.includes(entry.path));
   expect(pages.length).toBeGreaterThan(22);
   await page.setViewportSize({ width: 1440, height: 900 });
   const tall = [];
@@ -26,6 +27,7 @@ test('every policy, audit and reference page fits 1,350 px at 1440x900', async (
 });
 
 for (const [from, to] of [
+  ['/kei/reference/contracts-vs-agentware#3-register-the-tool-with-kei', '/kei/reference/register-a-connector-tool'],
   ['/kei/policies/govern-harness-commands#skipped-deny-behavior', '/kei/policies/when-a-deny-is-skipped'],
   ['/kei/reference/sovereignty-posture#what-depends-on-haikei', '/kei/reference/what-depends-on-haikei'],
   ['/kei/reference/glossary#harness', '/kei/reference/agent-terms#harness'],

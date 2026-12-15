@@ -62,7 +62,7 @@ function agents(link) {
       ],
       warning: `Pi needs ${code('kei-proxy serve')} running on this machine, and ${code('kei connect')} does not start it. Do these two steps by hand: ${[
         setup('connect-pi', 'install the Pi adapter'),
-        link('agentware/build/runtime-setup.md', '/agentware/build/runtime-setup#start-the-daemon-and-check-readiness', 'start the daemon'),
+        link('agentware/build/start-the-runtime-daemon.md', '/agentware/build/start-the-runtime-daemon', 'start the daemon'),
       ].filter(Boolean).join(', then ')}.`,
       note: everyone, results: shellResults, more: [quickstart('pi')],
     },

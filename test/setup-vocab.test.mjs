@@ -31,7 +31,7 @@ test('R12: only the install pages and the agent-readable guide carry the install
   // get-started.md is one file an agent fetches, so it repeats the same line (R4).
   assert.deepEqual(filesWith(/haikeilabs\.com\/install\.sh/), ['get-started.md', installPage, 'kei/get-started/installer-options.md']);
   assert.ok(sources.get('get-started.md').includes(`\n${installLine}\n`));
-  for (const name of ['kei/get-started/bring-your-agent.md', 'kei/get-started/troubleshooting.md', 'kei/connect-your-harness/harness-setup.md', 'kei/runtime/tenant-runtime.md', 'kei/reference/cli.md', 'agentware/build/runtime-setup.md', 'agentware/build/overview.md']) {
+  for (const name of ['kei/get-started/bring-your-agent.md', 'kei/get-started/troubleshooting.md', 'kei/connect-your-harness/harness-setup.md', 'kei/runtime/tenant-runtime.md', 'kei/reference/cli.md', 'agentware/build/create-a-runtime-for-your-agent.md', 'agentware/build/connect-an-agent-to-kei.md']) {
     assert.match(sources.get(name), /\]\(\/kei\/get-started\/install-the-cli(?:#[\w-]+)?\)/, name);
   }
 });
@@ -42,7 +42,7 @@ test('R18: kei connect is the only setup flow', () => {
   // Replacing a workstation's credential: no other kei 0.7.2 command writes a new one to kei.yaml.
   assert.deepEqual(filesWith(/kei setup/), ['kei/runtime/replace-the-runtime-credential.md'], 'kei setup');
   // Open WebUI is a server deployment: kei connect and the console wizard do not offer its platform.
-  assert.deepEqual(filesWith(/kei bot init/), ['kei/connect-your-harness/openwebui.md'], 'kei bot init');
+  assert.deepEqual(filesWith(/kei bot init/), ['kei/connect-your-harness/openwebui-installation.md'], 'kei bot init');
   for (const agent of ['claude-code', 'codex', 'opencode', 'pi']) assert.ok(sources.get('kei/connect-your-harness/harness-setup.md').includes(`kei connect ${agent}`), agent);
 });
 

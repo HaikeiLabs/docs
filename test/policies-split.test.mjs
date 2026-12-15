@@ -290,8 +290,15 @@ test('every new page is in search, the sitemap and llms.txt, has a Markdown copy
   }
 });
 
+// The last split (test/last-split.test.mjs) checks the contracts reference and its pages.
+const contractsPages = ['kei-connector-contracts', 'tool-call-templates', 'use-tool-call-templates', 'operation-contracts', 'operation-contract-versions',
+  'agentware-connector-engine', 'agentware-build-and-sync', 'why-agentware-wraps-contracts', 'decision-only-runtime', 'connector-authorize-flow',
+  'go-providers-package', 'providers-or-templates', 'write-a-connector-tool-definition', 'validate-a-connector-template', 'register-a-connector-tool',
+  'connector-tool-definition-fields', 'connector-registration-example', 'build-a-provider-call', 'provider-call-invariants', 'connector-startup-flow',
+  'connector-example-layout'].map((slug) => `/kei/reference/${slug}`);
+
 test('every page split off in these folders is in the map above', () => {
-  const known = new Set([...overviews, ...children, `${r}contracts-vs-agentware`, `${r}compare-identity-and-audit`, `${r}compare-agent-support-and-failure`, `${r}policy-bundle-delivery`, `${p}fix-a-denied-call-in-pi`]);
+  const known = new Set([...overviews, ...children, ...contractsPages, `${r}contracts-vs-agentware`, `${r}compare-identity-and-audit`, `${r}compare-agent-support-and-failure`, `${r}policy-bundle-delivery`, `${p}fix-a-denied-call-in-pi`]);
   const pages = manifest.map((entry) => entry.path).filter((pathname) => [p, a, r].some((folder) => pathname.startsWith(folder)));
   assert.deepEqual(pages.filter((pathname) => !known.has(pathname)), []);
 });

@@ -6,12 +6,10 @@ test.beforeEach(async ({}, testInfo) => {
 
 // R32: nobody scrolls more than about half a page. 1.5 x 900 px.
 const maxHeight = 1350;
-// Split separately: docs#180 changes both pages.
-const later = ['/agentware/build/overview', '/agentware/build/runtime-setup'];
 
 test('every Agentware page and guide fits 1,350 px at 1440x900', async ({ page, request }) => {
   test.setTimeout(120_000);
-  const pages = (await (await request.get('/index.json')).json()).filter((entry) => /^\/(agentware\/(build|reference)|guides)\//.test(entry.path) && !later.includes(entry.path));
+  const pages = (await (await request.get('/index.json')).json()).filter((entry) => /^\/(agentware\/(build|reference)|guides)\//.test(entry.path));
   expect(pages.length).toBeGreaterThan(15);
   await page.setViewportSize({ width: 1440, height: 900 });
   const tall = [];
@@ -25,6 +23,8 @@ test('every Agentware page and guide fits 1,350 px at 1440x900', async ({ page, 
 });
 
 for (const [from, to] of [
+  ['/agentware/build/runtime-setup#start-the-daemon-and-check-readiness', '/agentware/build/start-the-runtime-daemon'],
+  ['/agentware/build/overview#six-harness-types', '/agentware/build/agents-that-connect-to-kei'],
   ['/agentware/build/go#register-tools-over-the-socket', '/agentware/build/register-tools-in-go'],
   ['/agentware/build/policy-and-audit#ci', '/agentware/build/agentware-for-teams#ci'],
   ['/agentware/reference/languages#model-providers', '/agentware/reference/openai-compatible-endpoints'],

@@ -205,11 +205,11 @@ test('explained and contracts pages describe operation contracts', async () => {
   assert.match(explained, /decision-only/);
   assert.match(explained, /buf generates/);
 
-  const contracts = await readFile(
-    new URL('../content/kei/reference/contracts-vs-agentware.md', import.meta.url),
-    'utf8',
-  );
-  assert.match(contracts, /## Operation contracts/);
+  // R32: the contracts reference is an overview; operation contracts and the runtime have their own pages.
+  const reference = (name) => readFile(new URL(`../content/kei/reference/${name}.md`, import.meta.url), 'utf8');
+  const contracts = (await Promise.all(['contracts-vs-agentware', 'operation-contracts', 'operation-contract-versions', 'decision-only-runtime'].map(reference))).join('\n');
+  assert.match(contracts, /\]\(\/kei\/reference\/operation-contracts\)/);
+  assert.match(contracts, /^# Operation contracts/m);
   assert.match(contracts, /proto/i);
   assert.match(contracts, /no gRPC services/);
   assert.match(contracts, /buf breaking/);
