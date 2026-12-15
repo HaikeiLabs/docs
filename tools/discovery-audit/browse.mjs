@@ -210,12 +210,14 @@ async function replayReveals(page, reveal) {
   }
 }
 
+// Entries are numbered by their place in the full list (entry.id), so a
+// number printed for a subset (links a menu revealed) is the number `click`
+// uses.
 function formatLinks(entries) {
-  const lines = entries.slice(0, MAX_LINKS).map((entry, i) =>
-    entry.kind === 'link'
-      ? `${i + 1}. ${entry.text} → ${entry.href}`
-      : `${i + 1}. ${entry.text} (button)`,
-  );
+  const lines = entries.slice(0, MAX_LINKS).map((entry) => {
+    const n = Number(entry.id) + 1;
+    return entry.kind === 'link' ? `${n}. ${entry.text} → ${entry.href}` : `${n}. ${entry.text} (button)`;
+  });
   if (entries.length > MAX_LINKS) {
     lines.push(`… ${entries.length - MAX_LINKS} more not shown`);
   }

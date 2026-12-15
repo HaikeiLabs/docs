@@ -32,7 +32,7 @@ Exit code `0` means the suite passed, `1` means it scored below 0.9, and `2` mea
 - [What the export contains](/guides/eval-export-files/) {#what-the-export-contains}
 - [Run it on your machine](/guides/run-an-eval-suite-locally/) {#run-it-on-your-machine}, step by step, and [read the results](/guides/read-eval-results/)
 - [Use a Kei model profile](/guides/evals-with-a-kei-model-profile/) {#use-a-kei-model-profile}
-- [Run it from Pi](/guides/run-evals-from-pi/) {#run-it-from-pi}, or [in CI](/guides/run-an-eval-suite-in-ci/) {#run-it-in-ci}
+- [Run it from Pi](/guides/run-evals-from-pi/) {#run-it-from-pi}, or [in CI with GitHub Actions](/guides/run-an-eval-suite-in-ci/) {#run-it-in-ci}
 
 ## Next steps
 

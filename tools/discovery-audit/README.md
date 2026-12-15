@@ -98,7 +98,10 @@ Outputs per run, under `results/<date>/`:
 `found` is the auditor's own verdict; `verified` is a mechanical check run by
 `run.sh` afterwards (final URL matches `success_url`, and `success_text` is on
 the final page). The URL match ignores a trailing slash, a query and a
-fragment, because the live docs serve many pages without the slash. They can disagree: `verified` only checks the page the auditor
+fragment, because the live docs serve many pages without the slash.
+`success_text` may list alternatives separated by `|` (for example
+`npm install|pip install|go get`); any one of them on the final page is
+enough. They can disagree: `verified` only checks the page the auditor
 ended on.
 
 ## Tasks and personas

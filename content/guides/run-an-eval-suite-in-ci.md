@@ -6,7 +6,7 @@ product: agentware
 section: guides
 ---
 
-Part of [How to run exported evals](/guides/run-exported-evals/). Commit the three files under `evals/` and add a workflow. This one runs on a GitHub-hosted runner when a pull request changes the suite, and fails the check when the pass rate drops below 0.9:
+Part of [How to run exported evals](/guides/run-exported-evals/). Commit the three files under `evals/` and add a GitHub Actions workflow. This one runs on a GitHub-hosted runner when a pull request changes the suite, and fails the check when the pass rate drops below 0.9:
 
 ```yaml
 name: Agent evals

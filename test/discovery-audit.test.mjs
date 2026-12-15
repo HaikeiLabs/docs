@@ -26,6 +26,11 @@ const pages = {
 <span style="display:none"><a href="/secret/">secret link</a></span>
 <p><a href="/agentware/course/">Intro to tool calls</a></p>
 <p><a href="/agentware/course">Course without a slash</a></p>
+<p><a href="/agentware/build/python">Python SDK</a></p>
+</body></html>`,
+  '/agentware/build/python': `<!doctype html><html><head><title>Set up a Python agent</title></head><body>
+<h1>Set up a Python agent</h1>
+<pre>pip install haikeilabs-agentware</pre>
 </body></html>`,
   // The live docs serve many pages without a trailing slash.
   '/agentware/course': `<!doctype html><html><head><title>Agentware course</title></head><body>
@@ -356,7 +361,7 @@ const steps = Number(run('where').match(/step (\\d+)/)[1]);
 console.log('\`\`\`json\\n' + JSON.stringify({ task: 'fake', found: true, steps, path: [], confusion: [] }) + '\\n\`\`\`');
 `;
 
-async function runTask(dir, task, click) {
+async function runTask(dir, task, click, map = `docs=${base}`) {
   const bin = path.join(dir, 'bin');
   await mkdir(bin, { recursive: true });
   await writeFile(path.join(bin, 'pi'), FAKE_PI);
@@ -364,7 +369,7 @@ async function runTask(dir, task, click) {
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, AUDIT_RESULTS_DIR: path.join(dir, 'results'), FAKE_PI_CLICK: click };
   delete env.BROWSE_STATE;
   delete env.AUDIT_LOG;
-  await exec('bash', [RUN_SH, task, `docs=${base}`], { cwd: dir, env, encoding: 'utf8' });
+  await exec('bash', [RUN_SH, task, map], { cwd: dir, env, encoding: 'utf8' });
   const [day] = await readdir(path.join(dir, 'results'));
   const out = path.join(dir, 'results', day);
   return {
@@ -540,3 +545,31 @@ test('the task set covers personas A-F plus rollout and deploy', async () => {
     assert.ok(ids.has(id), `a task with persona_id ${id}`);
   }
 });
+
+test('run.sh accepts any one of several success_text alternatives separated by |', { skip: !browserReady }, () =>
+  withRunDir(async (dir) => {
+    const { result } = await runTask(dir, 'install-sdk', 'Python SDK', `docs=${base},marketing=${base}`);
+    assert.equal(result.final_url, `${base}/agentware/build/python`);
+    assert.equal(result.verified, true);
+  }));
+
+test('install-sdk succeeds on the SDK language pages by their install command', async () => {
+  const { fields } = frontMatter(await readFile(path.join(TASKS_DIR, 'install-sdk.md'), 'utf8'));
+  assert.doesNotMatch(fields.success_url, /getting-started/, 'no 404 target');
+  for (const lang of ['typescript', 'python', 'go']) {
+    assert.match(fields.success_url, new RegExp(`/agentware/build/${lang}(,|$)`));
+  }
+  assert.deepEqual(fields.success_text.split('|').map((t) => t.trim()).sort(), ['go get', 'npm install', 'pip install']);
+});
+
+test('links revealed by a menu are numbered by their place in the full list', { skip: !browserReady }, () =>
+  withRunDir(async (dir) => {
+    await browse(dir, ['open', `${base}/menu/`]);
+    const { stdout } = await browse(dir, ['click', 'Build']);
+    const n = linkNumberFor(stdout, 'SDK docs');
+    const { stdout: full } = await browse(dir, ['links']);
+    assert.equal(linkNumberFor(full, 'SDK docs'), n, 'the number matches `links`');
+    const { stdout: next } = await browse(dir, ['click', n]);
+    assert.match(next, /Acme Guides/);
+    assert.equal((await state(dir)).url, `${base}/guides/`);
+  }));
