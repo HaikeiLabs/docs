@@ -105,7 +105,8 @@ if [ -n "$success_url" ] && [ -n "$success_text" ]; then
   criterion+=" and"
 fi
 if [ -n "$success_text" ]; then
-  criterion+=" the page text contains: $success_text"
+  # success_text may list alternatives separated by |; any one of them is enough.
+  criterion+=" the page text contains one of: $(printf '%s' "$success_text" | sed 's/|/; /g')"
 fi
 
 message="$(printf 'Task: %s\n\nPersona:\n%s\n\nStart URL (the only URL you may open): %s\nGoal: %s\nSuccess: %s\nStep budget: %s browse steps (where is free).\nBrowse CLI: node %s/browse.mjs <command>\nBROWSE_STATE and AUDIT_LOG are already set; do not change them.\n' "$task" "$task_body" "$start" "$goal" "$criterion" "$max_steps" "$here")"
@@ -184,10 +185,16 @@ text_ok=false
 if [ -z "$success_text" ]; then
   text_ok=true
 elif [ -n "$final_url" ]; then
-  cp "$state" "$verify_state"
-  if BROWSE_STATE="$verify_state" AUDIT_LOG=/dev/null node "$here/browse.mjs" find "$success_text" >/dev/null 2>&1; then
-    text_ok=true
-  fi
+  oldIFS="$IFS"
+  IFS="|"
+  for wanted in $success_text; do
+    cp "$state" "$verify_state"
+    if BROWSE_STATE="$verify_state" AUDIT_LOG=/dev/null node "$here/browse.mjs" find "$wanted" >/dev/null 2>&1; then
+      text_ok=true
+      break
+    fi
+  done
+  IFS="$oldIFS"
 fi
 
 verified=false

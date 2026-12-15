@@ -3,8 +3,8 @@ persona: A developer who just decided to try the product and wants to install th
 persona_id: A
 start: "{{marketing}}/"
 goal: Find the download or install instructions for the SDK or the quickstart.
-success_url: "{{docs}}/agentware/build/,{{docs}}/agentware/getting-started/"
-success_text: "install.sh"
+success_url: "{{docs}}/agentware/build/typescript,{{docs}}/agentware/build/python,{{docs}}/agentware/build/go"
+success_text: "npm install|pip install|go get"
 max_steps: 15
 ---
 
