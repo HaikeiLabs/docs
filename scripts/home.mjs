@@ -55,21 +55,6 @@ function agents(link) {
       more: [quickstart('opencode'), setup('where-policies-are-written', 'OpenCode setup details')],
     }),
     {
-      id: 'cursor', name: 'Cursor CLI', icon: 'cursor', ask: 'Ask the Cursor CLI',
-      prompt: `Read ${docsUrl}/quickstart/cursor.md and follow it to connect the Cursor CLI to my Kei workspace. Then follow ${docsUrl}/quickstart/cursor-first-policies.md. Ask me before you install anything or add a policy.`,
-      steps: [
-        ['Install, sign in and connect', `${installLine}\nkei login\nkei connect cursor --workspace Default`],
-        ['Add two policies and sync them', [
-          'kei policy create --workspace Default --group autogroup:member --allow "shell:ls"',
-          'kei policy create --workspace Default --group autogroup:member --deny "shell:sudo"',
-          'kei harness sync',
-        ].join('\n')],
-      ],
-      note: `${everyone} This covers the Cursor CLI, not the Cursor desktop app. Cursor can only enforce one-word commands.`,
-      results: [['permit', `Ask it to run ${code('ls')}. It runs.`], ['deny', `Ask it to run ${code('sudo ls')}. It never runs.`]],
-      more: [quickstart('cursor'), setup('connect-cursor-cli', 'Cursor CLI setup details')],
-    },
-    {
       id: 'pi', name: 'Pi', icon: 'pi', ask: 'Ask Pi', prompt: connectPrompt('Pi'),
       steps: [
         ['Install, sign in and connect', `${installLine}\nkei login\nkei connect pi --workspace Default`],
@@ -144,7 +129,7 @@ export function homeBody(links, exists) {
     }),
     buildCard({
       eyebrow: 'Kei', heading: 'Bring the agent you use', id: 'bring-the-agent-you-use', path: 'bring',
-      text: 'Claude Code, Codex, OpenCode, Cursor CLI, Pi or Open WebUI. Connect it, add a policy, and see one allow and one deny.',
+      text: 'Claude Code, Codex, OpenCode, Pi or Open WebUI. Connect it, add a policy, and see one allow and one deny.',
       actions: [
         links.bring && [links.bring.href, 'Connect your agent →', 'docs-home-connect-agent'],
         links.harnessCommands && [links.harnessCommands, 'Limit what your agent can run', 'docs-home-limit-agent'],

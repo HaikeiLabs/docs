@@ -28,6 +28,6 @@ agent runs     the tool never runs;
 
 1. The coding agent sends the conversation and the tool definitions to the model.
 2. The model replies with a tool call: a tool name and arguments.
-3. Before running it, the coding agent asks Kei. For an Agentware app or Pi, that question goes to `kei-proxy` over a local socket. For Claude Code, Codex, OpenCode and Cursor, Kei has already written your policies into the coding agent's own permission settings, and the coding agent applies them.
+3. Before running it, the coding agent asks Kei. For an Agentware app or Pi, that question goes to `kei-proxy` over a local socket. For Claude Code, Codex and OpenCode, Kei has already written your policies into the coding agent's own permission settings, and the coding agent applies them.
 4. On allow, the coding agent runs the tool. On deny, the tool does not run, and the coding agent gets a reason code instead of a result.
 5. The decision is recorded for audit, and the loop continues.

@@ -1,6 +1,6 @@
 ---
 title: Set up your coding agent
-description: "Connect Claude Code, Codex, OpenCode, Cursor or Pi to Kei with kei connect, keep the runtime online, and sync command policies."
+description: "Connect Claude Code, Codex, OpenCode or Pi to Kei with kei connect, keep the runtime online, and sync command policies."
 type: read-and-use
 product: kei
 nav_group: Get started
@@ -25,7 +25,6 @@ Run `kei login`, then your agent's command. `--workspace` is optional.
 | [Claude Code](/quickstart/claude-code) {#claude-code} | `kei connect claude-code --workspace Default` |
 | [Codex](/quickstart/codex) {#codex} | `kei connect codex --workspace Default` |
 | [OpenCode](/quickstart/opencode) {#opencode} | `kei connect opencode --workspace Default` |
-| [Cursor CLI](/kei/connect-your-harness/connect-cursor-cli) {#cursor} | `kei connect cursor --workspace Default` |
 | [Pi](/kei/connect-your-harness/connect-pi) {#pi}, then its adapter | `kei connect pi --workspace Default` |
 
 You confirm, then it saves a runtime credential in `~/.config/kei.yaml`, installs the runtime service and syncs your policies. If it stops, run it again. To add another agent, run its command too.

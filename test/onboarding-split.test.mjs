@@ -17,7 +17,6 @@ const sections = {
     'claude-code': '/quickstart/claude-code',
     codex: '/quickstart/codex',
     opencode: '/quickstart/opencode',
-    cursor: `${h}connect-cursor-cli`,
     pi: `${h}connect-pi`,
     'if-you-see-not-ready': `${h}fix-a-not-ready-runtime`,
     'when-to-use-kei-harness-add': `${h}register-an-agent`,
@@ -96,7 +95,7 @@ const sections = {
     '5-show-one-allow-and-one-deny': `${g}add-policies-with-your-agent#5-show-one-allow-and-one-deny`,
   },
   '/skills/': {
-    'claude-code': '', codex: '', cursor: '',
+    'claude-code': '', codex: '',
     opencode: `${g}skills-for-opencode-and-pi#opencode`, pi: `${g}skills-for-opencode-and-pi#pi`,
     'add-the-kei-setup-skill-for-your-assistant': '/kei/get-started/choose-skills',
     'check-it-worked': '',

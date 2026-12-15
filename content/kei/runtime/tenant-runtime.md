@@ -22,7 +22,7 @@ The model is resolved from the active model profile assigned to the runtime's de
 
 ## Set up a coding agent on your own machine {#install-with-curl-for-a-local-coding-harness}
 
-For Claude Code, Codex, OpenCode, Cursor or Pi you don't deploy anything: [Install the kei CLI](/kei/get-started/install-the-cli), then run `kei connect`. See [Set up your coding agent](/kei/connect-your-harness/harness-setup).
+For Claude Code, Codex, OpenCode or Pi you don't deploy anything: [Install the kei CLI](/kei/get-started/install-the-cli), then run `kei connect`. See [Set up your coding agent](/kei/connect-your-harness/harness-setup).
 
 ## How it works
 

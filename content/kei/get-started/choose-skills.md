@@ -19,7 +19,7 @@ Always install the `haikei` router with the skill for your task. To set up Kei, 
 npx skills add HaikeiLabs/skills --skill haikei --skill kei-harness-setup -a claude-code -y
 ```
 
-Replace `claude-code` with `codex`, `cursor`, `opencode`, or `pi`.
+Replace `claude-code` with `codex`, `opencode`, or `pi`.
 
 ## Use a plugin or package {#plugins}
 
