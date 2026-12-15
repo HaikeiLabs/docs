@@ -26,7 +26,7 @@
   "dependencies": {
     "@haikeilabs/brand": "file:vendor/haikeilabs-brand-0.12.0.tgz",
     "ajv": "^8.20.0",
-    "markdown-it": "^14.1.0",
+    "markdown-it": "^15.0.3",
     "yaml": "^2.8.1"
   },
   "devDependencies": {
