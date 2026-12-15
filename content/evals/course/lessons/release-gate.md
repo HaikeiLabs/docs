@@ -24,7 +24,7 @@ quiz:
 
 A **gate** is a rule that turns results into a decision: go on or stop. You usually want two of them.
 
-On a pull request, someone is waiting, so the check is quick. It runs only the suites the change touches, once per case. In the example GitHub Actions workflow, linked at the end of this lesson, the bar is 90%. Haikei's own gate uses 90% for skills and 95% for Agentware. One attempt can catch an assistant looking up the wrong order.
+On a pull request, someone is waiting, so the check is quick. It runs only the suites the change touches, once per case. In the example GitHub Actions workflow, linked on the last page of this lesson, the bar is 90%. Haikei's own gate uses 90% for skills and 95% for Agentware. One attempt can catch an assistant looking up the wrong order.
 
 Every night, a wider sweep runs every suite with three repeats per case and a 95% bar. Repeats show whether a miss comes and goes. The code that grades is **pinned** to one commit, so a pull request can change its cases but not the grader.
 
