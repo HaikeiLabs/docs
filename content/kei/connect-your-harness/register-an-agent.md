@@ -9,7 +9,7 @@ nav_order: 220
 
 # Register an agent you built
 
-`kei harness add` is only for an agent built with the SDK (Agentware) that you want listed on an installation. Claude Code, Codex, OpenCode and Cursor don't need it, and `kei connect pi` runs it for you: see [Set up your coding agent](/kei/connect-your-harness/harness-setup).
+`kei harness add` is only for an agent built with the SDK (Agentware) that you want listed on an installation. Claude Code, Codex and OpenCode don't need it, and `kei connect pi` runs it for you: see [Set up your coding agent](/kei/connect-your-harness/harness-setup).
 
 ```sh
 kei harness add --kind custom                         # this machine's installation and its default agent

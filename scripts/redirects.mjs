@@ -15,6 +15,10 @@ export const mergedPages = {
   '/kei/policies/policy-precedence': '/kei/reference/how-kei-decides',
   '/kei/reference/autogroups': '/kei/policies/groups-and-autogroups',
   '/kei/runtime/troubleshooting': '/kei/get-started/troubleshooting',
+  // Kei does not support Cursor yet: its pages were removed, so their addresses open the chooser.
+  '/quickstart/cursor': '/kei/get-started/bring-your-agent',
+  '/quickstart/cursor-first-policies': '/kei/get-started/bring-your-agent',
+  '/kei/connect-your-harness/connect-cursor-cli': '/kei/get-started/bring-your-agent',
 };
 
 export function mergedRedirects() {

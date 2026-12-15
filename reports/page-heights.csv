@@ -152,7 +152,6 @@ route,desktop_px,mobile_px,over_limit
 /kei/connectors/grant-a-database,1099,1423,no
 /kei/connectors/connectors-with-contracts,1094,1446,no
 /research/principal-model-v1-1-2026-10-07/432-abac-engine,1092,1446,no
-/quickstart/cursor,1088,1375,no
 /kei/connectors/google-cloud-for-drive,1087,1719,no
 /kei/connectors/name-the-connector-on-a-grant,1087,1788,no
 /research/principal-model-v1-0-2026-07-23/33-delegation,1086,1610,no

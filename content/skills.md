@@ -24,12 +24,6 @@ npx skills add HaikeiLabs/skills --skill haikei --skill agentware-sdk -a claude-
 npx skills add HaikeiLabs/skills --skill haikei --skill agentware-sdk -a codex -y
 ```
 
-## Cursor
-
-```sh
-npx skills add HaikeiLabs/skills --skill haikei --skill agentware-sdk -a cursor -y
-```
-
 For another assistant, see [OpenCode](/kei/get-started/skills-for-opencode-and-pi#opencode) {#opencode} or [Pi](/kei/get-started/skills-for-opencode-and-pi#pi) {#pi}.
 
 ## Check it worked

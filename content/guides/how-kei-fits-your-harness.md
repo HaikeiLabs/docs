@@ -16,7 +16,7 @@ Kei is the Haikei Labs layer that adds tool-call policies, model routing and aud
 
 | Term | What it is |
 | --- | --- |
-| Coding agent | The program that runs the model loop: it sends the conversation to a model, reads the tool calls the model asks for, runs the tools and sends the results back. Examples: Claude Code, Codex, OpenCode, Cursor and Pi. |
+| Coding agent | The program that runs the model loop: it sends the conversation to a model, reads the tool calls the model asks for, runs the tools and sends the results back. Examples: Claude Code, Codex, OpenCode and Pi. |
 | Agent | One configuration a coding agent runs: a model, a system prompt and a set of tools. Examples: a code-review agent, a support agent. |
 | Kei | The policies, model profiles and audit trail around the coding agent. A small runtime, `kei-proxy`, runs beside the coding agent and makes each decision on your machine. |
 

@@ -9,8 +9,6 @@ const pages = [
   ['/quickstart/first-policies', 'Test an allow and a deny', 'quickstart-first-policies'],
   ['/quickstart/pi-first-policies', 'Test an allow and a deny in Pi', 'quickstart-pi-first-policies'],
   ['/quickstart/open-webui', 'Connect Open WebUI to Kei', 'quickstart-open-webui'],
-  ['/quickstart/cursor', 'Connect the Cursor CLI to Kei', 'quickstart-cursor'],
-  ['/quickstart/cursor-first-policies', 'Test an allow and a deny in the Cursor CLI', 'quickstart-cursor-first-policies'],
   ['/kei/connect-your-harness/sync-google-groups', 'Sync Google Groups', 'sync-google-groups'],
   ['/kei/get-started/have-users-install', 'Have users install', 'have-users-install'],
   ['/guides/roll-out-kei/', 'Roll out Kei to your company', 'roll-out-kei'],

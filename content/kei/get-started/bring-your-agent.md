@@ -15,7 +15,6 @@ Kei checks the tool calls your [coding agent](/kei/reference/glossary#harness) m
 - [Claude Code](/quickstart/claude-code)
 - [Codex](/quickstart/codex)
 - [OpenCode](/quickstart/opencode)
-- [Cursor CLI](/quickstart/cursor)
 - [Pi](/quickstart/pi), in an OpenShell sandbox
 - [Open WebUI](/quickstart/open-webui)
 

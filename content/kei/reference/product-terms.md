@@ -21,7 +21,7 @@ The open-source SDK for building your own AI agents: the agent loop, tools, mode
 
 ## Haikei Skills
 
-Instructions you install into a coding assistant (Claude Code, Codex, Cursor, OpenCode, Pi) so it knows how to use Agentware and Kei.
+Instructions you install into a coding assistant (Claude Code, Codex, OpenCode, Pi) so it knows how to use Agentware and Kei.
 
 ## Kei
 

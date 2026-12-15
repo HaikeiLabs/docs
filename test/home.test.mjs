@@ -18,7 +18,7 @@ const site = {
   'tutorials/index.md': page({ title: 'Build an agent that does a real job', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 2\n', extra: 'seo_title: "Agentware tutorials: build task-specific AI agents"\n' }),
   'tutorials/hacker-news-research-agent.md': page({ title: 'Build a Hacker News research agent', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 3\n' }),
   'tutorials/add-permissions-and-audit.md': page({ title: 'Build an agent you can trust', product: 'agentware' }),
-  'skills.md': page({ title: 'Install Haikei Skills in Claude Code, Codex, Cursor, OpenCode or Pi', nav: 'nav_group: Get started\nnav_order: 4\n' }),
+  'skills.md': page({ title: 'Install Haikei Skills in Claude Code, Codex, OpenCode or Pi', nav: 'nav_group: Get started\nnav_order: 4\n' }),
   'agentware/build/typescript.md': page({ title: 'Set up a TypeScript harness', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 5\n' }),
   'agentware/build/go.md': page({ title: 'Set up a Go harness', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 6\n' }),
   'agentware/make-and-maintain/intro.md': page({ title: 'Introduction to Agentware', product: 'agentware', nav: 'nav_group: Add permissions and audit\nnav_order: 1\n' }),
@@ -198,7 +198,7 @@ test('home paths use the mockup labels and the entry page defines coding agent',
   const build = await readFile(new URL('../scripts/home.mjs', import.meta.url), 'utf8');
   const entry = await readFile(new URL('../content/kei/get-started/bring-your-agent.md', import.meta.url), 'utf8');
   assert.match(build, /eyebrow: 'Kei'/);
-  assert.match(build, /Claude Code, Codex, OpenCode, Cursor CLI, Pi or Open WebUI\. Connect it, add a policy, and see one allow and one deny\./);
+  assert.match(build, /Claude Code, Codex, OpenCode, Pi or Open WebUI\. Connect it, add a policy, and see one allow and one deny\./);
   assert.match(entry, /\[coding agent\]\([^)]*glossary[^)]*\)/);
   for (const language of ['typescript', 'go', 'python']) {
     const page = await readFile(new URL(`../content/agentware/build/${language}.md`, import.meta.url), 'utf8');

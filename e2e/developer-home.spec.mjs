@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const ids = ['claude-code', 'codex', 'opencode', 'cursor', 'pi', 'open-webui', 'your-own-agent'];
+const ids = ['claude-code', 'codex', 'opencode', 'pi', 'open-webui', 'your-own-agent'];
 
 test.beforeEach(async ({}, info) => {
   test.skip(info.project.name !== 'chromium', 'checks the built site rather than fixture content');
@@ -11,7 +11,7 @@ const setTheme = (page, theme) => page.addInitScript((value) => localStorage.set
 test('agent tabs switch by click, arrow keys and address, and show one panel', async ({ page }) => {
   await page.goto('/');
   const tab = (name) => page.getByRole('tab', { name });
-  await expect(page.getByRole('tab')).toHaveCount(7);
+  await expect(page.getByRole('tab')).toHaveCount(6);
   await expect(page.getByRole('tabpanel')).toHaveCount(1);
   await expect(page.locator('#agent-claude-code')).toBeVisible();
   await tab('Codex').click();
@@ -47,7 +47,7 @@ test('copy buttons copy the prompt, the commands and the install line', async ({
   await expect.poll(clipboard).toContain('Clone https://github.com/HaikeiLabs/agentware');
 });
 
-test('without JavaScript the tabs are links to seven stacked panels', async ({ browser, baseURL }) => {
+test('without JavaScript the tabs are links to six stacked panels', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
   await page.goto('/');

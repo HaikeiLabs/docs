@@ -17,7 +17,7 @@ On the Agents page and in the API, an **agent** is a configured agent: a named c
 
 ## Coding agent {#harness}
 
-A coding assistant such as Claude Code, Codex, Cursor, OpenCode, or Pi that an engineer runs to change code with tools. It runs the loop around the model: it supplies prompts and skills, selects tools, runs the calls, handles failures and tracks context. The site's "Bring your own coding agent" path means connecting one of these to Kei.
+A coding assistant such as Claude Code, Codex, OpenCode, or Pi that an engineer runs to change code with tools. It runs the loop around the model: it supplies prompts and skills, selects tools, runs the calls, handles failures and tracks context. The site's "Bring your own coding agent" path means connecting one of these to Kei.
 
 ## Execution loop
 

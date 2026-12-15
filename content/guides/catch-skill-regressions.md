@@ -23,7 +23,7 @@ A coding agent can set this up for you with the [`kei-eval-ci` Haikei Skill](htt
 npx skills add HaikeiLabs/skills --skill haikei --skill kei-eval-ci -a claude-code -y
 ```
 
-Replace `claude-code` with `codex`, `cursor`, `opencode`, or `pi`. For other ways to install, see [Install Haikei Skills](/skills/).
+Replace `claude-code` with `codex`, `opencode`, or `pi`. For other ways to install, see [Install Haikei Skills](/skills/).
 
 ## In this guide
 
