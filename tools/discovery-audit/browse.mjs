@@ -8,8 +8,10 @@
 // Env:
 //   BROWSE_STATE  session state file (default ./.browse-state.json)
 //   AUDIT_LOG     JSONL log of steps (default ./audit-log.jsonl)
+//
+// Exit codes: 0 ok, 1 a step failed (or `find` missed), 3 setup problem
+// (packages or Chromium not installed): run `npm run audit:setup`.
 
-import { chromium } from '@playwright/test';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -22,6 +24,9 @@ const HISTORY_CAP = 50;
 // How long a click may take to start a navigation or open a tab before it is
 // treated as an in-page action (a menu, a tab, a disclosure).
 const NAVIGATION_GRACE_MS = 3000;
+
+const SETUP_EXIT = 3;
+const SETUP_HINT = 'Run this once from the repo root: npm run audit:setup';
 
 const USAGE = `browse — one-step headless browser for discovery audits
 
@@ -36,12 +41,17 @@ Commands:
   back           go back to the previous page
   find <text>    does the page contain the text; prints matching lines
   where          current URL and step count
+  check          start Chromium and exit; not a step (exit 3: run npm run audit:setup)
 
 Env:
   BROWSE_STATE   state file (default ./.browse-state.json)
   AUDIT_LOG      JSONL step log (default ./audit-log.jsonl)`;
 
 class UsageError extends Error {}
+
+// The browser or its packages are missing or cannot start. Not a step: the
+// session and the audit log are left as they were.
+class SetupError extends Error {}
 
 function loadState() {
   const empty = { url: null, history: [], step: 0, reveal: [] };
@@ -71,8 +81,47 @@ function appendLog(entry) {
   appendFileSync(AUDIT_LOG, `${JSON.stringify(entry)}\n`);
 }
 
+// Imported on first use, so a fresh checkout gets a setup hint, not a module
+// resolution stack trace, and `where` works without Playwright.
+async function loadChromium() {
+  try {
+    return (await import('@playwright/test')).chromium;
+  } catch (err) {
+    if (err?.code === 'ERR_MODULE_NOT_FOUND') {
+      throw new SetupError(`the Playwright package is not installed (no node_modules).\n${SETUP_HINT}`);
+    }
+    throw err;
+  }
+}
+
+function launchError(err) {
+  const message = String(err?.message || err);
+  if (/Executable doesn't exist/.test(message)) {
+    const where = message.match(/Executable doesn't exist at (\S+)/)?.[1];
+    return new SetupError(
+      `Chromium is not installed for Playwright${where ? ` (looked for ${where})` : ''}.\n${SETUP_HINT}`,
+    );
+  }
+  if (/missing dependencies|install-deps/i.test(message)) {
+    return new SetupError(
+      'Chromium is installed but the system libraries it needs are missing.\n' +
+        'Run: npx playwright install --with-deps chromium (needs sudo on Linux)',
+    );
+  }
+  return new SetupError(`Chromium could not start: ${message.split('\n')[0]}\n${SETUP_HINT}`);
+}
+
+async function startBrowser() {
+  const chromium = await loadChromium();
+  try {
+    return await chromium.launch({ headless: true });
+  } catch (err) {
+    throw launchError(err);
+  }
+}
+
 async function launch() {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await startBrowser();
   const context = await browser.newContext({ viewport: VIEWPORT });
   const page = await context.newPage();
   return { browser, context, page };
@@ -222,6 +271,16 @@ async function run({ cmd, arg }) {
     process.stderr.write(`${message}\n`);
     process.exit(exitCode);
   };
+
+  if (cmd === 'check') {
+    // Preflight for run.sh: no session, no log line, no step.
+    const browser = await startBrowser();
+    const version = browser.version();
+    await browser.close();
+    process.stdout.write(`Chromium ready (${version})\n`);
+    process.exit(0);
+    return;
+  }
 
   if (cmd === 'where') {
     if (!state.url) fail('no page open — run: browse open <url>');
@@ -384,6 +443,10 @@ if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') {
 }
 
 run({ cmd, arg }).catch((err) => {
+  if (err instanceof SetupError) {
+    process.stderr.write(`browse setup: ${err.message}\n`);
+    process.exit(SETUP_EXIT);
+  }
   if (err instanceof UsageError) {
     process.stderr.write(`${err.message}\n\n${USAGE}\n`);
     process.exit(1);

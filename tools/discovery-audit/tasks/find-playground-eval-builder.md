@@ -1,5 +1,6 @@
 ---
 persona: A developer who has heard the company has an eval builder in a browser playground and wants to try it.
+persona_id: D
 start: "{{marketing}}/"
 goal: Find the playground eval builder in the browser.
 success_url: "{{playground}}/evals,{{playground}}/builder"

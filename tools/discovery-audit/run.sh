@@ -36,6 +36,19 @@ if [ ! -f "$task_file" ]; then
   exit 1
 fi
 
+# --- preflight ----------------------------------------------------------------
+
+# A browser that cannot start would make every browse step fail and waste a
+# whole pi run, so stop here with the setup hint (browse exits 3).
+if ! node "$here/browse.mjs" check >/dev/null; then
+  echo "run.sh: Chromium is not ready; nothing was run." >&2
+  exit 3
+fi
+if ! command -v pi >/dev/null 2>&1; then
+  echo "run.sh: pi is not on PATH; install the Pi coding agent first." >&2
+  exit 3
+fi
+
 # --- front matter ------------------------------------------------------------
 
 fm() {
@@ -155,9 +168,13 @@ if [ -z "$success_url" ]; then
 else
   oldIFS="$IFS"
   IFS=","
+  # Match with or without a trailing slash: the live docs serve many pages
+  # without one, and links on the site use both forms.
   for target in $success_url; do
-    case "$final_url" in
-      *"$target"*) url_ok=true ;;
+    target="${target%/}"
+    page_url="${final_url%%[?#]*}"
+    case "${page_url%/}/" in
+      *"$target/"*) url_ok=true ;;
     esac
   done
   IFS="$oldIFS"

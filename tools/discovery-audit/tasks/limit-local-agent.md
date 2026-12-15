@@ -1,5 +1,6 @@
 ---
 persona: A developer who runs a local coding agent and got told to restrict what it is allowed to execute before it touches the real repo.
+persona_id: C
 start: "{{docs}}/"
 goal: Find how to limit what your local agent can run (policies or permissions for harness commands).
 success_url: "{{docs}}/kei/policies/"

@@ -1,5 +1,6 @@
 ---
 persona: A mid-level engineer who has never heard of Kei and is skimming the docs site for the first time.
+persona_id: E
 start: "{{docs}}/"
 goal: Find out what Kei is, well enough to explain it to a teammate in one or two sentences.
 success_url:

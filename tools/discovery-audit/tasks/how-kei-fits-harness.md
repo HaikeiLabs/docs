@@ -1,5 +1,6 @@
 ---
 persona: An engineer who already uses a coding harness (Claude Code, Codex, OpenCode or similar) and wants to know how Kei slots in front of it.
+persona_id: C
 start: "{{docs}}/"
 goal: Find the page that explains how Kei fits with an existing harness.
 success_url: "{{docs}}/guides/how-kei-fits-your-harness/,{{docs}}/kei/connect-your-harness/"
