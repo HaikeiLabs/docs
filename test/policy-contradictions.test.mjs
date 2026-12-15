@@ -50,3 +50,9 @@ test('skipped-deny pages agree: an overlapping allow is left out even when the d
     assert.match(body(md), /asks/i, page);
   }
 });
+
+test('brand wording: sentence-case Audit logs and a policies link on the skipped-deny page', async () => {
+  assert.doesNotMatch(await read('audit/logs'), /\*\*Audit Logs\*\*/);
+  const md = await read('policies/when-a-deny-is-skipped');
+  assert.match(md, /\[Set policies for coding agent commands\]\(\/kei\/policies\/govern-harness-commands\)/);
+});
