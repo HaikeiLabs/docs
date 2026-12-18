@@ -302,6 +302,11 @@ const themeInit = `(function () {
 // C4 Consent Mode v2 defaults are set before config. No Google signals, no ad storage.
 // Allowlist, as on the marketing site: only the production host reports, so local
 // previews and Cloudflare Pages previews (*.pages.dev) never send hits.
+// D-1 (share links): the share code — a cohort code, never personal data — is read
+// from ?ref or the kei_ref cookie, normalized like the marketing worker (trim,
+// lowercase, [a-z0-9-], at most 64 characters) and set before config, so every event
+// of the visit carries share_code. First touch: the cookie is written from ?ref only
+// when kei_ref is absent, and never overwritten.
 const ga4Snippet = `<script>(function () {
   if (location.hostname !== 'docs.haikeilabs.com') return
   window.dataLayer = window.dataLayer || []
@@ -309,6 +314,20 @@ const ga4Snippet = `<script>(function () {
   window.gtag = gtag
   gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
   gtag('js', new Date())
+  try {
+    var normalizeRef = function (value) { return (value || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 64) }
+    var refParam = new URLSearchParams(location.search).get('ref')
+    var code = normalizeRef(refParam)
+    var cookieCode = ''
+    var hasCookie = false
+    document.cookie.split(';').forEach(function (part) {
+      var pair = part.trim().split('=')
+      if (pair[0] === 'kei_ref') { hasCookie = true; cookieCode = pair.slice(1).join('=') }
+    })
+    if (!code) code = normalizeRef(cookieCode)
+    if (code && !hasCookie) document.cookie = 'kei_ref=' + code + '; Domain=.haikeilabs.com; Path=/; Max-Age=2592000; SameSite=Lax; Secure'
+    if (code) gtag('set', { share_code: code })
+  } catch (e) {}
   gtag('config', '${GA4_MEASUREMENT_ID}', { allow_google_signals: false, allow_ad_personalization_signals: false })
   var script = document.createElement('script')
   script.async = true
