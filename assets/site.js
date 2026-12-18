@@ -29,7 +29,17 @@
     var language = /\b(npm (install|i)|pnpm add|yarn add)\b/.test(text) ? 'ts'
       : /\b(pip3? install|uv (add|pip install))\b/.test(text) ? 'python'
       : /\bgo (get|install)\b/.test(text) ? 'go' : '';
-    return language ? { name: 'sdk_install_copy', params: { language: language } } : null;
+    if (language) return { name: 'sdk_install_copy', params: { language: language } };
+    // D-2 (share links): on QuickStart pages, the agent prompt block (it tells the agent
+    // to read the quickstart's markdown) and the kei login / kei connect commands are the
+    // prompt-copy funnel step. The event stays quickstart_copy and the target is the
+    // QuickStart slug; the copied text itself is never sent.
+    var quickstart = page.match(/^\/quickstart\/([\w-]+)\/?$/);
+    if (quickstart) {
+      if (text.indexOf('https://docs.haikeilabs.com/quickstart/') !== -1) return { name: 'quickstart_copy', params: { kind: 'agent_prompt', target: quickstart[1] } };
+      if (/^\s*kei (?:login|connect)\b/.test(text)) return { name: 'quickstart_copy', params: { kind: 'kei_connect', target: quickstart[1] } };
+    }
+    return null;
   }
   function outboundDestination(href) {
     var host;

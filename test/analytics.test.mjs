@@ -58,25 +58,106 @@ test('ga4: every page head loads gtag.js with Consent Mode v2 defaults before co
   }
 }));
 
-// Run the built head snippet against a host and report what it queued and loaded.
-function runSnippet(html, hostname) {
+// Run the built head snippet against a simulated browser and report what it queued and
+// loaded. `search` and `cookie` seed the visit; `env.run` can be called twice —
+// sessionStorage and the cookie jar persist between runs, exactly like a tab, and
+// `written`/`loaded` report only what THIS run added.
+function snippetEnv(html, { search = '', cookie = '' } = {}) {
   const source = head(html).match(/<script>(\(function \(\) \{\n  if \(location\.hostname[\s\S]*?)<\/script>/)[1];
   const loaded = [];
-  const document = { createElement: () => ({}), head: { appendChild: (s) => loaded.push(s.src) } };
-  const window = vm.createContext({ document, location: { hostname }, Date });
-  window.window = window; // in a browser, window is the global, so bare dataLayer resolves
-  vm.runInContext(source, window);
-  return { queued: Array.from(window.dataLayer ?? [], (args) => args[0]), loaded };
+  const written = [];
+  const session = new Map();
+  let jar = cookie;
+  const document = {
+    createElement: () => ({}),
+    head: { appendChild: (s) => loaded.push(s.src) },
+    get cookie() { return jar; },
+    set cookie(value) { written.push(value); jar = jar ? `${jar}; ${value.split(';')[0]}` : value.split(';')[0]; },
+  };
+  const sessionStorage = {
+    getItem: (key) => (session.has(key) ? session.get(key) : null),
+    setItem: (key, value) => session.set(key, String(value)),
+  };
+  return {
+    run(hostname = 'docs.haikeilabs.com', searchOverride = search) {
+      const started = { loaded: loaded.length, written: written.length };
+      const window = vm.createContext({ document, sessionStorage, location: { hostname, search: searchOverride }, Date, URLSearchParams });
+      window.window = window; // in a browser, window is the global, so bare dataLayer resolves
+      vm.runInContext(source, window);
+      return {
+        queued: Array.from(window.dataLayer ?? [], (args) => args[0]),
+        calls: Array.from(window.dataLayer ?? [], (args) => Array.from(args, (value) => (value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : value))),
+        loaded: loaded.slice(started.loaded),
+        written: written.slice(started.written),
+        session: Object.fromEntries(session),
+        jar,
+      };
+    },
+  };
+}
+
+function runSnippet(html, hostname, { search = '', cookie = '' } = {}) {
+  return snippetEnv(html, { search, cookie }).run(hostname);
 }
 
 test('ga4: allowlist loads only on docs.haikeilabs.com', () => withSite(async (read) => {
   const html = await read('index.html');
   for (const host of ['localhost', '127.0.0.1', 'feat-ga4.haikei-docs.pages.dev', 'haikei-docs.pages.dev', 'docs.haikeilabs.com.evil.example', '']) {
-    assert.deepEqual(runSnippet(html, host), { queued: [], loaded: [] }, host);
+    assert.deepEqual(runSnippet(html, host), { queued: [], loaded: [], calls: [], written: [], session: {}, jar: '' }, host);
   }
   const prod = runSnippet(html, 'docs.haikeilabs.com');
   assert.deepEqual(prod.queued, ['consent', 'js', 'config']);
   assert.deepEqual(prod.loaded, ['https://www.googletagmanager.com/gtag/js?id=G-EV3X1G9P73']);
+}));
+
+test('ga4: share_code is set from an accepted ?ref before config, and kei_ref is a first-touch cookie', () => withSite(async (read) => {
+  const html = await read('index.html');
+  const hit = runSnippet(html, 'docs.haikeilabs.com', { search: '?ref=wb-quickstart-visibility' });
+  assert.deepEqual(hit.queued, ['consent', 'js', 'set', 'config'], 'set must precede config');
+  assert.deepEqual(hit.calls[hit.queued.indexOf('set')], ['set', { share_code: 'wb-quickstart-visibility' }]);
+  assert.deepEqual(hit.written, ['kei_ref=wb-quickstart-visibility; Domain=.haikeilabs.com; Path=/; Max-Age=2592000; SameSite=Lax; Secure'], 'cookie exactly as the marketing worker writes it');
+  assert.deepEqual(hit.session, { kei_share_code: 'wb-quickstart-visibility' }, 'kept for later page loads in sessionStorage');
+}));
+
+test('ga4: a rejected ref is rejected whole — not stored, not sent, no cookie', () => withSite(async (read) => {
+  const html = await read('index.html');
+  // Never stripped into a good value: the old snippet turned WB-Quickstart.Visibility!!x
+  // into wb-quickstartvisibilityx and an email into namecompanycom; now the whole ref
+  // is refused — not in GA4, not in sessionStorage, not in the cookie.
+  for (const ref of ['user@company.com', 'user%40company.com', 'name+tag@example.com', 'a b', 'WB-Quickstart.Visibility!!x', 'a'.repeat(65)]) {
+    const rejected = runSnippet(html, 'docs.haikeilabs.com', { search: `?ref=${ref}` });
+    assert.deepEqual(rejected.queued, ['consent', 'js', 'config'], ref);
+    assert.deepEqual(rejected.written, [], ref);
+    assert.deepEqual(rejected.session, {}, ref);
+    assert.equal(rejected.jar, '', ref);
+  }
+}));
+
+test('ga4: YT_Intro still becomes ytintro, stored for a later page load without ?ref', () => withSite(async (read) => {
+  const html = await read('index.html');
+  const env = snippetEnv(html);
+  const first = env.run('docs.haikeilabs.com', '?ref=YT_Intro');
+  assert.deepEqual(first.calls[first.queued.indexOf('set')], ['set', { share_code: 'ytintro' }]);
+  assert.deepEqual(first.written, ['kei_ref=ytintro; Domain=.haikeilabs.com; Path=/; Max-Age=2592000; SameSite=Lax; Secure']);
+  assert.deepEqual(first.session, { kei_share_code: 'ytintro' });
+  const second = env.run('docs.haikeilabs.com', '');
+  assert.deepEqual(second.calls[second.queued.indexOf('set')], ['set', { share_code: 'ytintro' }], 'sessionStorage carries the code to the next page load');
+  assert.deepEqual(second.written, [], 'the cookie is never rewritten');
+  assert.deepEqual(second.session, { kei_share_code: 'ytintro' });
+}));
+
+test('ga4: an old kei_ref cookie value alone is never sent to GA4', () => withSite(async (read) => {
+  const html = await read('index.html');
+  const old = runSnippet(html, 'docs.haikeilabs.com', { cookie: 'theme=dark; kei_ref=scompanycom' });
+  assert.deepEqual(old.queued, ['consent', 'js', 'config'], 'the cookie value never reaches GA4');
+  assert.deepEqual(old.written, []);
+  const keep = runSnippet(html, 'docs.haikeilabs.com', { search: '?ref=wb-agent-guardrails', cookie: 'kei_ref=scompanycom' });
+  assert.deepEqual(keep.calls[keep.queued.indexOf('set')], ['set', { share_code: 'wb-agent-guardrails' }]);
+  assert.deepEqual(keep.written, [], 'first touch: an existing kei_ref is never overwritten');
+  const offHost = runSnippet(html, 'haikei-docs.pages.dev', { search: '?ref=wb-quickstart-visibility' });
+  assert.deepEqual(offHost.queued, [], 'the host allowlist still gates everything');
+  assert.deepEqual(offHost.written, []);
+  assert.deepEqual(offHost.session, {});
 }));
 
 test('ga4: build marks skills commands with data-assistant', () => withSite(async (read) => {
@@ -132,6 +213,23 @@ test('site.js: copy classification', async () => {
   assert.deepEqual(classifyCopy('pip install haikeilabs-agentware', '', '/p'), { name: 'sdk_install_copy', params: { language: 'python' } });
   assert.deepEqual(classifyCopy('go get github.com/haikeilabs/agentware/go', '', '/p'), { name: 'sdk_install_copy', params: { language: 'go' } });
   assert.equal(classifyCopy('kei login', '', '/p'), null);
+});
+
+test('site.js: quickstart agent prompt and kei connect copies classify by slug (D-2)', async () => {
+  const { classifyCopy } = await siteAnalytics();
+  const prompt = 'Read https://docs.haikeilabs.com/quickstart/claude-code.md and follow it.\nThen follow https://docs.haikeilabs.com/quickstart/first-policies.md.\nStop when I need to approve the sign-in.';
+  assert.deepEqual(classifyCopy(prompt, '', '/quickstart/claude-code'), { name: 'quickstart_copy', params: { kind: 'agent_prompt', target: 'claude-code' } });
+  assert.deepEqual(classifyCopy(prompt.replace('claude-code', 'codex'), '', '/quickstart/codex'), { name: 'quickstart_copy', params: { kind: 'agent_prompt', target: 'codex' } });
+  assert.deepEqual(classifyCopy('kei login', '', '/quickstart/claude-code'), { name: 'quickstart_copy', params: { kind: 'kei_connect', target: 'claude-code' } });
+  assert.deepEqual(classifyCopy('kei connect claude-code --workspace Default', '', '/quickstart/claude-code'), { name: 'quickstart_copy', params: { kind: 'kei_connect', target: 'claude-code' } });
+  assert.deepEqual(classifyCopy('kei connect opencode --workspace Default', '', '/quickstart/opencode'), { name: 'quickstart_copy', params: { kind: 'kei_connect', target: 'opencode' } });
+  // Only QuickStart pages: the chooser keeps its null classification.
+  assert.equal(classifyCopy(prompt, '', '/kei/get-started/bring-your-agent'), null);
+  assert.equal(classifyCopy('kei login', '', '/kei/get-started/bring-your-agent'), null);
+  // First command decides: a later kei login is not a kei_connect block.
+  assert.equal(classifyCopy('export KEI_X=1\nkei login', '', '/quickstart/claude-code'), null);
+  // An install block on a quickstart page keeps the existing classification.
+  assert.deepEqual(classifyCopy('curl -fsSL https://example.com/install.sh | sh', '', '/quickstart/claude-code'), { name: 'quickstart_copy', params: { kind: 'install_script', target: 'example.com/install.sh' } });
 });
 
 test('site.js: quickstart copies identify installation targets', async () => {
