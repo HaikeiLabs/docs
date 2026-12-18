@@ -314,19 +314,30 @@ const themeInit = `(function () {
 const ga4Snippet = `<script>(function () {
   if (location.hostname !== 'docs.haikeilabs.com') return
   window.dataLayer = window.dataLayer || []
-  function gtag() { dataLayer.push(arguments) }
+  var code = ''
+  var acceptedRef = false
+  function gtag() {
+    if (arguments[0] === 'event' && code) {
+      var params = arguments[2] || {}
+      if (!Object.prototype.hasOwnProperty.call(params, 'share_code')) {
+        arguments[2] = Object.assign({}, params, { share_code: code })
+        if (arguments.length < 3) arguments.length = 3
+      }
+    }
+    dataLayer.push(arguments)
+  }
   window.gtag = gtag
   gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
   gtag('js', new Date())
   try {
     var normalizeRef = function (value) { return (value || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 64) }
     var rawRef = new URLSearchParams(location.search).get('ref')
-    var code = ''
     if (rawRef != null) {
       var trimmed = rawRef.trim()
       if (trimmed.length <= 64 && /^[A-Za-z0-9_-]*$/.test(trimmed)) code = normalizeRef(trimmed)
     }
     if (code) {
+      acceptedRef = true
       try { sessionStorage.setItem('kei_share_code', code) } catch (e) {}
       var hasCookie = false
       document.cookie.split(';').forEach(function (part) {
@@ -336,9 +347,9 @@ const ga4Snippet = `<script>(function () {
     } else {
       try { code = normalizeRef(sessionStorage.getItem('kei_share_code')) } catch (e) {}
     }
-    if (code) gtag('set', { share_code: code })
   } catch (e) {}
   gtag('config', '${GA4_MEASUREMENT_ID}', { allow_google_signals: false, allow_ad_personalization_signals: false })
+  if (acceptedRef) gtag('event', 'share_landing', { share_code: code })
   var script = document.createElement('script')
   script.async = true
   script.src = 'https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}'
