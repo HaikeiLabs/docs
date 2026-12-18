@@ -302,11 +302,15 @@ const themeInit = `(function () {
 // C4 Consent Mode v2 defaults are set before config. No Google signals, no ad storage.
 // Allowlist, as on the marketing site: only the production host reports, so local
 // previews and Cloudflare Pages previews (*.pages.dev) never send hits.
-// D-1 (share links): the share code — a cohort code, never personal data — is read
-// from ?ref or the kei_ref cookie, normalized like the marketing worker (trim,
-// lowercase, [a-z0-9-], at most 64 characters) and set before config, so every event
-// of the visit carries share_code. First touch: the cookie is written from ?ref only
-// when kei_ref is absent, and never overwritten.
+// D-1 (share links): one share-code rule for marketing site, docs and playground.
+// A raw ref is accepted only if, trimmed, every character is [A-Za-z0-9_-] and it is
+// at most 64 long — anything else (@ . + % spaces) is rejected whole, never stripped
+// into a good value. An accepted ref is normalized as before (lowercase, underscore
+// dropped), so YT_Intro still becomes ytintro. share_code is sent to GA4 only from a
+// ref accepted this visit, kept for later page loads in sessionStorage (per tab, own
+// key); the kei_ref cookie's value is never sent — old cookies may hold a stripped
+// email. The cookie keeps its first-touch, 30-day Console-signup role: written from
+// an accepted ?ref only when absent, never overwritten.
 const ga4Snippet = `<script>(function () {
   if (location.hostname !== 'docs.haikeilabs.com') return
   window.dataLayer = window.dataLayer || []
@@ -316,16 +320,22 @@ const ga4Snippet = `<script>(function () {
   gtag('js', new Date())
   try {
     var normalizeRef = function (value) { return (value || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 64) }
-    var refParam = new URLSearchParams(location.search).get('ref')
-    var code = normalizeRef(refParam)
-    var cookieCode = ''
-    var hasCookie = false
-    document.cookie.split(';').forEach(function (part) {
-      var pair = part.trim().split('=')
-      if (pair[0] === 'kei_ref') { hasCookie = true; cookieCode = pair.slice(1).join('=') }
-    })
-    if (!code) code = normalizeRef(cookieCode)
-    if (code && !hasCookie) document.cookie = 'kei_ref=' + code + '; Domain=.haikeilabs.com; Path=/; Max-Age=2592000; SameSite=Lax; Secure'
+    var rawRef = new URLSearchParams(location.search).get('ref')
+    var code = ''
+    if (rawRef != null) {
+      var trimmed = rawRef.trim()
+      if (trimmed.length <= 64 && /^[A-Za-z0-9_-]*$/.test(trimmed)) code = normalizeRef(trimmed)
+    }
+    if (code) {
+      try { sessionStorage.setItem('kei_share_code', code) } catch (e) {}
+      var hasCookie = false
+      document.cookie.split(';').forEach(function (part) {
+        if (part.trim().split('=')[0] === 'kei_ref') hasCookie = true
+      })
+      if (!hasCookie) document.cookie = 'kei_ref=' + code + '; Domain=.haikeilabs.com; Path=/; Max-Age=2592000; SameSite=Lax; Secure'
+    } else {
+      try { code = normalizeRef(sessionStorage.getItem('kei_share_code')) } catch (e) {}
+    }
     if (code) gtag('set', { share_code: code })
   } catch (e) {}
   gtag('config', '${GA4_MEASUREMENT_ID}', { allow_google_signals: false, allow_ad_personalization_signals: false })

@@ -58,73 +58,106 @@ test('ga4: every page head loads gtag.js with Consent Mode v2 defaults before co
   }
 }));
 
-// Run the built head snippet against a host and report what it queued and loaded.
-// `search` and `cookie` simulate the visit's query string and cookie jar; `written`
-// collects every cookie the snippet sets.
-function runSnippet(html, hostname, { search = '', cookie = '' } = {}) {
+// Run the built head snippet against a simulated browser and report what it queued and
+// loaded. `search` and `cookie` seed the visit; `env.run` can be called twice —
+// sessionStorage and the cookie jar persist between runs, exactly like a tab, and
+// `written`/`loaded` report only what THIS run added.
+function snippetEnv(html, { search = '', cookie = '' } = {}) {
   const source = head(html).match(/<script>(\(function \(\) \{\n  if \(location\.hostname[\s\S]*?)<\/script>/)[1];
   const loaded = [];
   const written = [];
+  const session = new Map();
   let jar = cookie;
   const document = {
     createElement: () => ({}),
     head: { appendChild: (s) => loaded.push(s.src) },
     get cookie() { return jar; },
-    set cookie(value) { written.push(value); jar = jar ? `${jar}; ${value}` : value; },
+    set cookie(value) { written.push(value); jar = jar ? `${jar}; ${value.split(';')[0]}` : value.split(';')[0]; },
   };
-  const window = vm.createContext({ document, location: { hostname, search }, Date, URLSearchParams });
-  window.window = window; // in a browser, window is the global, so bare dataLayer resolves
-  vm.runInContext(source, window);
+  const sessionStorage = {
+    getItem: (key) => (session.has(key) ? session.get(key) : null),
+    setItem: (key, value) => session.set(key, String(value)),
+  };
   return {
-    queued: Array.from(window.dataLayer ?? [], (args) => args[0]),
-    calls: Array.from(window.dataLayer ?? [], (args) => Array.from(args, (value) => (value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : value))),
-    loaded,
-    written,
+    run(hostname = 'docs.haikeilabs.com', searchOverride = search) {
+      const started = { loaded: loaded.length, written: written.length };
+      const window = vm.createContext({ document, sessionStorage, location: { hostname, search: searchOverride }, Date, URLSearchParams });
+      window.window = window; // in a browser, window is the global, so bare dataLayer resolves
+      vm.runInContext(source, window);
+      return {
+        queued: Array.from(window.dataLayer ?? [], (args) => args[0]),
+        calls: Array.from(window.dataLayer ?? [], (args) => Array.from(args, (value) => (value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : value))),
+        loaded: loaded.slice(started.loaded),
+        written: written.slice(started.written),
+        session: Object.fromEntries(session),
+        jar,
+      };
+    },
   };
+}
+
+function runSnippet(html, hostname, { search = '', cookie = '' } = {}) {
+  return snippetEnv(html, { search, cookie }).run(hostname);
 }
 
 test('ga4: allowlist loads only on docs.haikeilabs.com', () => withSite(async (read) => {
   const html = await read('index.html');
   for (const host of ['localhost', '127.0.0.1', 'feat-ga4.haikei-docs.pages.dev', 'haikei-docs.pages.dev', 'docs.haikeilabs.com.evil.example', '']) {
-    assert.deepEqual(runSnippet(html, host), { queued: [], loaded: [], calls: [], written: [] }, host);
+    assert.deepEqual(runSnippet(html, host), { queued: [], loaded: [], calls: [], written: [], session: {}, jar: '' }, host);
   }
   const prod = runSnippet(html, 'docs.haikeilabs.com');
   assert.deepEqual(prod.queued, ['consent', 'js', 'config']);
   assert.deepEqual(prod.loaded, ['https://www.googletagmanager.com/gtag/js?id=G-EV3X1G9P73']);
 }));
 
-test('ga4: share_code is set from ?ref before config, and kei_ref is a first-touch cookie', () => withSite(async (read) => {
+test('ga4: share_code is set from an accepted ?ref before config, and kei_ref is a first-touch cookie', () => withSite(async (read) => {
   const html = await read('index.html');
   const hit = runSnippet(html, 'docs.haikeilabs.com', { search: '?ref=wb-quickstart-visibility' });
   assert.deepEqual(hit.queued, ['consent', 'js', 'set', 'config'], 'set must precede config');
   assert.deepEqual(hit.calls[hit.queued.indexOf('set')], ['set', { share_code: 'wb-quickstart-visibility' }]);
   assert.deepEqual(hit.written, ['kei_ref=wb-quickstart-visibility; Domain=.haikeilabs.com; Path=/; Max-Age=2592000; SameSite=Lax; Secure'], 'cookie exactly as the marketing worker writes it');
+  assert.deepEqual(hit.session, { kei_share_code: 'wb-quickstart-visibility' }, 'kept for later page loads in sessionStorage');
 }));
 
-test('ga4: share_code falls back to the kei_ref cookie, which is never overwritten', () => withSite(async (read) => {
+test('ga4: a rejected ref is rejected whole — not stored, not sent, no cookie', () => withSite(async (read) => {
   const html = await read('index.html');
-  const fromCookie = runSnippet(html, 'docs.haikeilabs.com', { cookie: 'theme=dark; kei_ref=wb-agent-visibility' });
-  assert.equal(fromCookie.calls.find((call) => call[0] === 'set')[1].share_code, 'wb-agent-visibility');
-  assert.deepEqual(fromCookie.written, [], 'a cookie-sourced code writes nothing');
-  const keep = runSnippet(html, 'docs.haikeilabs.com', { search: '?ref=wb-agent-guardrails', cookie: 'kei_ref=wb-agent-visibility' });
-  assert.equal(keep.calls.find((call) => call[0] === 'set')[1].share_code, 'wb-agent-guardrails', '?ref wins over the cookie');
+  // Never stripped into a good value: the old snippet turned WB-Quickstart.Visibility!!x
+  // into wb-quickstartvisibilityx and an email into namecompanycom; now the whole ref
+  // is refused — not in GA4, not in sessionStorage, not in the cookie.
+  for (const ref of ['user@company.com', 'user%40company.com', 'name+tag@example.com', 'a b', 'WB-Quickstart.Visibility!!x', 'a'.repeat(65)]) {
+    const rejected = runSnippet(html, 'docs.haikeilabs.com', { search: `?ref=${ref}` });
+    assert.deepEqual(rejected.queued, ['consent', 'js', 'config'], ref);
+    assert.deepEqual(rejected.written, [], ref);
+    assert.deepEqual(rejected.session, {}, ref);
+    assert.equal(rejected.jar, '', ref);
+  }
+}));
+
+test('ga4: YT_Intro still becomes ytintro, stored for a later page load without ?ref', () => withSite(async (read) => {
+  const html = await read('index.html');
+  const env = snippetEnv(html);
+  const first = env.run('docs.haikeilabs.com', '?ref=YT_Intro');
+  assert.deepEqual(first.calls[first.queued.indexOf('set')], ['set', { share_code: 'ytintro' }]);
+  assert.deepEqual(first.written, ['kei_ref=ytintro; Domain=.haikeilabs.com; Path=/; Max-Age=2592000; SameSite=Lax; Secure']);
+  assert.deepEqual(first.session, { kei_share_code: 'ytintro' });
+  const second = env.run('docs.haikeilabs.com', '');
+  assert.deepEqual(second.calls[second.queued.indexOf('set')], ['set', { share_code: 'ytintro' }], 'sessionStorage carries the code to the next page load');
+  assert.deepEqual(second.written, [], 'the cookie is never rewritten');
+  assert.deepEqual(second.session, { kei_share_code: 'ytintro' });
+}));
+
+test('ga4: an old kei_ref cookie value alone is never sent to GA4', () => withSite(async (read) => {
+  const html = await read('index.html');
+  const old = runSnippet(html, 'docs.haikeilabs.com', { cookie: 'theme=dark; kei_ref=scompanycom' });
+  assert.deepEqual(old.queued, ['consent', 'js', 'config'], 'the cookie value never reaches GA4');
+  assert.deepEqual(old.written, []);
+  const keep = runSnippet(html, 'docs.haikeilabs.com', { search: '?ref=wb-agent-guardrails', cookie: 'kei_ref=scompanycom' });
+  assert.deepEqual(keep.calls[keep.queued.indexOf('set')], ['set', { share_code: 'wb-agent-guardrails' }]);
   assert.deepEqual(keep.written, [], 'first touch: an existing kei_ref is never overwritten');
-}));
-
-test('ga4: refs are normalized like the marketing worker, and nothing is set without a code', () => withSite(async (read) => {
-  const html = await read('index.html');
-  const messy = runSnippet(html, 'docs.haikeilabs.com', { search: '?ref=WB-Quickstart.Visibility!!x' });
-  assert.equal(messy.calls.find((call) => call[0] === 'set')[1].share_code, 'wb-quickstartvisibilityx');
-  const long = runSnippet(html, 'docs.haikeilabs.com', { search: `?ref=${'a'.repeat(70)}` });
-  assert.equal(long.calls.find((call) => call[0] === 'set')[1].share_code, 'a'.repeat(64), 'at most 64 characters');
-  const messyCookie = runSnippet(html, 'docs.haikeilabs.com', { cookie: 'kei_ref=Wb_Evils!!' });
-  assert.equal(messyCookie.calls.find((call) => call[0] === 'set')[1].share_code, 'wbevils', 'the cookie value is normalized too');
-  const none = runSnippet(html, 'docs.haikeilabs.com');
-  assert.deepEqual(none.queued, ['consent', 'js', 'config'], 'no set without a code');
-  assert.deepEqual(none.written, []);
   const offHost = runSnippet(html, 'haikei-docs.pages.dev', { search: '?ref=wb-quickstart-visibility' });
   assert.deepEqual(offHost.queued, [], 'the host allowlist still gates everything');
   assert.deepEqual(offHost.written, []);
+  assert.deepEqual(offHost.session, {});
 }));
 
 test('ga4: build marks skills commands with data-assistant', () => withSite(async (read) => {
