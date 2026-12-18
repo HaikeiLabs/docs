@@ -79,11 +79,12 @@ function snippetEnv(html, { search = '', cookie = '' } = {}) {
     setItem: (key, value) => session.set(key, String(value)),
   };
   return {
-    run(hostname = 'docs.haikeilabs.com', searchOverride = search) {
+    run(hostname = 'docs.haikeilabs.com', searchOverride = search, events = []) {
       const started = { loaded: loaded.length, written: written.length };
       const window = vm.createContext({ document, sessionStorage, location: { hostname, search: searchOverride }, Date, URLSearchParams });
       window.window = window; // in a browser, window is the global, so bare dataLayer resolves
       vm.runInContext(source, window);
+      for (const event of events) window.gtag(...event);
       return {
         queued: Array.from(window.dataLayer ?? [], (args) => args[0]),
         calls: Array.from(window.dataLayer ?? [], (args) => Array.from(args, (value) => (value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : value))),
@@ -110,11 +111,11 @@ test('ga4: allowlist loads only on docs.haikeilabs.com', () => withSite(async (r
   assert.deepEqual(prod.loaded, ['https://www.googletagmanager.com/gtag/js?id=G-EV3X1G9P73']);
 }));
 
-test('ga4: share_code is set from an accepted ?ref before config, and kei_ref is a first-touch cookie', () => withSite(async (read) => {
+test('ga4: share_landing follows config for an accepted ?ref, and kei_ref is a first-touch cookie', () => withSite(async (read) => {
   const html = await read('index.html');
   const hit = runSnippet(html, 'docs.haikeilabs.com', { search: '?ref=wb-quickstart-visibility' });
-  assert.deepEqual(hit.queued, ['consent', 'js', 'set', 'config'], 'set must precede config');
-  assert.deepEqual(hit.calls[hit.queued.indexOf('set')], ['set', { share_code: 'wb-quickstart-visibility' }]);
+  assert.deepEqual(hit.queued, ['consent', 'js', 'config', 'event']);
+  assert.deepEqual(hit.calls[3], ['event', 'share_landing', { share_code: 'wb-quickstart-visibility' }]);
   assert.deepEqual(hit.written, ['kei_ref=wb-quickstart-visibility; Domain=.haikeilabs.com; Path=/; Max-Age=2592000; SameSite=Lax; Secure'], 'cookie exactly as the marketing worker writes it');
   assert.deepEqual(hit.session, { kei_share_code: 'wb-quickstart-visibility' }, 'kept for later page loads in sessionStorage');
 }));
@@ -137,11 +138,11 @@ test('ga4: YT_Intro still becomes ytintro, stored for a later page load without 
   const html = await read('index.html');
   const env = snippetEnv(html);
   const first = env.run('docs.haikeilabs.com', '?ref=YT_Intro');
-  assert.deepEqual(first.calls[first.queued.indexOf('set')], ['set', { share_code: 'ytintro' }]);
+  assert.deepEqual(first.calls.at(-1), ['event', 'share_landing', { share_code: 'ytintro' }]);
   assert.deepEqual(first.written, ['kei_ref=ytintro; Domain=.haikeilabs.com; Path=/; Max-Age=2592000; SameSite=Lax; Secure']);
   assert.deepEqual(first.session, { kei_share_code: 'ytintro' });
-  const second = env.run('docs.haikeilabs.com', '');
-  assert.deepEqual(second.calls[second.queued.indexOf('set')], ['set', { share_code: 'ytintro' }], 'sessionStorage carries the code to the next page load');
+  const second = env.run('docs.haikeilabs.com', '', [['event', 'product_action', { action: 'test' }], ['event', 'explicit', { share_code: 'override' }], ['event', 'empty']]);
+  assert.deepEqual(second.calls.slice(3), [['event', 'product_action', { action: 'test', share_code: 'ytintro' }], ['event', 'explicit', { share_code: 'override' }], ['event', 'empty', { share_code: 'ytintro' }]]);
   assert.deepEqual(second.written, [], 'the cookie is never rewritten');
   assert.deepEqual(second.session, { kei_share_code: 'ytintro' });
 }));
@@ -152,7 +153,7 @@ test('ga4: an old kei_ref cookie value alone is never sent to GA4', () => withSi
   assert.deepEqual(old.queued, ['consent', 'js', 'config'], 'the cookie value never reaches GA4');
   assert.deepEqual(old.written, []);
   const keep = runSnippet(html, 'docs.haikeilabs.com', { search: '?ref=wb-agent-guardrails', cookie: 'kei_ref=scompanycom' });
-  assert.deepEqual(keep.calls[keep.queued.indexOf('set')], ['set', { share_code: 'wb-agent-guardrails' }]);
+  assert.deepEqual(keep.calls.at(-1), ['event', 'share_landing', { share_code: 'wb-agent-guardrails' }]);
   assert.deepEqual(keep.written, [], 'first touch: an existing kei_ref is never overwritten');
   const offHost = runSnippet(html, 'haikei-docs.pages.dev', { search: '?ref=wb-quickstart-visibility' });
   assert.deepEqual(offHost.queued, [], 'the host allowlist still gates everything');
