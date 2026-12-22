@@ -1,0 +1,43 @@
+import { test, expect } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+
+// The Learn guides. Each slug is a public URL that other pages and the
+// playground link to; keep in step with test/guides.test.mjs.
+const guides = [
+  { slug: 'how-kei-fits-your-harness', title: 'How Kei fits your coding agent' },
+  { slug: 'why-build-your-own-harness', title: 'Why build your own agent?' },
+  { slug: 'tool-call-middleware', title: 'Agentware tool-call middleware' },
+  { slug: 'why-deterministic-evals', title: 'Why deterministic evals' },
+  { slug: 'run-exported-evals', title: 'How to run exported evals' },
+  { slug: 'catch-skill-regressions', title: 'Catch skill regressions' },
+];
+
+for (const guide of guides) {
+  test(`guide ${guide.slug} renders with working links`, async ({ page, request }) => {
+    const route = `/guides/${guide.slug}/`;
+    const response = await page.goto(route);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText(guide.title);
+    await expect(page).toHaveTitle(new RegExp(guide.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
+
+    // No broken internal links in the guide body.
+    const hrefs = await page.locator('main a[href^="/"]').evaluateAll((links) => [...new Set(links.map((a) => a.getAttribute('href').split('#')[0]))]);
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) {
+      const linked = await request.get(href);
+      expect(linked.status(), `${route} links to ${href}`).toBeLessThan(400);
+    }
+
+    for (const width of [1440, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(route);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(0);
+      await mkdir('e2e/screenshots', { recursive: true });
+      await page.screenshot({ path: path.resolve(`e2e/screenshots/guides-${guide.slug}-${width}.png`), fullPage: true });
+    }
+  });
+}

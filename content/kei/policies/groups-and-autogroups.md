@@ -1,135 +1,38 @@
 ---
-title: Groups & autogroups
-description: "Create Kei groups to decide who a policy applies to, and use autogroups that follow organization roles."
+title: Set policies by group
+description: "Create Kei groups, add people and agents, and use the built-in autogroups to decide who a policy applies to."
 type: make-and-maintain
 product: kei
 validated: 2026-10-21
 validated_with: kei v0.2.5
-nav_group: Make and maintain
-nav_order: 7
+nav_group: Roll out to your organization
+nav_order: 4
 ---
 
-# Groups & autogroups
+# Set policies by group
 
-Groups are the primary way to organize who your policies apply to. Autogroups are virtual groups derived from organization roles.
+A policy names a group, never a person. Put people, agents and service principals in a group, then write the policy for the group. Two built-in autogroups, `autogroup:member` and `autogroup:admin`, cover everyone and your admins.
 
-## Groups
+## Steps
 
-A group is a named collection of users within a workspace. Policies with a `group:` source apply to every member of that group.
+1. [Create a group](/kei/policies/create-a-group) {#create-a-group}. You can also [nest groups](/kei/policies/create-a-group#group-nesting) {#group-nesting}.
+2. [Add members](/kei/policies/add-group-members) {#add-members-to-a-group}, then [see the group's members and policies](/kei/policies/see-group-policies) {#see-a-groups-members-and-policies}.
+3. [Write a policy for the group](/kei/policies/write-a-group-policy) {#write-a-policy-for-a-group}, for example [with the CLI](/kei/policies/write-a-group-policy#create-one-with-the-cli) {#create-one-with-the-cli}.
+4. [Check it worked](/kei/policies/write-a-group-policy#check-it-worked) {#check-it-worked}.
 
-### Create a group
+To cover everyone, or only your admins, skip steps 1 and 2 and [use an autogroup](/kei/policies/use-autogroups) {#autogroups}. Read [what autogroups leave out](/kei/policies/autogroup-limits) {#what-autogroups-leave-out} before you deny one.
 
-**In the console:**
+## How groups and autogroups differ {#how-autogroups-differ-from-regular-groups}
 
-1. Open **Groups** in the workspace.
-2. Select **Create Group**.
-3. Enter a name and optional description.
-4. Add members by selecting users.
-5. Click **Save**.
-
-![Engineering group detail with example members and the policies that use the group](/assets/images/policy-docs/group-detail-engineering.png)
-
-*The group drawer shows its members and related policies.*
-
-**With the CLI:**
-
-```bash
-kei groups create --name developers --workspace my-workspace --description "Software engineering team"
-```
-
-### Add members to a group
-
-`kei groups members add` takes the group UUID and user ID, not names or emails. Use `kei groups list` and `kei users list` to look them up first:
-
-```bash
-# Get the group UUID
-kei groups list --workspace my-workspace --json
-
-# Get the user UUID
-kei users list --json
-
-# Add the user to the group
-kei groups members add <group-id> <user-id> --workspace my-workspace
-```
-
-### List group members
-
-```bash
-kei groups members list <group-id> --workspace my-workspace --json
-```
-
-### Group nesting
-
-Groups can inherit policies from other groups. A member of a nested group gets everything granted to the groups it inherits from.
-
-- Nesting stays within one workspace.
-- Cycles are rejected when groups are updated.
-- The maximum nesting depth is bounded.
-
-To see the effective policies for a group, open the group detail in the console and check the **Effective** tab.
-
-## Autogroups
-
-Autogroups are virtual groups whose membership is determined at runtime from the caller's organization role. Use `autogroup:` as a policy source — it works like a regular group but is never stored.
-
-| Autogroup | Who is included | Resolved from |
-| --------- | --------------- | ------------- |
-| `autogroup:member` | Every organization member | Always present |
-| `autogroup:admin` | Workspace admins and owners | Organization role |
-
-These are the only two autogroups. A caller always resolves to at least `autogroup:member`; admins and owners also resolve to `autogroup:admin`. For policy, the organization Owner counts as an admin — Owner and Admin differ only in the console. To grant access to agents or service principals, add them to a custom group and use `group:<name>` as the source.
-
-![Definitions autogroups table listing autogroup:member and autogroup:admin](/assets/images/policy-docs/autogroup-member.png)
-
-*Member and admin are virtual sources derived from workspace roles.*
-
-### Create a policy with an autogroup source
-
-```bash
-kei policy create \
-  --group autogroup:member \
-  --deny "shell:git push --force" \
-  --workspace my-workspace
-```
-
-This creates a standing rule that denies `git push --force` for every organization member.
-
-### Layering allows and denies
-
-Kei decides with deny-overrides, so there is no priority to choose. Write the broad rule as an allow and the exceptions as denies:
-
-| Layer | Example |
-| ----- | ------- |
-| Baseline allow | `shell:git` allow for `autogroup:member` |
-| Group allow | `shell:git log` allow for `group:junior-devs` |
-| Guardrail deny | `shell:git push --force` deny for `autogroup:member` |
-
-## Check it worked
-
-List the policies for a group to verify they are applied:
-
-```bash
-kei policy list --workspace my-workspace
-```
-
-Test the policy for a specific autogroup:
-
-```bash
-kei policy test --as autogroup:member "shell:git push --force" --workspace my-workspace
-```
-
-Expected output:
-
-```
-Decision: deny
-Decided by: <name of the deny policy>
-```
-
-See [Autogroups reference](/kei/reference/autogroups) for details on autogroup resolution and the complete reference.
+| | Group | Autogroup |
+| ------ | ------------- | --------- |
+| Members | You add users, agents and service principals | Derived from organization roles |
+| Nesting | Yes, within one workspace | No |
+| Scope | One workspace | Every workspace |
+| In a policy | `group:<name>`, or the bare name | `autogroup:<name>` |
 
 ## Learn more
 
-- [Autogroups](/kei/reference/autogroups) — autogroup reference
-- [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
-- [Policy file syntax](/kei/reference/policy-file-syntax) — source and target pattern reference
-- [Give a group access](/kei/get-started/give-a-group-access) — granting access through groups
+- [How Kei decides](/kei/reference/how-kei-decides): what happens when several policies match
+- [Policy file syntax](/kei/reference/policy-file-syntax): every source and target pattern
+- [Give a group access](/kei/get-started/give-a-group-access): the short version, for one agent

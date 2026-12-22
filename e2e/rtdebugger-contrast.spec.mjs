@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 
+// The debugger is on a part of the lesson; the fixture lesson has no parts.
+const runtimePage = (info) => `/agentware/course/runtime/${info.project.name === 'fixture' ? '' : 'step-through-the-checks/'}`;
+
 // The runtime debugger highlights the current line. Every text on that line
 // (code, line number, breakpoint marker) must stay readable (WCAG AA, 4.5:1)
 // at every stop, in both themes.
@@ -17,9 +20,9 @@ const contrastOf = (page, selectors) => page.evaluate(selectors => {
 }, selectors);
 
 for (const theme of ['light', 'dark']) {
-  test(`runtime debugger current line meets contrast at every stop in ${theme} mode`, async ({ page }) => {
+  test(`runtime debugger current line meets contrast at every stop in ${theme} mode`, async ({ page }, info) => {
     await page.addInitScript(value => localStorage.setItem('haikei-theme', value), theme);
-    await page.goto('/agentware/course/#runtime');
+    await page.goto(runtimePage(info));
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const root = page.locator('#runtime [data-widget="rtdebugger"]');
     await expect(root.locator('.rt-line.rt-current')).toHaveCount(1);

@@ -1,31 +1,36 @@
 ---
-title: Create policies
-description: "Create Kei policies in the console or with the kei CLI: who may do what, and whether it is allowed or denied."
-type: reference
+title: Write a policy
+description: "Write an allow and a deny policy in the Kei console or with the kei CLI, test both, and sync them to your coding agents."
+type: make-and-maintain
 product: kei
-nav_group: Make and maintain
-nav_order: 8
+validated: 2026-10-21
+validated_with: kei v0.2.5
+nav_group: Write policies
+nav_order: 20
 ---
 
-# Create policies
+# Write a policy
 
-A policy says who may do what, and whether it is allowed or denied. Kei does not seed policies — administrators create policies for their workspace using the console or the `kei` CLI.
+A policy says who may do what, and whether it is allowed or denied. Kei does not create policies for you. These steps write one allow and one deny: the `developers` group may run `git`, but not `git push --force`.
 
-![Policies page showing seven example policies for engineering, support, and finance with permit and deny effects](/assets/images/policy-docs/policy-list.png)
+## Before you start
 
-*Example workspace policies include both permits and denies.*
+- You have the owner or admin role in the organization.
+- You are signed in to the [Kei console](https://app.haikeilabs.com), or have the [kei CLI](/kei/get-started/install-the-cli) installed and have run `kei login`.
+- You know which [workspace](/kei/workspaces) the policy belongs to, and the [group](/kei/policies/groups-and-autogroups) it applies to.
 
-**New pages with task-oriented guidance:**
+## Steps
 
-| If you want to | See |
-| -------------- | --- |
-| Create your first allow or deny rule step by step | [Your first policy](/kei/policies/your-first-policy) |
-| Choose the workspace your policies belong to | [Workspaces, explained](/kei/workspaces) |
-| Manage groups and use autogroups as policy sources | [Groups & autogroups](/kei/policies/groups-and-autogroups) |
-| Control shell commands, skills, and file paths in harnesses | [Govern harness commands](/kei/policies/govern-harness-commands) |
-| Test policies before syncing to desktop harnesses | [Test before you sync](/kei/policies/test-before-you-sync) |
-| Understand the full decision model | [How Kei decides](/kei/reference/how-kei-decides) |
-| Review source and target pattern syntax | [Policy file syntax](/kei/reference/policy-file-syntax) |
-| See how policies render into each harness | [Harness rendering](/kei/reference/harness-rendering) |
+1. Write both policies [in the console](/kei/policies/write-a-policy-in-the-console) {#in-the-console} or [with the CLI](/kei/policies/write-a-policy-with-the-cli) {#with-the-cli}.
+2. [Check them](/kei/policies/check-a-policy) {#check-it-worked}: one command is denied, one is allowed.
+3. [Preview the sync](/kei/policies/preview-a-policy-sync) {#sync-it-to-your-coding-agents}, then apply it to your coding agents.
 
-For a conceptual overview of policies and approvals, see [Policies and approvals](/kei/policies/policies-and-approvals). For granting access through groups, follow [Give a group access](/kei/get-started/give-a-group-access).
+## Best practices
+
+- Start with groups as sources. Add `harness:` only when a rule needs to differ by coding agent.
+- Write broad allows and narrow denies. A deny is the way to make an exception to an allow.
+- Run `kei policy test` before you sync.
+
+## Learn more
+
+See [Limit what an agent can run](/kei/policies/govern-harness-commands), [Test before you sync](/kei/policies/test-before-you-sync), [How Kei decides](/kei/reference/how-kei-decides), [Policy file syntax](/kei/reference/policy-file-syntax), and [How policies render into coding agents](/kei/reference/harness-rendering).

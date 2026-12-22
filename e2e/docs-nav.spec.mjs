@@ -6,8 +6,8 @@ test.beforeEach(async ({}, testInfo) => {
 
 for (const viewport of [{ name: '1440', width: 1440, height: 1000 }, { name: '375', width: 375, height: 812 }]) {
   for (const view of [
-    { path: '/', title: 'Haikei docs' },
-    { path: '/tutorials/', title: 'Tutorials and courses' },
+    { path: '/', title: 'Deploy trusted agents where you run them' },
+    { path: '/tutorials/', title: 'Learn' },
     { path: '/agentware/course/', title: 'Intro to tool calls' },
   ]) {
     test(`${view.path} matches the docs shell at ${viewport.name}px`, async ({ page }) => {
@@ -59,10 +59,11 @@ test('mobile navigation switches products and expands the selected group', async
   await expect(nav).toBeVisible();
   await nav.getByRole('button', { name: 'Kei' }).click();
   await expect(nav.locator('[data-nav-tree="kei"]')).toBeVisible();
-  const group = nav.locator('[data-nav-tree="kei"] details').first();
+  await expect(nav.locator('[data-nav-tree="kei"] a').first()).toHaveAttribute('href', '/kei/overview');
+  const group = nav.locator('[data-nav-tree="kei"] details').filter({ hasText: 'Get started' }).first();
   await group.locator('summary').click();
   await expect(group).toHaveAttribute('open', '');
-  const reference = nav.locator('[data-nav-tree="kei"] details').filter({ hasText: 'Reference' }).first();
+  const reference = nav.locator('[data-nav-tree="kei"] details').filter({ has: page.getByText('Reference', { exact: true }) }).first();
   await reference.locator('summary').click();
-  await expect(nav.getByRole('link', { name: 'How Kei puts guardrails on coding agents' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'How Kei applies policies to coding agents' })).toBeVisible();
 });

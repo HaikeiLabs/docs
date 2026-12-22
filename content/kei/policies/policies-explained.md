@@ -1,54 +1,39 @@
 ---
 title: Policies, explained
-description: "A Kei policy says which group may do what, and whether it is allowed or denied. Learn the parts of a policy and how Kei decides."
+description: "A Kei policy says which group may do what, and whether it is allowed or denied. Learn the parts of a policy and find your next step."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 7
+nav_group: Write policies
+nav_order: 10
 ---
 
 # Policies, explained
 
-A policy is a rule that says **who** (a group) may do **what** (run a shell command, invoke a tool, or use a connector capability) and whether it is **allowed** or **denied**.
+A policy is a rule that says **who** (a group) may do **what** (run a shell command, invoke a tool, or use a connector capability) and whether it is **allowed** or **denied**. Kei does not ask an AI model to judge each request. It matches the request against a fixed set of rules, so the same request gets the same answer.
 
-Kei uses policies to make deterministic authorization decisions for agent tool calls. Unlike an AI model judging each request, Kei matches the request against a fixed set of rules and returns a predictable result. For the full decision model, see [How Kei decides](/kei/reference/how-kei-decides).
+## The parts of a policy {#key-concepts}
 
-## Key concepts
+- **Source:** who the policy applies to. A group, or `autogroup:member` (every member) or `autogroup:admin` (admins and owners). Custom groups hold users, agents, and service principals; a policy never names an individual or an email.
+- **Destination:** what the policy controls, such as a shell command prefix, a tool name, or a connector capability.
+- **Effect:** allow or deny. When several policies match, any matching deny wins over every allow.
 
-- **Source** — who the policy applies to: a group, or `autogroup:member` (every member) or `autogroup:admin` (admins and owners). Custom groups hold users, agents, and service principals; a policy never names an individual or an email.
-- **Destination** — what the policy controls, such as a shell command prefix, a tool name, or a connector capability.
-- **Effect** — allow or deny.
-- **Deny-overrides** — when multiple policies match, any matching deny wins over every allow.
+## Find your next step {#what-can-i-do-here}
 
-## How policies work
+### If you use an agent connected to Kei
 
-1. An admin or owner creates a policy in the console or with the Kei CLI.
-2. Kei distributes the policy to each developer machine's runtime installation as a policy bundle ([how bundles reach a runtime](/kei/reference/how-policy-bundles-reach-a-runtime)).
-3. When an agent makes a call, Kei checks the matching policies.
-4. If any matching policy denies, the call is denied. Otherwise, if one allows, it is allowed. With no match, the call fails closed or uses the harness's own mode.
+- [Why was this denied?](/kei/policies/why-was-this-denied): find out why a call was denied
+- [Ask for access](/kei/policies/ask-for-access): get access to a workspace, tool or command
+- [Connect your coding agent](/kei/get-started/bring-your-agent): connect your agent
 
-Desktop harnesses (Claude Code, Codex, OpenCode) receive the policy as native permission settings. The harness makes its own decision from those settings. SDK (Agentware) integrations and connector calls go through `kei-proxy authorize`, which evaluates the policy bundle and returns a decision.
+### If you are an organization owner or admin
 
-## What policies can control
+- [Write a policy](/kei/policies/create-policies): create your first allow or deny
+- [Set policies by group](/kei/policies/groups-and-autogroups): manage groups and autogroups
+- [Limit what an agent can run](/kei/policies/govern-harness-commands): control shell commands, skills, and file paths
+- [Time-bound access](/kei/policies/time-bound-access): grant access that ends
+- [Test before you sync](/kei/policies/test-before-you-sync): test policies before syncing
 
-| Destination kind | Examples |
-| ---------------- | -------- |
-| Shell commands | `git push`, `npm install`, `docker compose up` |
-| Skills | `wiki`, `linear` |
-| File paths | `/repo/src/**`, `/etc/config` |
-| Tool calls | `read_file`, `list_issues` |
-| Connector capabilities | `pull_request.read`, `file.write` |
+### Learn more
 
-## What happens when no policy matches
-
-- **Desktop harness:** the harness uses its native permission mode, usually **ask**.
-- **SDK (Agentware) or connector:** the call is **denied** (fail closed).
-
-## Learn more
-
-- [Workspaces, explained](/kei/workspaces) — what a workspace scopes, and how to set one up
-- [How Kei decides](/kei/reference/how-kei-decides) — policy ordering and precedence
-- [What can I do here?](/kei/policies/what-can-i-do-here) — your next steps based on your role
-- [Ask for access](/kei/policies/ask-for-access) — request access to a workspace or capability
-- [Why was this denied?](/kei/policies/why-was-this-denied) — understanding denials
-- [How policy bundles reach a runtime](/kei/reference/how-policy-bundles-reach-a-runtime) — how a policy gets to each machine
+- [What policies can control](/kei/policies/how-policies-take-effect#what-policies-can-control) {#what-policies-can-control}, [how they work](/kei/policies/how-policies-take-effect#how-policies-work) {#how-policies-work}, and [calls no policy matches](/kei/policies/how-policies-take-effect#what-happens-when-no-policy-matches) {#what-happens-when-no-policy-matches}
+- [How Kei decides](/kei/reference/how-kei-decides), [how Kei applies policies to coding agents](/kei/reference/how-it-works), and [which workspace they belong to](/kei/workspaces)

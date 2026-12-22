@@ -1,14 +1,14 @@
 ---
-title: Model profiles in Kei
+title: Choose a model for your agent
 description: "Choose a model endpoint for a configured agent with Kei model profiles, and understand what changes when you switch profiles."
 type: reference
 product: kei
-nav_group: Make and maintain
-nav_title: Model profiles
-nav_order: 20
+nav_group: Reference
+nav_order: 6
+nav_title: Choose a model
 ---
 
-# Model profiles
+# Choose a model for your agent
 
 A model profile names the model endpoint a configured agent uses. Switching an agent to another profile changes its model connection; its workflow, policies, and connectors stay the same.
 

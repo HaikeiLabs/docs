@@ -4,6 +4,8 @@ num: 10
 title: "Agentware tool-calling gaps: how do you find one?"
 seo_title: "Agentware tool-calling gaps: how do you find one?"
 description: "See how this course found the Agentware SDK's tool-call gaps for GPT-OSS Harmony and MiniMax M2, both now fixed, and how to check a new model family yourself."
+parts:
+  - check-a-model-family
 mins: 4
 updated: 2026-11-29
 agentware: 0.19.0
@@ -26,7 +28,5 @@ finish: true
 If you can see a weather request in the reply but the tool never runs, check who reads the reply. In **native mode**, a server with the matching tool parser hands Agentware structured `tool_calls`. In **text mode**, Agentware has to recognize the model’s own spelling of a call. This happens with raw completions or when the server has no tool parser.
 
 The course found its last two gaps in text mode. GPT-OSS addresses its call to `functions.get_weather` in Harmony text, and MiniMax M2 wraps its call in `<minimax:tool_call>` tags. For both, the parser returned `[]`, an empty list of recognized calls. Open **Reproduce it** to see the same two checks run against the recorded Python SDK version. MiniMax M2 now gets its own formatter, which finds the call. GPT-OSS still gets the OpenAI JSON formatter by default, which returns `[]` for raw Harmony text because chat-completions servers parse Harmony themselves. For raw completions, opt in by constructing `HarmonyFormatter()`, which finds the call.
-
-To check a new model family yourself, copy one real tool call from its chat template or model card. Pass the model name to `get_formatter`, read `model_family()`, and call `parse_tool_calls` on that text. An empty list means Agentware would miss the call in text mode. Serve the model with a tool parser (Lesson 4), or report the format with your reproduction.
 
 [widget:gaps]

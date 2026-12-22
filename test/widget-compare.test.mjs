@@ -34,3 +34,11 @@ test('widget files use role tokens instead of raw colors', async () => {
     assert.doesNotMatch(await readFile(path, 'utf8'), /#[0-9a-f]{3,8}\b|rgba?\(/i, path);
   }
 });
+
+test('compare panes stack instead of sitting side by side (B14)', async () => {
+  const css = await readFile('assets/course/widgets/compare.css', 'utf8');
+  assert.match(css, /\.compare-panes\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/);
+  assert.doesNotMatch(css, /--compare-count|nth-child/);
+  const js = await readFile('assets/course/widgets/compare.js', 'utf8');
+  assert.doesNotMatch(js, /--compare-count/);
+});

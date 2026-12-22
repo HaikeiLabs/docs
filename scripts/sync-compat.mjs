@@ -1,5 +1,5 @@
 // Refreshes the vendored Agentware compatibility data and the generated block in
-// content/agentware/build/overview.md from agentware's VERSION file and the README
+// content/agentware/build/compatible-versions.md from agentware's VERSION file and the README
 // table between <!-- compat:begin --> and <!-- compat:end -->.
 //
 // VERSION and the table come from different refs. VERSION comes from --ref (a
@@ -17,7 +17,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COMPAT_BEGIN, COMPAT_END, DATA_FILE, OVERVIEW_FILE, renderCompatBlock, replaceCompatBlock } from './check-compat.mjs';
+import { COMPAT_BEGIN, COMPAT_END, DATA_FILE, COMPAT_PAGE_FILE, renderCompatBlock, replaceCompatBlock } from './check-compat.mjs';
 
 const REPO = 'HaikeiLabs/agentware';
 
@@ -81,7 +81,7 @@ export async function syncCompat(options = {}) {
   const data = await loadCompatData(options);
   const block = renderCompatBlock(data);
   await writeFile(DATA_FILE, `${JSON.stringify(data, null, 2)}\n`);
-  await writeFile(OVERVIEW_FILE, replaceCompatBlock(await readFile(OVERVIEW_FILE, 'utf8'), block));
+  await writeFile(COMPAT_PAGE_FILE, replaceCompatBlock(await readFile(COMPAT_PAGE_FILE, 'utf8'), block));
   return data;
 }
 

@@ -4,6 +4,8 @@ num: 9
 title: "What does Agentware check on every tool call?"
 seo_title: "What does Agentware check on every tool call?"
 description: "Step through a real Agentware run and see each check on a tool call: reasoning removal, response validation and retry, policy allow or deny, and audit."
+parts:
+  - step-through-the-checks
 mins: 8
 updated: 2026-11-29
 agentware: 0.19.0
@@ -24,5 +26,3 @@ Follow the weather lookup to see why a tool request might never run. Agentware f
 Once a call passes validation, **policy** decides whether this agent has permission to run it. The weather lookups are allowed. On lap 2, `post_to_slack` is a valid call, but the rule requires approval, so the post is denied. An **audit record** logs each decision before an allowed tool runs.
 
 On lap 3, the model gives a weather report in plain text. This agent requires a tool call to finish. The validator finds no call in the text, so Agentware keeps the reply in the history and adds a **retry nudge**, a message explaining what to fix. Look for `retry_nudge` in the message’s `meta` field. The model tries again in the same lap and calls `final_answer`.
-
-[widget:rtdebugger data=runtime-trace]

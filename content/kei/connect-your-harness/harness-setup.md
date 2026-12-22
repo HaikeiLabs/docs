@@ -1,267 +1,39 @@
 ---
-title: Connect a harness to an agent
-description: "Connect Claude Code, Codex, OpenCode, Pi, Open WebUI, or an Agentware agent to Kei, and install Haikei Skills in your coding agent."
+title: Set up your coding agent
+description: "Connect Claude Code, Codex, OpenCode or Pi to Kei with kei connect, keep the runtime online, and sync command policies."
 type: read-and-use
 product: kei
-nav_group: Make and maintain
-nav_order: 1
+nav_group: Get started
+nav_order: 9
+nav_title: Set up agent settings and sync
 ---
-# Connect a harness to an agent
 
-Choose the agent or harness you already use, then follow the setup prompt above to connect it to Kei. Kei supports Claude Code, Codex, OpenCode, Pi, Open WebUI, and SDK (Agentware) integrations. This onboarding flow configures an existing harness and can help install the public Haikei Skills. Installing skills and integrating an agent through the SDK are separate tasks.
+# Set up your coding agent
 
-For the full browser sequence, including workspace, connector, and policy setup, see [Getting Started: Web Onboarding](/kei/get-started/sign-in). For SDK (Agentware) integrations, see [Build on the Agentware SDK](https://github.com/HaikeiLabs/agentware/tree/main/docs/getting-started).
+`kei connect` connects a coding agent on your machine to Kei. Other setups: [Open WebUI](/kei/connect-your-harness/openwebui), [an agent you build](/agentware/build/runtime-setup), or [a deployed service](/kei/runtime/tenant-runtime).
 
-Installing skills provides coding-agent guidance; it does not deploy a harness. For a local workstation/headless workflow, use `kei setup` and `kei runtime bootstrap` in [CLI authentication and runtime setup](/kei/get-started/connect-this-machine). For a deployed service or SDK (Agentware) integration, configure the customer-owned runtime and secret store using [Tenant-side runtime](/kei/runtime/tenant-runtime).
+## Before you start
 
-Use the integration documented for your harness to route tool operations through your tenant-side connector runtime. SDK (Agentware) integrations use `KeiProxyEvaluator`; Pi uses the `kei-lime-pi` extension and local runtime socket; Open WebUI uses its own image and tool packs. The runtime evaluates policy and performs the connector operations Kei allows in your environment. See [how the connector runtime enforces policy](/kei/runtime/tenant-runtime). Keep provider credentials and customer data in your tenant environment.
+[Install the kei CLI](/kei/get-started/install-the-cli). An owner or admin approves `kei login`.
 
-Create and connect agents from **Agents → Add Agent**. The wizard names the agent, assigns an active workspace model profile, creates its runtime installation, and reveals the installation credential once. Use the Connect step for workstation or deployed-service instructions. After setup, manage installation credentials, status, and logs from **Agents → Runtime installations**. The production control-plane URL is `https://app.haikeilabs.com`.
+## Connect it {#set-up-your-harness}
 
-For the getting-started overview, see [Connect your harness](/kei/get-started/sign-in#5-connect-your-harness). For workstation commands, see [CLI authentication and runtime setup](/kei/get-started/connect-this-machine). For a deployed service, see [Tenant-side runtime](/kei/runtime/tenant-runtime). If the installation does not receive a heartbeat, follow [runtime heartbeat troubleshooting](/kei/runtime/troubleshooting#runtime-heartbeat-and-audit-health).
+Run `kei login`, then your agent's command. `--workspace` is optional.
 
-## Set up your harness
+| Coding agent | Command |
+| --- | --- |
+| [Claude Code](/quickstart/claude-code) {#claude-code} | `kei connect claude-code --workspace Default` |
+| [Codex](/quickstart/codex) {#codex} | `kei connect codex --workspace Default` |
+| [OpenCode](/quickstart/opencode) {#opencode} | `kei connect opencode --workspace Default` |
+| [Pi](/kei/connect-your-harness/connect-pi) {#pi}, then its adapter | `kei connect pi --workspace Default` |
 
-Creating a runtime installation with `kei bot init` requires an organization owner or admin. If you do not have that role, ask an admin to create the installation in **Agents → Add Agent**. Each machine has one runtime installation, and each desktop harness (Claude Code, Codex, or OpenCode, interactive or headless) runs as a session of that installation. There is no per-harness setup in the console.
+You confirm, then it saves a runtime credential in `~/.config/kei.yaml`, installs the runtime service and syncs your policies. If it stops, run it again. To add another agent, run its command too.
 
-For Claude Code, Codex, and OpenCode, run the installer in a terminal on the machine where that harness is installed. The script installs the Haikei Skills and syncs the current policy bundle. `kei harness sync` detects these desktop harnesses; they do not need `kei harness add`. Pi uses a separate extension package and setup flow below. Do not paste a runtime credential into a harness config.
+## Check it worked
 
-After upgrading `kei-cli` to 0.1.17, run `kei runtime service install` again so the service restarts on the new `kei-proxy`. Then run `kei harness sync`. Harness tool calls will appear in Audit Logs with the harness kind and session.
+It ends with a line such as `Connected claude-code to Kei.` Run `kei doctor`: each line should start with `PASS`.
 
-### When to use `kei harness add`
-
-Each machine has one runtime installation. Claude Code, Codex, and OpenCode are sessions of that installation; `kei harness sync` detects and configures them, so they do not need registration. `kei harness add` is only for an SDK (Agentware) integration (kind `custom`) that you want listed on an installation.
-
-Do not use `kei harness add` for Claude Code, Codex, or OpenCode on your workstation. Preview what sync will change, then apply it with `kei-cli` 0.1.17 or later:
-
-```sh
-kei harness sync --dry-run                 # review changes for every harness detected locally
-kei harness sync                           # apply
-kei harness sync --harness claude_code     # or sync just one harness
-```
-
-Do not add a second editor on the same machine or create another installation for it. It becomes another session automatically.
-
-Use `kei harness add` for an SDK (Agentware) integration running on this installation:
-
-```sh
-kei harness add --kind custom                         # kei-cli 0.1.18+: use ~/.config/kei.yaml and the default agent
-kei harness add --kind custom --agent <AGENT_UUID>    # attach to a specific agent assigned to the installation
-kei harness list --installation <INSTALLATION_UUID>
-```
-
-On `kei-cli` 0.1.17 and earlier, specify the installation and agent explicitly:
-
-```sh
-kei harness add --installation <INSTALLATION_UUID> --kind custom --agent <AGENT_UUID>
-```
-
-With `kei-cli` 0.1.18 or later, the installation is resolved from the runtime config and the agent defaults to the installation's default agent, which you can set with `kei bot agents add --default`. The SDK harness authorizes each protected call with `kei-proxy authorize` through Agentware's `KeiProxyEvaluator`. Calls that match no policy are denied.
-
-If `kei harness add` reports `ALREADY_EXISTS`, that agent already has a harness on the installation. For a desktop harness, use `kei harness sync`; for another SDK (Agentware) integration, pass `--agent` with a different agent assigned to the installation. If it reports `no default agent found`, set one or pass `--agent`:
-
-```sh
-kei bot agents add --installation <INSTALLATION_UUID> --agent <AGENT_UUID> --default
-```
-
-For how Kei policies affect command permissions, what remains under your harness's control, and how to diagnose a bad sync, see [Run your own harness with Kei permissions](#harness-permissions).
-
-See [How it works](/kei/reference/how-it-works) for how Kei distributes policies to your chosen harness and records audit events.
-
-### Claude Code
-
-```sh
-curl -fsSL https://haikeilabs.com/install.sh | bash -s -- -d ~/.local/bin
-```
-
-The installer installs `kei` in `~/.local/bin`. Then run [`setup-claude-code.sh`](https://github.com/HaikeiLabs/skills/blob/main/skills/kei-harness-setup/scripts/setup-claude-code.sh). To check the result, run [`verify.sh`](https://github.com/HaikeiLabs/skills/blob/main/skills/kei-harness-setup/scripts/verify.sh).
-
-Expected CLI output includes `Logged in to Kei for organization …`, a bootstrap JSON response with `"status":"active"` and `"binding_status":"verified"`, and sync exit code `0`.
-
-![Runtime installation active with verified binding in Agents → Runtime installations](/assets/images/harness-setup/runtime-installation-active.png)
-
-### Codex
-
-```sh
-curl -fsSL https://haikeilabs.com/install.sh | bash -s -- -d ~/.local/bin
-```
-
-The installer installs `kei` in `~/.local/bin`. Then run [`setup-codex.sh`](https://github.com/HaikeiLabs/skills/blob/main/skills/kei-harness-setup/scripts/setup-codex.sh). To check the result, run [`verify.sh`](https://github.com/HaikeiLabs/skills/blob/main/skills/kei-harness-setup/scripts/verify.sh).
-
-Expected CLI output includes `Logged in to Kei for organization …`, a bootstrap JSON response with `"status":"active"` and `"binding_status":"verified"`, and sync exit code `0`.
-
-### OpenCode
-
-```sh
-curl -fsSL https://haikeilabs.com/install.sh | bash -s -- -d ~/.local/bin
-```
-
-The installer installs `kei` in `~/.local/bin`. Then run [`setup-opencode.sh`](https://github.com/HaikeiLabs/skills/blob/main/skills/kei-harness-setup/scripts/setup-opencode.sh). To check the result, run [`verify.sh`](https://github.com/HaikeiLabs/skills/blob/main/skills/kei-harness-setup/scripts/verify.sh).
-
-Expected CLI output includes `Logged in to Kei for organization …`, a bootstrap JSON response with `"status":"active"` and `"binding_status":"verified"`, and sync exit code `0`.
-
-![Diagnostics showing a recent heartbeat, active and synced policy bundle, and configured runtime credential](/assets/images/harness-setup/diagnostics-healthy.png)
-
-### Pi
-
-Install the skills and the Pi adapter on the same machine as the `kei-proxy` runtime:
-
-```sh
-pi install git:github.com/HaikeiLabs/skills
-
-( set -e
-  version=0.1.4
-  dir="$HOME/.local/share/kei-lime-pi/$version"
-  file="haikeilabs-kei-lime-pi-$version.tgz"
-  url="https://kei-cli-releases.s3.us-east-1.amazonaws.com/kei-lime-pi/$version"
-  mkdir -p "$dir"
-  cd "$dir"
-  curl -fsSLO "$url/$file"
-  curl -fsSLO "$url/$file.sha256"
-  shasum -a 256 -c "$file.sha256"
-  tar -xzf "$file" --strip-components=1
-  pi install "$dir" )
-
-pi list
-```
-
-The adapter is a release download, and the commands check its checksum before installing it. Pi loads the adapter from that folder, so keep the folder.
-
-Use `pi install -l` for either package to keep it in the current project's `.pi/settings.json`; otherwise Pi installs it in user settings. For the adapter, run `pi install -l "$HOME/.local/share/kei-lime-pi/<VERSION>"` from the project folder instead of the last command in the parentheses. Restart Pi or run `/reload`. Review extensions before installing: they execute with the user's full system permissions.
-
-Pair Pi with a local runtime using [CLI authentication and runtime setup](/kei/get-started/connect-this-machine). The unmatched behavior requires `kei-proxy` 0.3.7 or later with the owner-only Unix socket enabled. To update the adapter, run `pi remove "$HOME/.local/share/kei-lime-pi/<OLD_VERSION>"`, then run the install commands with the new version; `pi update` does not update it. Pi calls the local runtime through that socket.
-
-The adapter gates Pi's built-in `read`, `write`, `edit`, and `bash` calls. Kei permits and denies are enforced. When no Kei policy matches a built-in call, the extension defers to Pi's own native decision, the same way Claude Code, Codex, and OpenCode fall back to their own permissions. Explicit denies, unsupported shell syntax, and unreachable or malformed runtime responses still block. The adapter has no tool that calls Kei connectors. It does not currently implement `web_search` or `search_wiki` in Pi. For those tools, a Pi-side executor and matching runtime registration are required. See the public [`kei-pi-setup` skill](https://github.com/HaikeiLabs/skills/tree/main/skills/kei-pi-setup) for Pi-specific troubleshooting and verification.
-
-### If you see Not ready
-
-Open **Agents → Runtime installations → Diagnostics** and read the policy bundle reason. Use that reason to follow [runtime troubleshooting](/kei/runtime/troubleshooting). A policy bundle must be active and synced before protected calls can proceed.
-
-![Diagnostics showing a not-ready policy bundle and the reason](/assets/images/harness-setup/policy-bundle-not-ready.png)
-
-For connector calls and SDK (Agentware) integrations, requests without a matching policy or connector binding are denied; Claude Code, Codex, OpenCode, and Pi built-in tools fall back to their own permissions when no policy matches (see [Run your own harness with Kei permissions](#harness-permissions)). Explicit denies and unsupported Pi calls remain blocked. Open WebUI uses its own integration. Review decisions using redacted audit metadata; credentials, payloads, and results must not appear in logs.
-
-## Keep your runtime online
-
-The Kei runtime service sends heartbeats continuously after you log in. On macOS it runs as the `com.haikeilabs.kei-runtime` LaunchAgent; on Linux it runs as a `systemd --user` unit. The service uses the `RUNTIME` token in `~/.config/kei.yaml`. It does not use your `kei login` CLI token. Because the service runs independently of your harness, it keeps the runtime installation connected even when no harness is running.
-
-Manage the service from a terminal with:
-
-```sh
-kei runtime service install
-kei runtime service status
-kei runtime service uninstall
-```
-
-On macOS, service logs are at `~/Library/Logs/kei-runtime.log`.
-
-Installation connectivity and agent activity describe different things. The installation is **Connected**, **Unknown**, or **Never seen** according to its heartbeats. Each harness agent's **Last Activity** is updated by its most recent tool call through the harness hook and audit pipeline. A connected installation can therefore have no recent agent activity.
-
-If an installation is **Unknown**, the service is not running or its heartbeat is stale. Check it with `kei runtime service status`. A **pending** installation has not sent its first heartbeat yet; pending is a runtime status, not an approval step.
-
-![Agents page showing one connected runtime installation and its recent heartbeat](/assets/images/runtime-heartbeat/agents-connected.png)
-
-![Agents page showing the same installation as unknown with a stale heartbeat](/assets/images/runtime-heartbeat/agents-unknown.png)
-
-![Agent card showing Last Activity from a recent harness tool call](/assets/images/runtime-heartbeat/agent-last-activity.png)
-
-![Diagnostics showing Runtime heartbeat connected](/assets/images/runtime-heartbeat/diagnostics-connected.png)
-
-## Run your own harness with Kei permissions
-
-Read [How Kei decides](/kei/reference/how-kei-decides) for policy weights, matching rules, and worked examples.
-
-For Claude Code, Codex, and OpenCode, Kei can write command policies into each harness's native permission settings. The harness makes its own **native decision** (allow, deny, or ask) from those settings. `kei-proxy` does not decide these prebuilt harness command calls.
-
-### How it works
-
-Kei policies can match shell commands (`shell:`), skills (`skill:`), or paths (`path:`). Prebuilt harness rendering resolves workspace-wide and harness-level sources (`*`, `harness:*`, `harness:<kind>`, and `harness:<id>`) plus agent-level sources. `group:`, `user:`, `email:`, and `org:` sources are not rendered into Claude Code, Codex, or OpenCode settings; runtime authorization evaluates identity-based sources for protected connector and custom-harness calls. Kei compiles matching policies into the versioned runtime policy bundle. For how the bundle reaches the runtime, see [How policy bundles reach a runtime](/kei/reference/how-policy-bundles-reach-a-runtime). Run `kei harness sync` to apply the bundle's matched permits and denies to the registered harness:
-
-- **Claude Code:** `~/.claude/settings.json`, in `permissions.allow` and `permissions.deny`.
-- **Codex:** `~/.codex/rules/kei.rules`; deny policies render as `prefix_rule(..., decision="forbidden")`. Only `shell:` command policies are enforceable in Codex; `skill:`, `path:`, and tool policies are not rendered.
-- **OpenCode:** the `permission` block in `opencode.json`, resolved from the `OPENCODE_CONFIG` environment variable, falling back to `XDG_CONFIG_HOME` (default `~/.config/opencode/`).
-
-Kei also installs `PreToolUse` and `PostToolUse` hooks for reporting tool calls to the audit pipeline. The hooks always exit with code `0`; they only report and never decide or block a call. The harness's native permission settings determine the native decision.
-
-When no Kei policy matches a command in one of these prebuilt harnesses, the harness makes its own native decision from your existing entries and permission mode, which is usually **ask**.
-
-Pi has no native permission file. Its extension asks the local runtime about each built-in call over the owner-only Unix socket; only an unmatched call defers to Pi's own decision.
-
-SDK (Agentware) integrations do not have these native permission files. Their protected calls are evaluated by `kei-proxy`; a call with no matching policy is denied. Connector calls also go through `kei-proxy` and fail closed when no policy matches.
-
-### Use Kei as the only permission source
-
-Preview changes before writing them:
-
-```sh
-kei harness sync --dry-run
-```
-
-To make Kei the only source of command permissions, remove your own allow and deny entries from the harness settings, and keep its permission mode at the default **ask**. Kei only edits the entries it manages. For Claude Code, Kei keeps a backup at `~/.claude/settings.json.kei-backup-<timestamp>`.
-
-Run `kei harness sync` manually after each policy change. There is no automatic re-sync today. The runtime reuses the current bundle while policies and harnesses are unchanged (up to 6 hours); after a change, run `kei harness sync` again. `kei-proxy policy show` shows the bundle version and state.
-
-### Known limitations (as of 2026-10-07)
-
-- Sync is still manual. Run `kei harness sync` after each policy change.
-- With `kei-cli` 0.1.17 or later, plain `kei harness sync` never adds an OpenCode catch-all permission. It edits an existing OpenCode config; if none exists, it installs only the audit plugin. It also does not write an empty Codex rules file.
-
-## Report a bug from your harness
-
-You can send a bug report directly from your terminal — no need to leave your harness to fill out a form.
-
-> **Report through the Kei console** — The **Report a bug** button in the console header (or sidebar on mobile) sends to the same endpoint.
->
-> <img src="/assets/images/report-bug/console-report-bug-dialog.png"
->      alt="Report a bug dialog in the Kei console with a description entered and a screenshot attached"
->      style="border: 1px solid #d0d7de; border-radius: 8px; margin: 12px 0;">
-
-### Prerequisites
-
-`kei` CLI version 0.1.20 or later. Run `kei version` to check. Upgrade with `kei upgrade` or re-run the [installer](/kei/get-started/sign-in#install).
-
-### Send a report
-
-#### Claude Code
-
-```bash
-kei feedback --export claude --description "<what went wrong>"
-```
-
-Optionally attach a specific session:
-
-```bash
-kei feedback --export claude --session <session-id> --description "<what went wrong>"
-```
-
-#### Codex
-
-```bash
-kei feedback --export codex --description "<what went wrong>"
-```
-
-#### OpenCode
-
-```bash
-kei feedback --export opencode --description "<what went wrong>"
-```
-
-You can also attach a transcript file directly:
-
-```bash
-kei feedback --session /path/to/transcript.log --description "<what went wrong>"
-```
-
-### What happens
-
-1. Kei finds the transcript for your current working directory (or uses the session or file you specified).
-2. Secrets — API tokens, passwords, private keys — are redacted before anything leaves your machine.
-3. You see a preview with redaction counts (never the content) and are asked to confirm.
-
-    <img src="/assets/images/report-bug/cli-feedback-preview.png"
-         alt="CLI preview of kei feedback --export claude showing the description, evidence file, redaction counts, and the submission confirmation"
-         style="border: 1px solid #d0d7de; border-radius: 8px; margin: 12px 0;">
-4. Answering `no` cancels the report and nothing is sent.
-5. If a Kei runtime token is found in the transcript, the CLI warns about the leak: rotate the credential and tell our team where it came from.
-
-> **Claude Code in the Claude Desktop app** — Works the same way. Plain Claude Desktop (the chat UI) sessions are not yet supported.
+- Console: [check your connection](/kei/connect-your-harness/check-your-connection), or [fix a runtime that is not ready](/kei/connect-your-harness/fix-a-not-ready-runtime) {#if-you-see-not-ready}
+- Policies: [how they apply](/kei/connect-your-harness/how-command-policies-apply) {#run-your-own-harness-with-kei-permissions}{#how-it-works}, [where Kei writes them](/kei/connect-your-harness/where-policies-are-written), [sync them](/kei/connect-your-harness/sync-command-policies), [use only Kei's](/kei/connect-your-harness/sync-command-policies#use-kei-as-the-only-permission-source) {#use-kei-as-the-only-permission-source}, [limits](/kei/connect-your-harness/sync-command-policies#known-limitations) {#known-limitations-as-of-2026-10-07}
+- Runtime: [keep it online](/kei/connect-your-harness/keep-your-runtime-online) {#keep-your-runtime-online}, or [register an agent you built](/kei/connect-your-harness/register-an-agent) {#when-to-use-kei-harness-add}
+- Bugs: [report one](/kei/connect-your-harness/report-a-bug) {#report-a-bug-from-your-harness}{#send-a-report}{#claude-code-1}{#codex-1}{#opencode-1}, and see [what a report sends](/kei/connect-your-harness/what-a-bug-report-sends) {#what-happens}

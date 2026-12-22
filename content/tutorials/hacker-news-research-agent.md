@@ -4,8 +4,6 @@ seo_title: Build a Hacker News research agent | Agentware
 description: "Build a Hacker News research agent in TypeScript. No Kei account required. Needs Node 22.18+ and an OpenAI-compatible API key."
 type: read-and-use
 product: agentware
-nav_group: Start here
-nav_order: 5
 language: typescript
 ---
 
@@ -112,7 +110,7 @@ Add a tool to the registry in `agent.ts`, give it a name, description and input 
 
 The local policy in this tutorial is a guardrail you wrote and run yourself. Next: [add permissions and audit](/tutorials/add-permissions-and-audit) — read the audit record this agent produces, then move the allow and deny decisions to Kei policies, so `kei-proxy` checks each tool call and someone else manages the rules.
 
-Go deeper: [Policy and audit for Agentware SDK harnesses](/agentware/build/policy-and-audit), for how the runtime checks each call and records the decision in the audit log.
+Go deeper: [Policy and audit for Agentware SDK agents](/agentware/build/policy-and-audit), for how the runtime checks each call and records the decision in the audit log.
 
 ### Build it in Go
 
@@ -120,4 +118,4 @@ The same agent exists in Go: [examples/go/first-agent](https://github.com/Haikei
 
 ### Related tutorials
 
-See the [tutorials index](/tutorials/) for more step by step guides.
+See the [tutorials index](/tutorials/) for more step-by-step guides.

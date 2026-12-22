@@ -14,13 +14,13 @@
 #
 # UNICODES: Basic Latin and Latin-1 Supplement, the extras Google Fonts puts in its
 # "latin" subset, General Punctuation, then the symbols the site uses (arrows, minus,
-# the box-drawing lines code diagrams use (corners, tees, cross), the triangles and circles, the check mark and the
+# the deny sign, the box-drawing lines code diagrams use (corners, tees, cross), the triangles and circles, the check mark and the
 # cross). The test in test/build-cache-fonts.test.mjs fails if content/**, assets/**
 # or scripts/** gain a non-ASCII character outside this list: add it here and rerun.
 # A code point a font has no glyph for is skipped (Inter has no box drawing).
 set -euo pipefail
 
-UNICODES="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2197,U+2212,U+2215,U+2283,U+2500,U+2502,U+250C,U+2510,U+2514,U+2518,U+251C,U+2524,U+252C,U+2534,U+253C,U+25BA,U+25BC,U+25C4,U+25CB,U+25CF,U+2713,U+2715,U+2726,U+FEFF,U+FFFD,U+2019"
+UNICODES="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2197,U+2212,U+2215,U+2283,U+2298,U+2500,U+2502,U+250C,U+2510,U+2514,U+2518,U+251C,U+2524,U+252C,U+2534,U+253C,U+25BA,U+25BC,U+25C4,U+25CB,U+25CF,U+2713,U+2715,U+2726,U+FEFF,U+FFFD,U+2019"
 
 INTER_URL="https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"
 INTER_SHA256="9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"

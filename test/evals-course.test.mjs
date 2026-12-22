@@ -9,7 +9,9 @@ import { validateCourse } from '../scripts/course-validate.mjs';
 
 const dir = 'content/evals/course';
 const read = file => fs.readFileSync(path.join(dir, file), 'utf8');
-const lesson = id => { const [, fm, body] = read(`lessons/${id}.md`).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/); return { ...YAML.parse(fm), body }; };
+const page = file => { const [, fm, body] = read(`lessons/${file}.md`).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/); return { ...YAML.parse(fm), body }; };
+// A lesson with the text of all of its pages, in reading order.
+const lesson = id => { const first = page(id); return { ...first, body: [first, ...(first.parts ?? []).map(part => page(`${id}/${part}`))].map(p => p.body).join('\n') }; };
 const fences = (body, lang) => [...body.matchAll(/^```(\w+)[^\n]*\n([\s\S]*?)^```\s*$/gm)].filter(m => m[1] === lang).map(m => m[2]);
 const suite = () => JSON.parse(read('data/support-agent-suite.json'));
 const lessons = ['what-to-evaluate', 'a-case', 'graders', 'skill-evals', 'same-cases-many-models', 'reading-a-report', 'release-gate', 'build-one'];
@@ -48,8 +50,8 @@ test('every lesson has 2 to 4 options and an answer in range', () => {
 });
 
 test('lesson 2 shows the first two cases of the example suite', () => {
-  const [shown] = fences(lesson('a-case').body, 'json');
-  assert.deepEqual(JSON.parse(shown), suite().cases.slice(0, 2));
+  const shown = fences(lesson('a-case').body, 'json').map(text => JSON.parse(text));
+  assert.deepEqual(shown, suite().cases.slice(0, 2));
 });
 
 test('lesson 8 shows a case from the example suite, unchanged', () => {

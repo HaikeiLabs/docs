@@ -88,8 +88,9 @@ test('widget data URLs carry the asset version, for every course', () => withBui
   const api = await readFile(path.join(outputDir, 'agentware/course/api/index.html'), 'utf8');
   assert.match(api, new RegExp(`data-src="/agentware/course/data/compare-fixture\\.json\\?v=${hash}"`));
   const evalsDir = path.join(outputDir, 'evals/course');
-  const lessons = (await readdir(evalsDir, { withFileTypes: true })).filter(e => e.isDirectory() && e.name !== 'data');
-  const htmls = await Promise.all(lessons.map(e => readFile(path.join(evalsDir, e.name, 'index.html'), 'utf8')));
+  // Lesson pages and their parts, which hold most of the widgets.
+  const pages = (await walk(evalsDir)).filter(file => file.endsWith('index.html') && path.dirname(file) !== evalsDir);
+  const htmls = await Promise.all(pages.map(file => readFile(file, 'utf8')));
   const sources = htmls.join('').match(/data-src="[^"]*"/g) ?? [];
   assert.ok(sources.length > 0, 'the evals course has widgets');
   for (const source of sources) assert.match(source, new RegExp(`^data-src="/evals/course/data/[a-z0-9-]+\\.json\\?v=${hash}"$`));

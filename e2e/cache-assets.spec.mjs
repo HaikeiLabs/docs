@@ -8,7 +8,7 @@ test.beforeEach(async ({}, testInfo) => {
 // with ?v=<hash>, in both courses, with no failed same-origin request.
 const courses = {
   agentware: [['basics', 'cycle'], ['api', 'compare'], ['loop', 'debugger'], ['runtime', 'rtdebugger'], ['gaps', 'gaps'], ['steps', null]],
-  evals: [['graders', 'compare'], ['skill-evals', 'compare'], ['same-cases-many-models', 'compare'], ['reading-a-report', 'compare'], ['what-to-evaluate', null]],
+  evals: [['graders/grade-three-answers', 'compare'], ['skill-evals/compare-two-runs', 'compare'], ['same-cases-many-models/compare-four-profiles', 'compare'], ['reading-a-report/find-what-broke', 'compare'], ['what-to-evaluate', null]],
 };
 
 function record(page) {
@@ -29,7 +29,7 @@ for (const [course, lessons] of Object.entries(courses)) {
       const seen = record(page);
       await page.goto(`/${course}/course/${id}/`);
       if (widget) {
-        const el = page.locator(`#${id} [data-widget="${widget}"]`).first();
+        const el = page.locator(`#${id.split('/')[0]} [data-widget="${widget}"]`).first();
         await expect(el).not.toHaveText(`Interactive ${widget} widget`);
         await expect(el).not.toHaveText('This course was updated. Reload the page.');
       }

@@ -46,3 +46,18 @@
   .debugger-line { grid-template-columns: 2.75rem 2rem max-content; }
   .debugger-line button { min-width: 2.75rem; min-height: 2.75rem; }
 }
+/* R32: on a desktop the debugger fits on one screen. The inspector keeps the height of the code and
+   variables beside it and scrolls on its own. */
+@media (min-width: 801px) {
+  .debugger-bar { margin: .5rem 0; }
+  .debugger-bar .debugger-status { padding: .5rem 1rem; }
+  .debugger-code { padding: .25rem 0; }
+  .debugger-file, .debugger-vars h4 { padding: .25rem .75rem; }
+  .debugger-vars { display: grid; max-height: 7.5rem; overflow: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .75rem; }
+  .debugger-vars h4 { grid-column: 1 / -1; }
+  .debugger-vars > div { grid-template-columns: 4.5rem minmax(0, 1fr); padding: .25rem .75rem; }
+  .debugger-inspector { height: 0; min-height: 100%; overflow: auto; }
+  .debugger-timeline { gap: .25rem; margin: .5rem 0; }
+  .debugger-timeline button { padding: .25rem .5rem; font-size: .75rem; }
+  .debugger-widget details { margin-top: .5rem; }
+}

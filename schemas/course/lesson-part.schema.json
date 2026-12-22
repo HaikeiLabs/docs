@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seo_title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 70,
+      "description": "Optional search title for <title> and og:title. Defaults to \"<title> \u00b7 Agentware course\"."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Optional meta description. Defaults to the lede as plain text, cut to 160 characters."
+    },
+    "lede": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One sentence of context. The page adds the link back to the lesson."
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "lede"
+  ],
+  "additionalProperties": false
+}

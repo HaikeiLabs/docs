@@ -3,11 +3,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import YAML from 'yaml';
+import { slugify } from './render.mjs';
 import { compareVersions, isRealDate, readLatestAgentware } from './course-version.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ajv = new Ajv2020({ allErrors: true, allowUnionTypes: true });
-const validators = Object.fromEntries(['hub', 'lesson-front-matter', 'compare', 'api', 'logs', 'debugger', 'runtime-trace', 'gaps', 'manifest'].map(name => [name, ajv.compile(JSON.parse(fs.readFileSync(path.join(root, 'schemas/course', `${name}.schema.json`))))]));
+const validators = Object.fromEntries(['hub', 'lesson-front-matter', 'lesson-part', 'compare', 'api', 'logs', 'debugger', 'runtime-trace', 'gaps', 'manifest'].map(name => [name, ajv.compile(JSON.parse(fs.readFileSync(path.join(root, 'schemas/course', `${name}.schema.json`))))]));
 const anchors = {
   debugger: ['build_request(', 'call_model(', 'return final_text(', 'run_tool(', 'tool_results('],
   'runtime-trace': ['backend.complete(', 'reasoning.strip(', 'validator.validate(', 'check.nudge', 'policy.evaluate(', 'auditor.record(', 'denied by policy', 'tool(**call.args)', 'tool_message(', 'return answer'],
@@ -26,6 +27,26 @@ const directivePattern = /^\[widget:([a-z-]+)(?: data=([a-z0-9-]+))?\]\s*$/gm;
 // One grammar for the validator, check:updated and generate.py (--data-for).
 export function lessonDataStems(body) {
   return [...body.matchAll(directivePattern)].flatMap(([, name, stem]) => stem ? [stem] : widgets[name] ?? []);
+}
+// A page body as [heading, text] pairs; text above the first ## has an empty heading.
+export function splitItems(text) {
+  const chunks = text.split(/^##\s+(.+)\s*$/m);
+  const items = chunks[0].trim() ? [['', chunks[0]]] : [];
+  for (let i = 1; i < chunks.length; i += 2) items.push([chunks[i], chunks[i + 1]]);
+  return items;
+}
+// The id of a section. Every page of a lesson uses the lesson id as the prefix, so a section
+// keeps its id when it moves to a part. A part's opening text takes its id from the part title.
+export function stepId(lesson, part, heading, index) {
+  return `${lesson.id}-${slugify(heading || (part && index === 0 ? part.title : `step-${index + 1}`))}`;
+}
+// The ids of every section on one page of a lesson, its # Reference included.
+export function sectionIds(lesson, part, body) {
+  return body.split(/^# Reference\s*$/m).flatMap(text => splitItems(text).map(([heading], index) => stepId(lesson, part, heading, index)));
+}
+// The files of one lesson, relative to the course: the lesson, then its parts in order.
+export function lessonFiles(id, lesson) {
+  return [`lessons/${id}.md`, ...(lesson.parts ?? []).map(part => `lessons/${id}/${part}.md`)];
 }
 function checkSchema(name, value, file) {
   if (!validators[name](value)) throw new Error(`${file}: ${ajv.errorsText(validators[name].errors)}`);
@@ -56,7 +77,8 @@ function checkVersioning(dir, hub, { latest, today }) {
   }
   const warnings = [];
   for (const id of hub.lessons) {
-    const file = path.join(dir, 'lessons', `${id}.md`); const [lesson, body] = frontmatter(file);
+    const file = path.join(dir, 'lessons', `${id}.md`); const [lesson] = frontmatter(file);
+    const body = lessonFiles(id, lesson).map(name => frontmatter(path.join(dir, name))[1]).join('\n');
     if (lesson.updated !== undefined) {
       if (!isRealDate(lesson.updated)) throw new Error(`${file}: updated ${lesson.updated} is not a real date`);
       if (lesson.updated > today) throw new Error(`${file}: updated ${lesson.updated} is after the build date ${today}`);
@@ -82,6 +104,8 @@ export function checkCourse(dir, { latest, today = new Date().toISOString().slic
   const [hub] = frontmatter(path.join(dir, 'index.md')); checkSchema('hub', hub, 'index.md');
   const files = fs.readdirSync(path.join(dir, 'lessons')).filter(f => f.endsWith('.md')).map(f => f.slice(0, -3));
   if (files.length !== hub.lessons.length || files.some(f => !hub.lessons.includes(f))) throw new Error('lessons and files differ');
+  const folders = fs.readdirSync(path.join(dir, 'lessons'), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
+  for (const folder of folders) if (!hub.lessons.includes(folder)) throw new Error(`lessons/${folder}: no lesson has this id`);
   if (hub.groups.some(g => !hub.lessons.includes(g.from))) throw new Error('group references unknown lesson');
   const checked = new Set();
   function data(stem, schema) {
@@ -104,16 +128,35 @@ export function checkCourse(dir, { latest, today = new Date().toISOString().slic
     if (lesson.id !== id || lesson.num !== index + 1) throw new Error(`${file}: id or number differs`);
     if (lesson.quiz.a >= lesson.quiz.opts.length) throw new Error(`${file}: quiz answer out of range`);
     if (lesson.finish && index !== hub.lessons.length - 1) throw new Error(`${file}: finish must be last`);
-    const parts = body.split(/^# Reference\s*$/m); if (parts.length > 2) throw new Error(`${file}: duplicate reference`);
+    const partDir = path.join(dir, 'lessons', id);
+    const partFiles = fs.existsSync(partDir) ? fs.readdirSync(partDir).map(name => name.replace(/\.md$/, '')) : [];
+    const parts = lesson.parts ?? [];
+    if (partFiles.length !== parts.length || partFiles.some(name => !parts.includes(name))) throw new Error(`${file}: parts and files differ`);
+    checkPage(file, body, lesson);
+    const ids = sectionIds(lesson, null, body);
+    for (const partId of parts) {
+      const partFile = path.join(partDir, `${partId}.md`); const [part, partBody] = frontmatter(partFile); checkSchema('lesson-part', part, partFile);
+      checkInlineMarkdown(part.lede, `${partFile}: lede`);
+      if (part.id !== partId) throw new Error(`${partFile}: id differs`);
+      checkPage(partFile, partBody, lesson);
+      ids.push(...sectionIds(lesson, part, partBody));
+    }
+    // The first page keeps an anchor for every section in its parts, so ids are unique in a lesson.
+    const repeated = ids.find((sectionId, at) => ids.indexOf(sectionId) !== at);
+    if (repeated) throw new Error(`${file}: the section id ${repeated} is used more than once`);
+  });
+  function checkPage(file, body, lesson) {
+    // A lesson with parts can open with text, and a part can be text only.
+    const textSteps = Boolean(lesson.parts);
+    const sections = body.split(/^# Reference\s*$/m); if (sections.length > 2) throw new Error(`${file}: duplicate reference`);
     function items(text, reference) {
-      const chunks = text.split(/^##\s+.+$/m); const prefix = chunks.shift().trim();
-      const steps = [...(prefix ? [prefix] : []), ...chunks.map(s => s.trim())];
+      const steps = splitItems(text).map(([, step]) => step.trim());
       if (!reference && (steps.length < 1 || steps.length > 3)) throw new Error(`${file}: expected 1 to 3 steps`);
       let count = 0;
       for (const step of steps) {
         const fences = [...step.matchAll(/^```([^\n]*)\n([\s\S]*?)^```\s*$/gm)];
         const directives = [...step.matchAll(directivePattern)];
-        if (fences.length + directives.length !== 1) throw new Error(`${file}: step requires one code block or widget`);
+        if (fences.length + directives.length !== 1 && !(textSteps && !reference && fences.length + directives.length === 0)) throw new Error(`${file}: step requires one code block or widget`);
         count += directives.length;
         for (const match of directives) {
           const [, name, stem] = match; if (!(name in widgets)) throw new Error(`${file}: unknown widget ${name}`);
@@ -126,8 +169,8 @@ export function checkCourse(dir, { latest, today = new Date().toISOString().slic
       }
       if (count > 1) throw new Error(`${file}: too many widgets in ${reference ? 'reference' : 'steps'}`);
     }
-    items(parts[0], false); if (parts[1]) items(parts[1], true);
-  });
+    items(sections[0], false); if (sections[1]) items(sections[1], true);
+  }
   return { hub, warnings: checkVersioning(dir, hub, { latest, today }) };
 }
 // A warning as a line for a terminal, or as a GitHub Actions annotation in CI.
@@ -143,7 +186,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     // Used by tools/course-data/generate.py --lesson <id>: the data stems that lesson reads, one per line.
     const file = path.join(dir, 'lessons', `${dataFor}.md`);
     if (!fs.existsSync(file)) throw new Error(`No lesson ${dataFor} at ${file}`);
-    for (const stem of new Set(lessonDataStems(frontmatter(file)[1]))) console.log(stem);
+    const body = lessonFiles(dataFor, frontmatter(file)[0]).map(name => frontmatter(path.join(dir, name))[1]).join('\n');
+    for (const stem of new Set(lessonDataStems(body))) console.log(stem);
   // Same rule as the build: without a hub page the course is skipped, so there is nothing to validate.
   } else if (fs.existsSync(dir) && !fs.existsSync(path.join(dir, 'index.md'))) console.log(`No hub page at ${path.join(dir, 'index.md')}; course not built, nothing to validate.`);
   else if (fs.existsSync(dir)) {

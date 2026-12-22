@@ -1,100 +1,34 @@
 ---
-description: Build a custom AI agent or harness with Agentware, coding-agent Skills, and local examples in TypeScript, Python, and Go.
-title: Build on Agentware
+description: Build a custom AI agent with Agentware, coding-agent Skills, and local examples in TypeScript, Python, and Go.
+title: Build your first agent
 type: read-and-use
 product: agentware
-nav_group: Start here
+nav_group: Get started
 nav_order: 1
 ---
 
-Build a custom agent or [harness](/kei/reference/glossary#harness) (the program that runs it and makes its tool calls) with Agentware: call typed tools, add guardrails, and record tool decisions. Start with an offline echo example, then adapt the tool to a research, monitoring, or workflow application. Agentware is a library; Haikei Skills are instructions for your coding assistant; Kei is an optional integration that allows or denies operations. Kei is a metadata-only control plane: provider payloads, customer content, and credentials never enter Kei.
-
-Choose your language: [Agentware languages and status](/agentware/reference/languages) lists what each SDK ships and what it does not yet have.
+Agentware is an open-source SDK for building your own agent: call typed tools, add guardrails, and record tool decisions. Start with an offline echo example, then adapt the tool to a research, monitoring, or workflow application. [Kei](/kei/overview) is an optional integration that allows or denies operations.
 
 ## Start locally
 
-Install the canonical [Haikei Skills](https://github.com/HaikeiLabs/skills) for Codex (requires Node.js 22.20+ and npx):
+Install the [Haikei Skills](/skills/), instructions for your coding assistant, for Codex (requires Node.js 22.20+ and npx):
 
 ```sh
 npx skills add HaikeiLabs/skills --skill haikei --skill agentware-sdk -a codex -y
 ```
 
-Replace `codex` with `claude-code`, `cursor`, `opencode`, or `pi` for the corresponding coding agent. Skills guide the assistant; they do not install SDKs, configure Kei, or grant permissions. For the command for every assistant, see [Install Haikei Skills in your coding assistant](/skills/).
+Replace `codex` with `claude-code`, `opencode`, or `pi`. Skills guide the assistant; they do not install SDKs, configure Kei, or grant permissions.
 
-Choose the [TypeScript](/agentware/build/typescript), [Python](/agentware/build/python), or [Go](/agentware/build/go) guide to install the SDK and run an offline fake-proxy example. It prints an allowed echo and a denied operation; no Kei account or runtime is needed for the fake. The [Agentware README](https://github.com/HaikeiLabs/agentware#start-building) also has a local Python echo example.
+## Pick your language
 
-## Add Kei when needed
+Each guide installs the SDK and runs an offline fake-proxy example that prints an allowed echo and a denied operation. The fake needs no Kei account or runtime: [TypeScript](/agentware/build/typescript), [Python](/agentware/build/python), or [Go](/agentware/build/go).
 
-For external operations Kei checks, use the runtime setup below. The proxy is the enforcement point; it executes provider operations in your environment. The control plane holds registration, policy, and audit metadata, not secrets or provider data.
-
-Agentware implements the **kei-connector-contracts** platform specification.
-Contracts defines the tool definition schemas, call template validator, and
-capability declarations; Agentware imports those types, validates templates,
-registers tools, and builds provider calls. For the full story of how
-contracts, Agentware, and the runtime fit together, see
-[Contracts, Agentware, and how to build a custom connector](/kei/reference/contracts-vs-agentware).
-
-For a first look at what Agentware does, see [Add guardrails to an agent with Agentware](/content/agentware/getting-started/overview.html).
-
-## Six harness types
-
-Kei has six user-facing harness types. The **SDK (Agentware)** type covers harnesses built on the Agentware SDK:
-
-| Harness type | Integration path |
-|---|---|
-| **SDK (Agentware)** | `KeiProxyEvaluator` → `kei-proxy authorize`, fail closed. Covers pydantic-ai, Gemini SDK, AWS AgentCore, and bespoke loops. API kind `custom`. |
-| **Claude Code** | Native permission files + hook. |
-| **Codex** | Native permission files + hook. |
-| **OpenCode** | Native permission files + hook. |
-| **Pi** | Own package + local-socket adapter. |
-| **Open WebUI** | Own Python library (`openwebui-kei`), not the SDK path. |
-
-## Six-step protected path
-
-Bring up an Agentware SDK harness in this order:
-
-1. **Install the Kei CLI and sign in** — `curl -fsSL https://haikeilabs.com/install.sh | sh`, then `kei login`. You need an organization owner or admin to approve the device authorization flow.
-2. **Create a runtime installation** — `kei bot init` creates pending installation metadata and provisions a runtime credential. The credential is shown once; deliver it directly into your approved secret manager.
-3. **Register the harness** — `kei harness add --kind custom --installation INSTALLATION_ID` registers the SDK harness. The CLI resolves the assigned agent for that installation.
-4. **Register tools** — Use `ToolSpec` with a `harness_executor` route over the runtime socket (`POST /v1/tools:register`), or maintain a `tools.json` manifest and sync it with `kei harness sync --harness custom --manifest tools.json`. The manifest is tool metadata, not a permission grant. For Open WebUI, see [tool specs from a deployment-provided file](/content/kei/connect-your-harness/openwebui.html#3-tool-implementations-and-definitions).
-5. **Start the runtime daemon** — `kei-proxy serve` runs the policy enforcement point on a local Unix socket. The SDK discovers it through `KEI_RUNTIME_SOCKET_PATH`.
-6. **Run the harness** — Each protected tool call goes through `kei-proxy authorize`. An explicit allow lets the tool run; a deny returns `reason_code` and `hint`; a socket or protocol failure fails closed.
-
-## Compatible versions
-
-<!-- compat:begin -->
-<!-- Generated by scripts/sync-compat.mjs from the Agentware VERSION file and README compatibility table. Do not edit by hand; run npm run sync:compat. -->
-
-The current Agentware release is 0.18.1. It needs kei-proxy v0.11.0 or later and kei-cli 0.6.0 or later. An older SDK version needs at least the runtime versions in its row:
-
-| Agentware SDK | kei-proxy (minimum) | kei-cli (minimum) |
-|---|---|---|
-| 0.18.1 | v0.11.0 | 0.6.0 |
-| 0.18.0 | v0.11.0 | 0.6.0 |
-| 0.17.0 | v0.6.5 | 0.3.6 |
-| 0.16.0 | v0.6.5 | 0.3.6 |
-| 0.15.0 | v0.6.5 | 0.3.6 |
-| 0.14.0 | v0.3.0 | 0.2.0 |
-| 0.13.0 | v0.3.0 | 0.2.0 |
-| 0.12.0 | v0.3.0 | 0.2.0 |
-| 0.11.0 | v0.3.0 | 0.2.0 |
-| 0.10.0 | v0.2.13 | 0.1.33 |
-| 0.9.0 | v0.2.13 | 0.1.33 |
-
-<!-- compat:end -->
-
-This block is generated from the [Agentware compatibility table](https://github.com/HaikeiLabs/agentware#compatibility), which is the source of truth. The TypeScript examples need Node 22.18 or later.
-
-## Language guides
-
-- [Go setup](/content/agentware/build/go.html)
-- [Python setup](/content/agentware/build/python.html)
-- [TypeScript setup](/content/agentware/build/typescript.html)
+[Agentware languages and status](/agentware/reference/languages) lists what each SDK ships. The [Agentware README](https://github.com/HaikeiLabs/agentware#start-building) has a local Python echo example, and the repository has a [getting-started guide](https://github.com/HaikeiLabs/agentware/tree/main/docs/getting-started).
 
 ## Next steps
 
-- [Runtime setup](/content/agentware/build/runtime-setup.html) — connect a harness to a local `kei-proxy` daemon.
-- [Policy and audit](/content/agentware/build/policy-and-audit.html) — create policies and view audit entries.
-- [Deny reason codes](/content/agentware/reference/deny-hints.html) — reference for every `reason_code` and its `hint`.
-
-For the complete API reference, see the [Agentware SDK repository](https://github.com/haikeilabs/agentware).
+- [What Agentware does](/agentware/build/what-agentware-does) {#what-the-middleware-does}, [when to add Kei](/agentware/build/what-agentware-does#add-kei-when-needed) {#add-kei-when-needed}, [what to allow](/agentware/build/what-agentware-does#allow-what-your-agent-needs) {#allow-what-your-agent-needs}, or [build a connector](/agentware/build/what-agentware-does#build-a-connector) {#build-a-connector}.
+- [Connect your agent to Kei](/agentware/build/connect-an-agent-to-kei) {#six-step-protected-path}, then [register tools and run it](/agentware/build/connect-an-agent-to-kei#register-tools-and-run-it) {#register-tools-and-run-it}.
+- [Agents that connect to Kei](/agentware/build/agents-that-connect-to-kei) {#six-harness-types}: the SDK, coding agents, and Open WebUI.
+- [Compatible versions](/agentware/build/compatible-versions) {#compatible-versions} of Agentware, kei-proxy and kei-cli.
+- [Add policy and audit to your agent](/agentware/build/policy-and-audit), and the [deny reason codes](/agentware/reference/deny-hints).

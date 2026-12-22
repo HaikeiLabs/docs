@@ -4,7 +4,7 @@ description: "Sign in to the Kei web app, then choose the organization and works
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 1
+nav_order: 14
 ---
 
 # Sign in to Kei
@@ -17,6 +17,6 @@ You need an organization owner or admin to complete setup that creates a runtime
 
 The web app opens to your organization and the intended workspace. Confirm the workspace name before continuing.
 
-For Kei CLI sign-in errors, see [CLI sign-in troubleshooting](/kei/reference/cli#sign-in-troubleshooting).
+For kei CLI sign-in errors, see [CLI sign-in troubleshooting](/kei/reference/cli#sign-in-troubleshooting).
 
 Stuck? See [Troubleshoot setup](/kei/get-started/troubleshooting).

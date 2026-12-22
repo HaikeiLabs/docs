@@ -15,7 +15,7 @@ The preview server serves `dist/` at <http://localhost:4173>.
 
 ## Brand package
 
-The site vendors `@haikeilabs/brand` 0.10.1 in `vendor/haikeilabs-brand-0.10.1.tgz`. The static build copies the package's flattened stylesheet from `node_modules/@haikeilabs/brand/dist/styles.flat.css` to `dist/assets/brand.css` and loads it on each page. `assets/tokens.css` contains the docs-only syntax highlighting colours and the browser colour-scheme setting; shared brand tokens come from the package.
+The site vendors `@haikeilabs/brand` 0.12.0 in `vendor/haikeilabs-brand-0.12.0.tgz`. The static build copies the package's flattened stylesheet from `node_modules/@haikeilabs/brand/dist/styles.flat.css` to `dist/assets/brand.css` and loads it on each page. `assets/tokens.css` contains the docs-only syntax highlighting colours and the browser colour-scheme setting; shared brand tokens come from the package.
 
 To update the package, use a design-system checkout that contains `scripts/vendor-into.mjs`. From the docs repository root, run the following with the desired design-system Git ref (shown here as `origin/main`):
 

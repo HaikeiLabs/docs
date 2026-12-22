@@ -14,7 +14,7 @@ Haikei Labs · October 2026
 
 *Updated November 2026: the runtime decides and releases credentials; the harness performs provider calls.*
 
-Also available as a [PDF](https://haikeilabs.com/whitepapers/policy-decision-and-enforcement.pdf).
+Full text in one file: [Markdown](/research/policy-decision-and-enforcement.md) or [PDF](https://haikeilabs.com/whitepapers/policy-decision-and-enforcement.pdf).
 
 ## Executive summary
 

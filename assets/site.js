@@ -8,6 +8,20 @@
   }
   // The build sets data-assistant on skills commands; the -a flag is the fallback.
   function classifyCopy(text, assistant, page) {
+    var match = text.match(/\bcurl\b[^\n]*?\bhttps?:\/\/[^\s'"|]+/);
+    if (match) {
+      try {
+        var script = new URL(match[0].match(/https?:\/\/[^\s'"|]+/)[0]);
+        if (/\/install\.sh$/.test(script.pathname)) return { name: 'quickstart_copy', params: { kind: 'install_script', target: script.hostname + script.pathname } };
+      } catch (e) {}
+    }
+    match = text.match(/\b(?:git\s+clone|gh\s+repo\s+clone)\s+(?:--?[^\s]+\s+)*([^\s'";|]+)/);
+    if (match) {
+      var clone = match[1].replace(/^https?:\/\/[^/]+\//, '').replace(/^ssh:\/\/[^/]+\//, '').replace(/^[^@\s]+@[^:]+:/, '').replace(/\.git\/?$/, '').replace(/\/$/, '');
+      if (/^[\w.-]+\/[\w.-]+$/.test(clone)) return { name: 'quickstart_copy', params: { kind: 'git_clone', target: clone } };
+    }
+    match = text.match(/\b(?:docker|podman)\s+pull\s+([^\s'";|]+)/);
+    if (match) return { name: 'quickstart_copy', params: { kind: 'docker_pull', target: match[1].split('@')[0] } };
     if (/\bskills add\b/.test(text)) {
       var flag = text.match(/\s-a\s+([\w-]+)/);
       return { name: 'skills_command_copy', params: { assistant: assistant || (flag ? flag[1] : 'auto'), page: page } };
@@ -15,7 +29,17 @@
     var language = /\b(npm (install|i)|pnpm add|yarn add)\b/.test(text) ? 'ts'
       : /\b(pip3? install|uv (add|pip install))\b/.test(text) ? 'python'
       : /\bgo (get|install)\b/.test(text) ? 'go' : '';
-    return language ? { name: 'sdk_install_copy', params: { language: language } } : null;
+    if (language) return { name: 'sdk_install_copy', params: { language: language } };
+    // D-2 (share links): on QuickStart pages, the agent prompt block (it tells the agent
+    // to read the quickstart's markdown) and the kei login / kei connect commands are the
+    // prompt-copy funnel step. The event stays quickstart_copy and the target is the
+    // QuickStart slug; the copied text itself is never sent.
+    var quickstart = page.match(/^\/quickstart\/([\w-]+)\/?$/);
+    if (quickstart) {
+      if (text.indexOf('https://docs.haikeilabs.com/quickstart/') !== -1) return { name: 'quickstart_copy', params: { kind: 'agent_prompt', target: quickstart[1] } };
+      if (/^\s*kei (?:login|connect)\b/.test(text)) return { name: 'quickstart_copy', params: { kind: 'kei_connect', target: quickstart[1] } };
+    }
+    return null;
   }
   function outboundDestination(href) {
     var host;
@@ -24,6 +48,14 @@
     if (host === 'discord.gg' || host === 'discord.com' || host.slice(-12) === '.discord.com') return 'discord';
     if (host === 'substack.com' || host.slice(-13) === '.substack.com') return 'substack';
     return null;
+  }
+  function githubRepo(href) {
+    try {
+      var url = new URL(href);
+      if (url.hostname !== 'github.com') return '';
+      var parts = url.pathname.split('/').filter(Boolean);
+      return parts.length >= 2 ? parts[0] + '/' + parts[1].replace(/\.git$/, '') : '';
+    } catch (e) { return ''; }
   }
   window.haikeiAnalytics = { track: track, classifyCopy: classifyCopy, outboundDestination: outboundDestination };
 
@@ -67,11 +99,47 @@
   paint();
   renderMermaid();
 
+  // A link to a closed reference table, or to something inside it, opens the table.
+  function openLinkedDisclosure() {
+    var target = document.getElementById(location.hash.slice(1));
+    var disclosure = target && target.closest('.disclosure');
+    if (!disclosure || disclosure.open) return;
+    disclosure.open = true;
+    target.scrollIntoView();
+  }
+  if (document.querySelectorAll('.disclosure').length) {
+    window.addEventListener('hashchange', openLinkedDisclosure);
+    openLinkedDisclosure();
+  }
+
   var nav = document.querySelector('.nav-toggle');
   nav.addEventListener('click', function () {
     var open = document.body.classList.toggle('nav-open');
     nav.setAttribute('aria-expanded', String(open));
     nav.textContent = open ? 'Close menu' : 'Menu';
+  });
+
+  // Header menus close on Escape, on a click elsewhere and when focus moves on.
+  // The menus in the mobile panel are accordions and stay open.
+  function closeMenus(except) {
+    document.querySelectorAll('.site-header .site-menu[open]').forEach(function (menu) {
+      if (menu !== except) menu.open = false;
+    });
+  }
+  ['click', 'focusin'].forEach(function (type) {
+    document.addEventListener(type, function (event) {
+      closeMenus(event.target.closest && event.target.closest('.site-menu'));
+    });
+  });
+  document.querySelectorAll('.site-header .site-menu').forEach(function (menu) {
+    // The name attribute does this natively; older browsers need the toggle event.
+    menu.addEventListener('toggle', function () { if (menu.open) closeMenus(menu); });
+  });
+  document.addEventListener('keydown', function (event) {
+    var open = event.key === 'Escape' && document.querySelector('.site-header .site-menu[open]');
+    if (!open) return;
+    open.open = false;
+    open.querySelector('summary').focus();
   });
 
   document.querySelectorAll('[data-nav-product]').forEach(function (button) {
@@ -175,7 +243,19 @@
 
   document.addEventListener('click', function (event) {
     var button = event.target.closest('.copy');
-    if (!button) return;
+    if (!button || button.textContent === 'Copied') return;
+    // Prompt buttons carry their text; their label comes back after "Copied".
+    var label = button.textContent;
+    var done = function () {
+      button.textContent = 'Copied';
+      setTimeout(function () { button.textContent = label; }, 1500);
+    };
+    var prompt = button.getAttribute('data-prompt');
+    if (prompt) {
+      track('docs_page_action', { action: 'copy_prompt', path: location.pathname });
+      if (navigator.clipboard) navigator.clipboard.writeText(prompt).then(done);
+      return;
+    }
     var block = button.closest('.code-block');
     var codeNode = block.querySelector('code').cloneNode(true);
     var courseLines = codeNode.querySelectorAll('.course-code-line');
@@ -183,11 +263,55 @@
     var code = courseLines.length ? Array.from(courseLines, function (line) { return line.textContent; }).join('\n') : codeNode.textContent;
     var copied = classifyCopy(code, block.getAttribute('data-assistant') || '', location.pathname);
     if (copied) track(copied.name, copied.params);
-    var done = function () {
-      button.textContent = 'Copied';
-      setTimeout(function () { button.textContent = 'Copy'; }, 1500);
-    };
     if (navigator.clipboard) navigator.clipboard.writeText(code).then(done);
+  });
+
+  // Agent tabs on the home (R3). Without JavaScript they are links to stacked panels.
+  document.querySelectorAll('[data-tabs]').forEach(function (list) {
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('a[href^="#"]'));
+    var panelOf = function (tab) { return document.getElementById(tab.getAttribute('href').slice(1)); };
+    function select(current) {
+      tabs.forEach(function (tab) {
+        var on = tab === current;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panelOf(tab).classList.toggle('is-active', on);
+      });
+    }
+    function fromHash() {
+      return tabs.filter(function (tab) { return tab.getAttribute('href') === location.hash; })[0];
+    }
+    list.setAttribute('role', 'tablist');
+    tabs.forEach(function (tab, index) {
+      var panel = panelOf(tab);
+      tab.id = panel.id + '-tab';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        select(tab);
+        history.replaceState(null, '', tab.getAttribute('href'));
+      });
+      tab.addEventListener('keydown', function (event) {
+        var next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (event.key === ' ') { event.preventDefault(); tab.click(); return; }
+        if (next === undefined) return;
+        event.preventDefault();
+        next = tabs[(next + tabs.length) % tabs.length];
+        next.focus();
+        next.click();
+      });
+    });
+    select(fromHash() || tabs[0]);
+    if (fromHash()) list.scrollIntoView();
+    window.addEventListener('hashchange', function () {
+      if (!fromHash()) return;
+      select(fromHash());
+      list.scrollIntoView();
+    });
   });
 
   document.addEventListener('click', function (event) {
@@ -203,7 +327,12 @@
       track('path_choice', { path: link.pathname, placement: link.getAttribute('data-placement') });
     }
     var destination = outboundDestination(link.href);
-    if (destination) track('outbound_click', { destination: destination });
+    if (destination) {
+      var outbound = { destination: destination };
+      var repo = destination === 'github' && githubRepo(link.href);
+      if (repo) outbound.repo = repo;
+      track('outbound_click', outbound);
+    }
   });
 
   document.addEventListener('click', function (event) {
@@ -239,6 +368,42 @@
     }).catch(function () {
       status.textContent = 'Copy unavailable in this browser.';
     });
+  });
+
+  // Send feedback (R10): multipart form data to the guest bug-report endpoint, with no credential.
+  // TODO(confirm): the guest endpoint is live in production.
+  var FEEDBACK_URL = 'https://api.haikeilabs.com/api/v1/bug-reports';
+  var feedback = document.querySelector('.feedback');
+  var feedbackForm = feedback && feedback.querySelector('.feedback-form');
+  if (feedbackForm) feedbackForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var error = feedback.querySelector('.feedback-error');
+    var send = feedbackForm.querySelector('button[type="submit"]');
+    var choice = feedbackForm.querySelector('input[name="useful"]:checked');
+    var message = feedbackForm.elements.message.value.trim();
+    function fail(text, help) {
+      error.querySelector('[data-feedback-message]').textContent = text;
+      error.querySelector('[data-feedback-help]').hidden = !help;
+      error.hidden = false;
+    }
+    error.hidden = true;
+    if (!choice && !message) { fail('Choose Helpful or Not helpful, or tell us what to change.', false); return; }
+    // The page path is in the text too: the endpoint masks long path segments as ":id".
+    var about = (choice ? choice.value + '\n' : '') + 'Page: ' + location.pathname;
+    var report = new FormData();
+    report.append('source', 'docs');
+    report.append('page', location.pathname);
+    report.append('description', message ? about + '\n\n' + message : about);
+    send.disabled = true;
+    fetch(FEEDBACK_URL, { method: 'POST', body: report, credentials: 'omit' }).then(function (response) {
+      if (response.ok) {
+        feedbackForm.hidden = true;
+        feedback.querySelector('.feedback-done').textContent = 'Thanks. Your feedback went to the team.';
+      } else if (response.status === 429) fail('Too many reports from your network. Try again in a few minutes.', true);
+      else throw new Error('Feedback was not accepted');
+    }).catch(function () {
+      fail('Your feedback didn’t send. Try again in a few minutes.', true);
+    }).then(function () { send.disabled = false; });
   });
 
   // tutorial_start: once the reader scrolls past the "Before you start" heading.

@@ -4,8 +4,6 @@ seo_title: "Agentware courses and tutorials: learn tool calling and evals"
 description: Free courses on LLM tool calling and agent evals, then step-by-step tutorials that build a working agent, starting with a Hacker News research agent.
 type: read-and-use
 product: agentware
-nav_group: Start here
-nav_order: 2
 ---
 
 # Build an agent that does a real job
@@ -28,7 +26,7 @@ Build a Hacker News research agent, watch a local policy block a tool before it 
 
 [Open Build an agent you can trust](/tutorials/build-an-agent-you-can-trust/)
 
-New to Agentware? Read [Build on Agentware](/agentware/build/overview) first, and [install Haikei Skills](/skills/) so your coding assistant can help with each step.
+New to Agentware? Read [Build your first agent](/agentware/build/overview) first, and [install Haikei Skills](/skills/) so your coding assistant can help with each step.
 
 ## Try it in the browser
 

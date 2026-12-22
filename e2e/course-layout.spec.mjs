@@ -2,6 +2,25 @@ import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
+test('the lesson sidebar goes full width when the layout wraps (M5)', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'checks the built courses rather than fixture content');
+  await page.setViewportSize({ width: 830, height: 1000 });
+  await page.goto('/agentware/course/tool-call/');
+  const boxes = await page.evaluate(() => {
+    const rail = document.querySelector('.course-rail').getBoundingClientRect();
+    const main = document.querySelector('main.content').getBoundingClientRect();
+    return { rail: { x: rail.x, width: rail.width }, main: { x: main.x, width: main.width }, innerW: innerWidth, scrollW: document.documentElement.scrollWidth };
+  });
+  // The rail sits above the content and spans the same full column.
+  expect(boxes.rail.width, 'rail is full width').toBeGreaterThanOrEqual(boxes.main.width - 2);
+  expect(boxes.rail.x, 'rail starts at the content edge').toBeCloseTo(boxes.main.x, 0);
+  expect(boxes.scrollW, 'no horizontal overflow').toBeLessThanOrEqual(boxes.innerW);
+  await page.screenshot({ path: 'e2e/screenshots/lesson-rail-wrap-830.png', fullPage: false });
+  await page.addInitScript(value => localStorage.setItem('haikei-theme', value), 'dark');
+  await page.reload();
+  await page.screenshot({ path: 'e2e/screenshots/lesson-rail-wrap-830-dark.png', fullPage: false });
+});
+
 test('course sidebars and code blocks keep their layout at desktop and mobile widths', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'checks the built courses rather than fixture content');
 

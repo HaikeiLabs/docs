@@ -23,7 +23,6 @@ function sourceTarget(destination, relativePath) {
   let pathname = decodeURIComponent(url.pathname).replace(/^\/+/, '');
   if (pathname.replace(/\/$/, '') === 'tutorials/build-an-agent-you-can-trust') return 'tutorials/agent-course/index.md';
   if (['agentware', 'agentware/build', 'agentware/build/quickstart'].includes(pathname.replace(/\/$/, ''))) return 'agentware/build/overview.md';
-  if (pathname.startsWith('content/')) pathname = pathname.slice('content/'.length);
   pathname = pathname.replace(/\.html$/, '').replace(/\/$/, '');
   if (!pathname) return null;
   if (!pathname.includes('.')) pathname += '.md';
@@ -44,6 +43,11 @@ export async function checkLinks(contentDir = new URL('../content/', import.meta
       for (const child of token.children ?? []) {
         if (child.type !== 'link_open') continue;
         const destination = child.attrGet('href');
+        // The renderer still rewrites these, but the raw Markdown twin would link a 404.
+        if (destination.startsWith('/content/')) {
+          broken.push(`${file.relativePath}: ${destination} is an old /content/ path; link the page's URL instead`);
+          continue;
+        }
         const target = sourceTarget(destination, file.relativePath);
         // A folder link (/tutorials/) resolves to that folder's index.md.
         const folderIndex = target?.replace(/\.md$/, '/index.md');
@@ -54,6 +58,70 @@ export async function checkLinks(contentDir = new URL('../content/', import.meta
   if (!available.has('agentware/build/overview.md')) broken.push('/agentware/ and /agentware/build/ require content/agentware/build/overview.md');
   if (broken.length) throw new Error(`Broken internal documentation links:\n${broken.join('\n')}`);
   return files.length;
+}
+
+const docsOrigin = 'https://docs.haikeilabs.com';
+
+async function filesUnder(directory, root = directory) {
+  const files = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const absolute = path.join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await filesUnder(absolute, root));
+    else if (entry.isFile()) files.push(path.relative(root, absolute).split(path.sep).join('/'));
+  }
+  return files;
+}
+
+// The URL a built file is served at: /kei/overview for kei/overview.html, /skills/ for skills/index.html.
+function servedPath(file) {
+  if (file === 'index.html') return '/';
+  return `/${file.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')}`;
+}
+
+// Checks every internal link in the built HTML against the files, redirects and heading
+// anchors the site serves. Returns the number of links checked; throws with the broken ones.
+export async function checkBuiltLinks(outputDir) {
+  const files = new Set(await filesUnder(outputDir));
+  const redirects = new Map();
+  if (files.has('_redirects')) {
+    for (const line of (await readFile(path.join(outputDir, '_redirects'), 'utf8')).split(/\r?\n/)) {
+      const [from, to] = line.trim().split(/\s+/);
+      if (from && to && !redirects.has(from)) redirects.set(from, to);
+    }
+  }
+  const pages = new Map();
+  for (const file of files) if (file.endsWith('.html')) pages.set(file, await readFile(path.join(outputDir, file), 'utf8'));
+  const anchors = new Map([...pages].map(([file, html]) => [file, new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]))]));
+
+  // The built file a path is served from, after redirects; null when it leaves the docs site.
+  const resolve = (pathname) => {
+    for (let hops = 0; redirects.has(pathname); hops += 1) {
+      if (hops > 10) return undefined;
+      const url = new URL(redirects.get(pathname), docsOrigin);
+      if (url.origin !== docsOrigin) return null;
+      pathname = url.pathname;
+    }
+    const name = decodeURIComponent(pathname).replace(/^\/+/, '');
+    const candidates = name === '' || name.endsWith('/') ? [`${name}index.html`] : [name, `${name}.html`, `${name}/index.html`];
+    return candidates.find((candidate) => files.has(candidate));
+  };
+
+  const broken = new Set();
+  let checked = 0;
+  for (const [file, html] of pages) {
+    for (const [, raw] of html.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
+      const href = raw.replaceAll('&amp;', '&');
+      const url = new URL(href, `${docsOrigin}${servedPath(file)}`);
+      if (url.origin !== docsOrigin) continue;
+      checked += 1;
+      const target = href.startsWith('#') ? file : resolve(url.pathname);
+      if (target === null) continue;
+      if (!target) broken.add(`${file}: ${href} (no such page)`);
+      else if (url.hash.length > 1 && anchors.has(target) && !anchors.get(target).has(decodeURIComponent(url.hash.slice(1)))) broken.add(`${file}: ${href} (no such anchor)`);
+    }
+  }
+  if (broken.size) throw new Error(`Broken links in the built docs:\n${[...broken].join('\n')}`);
+  return checked;
 }
 
 export async function checkBuiltRoutes(outputDir) {

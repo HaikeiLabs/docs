@@ -18,14 +18,14 @@ test('Escape closes the open menu and returns focus to its toggle', async () => 
 
 test('small text on ground uses muted rather than faint', async () => {
   const css = await readFile('assets/site.css', 'utf8');
-  for (const selector of ['validated', 'footer', 'pager-label', 'home-card span']) {
+  for (const selector of ['validated', 'site-footer', 'pager-label', 'home-card span']) {
     assert.match(css, new RegExp(`\\.${selector}\\s*\\{[^}]*color:\\s*var\\(--color-muted\\)`));
   }
 });
 
 test('home uses clean ground and shared card components', async () => {
   const css = await readFile('assets/site.css', 'utf8');
-  const build = await readFile('scripts/build.mjs', 'utf8');
+  const build = await readFile('scripts/home.mjs', 'utf8');
   assert.doesNotMatch(css, /radial-gradient/);
   assert.match(css, /\.path-card\s*\{[^}]*border-radius:\s*1rem/);
   assert.match(build, /class="path-eyebrow eyebrow"/);
