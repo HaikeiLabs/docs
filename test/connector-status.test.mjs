@@ -128,7 +128,7 @@ const SHIPPED_ROWS = [
   ['connectors-without-contracts.md', 'Google Drive'],
   ['connectors-without-contracts.md', 'Gmail'],
   ['connectors-without-contracts.md', 'Generic MCP server'],
-  ['connectors-without-contracts.md', 'Notion'],
+  ['connectors-with-contracts.md', 'Notion'],
   ['database-catalog.md', 'Postgres'],
   ['database-catalog.md', 'Supabase'],
   ['database-catalog.md', 'MySQL'],
