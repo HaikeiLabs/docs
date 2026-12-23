@@ -1,6 +1,7 @@
-// Content contract for the Learn guides in content/guides/.
-// Each guide is a public page linked from the docs, the course pages and the
-// playground, so its slug, front matter and section outline are pinned here.
+// Content contract for the product guides in content/agentware/guides/ and
+// content/kei/guides/. Each guide is a public page linked from the docs, the
+// course pages and the playground, so its slug, front matter and section
+// outline are pinned here.
 // Rendering is covered by e2e/guides.spec.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +13,8 @@ import { checkLinks } from '../scripts/check-links.mjs';
 
 const contentDir = new URL('../content/', import.meta.url);
 
-// slug: the public URL is /guides/<slug>/, and other repos link to it.
+// slug: the public URL is /agentware/guides/<slug> or /kei/guides/<slug>, and
+// other repos link to it.
 // headings: the H2 outline, in order.
 export const guides = [
   {
@@ -88,8 +90,10 @@ const internalPatterns = [
   /\bDiscord\b/,
 ];
 
-async function readGuide(slug) {
-  return readFile(new URL(`guides/${slug}.md`, contentDir), 'utf8');
+const folderOf = (product) => (product === 'kei' ? 'kei/guides' : 'agentware/guides');
+
+async function readGuide(slug, product) {
+  return readFile(new URL(`${folderOf(product)}/${slug}.md`, contentDir), 'utf8');
 }
 
 function split(raw) {
@@ -105,9 +109,9 @@ function prose(raw) {
 
 for (const guide of guides) {
   test(`guide ${guide.slug}: front matter`, async () => {
-    const { data } = split(await readGuide(guide.slug));
+    const { data } = split(await readGuide(guide.slug, guide.product));
     assert.equal(data.title, guide.title);
-    assert.equal(data.section, 'guides');
+    assert.equal(data.nav_group, 'Guides');
     assert.equal(data.product, guide.product);
     assert.ok(['read-and-use', 'reference'].includes(data.type), `type ${data.type}`);
     assert.ok(typeof data.description === 'string' && data.description.trim().length > 0);
@@ -116,7 +120,7 @@ for (const guide of guides) {
   });
 
   test(`guide ${guide.slug}: section outline`, async () => {
-    const { body } = split(await readGuide(guide.slug));
+    const { body } = split(await readGuide(guide.slug, guide.product));
     const outside = stripCode(body);
     assert.ok(!/^# /m.test(outside), 'the layout renders the title as the H1; the body starts at H2');
     const headings = [...outside.matchAll(/^## (.+)$/gm)].map((m) => m[1].replace(/\s*\{#[\w-]+\}$/, '').trim());
@@ -125,9 +129,13 @@ for (const guide of guides) {
 }
 
 // The overviews above and the pages they were split into (R32).
-for (const slug of (await readdir(new URL('guides/', contentDir))).map((file) => file.replace(/\.md$/, ''))) {
+const guideFiles = [
+  ...(await readdir(new URL('agentware/guides/', contentDir))).map((file) => ({ slug: file.replace(/\.md$/, ''), product: 'agentware' })),
+  ...(await readdir(new URL('kei/guides/', contentDir))).map((file) => ({ slug: file.replace(/\.md$/, ''), product: 'kei' })),
+];
+for (const { slug, product } of guideFiles) {
   test(`guide ${slug}: copy rules`, async () => {
-    const raw = await readGuide(slug);
+    const raw = await readGuide(slug, product);
     assert.deepEqual(findViolations(raw), [], 'wording contract (check:language)');
     const text = prose(raw);
     assert.ok(!/!(?!\[)/.test(text), 'no exclamation marks in prose');
@@ -141,7 +149,7 @@ for (const slug of (await readdir(new URL('guides/', contentDir))).map((file) =>
 
 // Course lessons that point readers to a guide.
 const courseCallouts = [
-  { lesson: 'agentware/course/lessons/build-time/one-call-shape.md', href: '/guides/tool-call-middleware/' },
+  { lesson: 'agentware/course/lessons/build-time/one-call-shape.md', href: '/agentware/guides/tool-call-middleware' },
 ];
 
 for (const { lesson, href } of courseCallouts) {
@@ -152,7 +160,8 @@ for (const { lesson, href } of courseCallouts) {
 }
 
 test('guides carry no internal notes', async () => {
-  assert.deepEqual(await findInternalNotes(new URL('guides/', contentDir).pathname), []);
+  assert.deepEqual(await findInternalNotes(new URL('agentware/guides/', contentDir).pathname), []);
+  assert.deepEqual(await findInternalNotes(new URL('kei/guides/', contentDir).pathname), []);
 });
 
 test('guide links resolve to pages that exist', async () => {

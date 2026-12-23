@@ -75,58 +75,58 @@ const sections = {
     'native-anthropic-messages': '/agentware/reference/anthropic-messages',
     versions: '/agentware/build/compatible-versions',
   },
-  '/guides/why-deterministic-evals/': {
-    quickstart: '/guides/run-your-first-eval/',
-    'an-eval-is-a-table-test': '/guides/how-an-eval-is-scored/#an-eval-is-a-table-test',
-    'why-not-ask-a-model-to-grade': '/guides/why-not-ask-a-model-to-grade/',
-    'what-a-case-can-check': '/guides/what-an-eval-case-can-check/',
-    'example-a-code-review-agent': '/guides/code-review-eval-suite/',
-    'repeats-and-a-pass-rate': '/guides/how-an-eval-is-scored/#repeats-and-a-pass-rate',
+  '/agentware/guides/why-deterministic-evals': {
+    quickstart: '/agentware/guides/run-your-first-eval',
+    'an-eval-is-a-table-test': '/agentware/guides/how-an-eval-is-scored#an-eval-is-a-table-test',
+    'why-not-ask-a-model-to-grade': '/agentware/guides/why-not-ask-a-model-to-grade',
+    'what-a-case-can-check': '/agentware/guides/what-an-eval-case-can-check',
+    'example-a-code-review-agent': '/agentware/guides/code-review-eval-suite',
+    'repeats-and-a-pass-rate': '/agentware/guides/how-an-eval-is-scored#repeats-and-a-pass-rate',
     'next-steps': '',
   },
-  '/guides/catch-skill-regressions/': {
-    quickstart: '/guides/rerun-evals-on-every-model/',
-    'when-to-rerun-your-evals': '/guides/when-to-rerun-evals/',
-    'profiles-for-each-model': '/guides/eval-model-profiles/',
-    'a-workflow-with-a-model-matrix': '/guides/eval-workflow-model-matrix/',
-    'choose-where-it-runs': '/guides/where-to-run-evals/',
-    'read-a-drop': '/guides/read-an-eval-drop/',
+  '/agentware/guides/catch-skill-regressions': {
+    quickstart: '/agentware/guides/rerun-evals-on-every-model',
+    'when-to-rerun-your-evals': '/agentware/guides/when-to-rerun-evals',
+    'profiles-for-each-model': '/agentware/guides/eval-model-profiles',
+    'a-workflow-with-a-model-matrix': '/agentware/guides/eval-workflow-model-matrix',
+    'choose-where-it-runs': '/agentware/guides/where-to-run-evals',
+    'read-a-drop': '/agentware/guides/read-an-eval-drop',
     'next-steps': '',
   },
-  '/guides/run-exported-evals/': {
+  '/agentware/guides/run-exported-evals': {
     quickstart: '',
-    'what-the-export-contains': '/guides/eval-export-files/',
-    'run-it-on-your-machine': '/guides/run-an-eval-suite-locally/',
-    'use-a-kei-model-profile': '/guides/evals-with-a-kei-model-profile/',
-    'run-it-from-pi': '/guides/run-evals-from-pi/',
-    'run-it-in-ci': '/guides/run-an-eval-suite-in-ci/',
+    'what-the-export-contains': '/agentware/guides/eval-export-files',
+    'run-it-on-your-machine': '/agentware/guides/run-an-eval-suite-locally',
+    'use-a-kei-model-profile': '/agentware/guides/evals-with-a-kei-model-profile',
+    'run-it-from-pi': '/agentware/guides/run-evals-from-pi',
+    'run-it-in-ci': '/agentware/guides/run-an-eval-suite-in-ci',
     'next-steps': '',
   },
-  '/guides/tool-call-middleware/': {
-    quickstart: '/guides/parse-tool-calls-from-two-models/',
-    'every-family-writes-tool-calls-differently': '/guides/tool-call-formats-by-model/',
-    'write-the-tool-once': '/guides/write-tools-once/#write-the-tool-once',
-    'pick-a-formatter-once': '/guides/write-tools-once/#pick-a-formatter-once',
-    'every-call-comes-back-in-one-shape': '/guides/read-tool-calls-in-one-shape/',
-    'reasoning-is-kept-apart-from-the-answer': '/guides/separate-reasoning-from-answers/',
-    'why-one-shape-matters': '/guides/read-tool-calls-in-one-shape/#why-one-shape-matters',
+  '/agentware/guides/tool-call-middleware': {
+    quickstart: '/agentware/guides/parse-tool-calls-from-two-models',
+    'every-family-writes-tool-calls-differently': '/agentware/guides/tool-call-formats-by-model',
+    'write-the-tool-once': '/agentware/guides/write-tools-once#write-the-tool-once',
+    'pick-a-formatter-once': '/agentware/guides/write-tools-once#pick-a-formatter-once',
+    'every-call-comes-back-in-one-shape': '/agentware/guides/read-tool-calls-in-one-shape',
+    'reasoning-is-kept-apart-from-the-answer': '/agentware/guides/separate-reasoning-from-answers',
+    'why-one-shape-matters': '/agentware/guides/read-tool-calls-in-one-shape#why-one-shape-matters',
     'next-steps': '',
   },
-  '/guides/how-kei-fits-your-harness/': {
+  '/kei/guides/how-kei-fits-your-harness': {
     'harness-agent-and-kei': '',
-    'what-kei-adds': '/guides/what-kei-adds/#what-kei-adds',
-    'where-kei-sits-in-the-loop': '/guides/where-kei-sits-in-the-loop/',
-    'how-each-harness-connects': '/guides/how-coding-agents-connect/#how-each-coding-agent-connects',
-    'what-stays-in-your-environment': '/guides/what-kei-adds/#what-stays-in-your-environment',
-    'do-you-need-kei-to-start': '/guides/how-coding-agents-connect/#do-you-need-kei-to-start',
+    'what-kei-adds': '/kei/guides/what-kei-adds#what-kei-adds',
+    'where-kei-sits-in-the-loop': '/kei/guides/where-kei-sits-in-the-loop',
+    'how-each-harness-connects': '/kei/guides/how-coding-agents-connect#how-each-coding-agent-connects',
+    'what-stays-in-your-environment': '/kei/guides/what-kei-adds#what-stays-in-your-environment',
+    'do-you-need-kei-to-start': '/kei/guides/how-coding-agents-connect#do-you-need-kei-to-start',
     'next-steps': '',
   },
-  '/guides/why-build-your-own-harness/': {
+  '/agentware/guides/why-build-your-own-harness': {
     'fewer-tools-less-room-to-go-wrong': '',
-    'saved-functions-run-the-same-way-every-time': '/guides/saved-tools-vs-scripts/#saved-functions-run-the-same-way-every-time',
-    'fewer-tokens-on-every-turn': '/guides/saved-tools-vs-scripts/#fewer-tokens-on-every-turn',
-    'why-mcp-and-a-shell-are-hard-to-limit': '/guides/why-mcp-and-a-shell-are-hard-to-limit/',
-    'pi-or-a-blank-file': '/guides/pi-or-a-blank-file/',
+    'saved-functions-run-the-same-way-every-time': '/agentware/guides/saved-tools-vs-scripts#saved-functions-run-the-same-way-every-time',
+    'fewer-tokens-on-every-turn': '/agentware/guides/saved-tools-vs-scripts#fewer-tokens-on-every-turn',
+    'why-mcp-and-a-shell-are-hard-to-limit': '/agentware/guides/why-mcp-and-a-shell-are-hard-to-limit',
+    'pi-or-a-blank-file': '/agentware/guides/pi-or-a-blank-file',
     'next-steps': '',
   },
 };
@@ -184,17 +184,19 @@ test('the connector deny codes are one link from the deny hints, and no code is 
   for (const code of codes(connector)) assert.ok(main.includes(`\`${code}\``), `${code} is named on the overview`);
 });
 
-test('a guide and its parts are one sidebar and Learn entry, and read in order', async () => {
+test('a guide and its parts are one sidebar entry, and read in order', async () => {
   const learn = await built('tutorials/index.html');
-  for (const guide of Object.keys(sections).filter((page) => page.startsWith('/guides/'))) {
+  for (const guide of Object.keys(sections).filter((page) => page.startsWith('/agentware/guides/') || page.startsWith('/kei/guides/'))) {
     const { parts } = YAML.parse((await markdown(guide)).match(/^---\n([\s\S]*?)\n---/)[1]);
-    const paths = parts.map((slug) => `/guides/${slug}/`);
+    const folder = guide.slice(0, guide.lastIndexOf('/'));
+    const paths = parts.map((slug) => `${folder}/${slug}`);
     const start = manifest.findIndex((entry) => entry.path === guide);
     assert.deepEqual(manifest.slice(start + 1, start + 1 + parts.length).map((entry) => entry.path), paths, guide);
+    // The Learn page still links each how-to from its course copy.
     assert.ok(learn.includes(`href="${guide}"`), guide);
     const overview = await markdown(guide);
     for (const part of paths) {
-      assert.ok(!learn.includes(`href="${part}"`), `${part} stays out of the Learn index and sidebar`);
+      assert.ok(!learn.includes(`href="${part}"`), `${part} stays out of the Learn index`);
       assert.ok(overview.includes(`](${part}`), `${guide} links ${part}`);
       // The sidebar group stays open on a part.
       assert.match(await html(part), /<details class="nav-group" open><summary class="nav-section">Guides</, part);
@@ -214,12 +216,12 @@ test('the build stops when a guide part is missing, shared or outside content/gu
 test('every eval suite, profile and workflow on the split pages still parses', async () => {
   const suites = { 'run-your-first-eval': [1, 2], 'code-review-eval-suite': [3, 3] };
   for (const [slug, [tools, cases]] of Object.entries(suites)) {
-    const suite = JSON.parse(fenced(await markdown(`/guides/${slug}/`), 'json')[0]);
+    const suite = JSON.parse(fenced(await markdown(`/agentware/guides/${slug}`), 'json')[0]);
     assert.equal(suite.tools.length, tools, slug);
     assert.equal(suite.cases.length, cases, slug);
   }
   for (const slug of ['eval-workflow-model-matrix', 'run-an-eval-suite-in-ci']) {
-    const workflow = YAML.parse(fenced(await markdown(`/guides/${slug}/`), 'yaml')[0]);
+    const workflow = YAML.parse(fenced(await markdown(`/agentware/guides/${slug}`), 'yaml')[0]);
     assert.deepEqual(workflow.permissions, { contents: 'read' }, slug);
     assert.equal(workflow.jobs.evals.steps.length, 4, slug);
   }

@@ -13,7 +13,7 @@ import { homeBody, homeMarkdown } from './home.mjs';
 import { communityBand, externalArrow, mobileMenu, nvidiaBadge, siteFooter, siteHeader } from './chrome.mjs';
 import { appLink, consoleUrl, docsUrl, githubUrl, siteUrl } from './links.mjs';
 import { closeLink, externalAttrs, openLink } from './external-links.mjs';
-import { mergedRedirects } from './redirects.mjs';
+import { mergedRedirects, movedGuideRedirects } from './redirects.mjs';
 import { papers, splitPaper } from './papers.mjs';
 import { checkBuiltLinks, checkBuiltRoutes, checkLinks } from './check-links.mjs';
 
@@ -34,8 +34,8 @@ const allowedProducts = new Set(['kei', 'agentware']);
 // Sidebar groups are named by task, not by product part (R20, mockup board 2b). A page
 // picks one of its product's groups with nav_group. Learn and Research group by path.
 const navGroups = {
-  agentware: ['Get started', 'Add permissions and audit', 'Reference'],
-  kei: ['Get started', 'Roll out to your organization', 'Write policies', 'Connect data', 'See what happened', 'Reference'],
+  agentware: ['Get started', 'Add permissions and audit', 'Guides', 'Reference'],
+  kei: ['Get started', 'Roll out to your organization', 'Write policies', 'Connect data', 'See what happened', 'Guides', 'Reference'],
 };
 // Short steps that other pages link to. They stay out of the sidebar and index.json.
 const foldedKeiSteps = new Set(['kei/get-started/give-a-group-access.md', 'kei/get-started/sign-in.md']);
@@ -169,7 +169,7 @@ function navSections(pages) {
   const tutorialPages = learn.filter((page) => (page.relativePath.startsWith('tutorials/') || page.relativePath.startsWith('guides/') || page.section === 'guides') && page.relativePath !== 'tutorials/index.md' && page !== trustTutorial)
     .sort((a, b) => a.relativePath.localeCompare(b.relativePath));
   if (learnPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Courses', pages: learnPages });
-  if (tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Guides', pages: tutorialPages });
+  if (tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Builds', pages: tutorialPages });
   const keiOverview = pages.find((page) => page.relativePath === keiOverviewPath);
   for (const [product, label] of navProducts.filter(([key]) => ['agentware', 'kei'].includes(key))) {
     if (product === 'kei' && keiOverview) sections.push({ product, label, group: 'Overview', pages: [keiOverview] });
@@ -196,7 +196,7 @@ export function attachGuideParts(pages) {
   const partPath = (page, slug) => `${path.posix.dirname(page.relativePath)}/${slug}.md`;
   const owners = new Map();
   for (const guide of pages.filter((page) => page.parts !== undefined)) {
-    if (!/^(guides|tutorials)\//.test(guide.relativePath) || !Array.isArray(guide.parts)) throw new Error(`${guide.relativePath}: parts must be a list of page slugs, on a page in content/guides/ or content/tutorials/`);
+    if (!/^(guides|tutorials|agentware\/guides|kei\/guides)\//.test(guide.relativePath) || !Array.isArray(guide.parts)) throw new Error(`${guide.relativePath}: parts must be a list of page slugs, on a page in content/guides/, content/tutorials/, content/agentware/guides/ or content/kei/guides/`);
     for (const slug of guide.parts) {
       const part = pages.find((page) => page.relativePath === partPath(guide, slug));
       if (!part || part.parts || owners.has(part)) throw new Error(`${guide.relativePath}: part "${slug}" must be one page in the same folder that no other page lists`);
@@ -510,7 +510,7 @@ function tutorialsIndexContent(links) {
     const placement = `docs-learn-playground-${key}`;
     return `<li><a${externalAttrs(playgroundHref(pathname, placement))} href="${escapeHtml(playgroundHref(pathname, placement))}" data-placement="${placement}">${label}${externalArrow}</a><span>${description}</span></li>`;
   }).join('');
-  return `<p>Explore courses and guides for building and protecting agents.</p><section class="callout callout-note playground-tools"><strong>Try a tool in the Playground</strong><ul>${playgroundTools}</ul></section><h2>Courses</h2><ul class="tutorial-list">${rows}</ul><h2>Guides</h2>`;
+  return `<p>Explore courses and guides for building and protecting agents.</p><section class="callout callout-note playground-tools"><strong>Try a tool in the Playground</strong><ul>${playgroundTools}</ul></section><h2>Courses</h2><ul class="tutorial-list">${rows}</ul>`;
 }
 
 // tutorial_start (C4) fires on a tutorial page, not the tutorials index. A step reports its tutorial.
@@ -540,7 +540,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
   if (playgroundCard) rendered = rendered.replace(/(<p(?:\s[^>]*)?>[\s\S]*?<\/p>)/, match => `${match}${playgroundCard}`);
   // The one-line Kei introduction opens every guide and tutorial. Agentware and evals
   // pages leave it out (HAI-1367): they are not about Kei. A part of a guide links back to it instead.
-  if (!page.guide && (page.section === 'guides' || page.relativePath.startsWith('guides/') || (page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md'))) rendered = `${renderKeiIntroduction()}${rendered}`;
+  if (!page.guide && (page.section === 'guides' || page.relativePath.startsWith('guides/') || page.relativePath.startsWith('agentware/guides/') || page.relativePath.startsWith('kei/guides/') || (page.relativePath.startsWith('tutorials/') && page.relativePath !== 'tutorials/index.md'))) rendered = `${renderKeiIntroduction()}${rendered}`;
   if (tutorialSlug(page)) {
     const checkpoints = { run: ['tutorial_success', 'It ran'], tool: ['first_custom_tool', 'I added a tool'] };
     rendered = rendered.replace(/<p>\[checkpoint:(run|tool)\]<\/p>/g, (_, kind) => {
@@ -548,7 +548,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
       return `<p class="tutorial-checkpoint"><button type="button" data-checkpoint="${event}" data-language="${escapeHtml(page.language ?? '')}">${label}</button><span aria-live="polite"></span></p>`;
     });
   }
-  const listing = page.relativePath === 'tutorials/index.md' ? tutorialList(pages) : page.relativePath === examplesPath ? exampleCards(examples, { heading: 'h2' }) : '';
+  const listing = page.relativePath === 'tutorials/index.md' ? (tutorialList(pages) ? `<h2>Builds</h2>${tutorialList(pages)}` : '') : page.relativePath === examplesPath ? exampleCards(examples, { heading: 'h2' }) : '';
   const actionsPage = { ...page, title: page.relativePath === 'tutorials/index.md' ? 'Learn' : displayTitle(page) };
   const body = `${pageActions(actionsPage)}${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
   const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
@@ -782,6 +782,8 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     '/tutorials/build-a-protected-agent /tutorials/add-permissions-and-audit 301',
     '/tutorials/build-a-protected-agent/ /tutorials/add-permissions-and-audit 301',
     '/tutorials/hacker-news-research-agent /tutorials/build-an-agent-you-can-trust/ 301',
+    // The how-tos that moved to the product guides folders (D1).
+    ...movedGuideRedirects(),
     ...mergedRedirects(),
     // Moved Kei reference pages.
     '/kei/reference/whitepaper-policy-decision-and-enforcement /research/policy-decision-and-enforcement 301',

@@ -4,7 +4,7 @@ import test from 'node:test';
 
 const root = new URL('../content/', import.meta.url);
 const connectorsDir = new URL('kei/connectors/', root);
-const wideDirs = [new URL('agentware/', root), new URL('guides/', root)];
+const wideDirs = [new URL('agentware/', root), new URL('kei/guides/', root)];
 
 async function markdownFiles(dir, prefix = '') {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -105,7 +105,7 @@ const STATUS_PAGES = [
   'kei/connectors/database-catalog.md',
   'kei/connectors/create-a-database-connector.md',
   'kei/connectors/deliver-a-connection-string.md',
-  'guides/why-mcp-and-a-shell-are-hard-to-limit.md',
+  'agentware/guides/why-mcp-and-a-shell-are-hard-to-limit.md',
   'agentware/reference/connector-deny-hints.md',
 ];
 

@@ -143,7 +143,7 @@ test('the tutorial steps follow the overview, and stay one entry in the sidebar 
     assert.ok(copy.replace(/^---[\s\S]*?\n---\n/, '').trim().split(/\n\n/)[1].includes(`](${tutorial})`), `${child} opens with a link back`);
     // Analytics: the steps report the tutorial they belong to.
     assert.match(html, /data-tutorial="add-permissions-and-audit"/);
-    assert.match(html, /<details class="nav-group" open><summary class="nav-section">Guides/);
+    assert.match(html, /<details class="nav-group" open><summary class="nav-section">Builds/);
     assert.match(html, new RegExp(`<a href="${tutorial}" aria-current="true">`));
   }
 });

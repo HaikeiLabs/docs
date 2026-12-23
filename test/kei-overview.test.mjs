@@ -64,7 +64,7 @@ test('Kei overview: the page opens with the site-wide definition', async () => {
   const source = await readFile(new URL('../content/kei/overview.md', import.meta.url), 'utf8');
   const body = source.replace(/^---[\s\S]*?---\s*/, '').replace(/^# .*\n+/, '');
   assert.ok(body.startsWith(definition), 'the first paragraph is the Kei definition');
-  for (const href of ['/kei/get-started/bring-your-agent', '/guides/how-kei-fits-your-harness/', '/kei/policies/govern-harness-commands']) {
+  for (const href of ['/kei/get-started/bring-your-agent', '/kei/guides/how-kei-fits-your-harness', '/kei/policies/govern-harness-commands']) {
     assert.ok(source.includes(`](${href})`), `links ${href}`);
   }
 });

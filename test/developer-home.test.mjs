@@ -37,7 +37,7 @@ test('R1: the hero has the install line, both buttons and the policies link', as
   assert.ok(text(hero).includes(installLine));
   assert.match(await readFile(new URL('../content/kei/get-started/install-the-cli.md', import.meta.url), 'utf8'), new RegExp(installLine.replace(/[.|/]/g, '\\$&')));
   assert.match(hero, /<a class="button-primary" href="#pick-your-agent"[^>]*>Deploy your first agent<\/a>/);
-  assert.match(hero, /<a class="button-secondary" href="\/guides\/roll-out-kei\/"[^>]*>Roll out to your company<\/a>/);
+  assert.match(hero, /<a class="button-secondary" href="\/kei\/guides\/roll-out-kei"[^>]*>Roll out to your company<\/a>/);
   assert.match(hero, /<a href="\/kei\/policies\/policies-explained"[^>]*>Set what your agents may run: Policies<\/a>/);
   assert.doesNotMatch(hero, /audit-sample|effect-pill/);
 });
@@ -140,7 +140,7 @@ test('R6: the rollout section has the four steps, each linked to its page', () =
   const rollout = section('rollout');
   assert.match(rollout, /<h2[^>]*>Roll out to your organization<\/h2>/);
   assert.deepEqual([...rollout.matchAll(/<h3>([^<]+)<\/h3>/g)].map((match) => match[1]), ['Sync Google Groups', 'Set policies by group', 'Have users install', 'Watch the audit log']);
-  for (const href of ['/kei/connect-your-harness/sync-google-groups', '/kei/connect-your-harness/directory-sync', '/kei/policies/create-policies', '/kei/policies/test-before-you-sync', '/kei/get-started/have-users-install', '/kei/audit/logs', '/guides/roll-out-kei/']) assert.ok(rollout.includes(`href="${href}"`), href);
+  for (const href of ['/kei/connect-your-harness/sync-google-groups', '/kei/connect-your-harness/directory-sync', '/kei/policies/create-policies', '/kei/policies/test-before-you-sync', '/kei/get-started/have-users-install', '/kei/audit/logs', '/kei/guides/roll-out-kei']) assert.ok(rollout.includes(`href="${href}"`), href);
   // Employees get the prompt on Have users install, which adds no policies.
   assert.doesNotMatch(rollout, /data-prompt/);
 });
@@ -148,7 +148,7 @@ test('R6: the rollout section has the four steps, each linked to its page', () =
 test('R6 and R17: the header opens the rollout guide and the Examples page', async () => {
   for (const file of ['index.html', 'kei/overview.html']) {
     const header = (await read(file)).match(/<header class="site-header">[\s\S]*?<\/header>/)[0];
-    assert.match(header, /<a href="\/guides\/roll-out-kei\/"[^>]*><span>Roll out to your organization<\/span><\/a>/);
+    assert.match(header, /<a href="\/kei\/guides\/roll-out-kei"[^>]*><span>Roll out to your organization<\/span><\/a>/);
     assert.match(header, /<a href="\/examples\/"[^>]*><span>Examples<\/span><\/a>/);
     assert.doesNotMatch(header, /agentware\/tree\/main\/examples/);
   }

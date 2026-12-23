@@ -4,11 +4,11 @@ test('Kei introduction appears on guides and the agent course', async ({ page },
   test.skip(info.project.name !== 'chromium');
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 1000 });
-    for (const [name, url] of [['guide', '/guides/how-kei-fits-your-harness/'], ['hub', '/tutorials/build-an-agent-you-can-trust/'], ['lesson', '/tutorials/build-an-agent-you-can-trust/setup/']]) {
+    for (const [name, url] of [['guide', '/kei/guides/how-kei-fits-your-harness'], ['hub', '/tutorials/build-an-agent-you-can-trust/'], ['lesson', '/tutorials/build-an-agent-you-can-trust/setup/']]) {
       await page.goto(url);
       const intro = page.locator('.kei-introduction');
       await expect(intro).toBeVisible();
-      await expect(intro.getByRole('link', { name: 'How Kei fits your coding agent' })).toHaveAttribute('href', '/guides/how-kei-fits-your-harness/');
+      await expect(intro.getByRole('link', { name: 'How Kei fits your coding agent' })).toHaveAttribute('href', '/kei/guides/how-kei-fits-your-harness');
       // D3b: the introduction keeps the prose measure, so nothing on the page sticks out.
       const introBox = await intro.boundingBox();
       const proseBox = await page.locator('article.prose').first().boundingBox();

@@ -33,4 +33,4 @@ openshell sandbox exec pi-agent --tty -- start-pi
 
 Open **Audit Logs** in the [Kei console](https://app.haikeilabs.com) to see both calls. Pi runs calls that no policy names, so deny what you want stopped.
 
-Next: [Roll out Kei to your company](/guides/roll-out-kei/).
+Next: [Roll out Kei to your company](/kei/guides/roll-out-kei).

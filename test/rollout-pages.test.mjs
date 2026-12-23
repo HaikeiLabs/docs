@@ -118,8 +118,8 @@ test('R15: Have users install covers the invite, the sign-in, one prompt and who
 });
 
 test('R16: the rollout guide has the four steps, each linked to its page', async () => {
-  const text = await source('guides/roll-out-kei');
-  const html = await built('guides/roll-out-kei/index.html');
+  const text = await source('kei/guides/roll-out-kei');
+  const html = await built('kei/guides/roll-out-kei.html');
   assert.match(html, /<h1>Roll out Kei to your company<\/h1>/);
   const steps = sections(text);
   assert.deepEqual(steps.map(({ heading }) => heading), ['1. Sync Google Groups', '2. Set policies by group', '3. Have users install', '4. Watch the audit log']);
@@ -127,7 +127,7 @@ test('R16: the rollout guide has the four steps, each linked to its page', async
 });
 
 test('the new pages use "coding agent" copy, no exclamation marks, and no second install command', async () => {
-  for (const name of ['quickstart/claude-code', 'quickstart/codex', 'quickstart/opencode', 'quickstart/pi', 'quickstart/first-policies', 'quickstart/pi-first-policies', 'quickstart/open-webui', groupsPage, usersPage, 'guides/roll-out-kei']) {
+  for (const name of ['quickstart/claude-code', 'quickstart/codex', 'quickstart/opencode', 'quickstart/pi', 'quickstart/first-policies', 'quickstart/pi-first-policies', 'quickstart/open-webui', groupsPage, usersPage, 'kei/guides/roll-out-kei']) {
     const prose = (await source(name)).replace(/^```[\s\S]*?^```/gm, '').replace(/<!--.*?-->/g, '').replace(/`[^`]*`/g, '').replace(/\]\([^)]*\)/g, ']');
     assert.doesNotMatch(prose, /!/, name);
     assert.doesNotMatch(prose, /harness/i, name);
