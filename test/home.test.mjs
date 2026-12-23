@@ -88,7 +88,7 @@ test('sidebar: Learn comes first, then the Agentware and Kei product trees', () 
   const products = [...sidebar.matchAll(/<p class="nav-product">([^<]+)<\/p>/g)].map((match) => match[1]);
   assert.deepEqual(products, ['Learn', 'Agentware', 'Kei']);
   const sections = [...sidebar.matchAll(/<summary class="nav-section">([^<]+)<\/summary>/g)].map((match) => match[1]);
-  assert.deepEqual(sections, ['Courses', 'Guides', 'Get started', 'Add permissions and audit', 'Get started', 'Reference']);
+  assert.deepEqual(sections, ['Courses', 'Builds', 'Get started', 'Add permissions and audit', 'Get started', 'Reference']);
   const startHere = sidebar.slice(sidebar.indexOf('>Get started<', sidebar.indexOf('<p class="nav-product">Agentware</p>')), sidebar.indexOf('>Add permissions and audit<'));
   assert.deepEqual([...startHere.matchAll(/<li><a href="([^"]+)"/g)].map((match) => match[1]), [
     '/agentware/build/overview',

@@ -17,4 +17,4 @@ gate({"profiles": {"local": {"status": "blocked"}}}, "pr")
 # (2, '[pr] blocked: model endpoint did not answer for: local (not scored)')
 ```
 
-To put this gate in your own repository, copy the [example GitHub Actions workflow](/guides/run-an-eval-suite-in-ci/). It runs your exported suite on each pull request with a 90% bar.
+To put this gate in your own repository, copy the [example GitHub Actions workflow](/agentware/guides/run-an-eval-suite-in-ci). It runs your exported suite on each pull request with a 90% bar.

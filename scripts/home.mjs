@@ -114,7 +114,7 @@ export function homeBody(links, exists) {
   const link = (page, href, label) => exists(page) ? `<a href="${href}">${escapeHtml(label)}</a>` : '';
   const list = agents(link);
 
-  const hero = `<section class="home-hero" id="start" aria-labelledby="start-title"><div><p class="eyebrow">Developer home</p><h1 id="start-title">Deploy trusted agents where you run them</h1><p class="home-intro">Kei is the framework engineers use to run trusted agents on their own laptops, hardware and cloud. Bring the coding agent you already use, or build your own with Agentware.</p>${codeBlock(installLine, { lang: 'sh', title: 'Install the kei CLI' })}<p class="home-buttons"><a class="button-primary" href="#pick-your-agent" data-placement="docs-home-hero-deploy">Deploy your first agent</a><a class="button-secondary" href="${exists('guides/roll-out-kei.md') ? '/guides/roll-out-kei/' : '#rollout'}" data-placement="docs-home-hero-rollout">Roll out to your company</a></p>${exists('kei/policies/policies-explained.md') ? '<p class="home-links"><a href="/kei/policies/policies-explained" data-placement="docs-home-hero-policies">Set what your agents may run: Policies</a></p>' : ''}</div>${whereItRuns(link)}</section>`;
+  const hero = `<section class="home-hero" id="start" aria-labelledby="start-title"><div><p class="eyebrow">Developer home</p><h1 id="start-title">Deploy trusted agents where you run them</h1><p class="home-intro">Kei is the framework engineers use to run trusted agents on their own laptops, hardware and cloud. Bring the coding agent you already use, or build your own with Agentware.</p>${codeBlock(installLine, { lang: 'sh', title: 'Install the kei CLI' })}<p class="home-buttons"><a class="button-primary" href="#pick-your-agent" data-placement="docs-home-hero-deploy">Deploy your first agent</a><a class="button-secondary" href="${exists('kei/guides/roll-out-kei.md') ? '/kei/guides/roll-out-kei' : '#rollout'}" data-placement="docs-home-hero-rollout">Roll out to your company</a></p>${exists('kei/policies/policies-explained.md') ? '<p class="home-links"><a href="/kei/policies/policies-explained" data-placement="docs-home-hero-policies">Set what your agents may run: Policies</a></p>' : ''}</div>${whereItRuns(link)}</section>`;
 
   const tabs = `<div class="agent-tabs" data-tabs aria-label="Agents">${list.map(({ id, name, meta, icon }) => `<a class="agent-tab" href="#agent-${id}">${icon ? mark(icon) : ''}${name}${meta ? ` <span>${meta}</span>` : ''}</a>`).join('')}</div>`;
   const pick = section('pick-your-agent', 'Quickstarts', 'Pick your agent', `${tabs}${list.map(agentPanel).join('')}`);
@@ -148,7 +148,7 @@ export function homeBody(links, exists) {
     ['Have users install', `Invite people and send them one prompt. An owner or admin approves each ${code('kei login')}.`, [link('kei/get-started/have-users-install.md', '/kei/get-started/have-users-install', 'Have users install')]],
     ['Watch the audit log', 'See each tool call with its user, agent and decision.', [link('kei/audit/logs.md', '/kei/audit/logs', 'Read the audit log')]],
   ];
-  const rollout = section('rollout', 'For admins', 'Roll out to your organization', `<ol class="home-tiles">${steps.map(([title, text, actions]) => `<li><h3>${title}</h3><p>${text}</p><p class="home-links">${actions.filter(Boolean).join('')}</p></li>`).join('')}</ol>${exists('guides/roll-out-kei.md') ? '<p class="home-links"><a href="/guides/roll-out-kei/" data-placement="docs-home-rollout-guide">Open the rollout guide</a></p>' : ''}`);
+  const rollout = section('rollout', 'For admins', 'Roll out to your organization', `<ol class="home-tiles">${steps.map(([title, text, actions]) => `<li><h3>${title}</h3><p>${text}</p><p class="home-links">${actions.filter(Boolean).join('')}</p></li>`).join('')}</ol>${exists('kei/guides/roll-out-kei.md') ? '<p class="home-links"><a href="/kei/guides/roll-out-kei" data-placement="docs-home-rollout-guide">Open the rollout guide</a></p>' : ''}`);
 
   const capabilities = [
     ['Tool-call tracing', 'Each call and its decision.', true],
@@ -177,7 +177,7 @@ ${installLine}
 - Build your own agent: [Agentware](${docsUrl}/agentware/build/overview).
 - Clone and run one: [Examples](${docsUrl}/examples/).
 - Set what your agents may run: [Policies](${docsUrl}/kei/policies/policies-explained).
-- Roll out to your organization: [the four steps](${docsUrl}/guides/roll-out-kei/).
+- Roll out to your organization: [the four steps](${docsUrl}/kei/guides/roll-out-kei).
 - Learn: [all tutorials and courses](${docsUrl}/tutorials/), [Haikei Skills](${docsUrl}/skills/) and [Research](${docsUrl}/research/).
 - Every page: [llms.txt](${docsUrl}/llms.txt).
 `;

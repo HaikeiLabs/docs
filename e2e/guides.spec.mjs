@@ -2,20 +2,20 @@ import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
-// The Learn guides. Each slug is a public URL that other pages and the
+// The product guides. Each slug is a public URL that other pages and the
 // playground link to; keep in step with test/guides.test.mjs.
 const guides = [
-  { slug: 'how-kei-fits-your-harness', title: 'How Kei fits your coding agent' },
-  { slug: 'why-build-your-own-harness', title: 'Why build your own agent?' },
-  { slug: 'tool-call-middleware', title: 'Agentware tool-call middleware' },
-  { slug: 'why-deterministic-evals', title: 'Why deterministic evals' },
-  { slug: 'run-exported-evals', title: 'How to run exported evals' },
-  { slug: 'catch-skill-regressions', title: 'Catch skill regressions' },
+  { slug: 'how-kei-fits-your-harness', title: 'How Kei fits your coding agent', product: 'kei' },
+  { slug: 'why-build-your-own-harness', title: 'Why build your own agent?', product: 'agentware' },
+  { slug: 'tool-call-middleware', title: 'Agentware tool-call middleware', product: 'agentware' },
+  { slug: 'why-deterministic-evals', title: 'Why deterministic evals', product: 'agentware' },
+  { slug: 'run-exported-evals', title: 'How to run exported evals', product: 'agentware' },
+  { slug: 'catch-skill-regressions', title: 'Catch skill regressions', product: 'agentware' },
 ];
 
 for (const guide of guides) {
   test(`guide ${guide.slug} renders with working links`, async ({ page, request }) => {
-    const route = `/guides/${guide.slug}/`;
+    const route = `/${guide.product}/guides/${guide.slug}`;
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveCount(1);

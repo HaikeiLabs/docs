@@ -14,4 +14,4 @@ By default GPT-OSS gets an OpenAI-style JSON declaration, which suits chat compl
 
 Every model family, such as OpenAI GPT, Anthropic Claude, Qwen, DeepSeek, GLM or MiniMax, has its own tool-call format, but the calls come back to your loop in one shape: an id, a tool name and the arguments as a dictionary.
 
-For how that round trip works end to end, read the [Agentware tool-call middleware guide](/guides/tool-call-middleware/).
+For how that round trip works end to end, read the [Agentware tool-call middleware guide](/agentware/guides/tool-call-middleware).

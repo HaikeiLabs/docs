@@ -36,4 +36,4 @@ Start a new session of your agent in an empty Git repository with no remote, so 
 
 Open **Audit Logs** in the [Kei console](https://app.haikeilabs.com) to see both calls. Not what you saw? See [If the deny doesn't happen](/kei/get-started/fix-a-missing-deny).
 
-Next: [Roll out Kei to your company](/guides/roll-out-kei/).
+Next: [Roll out Kei to your company](/kei/guides/roll-out-kei).

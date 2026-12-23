@@ -30,5 +30,5 @@ To try rules first, open the [policy playground](https://playground.haikeilabs.c
 ## Next steps
 
 - Connect the agent you use and see one allowed and one denied call: [Kei quickstart](/kei/get-started/bring-your-agent).
-- See where Kei sits in the agent loop: [How Kei fits your coding agent](/guides/how-kei-fits-your-harness/).
+- See where Kei sits in the agent loop: [How Kei fits your coding agent](/kei/guides/how-kei-fits-your-harness).
 - Read more: [why teams use Kei](/kei/overview-why-teams-use-kei) {#why-teams-use-it}, [the main pieces](/kei/overview-main-pieces) {#the-main-pieces}, and [the coding agents it works with](/kei/overview-coding-agents) {#harnesses-it-works-with}.

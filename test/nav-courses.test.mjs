@@ -23,7 +23,7 @@ test('the Learn sidebar lists the courses, then the guides, with a highlighted S
   for (const file of ['index.html', 'tutorials/index.html', 'agentware/build/overview.html', 'kei/reference/cli.html']) {
     const nav = sidebarOf(await read(file));
     const learnTree = nav.match(/<div class="nav-product-tree" data-nav-tree="learn"[\s\S]*?<\/div>/)[0];
-    assert.deepEqual([...learnTree.matchAll(/nav-section">([^<]+)</g)].map((match) => match[1]), ['Courses', 'Guides']);
+    assert.deepEqual([...learnTree.matchAll(/nav-section">([^<]+)</g)].map((match) => match[1]), ['Courses', 'Builds']);
     // B1: the recommended entry point is highlighted.
     assert.match(learnTree, /<li class="nav-start-here"><a href="\/tutorials\/"(?: aria-current="page")?>Start here<\/a>/);
     assert.match(nav, /<a href="\/agentware\/course\/">Intro to tool calls<\/a>/, file);
@@ -109,7 +109,7 @@ test('Tutorial 2 builds a course hub and eight lesson routes with the agent even
 test('the learning index lists courses before the hands-on tutorial listing', async () => {
   const html = await read('tutorials/index.html');
   const prose = html.match(/<article class="prose">([\s\S]*?)<\/article>/)[1];
-  assert.match(prose, /<h2>Guides<\/h2>/);
+  assert.match(prose, /<h2>Builds<\/h2>/);
   assert.doesNotMatch(prose, /<h2>Tutorials<\/h2>/);
   const tool = position(prose, '/agentware/course/');
   const trust = position(prose, '/tutorials/build-an-agent-you-can-trust/');
@@ -139,7 +139,7 @@ test('guide front matter joins the Learn index and sidebar', async () => {
     assert.match(learnTree, /<a href="\/guides\/example\/" aria-current="page">Example guide<\/a>/);
     assert.match(guide, /data-nav-tree="learn"(?! hidden)/);
     assert.match(guide, /Kei is the platform that adds guardrails, tool-call policies, model routing and audit logs to the coding agent you already use/);
-    assert.match(guide, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your coding agent/);
+    assert.match(guide, /href="\/kei\/guides\/how-kei-fits-your-harness">How Kei fits your coding agent/);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -150,7 +150,7 @@ test('the agent course introduces Kei', async () => {
   for (const file of ['tutorials/build-an-agent-you-can-trust/index.html', 'tutorials/build-an-agent-you-can-trust/setup/index.html']) {
     const html = await read(file);
     assert.match(html, /Kei is the platform that adds guardrails, tool-call policies, model routing and audit logs to the coding agent you already use/ , file);
-    assert.match(html, /href="\/guides\/how-kei-fits-your-harness\/">How Kei fits your coding agent/, file);
+    assert.match(html, /href="\/kei\/guides\/how-kei-fits-your-harness">How Kei fits your coding agent/, file);
   }
 });
 

@@ -33,4 +33,4 @@ Sign in to Open WebUI as a member of `chat-users`. The first tool call shows tha
 1. Ask for something the allowed tool does. The tool runs and the answer uses its result.
 2. Ask for something the second tool does. The chat shows `Refused (kei.denied)` and the tool does not run.
 
-Open **Audit Logs** in the [Kei console](https://app.haikeilabs.com) to see both calls. Next: [Roll out Kei to your company](/guides/roll-out-kei/).
+Open **Audit Logs** in the [Kei console](https://app.haikeilabs.com) to see both calls. Next: [Roll out Kei to your company](/kei/guides/roll-out-kei).

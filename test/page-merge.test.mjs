@@ -57,9 +57,9 @@ test('R20: the sidebar uses the task-named groups of mockup board 2b', async () 
     const tree = html.match(new RegExp(`data-nav-tree="${product}"[\\s\\S]*?</div>`))[0];
     return [...tree.matchAll(/<summary class="nav-section">([^<]+)<\/summary>/g)].map((match) => match[1]);
   };
-  assert.deepEqual(groups('learn'), ['Courses', 'Guides']);
-  assert.deepEqual(groups('agentware'), ['Get started', 'Add permissions and audit', 'Reference']);
-  assert.deepEqual(groups('kei'), ['Overview', 'Get started', 'Roll out to your organization', 'Write policies', 'Connect data', 'See what happened', 'Reference']);
+  assert.deepEqual(groups('learn'), ['Courses', 'Builds']);
+  assert.deepEqual(groups('agentware'), ['Get started', 'Add permissions and audit', 'Guides', 'Reference']);
+  assert.deepEqual(groups('kei'), ['Overview', 'Get started', 'Roll out to your organization', 'Write policies', 'Connect data', 'See what happened', 'Guides', 'Reference']);
 });
 
 test('R20: a sidebar never shows one title twice, or one page twice', async () => {

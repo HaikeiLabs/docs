@@ -24,7 +24,7 @@ const menus = [
       { label: 'Open WebUI', page: 'quickstart/open-webui.md', href: '/quickstart/open-webui' },
     ]],
     ['For admins', [
-      { label: 'Roll out to your organization', page: 'guides/roll-out-kei.md', href: '/guides/roll-out-kei/' },
+      { label: 'Roll out to your organization', page: 'kei/guides/roll-out-kei.md', href: '/kei/guides/roll-out-kei' },
       { label: 'Give a group access', page: 'kei/get-started/give-a-group-access.md', href: '/kei/get-started/give-a-group-access' },
       { label: 'Sync an Entra security group', page: 'kei/connect-your-harness/directory-sync.md', href: '/kei/connect-your-harness/directory-sync' },
     ]],

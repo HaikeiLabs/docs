@@ -28,8 +28,8 @@ for (const [from, to] of [
   ['/agentware/build/go#register-tools-over-the-socket', '/agentware/build/register-tools-in-go'],
   ['/agentware/build/policy-and-audit#ci', '/agentware/build/agentware-for-teams#ci'],
   ['/agentware/reference/languages#model-providers', '/agentware/reference/openai-compatible-endpoints'],
-  ['/guides/why-deterministic-evals/#quickstart', '/guides/run-your-first-eval/'],
-  ['/guides/how-kei-fits-your-harness/#how-each-harness-connects', '/guides/how-coding-agents-connect/#how-each-coding-agent-connects'],
+  ['/agentware/guides/why-deterministic-evals#quickstart', '/agentware/guides/run-your-first-eval'],
+  ['/kei/guides/how-kei-fits-your-harness#how-each-harness-connects', '/kei/guides/how-coding-agents-connect#how-each-coding-agent-connects'],
 ]) {
   test(`${from} opens ${to}`, async ({ page }) => {
     await page.goto(from);

@@ -60,7 +60,7 @@ test('the header and the hero open the rollout guide, and the header opens Examp
   await page.goto('/kei/overview');
   await page.locator('.global-nav [data-menu="quickstart"] summary').click();
   await page.locator('.global-nav').getByRole('link', { name: 'Roll out to your organization' }).click();
-  await expect(page).toHaveURL(/\/guides\/roll-out-kei\/$/);
+  await expect(page).toHaveURL(/\/kei\/guides\/roll-out-kei$/);
   await page.goto('/');
   await page.getByRole('link', { name: 'Roll out to your company' }).click();
   await expect(page.locator('main h1')).toHaveText('Roll out Kei to your company');
