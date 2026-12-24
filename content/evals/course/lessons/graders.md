@@ -7,7 +7,8 @@ description: "An eval grader compares the agent's decision and reply with each c
 parts:
   - grade-three-answers
   - no-tool-or-no-assertion
-mins: 5
+  - how-an-eval-is-scored
+mins: 6
 updated: 2026-11-27
 lede: "A grader is the code that compares what the assistant did with the case's `expect` block. Each mismatch adds a failure, and a case passes only when there are none."
 quiz:

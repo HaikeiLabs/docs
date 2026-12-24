@@ -24,9 +24,9 @@ const courses = {
     gaps: { parts: ['check-a-model-family'], ids: { 'how-do-you-check-that-agentware-reads-a-models-tool-calls': '' } },
   },
   '/evals/course/': {
-    'what-to-evaluate': { parts: ['checks-code-can-grade'], ids: { 'grade-the-decision-not-the-prose': '', 'which-checks-can-code-grade': 'checks-code-can-grade' } },
+    'what-to-evaluate': { parts: ['why-not-ask-a-model-to-grade', 'checks-code-can-grade'], ids: { 'grade-the-decision-not-the-prose': '', 'why-not-ask-a-model-to-grade': 'why-not-ask-a-model-to-grade', 'which-checks-can-code-grade': 'checks-code-can-grade' } },
     'a-case': { parts: ['forbid-a-tool'], ids: { 'a-prompt-and-what-to-expect': '' } },
-    graders: { parts: ['grade-three-answers', 'no-tool-or-no-assertion'], ids: { 'watch-the-grader-score-three-answers': 'grade-three-answers', 'no-tool-or-no-assertion': 'no-tool-or-no-assertion' } },
+    graders: { parts: ['grade-three-answers', 'no-tool-or-no-assertion', 'how-an-eval-is-scored'], ids: { 'watch-the-grader-score-three-answers': 'grade-three-answers', 'no-tool-or-no-assertion': 'no-tool-or-no-assertion', 'an-eval-is-a-table-test': 'how-an-eval-is-scored', 'repeats-and-a-pass-rate': 'how-an-eval-is-scored' } },
     'skill-evals': { parts: ['write-skill-checks', 'compare-two-runs', 'try-a-wrong-answer'], ids: { 'expectations-for-people-checks-for-code': 'write-skill-checks', 'two-runs-of-the-same-cases': 'compare-two-runs' } },
     'same-cases-many-models': { parts: ['compare-four-profiles', 'read-per-case-counts'], ids: { 'hold-the-cases-fixed': '', 'one-lookup-can-hide-a-wrong-argument': 'read-per-case-counts' } },
     'reading-a-report': { parts: ['find-what-broke', 'regression-or-flake'], ids: { 'the-score-went-up-what-broke': 'find-what-broke', 'consistent-miss-or-flake': 'regression-or-flake' } },

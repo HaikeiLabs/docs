@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test, { after, before } from 'node:test';
 import { buildDocs } from '../scripts/build.mjs';
-import { movedGuides } from '../scripts/redirects.mjs';
+import { mergedGuideMdTarget, mergedGuides, movedGuides } from '../scripts/redirects.mjs';
 
 const contentDir = new URL('../content/', import.meta.url);
 
@@ -31,13 +31,17 @@ before(async () => {
 after(() => rm(outputDir, { recursive: true, force: true }));
 
 test('the redirect map covers exactly the pages that moved', async () => {
-  const moved = [];
+  const pages = [];
   for (const [folder, product] of [['agentware/guides', 'agentware'], ['kei/guides', 'kei']]) {
     for (const file of await readdir(new URL(`${folder}/`, contentDir))) {
-      moved.push(`/${folder === 'agentware/guides' ? 'agentware' : 'kei'}/guides/${file.replace(/\.md$/, '')}`);
+      pages.push(`/${folder === 'agentware/guides' ? 'agentware' : 'kei'}/guides/${file.replace(/\.md$/, '')}`);
     }
   }
-  assert.equal(moved.length, 37, '32 Agentware pages and 5 Kei pages moved');
+  // Merged guides (D2) are new pages, not moved ones: they are the redirect targets.
+  const mergedTargets = new Set(Object.values(mergedGuides).map((to) => to.replace(/#.*$/, '')));
+  const moved = pages.filter((page) => !mergedTargets.has(page));
+  assert.equal(moved.length, 15, '15 pages moved out of Learn and still standing');
+  assert.equal(Object.keys(mergedGuides).length, 22, '19 eval how-tos merged into 4 guides, 3 concept guides folded into the evals course');
   assert.deepEqual([...Object.entries(movedGuides)].map(([, to]) => to).sort(), moved.sort());
   assert.deepEqual(Object.keys(movedGuides).every((from) => from.startsWith('/guides/')), true);
 });
@@ -53,6 +57,32 @@ test('every old how-to address redirects once, straight to the page it serves no
       const served = old.endsWith('.md') ? `${to.slice(1)}.md` : `${to.slice(1)}.html`;
       assert.ok(files.has(served), `${expected} is a built file`);
       assert.ok(!redirects.some(([source]) => source === expected), `${expected} is not redirected again`);
+    }
+  }
+});
+
+test('every merged eval-guide address redirects once, to the final page and heading', async () => {
+  for (const [slug, to] of Object.entries(mergedGuides)) {
+    const bare = to.replace(/#.*$/, '');
+    for (const stem of [`/guides/${slug}`, `/agentware/guides/${slug}`]) {
+      for (const [old, expected] of [[stem, to], [`${stem}/`, to], [`${stem}.md`, mergedGuideMdTarget(bare)]]) {
+        const rules = redirects.filter(([source]) => source === old);
+        assert.equal(rules.length, 1, `${old}: exactly one redirect rule`);
+        assert.deepEqual(rules[0], [old, expected, '301'], old);
+        // One hop: the target is a built file, the heading exists on it, and the target is not redirected again.
+        const [targetPath, anchor] = expected.split('#');
+        // The .md variant's target already ends in .md; course pages answer on /index.html,
+        // the other pages beside their HTML.
+        const served = old.endsWith('.md')
+          ? targetPath.slice(1)
+          : targetPath.endsWith('/') ? `${targetPath.slice(1)}index.html` : `${targetPath.slice(1)}.html`;
+        assert.ok(files.has(served), `${expected} is a built file`);
+        if (anchor) {
+          const html = await readFile(path.join(outputDir, served), 'utf8');
+          assert.ok(html.includes(`id="${anchor}"`), `${expected}: heading ${anchor} exists on the page`);
+        }
+        assert.ok(!redirects.some(([source]) => source === targetPath), `${targetPath} is not redirected again`);
+      }
     }
   }
 });

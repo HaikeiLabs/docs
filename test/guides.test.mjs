@@ -47,30 +47,61 @@ export const guides = [
     ],
   },
   {
-    slug: 'why-deterministic-evals',
-    title: 'Why deterministic evals',
+    // Folded into the evals course (D2): why-deterministic-evals, how-an-eval-is-scored and
+    // why-not-ask-a-model-to-grade. Their old addresses are pinned in old-addresses.test.mjs
+    // and their old section ids open the top of the lesson: course section ids carry the
+    // lesson-id prefix (stepId), so no old guide id can be an anchor there (agentware-split.test.mjs).
+    slug: 'run-evals-on-your-model',
+    title: 'Run evals on your model',
     product: 'agentware',
     headings: [
-      'In this guide',
+      'What you need',
+      'Get the suite files',
+      'Point the profile at your model',
+      'Run the suite',
+      'Read the results',
+      'Run it with a Kei model profile',
+      'Run it from Pi',
       'Next steps',
     ],
   },
   {
-    slug: 'run-exported-evals',
-    title: 'How to run exported evals',
+    // Merged (D2): what-an-eval-case-can-check and code-review-eval-suite. Their old
+    // addresses are pinned in test/old-addresses.test.mjs.
+    slug: 'eval-suite-reference',
+    title: 'Eval suite reference',
     product: 'agentware',
     headings: [
-      'Quickstart',
-      'In this guide',
+      'What a case can check',
+      'A complete example: a code-review agent',
+    ],
+  },
+  {
+    // Merged (D2): catch-skill-regressions, rerun-evals-on-every-model, when-to-rerun-evals
+    // and read-an-eval-drop. Their old addresses are pinned in test/old-addresses.test.mjs.
+    slug: 'catch-regressions',
+    title: 'Catch regressions',
+    product: 'agentware',
+    headings: [
+      'Compare your models by hand',
+      'When to rerun your evals',
+      'Read a drop',
       'Next steps',
     ],
   },
   {
-    slug: 'catch-skill-regressions',
-    title: 'Catch skill regressions',
+    // Merged (D2): run-an-eval-suite-in-ci, eval-workflow-model-matrix, eval-workflow-choices,
+    // where-to-run-evals, self-hosted-eval-runners and eval-model-profiles. Their old
+    // addresses are pinned in test/old-addresses.test.mjs.
+    slug: 'run-evals-in-ci',
+    title: 'Run evals in CI',
     product: 'agentware',
     headings: [
-      'In this guide',
+      'The workflow',
+      'What each choice does',
+      'A profile for each model',
+      'Choose where it runs',
+      'Self-hosted runners on AWS',
       'Next steps',
     ],
   },
