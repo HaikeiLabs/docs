@@ -14,4 +14,4 @@ assert result["tool"] == "lookup_order"
 assert result["args"] == {"order_id": "ORD-123"}
 ```
 
-To run a suite against your own model, see [Write your first suite](/agentware/guides/run-evals-on-your-model#write-your-own-suite). The full list of checks `expect` supports, with [a suite for a code-review agent](/agentware/guides/eval-suite-reference#a-complete-example-a-code-review-agent), is in [What an eval case can check](/agentware/guides/eval-suite-reference#what-a-case-can-check).
+To run a suite against your own model, see [Write your first suite](/agentware/guides/run-evals-on-your-model#write-your-own-suite). The full list of checks `expect` supports, with [a suite for a code-review agent](/agentware/guides/eval-suite-reference#a-complete-example-a-code-review-agent), is in [What a case can check](/agentware/guides/eval-suite-reference#what-a-case-can-check).

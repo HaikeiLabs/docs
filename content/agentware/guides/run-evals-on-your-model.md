@@ -7,7 +7,7 @@ nav_group: Guides
 nav_order: 1
 ---
 
-You can run any eval suite — one you export from the Playground eval builder, or one you write yourself — against your own model with `agentware-evals`, the open-source runner in Agentware. For what a suite checks and why, read [the agent evals course](/evals/course/), starting with the lesson What should an agent eval check?.
+You can run any eval suite — one you export from the Playground eval builder, or one you write yourself — against your own model with `agentware-evals`, the open-source runner in Agentware. For what a suite checks and why, read [the agent evals course](/evals/course/), starting with the lesson called "What should an agent eval check?"
 
 ## What you need
 
