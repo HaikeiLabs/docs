@@ -113,7 +113,7 @@ test('a lesson counts as complete from the question on its last part, on every p
   await page.goto('/evals/course/graders/');
   await expect(page.locator('.course-quiz')).toHaveCount(0);
   await expect(page.locator('[data-progress]')).toHaveText('0 of 8');
-  for (const title of ['Watch the grader score three answers', 'No tool, or no assertion?']) {
+  for (const title of ['Watch the grader score three answers', 'No tool, or no assertion?', 'How an eval is scored']) {
     await page.locator('.course-pager a[rel="next"]').click();
     await expect(page.locator('.lesson h1')).toHaveText(title);
     await expect(page.locator('[data-lesson-link="graders"]')).toHaveAttribute('aria-current', 'true');

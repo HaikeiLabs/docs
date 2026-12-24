@@ -1,12 +1,8 @@
 ---
-title: How an eval is scored
-description: "How an eval suite checks each prompt against a row of expected tool calls, and how repeats turn the results into a pass rate you can gate on."
-type: read-and-use
-product: agentware
-nav_group: Guides
+id: how-an-eval-is-scored
+title: "How an eval is scored"
+lede: "A suite is a table test: same transcript, same verdict, and a pass rate over repeated runs."
 ---
-
-Part of [Why deterministic evals](/agentware/guides/why-deterministic-evals). Each case passes or fails by a fixed rule, and the suite scores the share of runs that passed.
 
 ## An eval is a table test
 
@@ -22,5 +18,3 @@ The runner sends each prompt to the model with your system prompt and tools, run
 ## Repeats and a pass rate
 
 Even at temperature 0, a model does not always give the same answer twice, so one run of a case is weak evidence. `repeats` runs every case several times, and the suite scores a pass rate across all runs. The runner exits 0 when every suite is at or above the threshold, 1 when a suite is below it, and 2 when a run could not be completed or scored. The default threshold is 0.95; suites exported from the Playground use 0.9.
-
-That turns the suite into a gate: run it when you change the agent, and a drop below the threshold fails the build with the cases and reasons that broke.
