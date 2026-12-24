@@ -43,7 +43,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "haikeilabs-agentware", specifier = "==0.20.0" }]
+requires-dist = [{ name = "haikeilabs-agentware", specifier = "==0.21.1" }]
 
 [[package]]
 name = "exceptiongroup"
@@ -68,28 +68,28 @@ wheels = [
 
 [[package]]
 name = "haikeilabs-agentware"
-version = "0.20.0"
+version = "0.21.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "haikeilabs-connector-contracts" },
     { name = "httpx" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/75/d2/7d10b95b46225b853abbcf551e9a67c2dc1d6bdbfff7c38280fa21c26cfa/haikeilabs_agentware-0.20.0.tar.gz", hash = "sha256:0ef0eb295a1de2ffaafc88a01fcf41248326b107fb08daa031acec3c7eb92f07", size = 346073, upload-time = "2026-12-04T18:04:18.011Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/62/7f/46eb030997be2a4b6066bbdeac55eb38e70eda5f99b2899d0c8a6270d63e/haikeilabs_agentware-0.21.1.tar.gz", hash = "sha256:dd7e68db62d238ba90894d8422aae870612150a4b900a3f9f8428f0806a09219", size = 409785, upload-time = "2026-12-17T17:27:58.42Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5b/9c/4d13991df6d479962ade78b9c17480009b82612365b268f086a6787d293d/haikeilabs_agentware-0.20.0-py3-none-any.whl", hash = "sha256:1aafacf85815566f7b357220cf8490c540e3207a767d1af8588caefbd4190116", size = 221231, upload-time = "2026-12-04T18:04:16.741Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/7e/e7bbe4518f4a6d344440398f4ea1db1881f93b27f9f0fd58b1a0641653d8/haikeilabs_agentware-0.21.1-py3-none-any.whl", hash = "sha256:a2a380bcf8572dc1b0997084ebb7f345bfd854aebc35de0c1fb4c981f5411167", size = 256790, upload-time = "2026-12-17T17:27:56.904Z" },
 ]
 
 [[package]]
 name = "haikeilabs-connector-contracts"
-version = "0.21.1"
+version = "0.22.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "protobuf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e5/0c/836bd41804379e588ad7eed91aef84f480188d1c38a5e1dd12b6b3e484ca/haikeilabs_connector_contracts-0.21.1.tar.gz", hash = "sha256:aaf84764a123240e16fccdf3ed88800c2beb8fee2871f7d355375849b06fbfd1", size = 89079, upload-time = "2026-11-25T23:49:51.434Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/90/37/68d9c9c321a9fb4af649d5903ace9953b731bbe4ab50219447d8e751de7b/haikeilabs_connector_contracts-0.22.0.tar.gz", hash = "sha256:e3028e7357ed6179b7812215fb9609f1955648b7b45fe3877d895e78d99553e5", size = 95710, upload-time = "2026-12-01T19:31:49.224Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a9/aa/575737a9697d54d8af4368cfc5be51e9439eb7881d4cc311ca914ca5932d/haikeilabs_connector_contracts-0.21.1-py3-none-any.whl", hash = "sha256:04906f6a490a4d2113d6cb6069420260220c31befa08c31dd29c3aaa6eea77e2", size = 147568, upload-time = "2026-11-25T23:49:50.071Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/dc/440ecb8aaf5c88d443d89f1a95e152d2deedf910f7c104dcbf12af899bce/haikeilabs_connector_contracts-0.22.0-py3-none-any.whl", hash = "sha256:0e283647bde535ff4f2b33fbf6e108cdfc95ad63f50039c2e91b77e50bbfbf70", size = 152561, upload-time = "2026-12-01T19:31:47.885Z" },
 ]
 
 [[package]]
