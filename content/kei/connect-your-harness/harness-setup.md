@@ -27,7 +27,7 @@ Run `kei login`, then your agent's command. `--workspace` is optional.
 | [OpenCode](/quickstart/opencode) {#opencode} | `kei connect opencode --workspace Default` |
 | [Pi](/kei/connect-your-harness/connect-pi) {#pi}, then its adapter | `kei connect pi --workspace Default` |
 
-You confirm, then it saves a runtime credential in `~/.config/kei.yaml`, installs the runtime service and syncs your policies. If it stops, run it again. To add another agent, run its command too.
+You confirm, then it saves a runtime credential in `~/.config/kei.yaml`, installs a [service that sends heartbeats](/kei/connect-your-harness/keep-your-runtime-online) and syncs your policies. If it stops, run it again. To add another agent, run its command too.
 
 ## Check it worked
 

@@ -1,10 +1,10 @@
 ---
-seo_title: "Connect Pi to Kei: quickstart"
-title: Connect Pi to Kei
+seo_title: "Connect Pi to Kei in a sandbox: quickstart"
+title: Connect Pi to Kei in a sandbox
 description: "Run Pi in an OpenShell sandbox with the Pi agent template, add two Kei policies, and finish with one allowed and one denied call."
 type: read-and-use
 product: kei
-nav_title: Pi
+nav_title: Pi in a sandbox
 nav_group: Get started
 nav_order: 6
 ---

@@ -15,7 +15,7 @@ Kei checks the tool calls your [coding agent](/kei/reference/glossary#harness) m
 - [Claude Code](/quickstart/claude-code)
 - [Codex](/quickstart/codex)
 - [OpenCode](/quickstart/opencode)
-- [Pi](/quickstart/pi), in an OpenShell sandbox
+- [Pi in a sandbox](/quickstart/pi-in-sandbox)
 - [Open WebUI](/quickstart/open-webui)
 
 [Installing skills](/skills/) {#what-setup-does-not-do} alone does not connect an agent.

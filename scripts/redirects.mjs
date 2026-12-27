@@ -2,6 +2,7 @@
 // with and without a trailing slash, and so does its Markdown copy, which agents fetch.
 // A browser keeps the #fragment, so a merged section that keeps its id still opens in place.
 export const mergedPages = {
+  '/quickstart/pi': '/quickstart/pi-in-sandbox',
   '/kei/get-started/install-skills': '/skills/',
   '/agentware/getting-started/overview': '/agentware/build/overview',
   '/agentware/make-and-maintain/intro': '/agentware/build/overview',

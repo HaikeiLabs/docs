@@ -50,7 +50,7 @@ for (const [slug, name, connect] of [['claude-code', 'Claude Code', 'claude-code
 }
 
 test('R13: the Pi quickstart uses the sandbox template and says when kei-proxy serve is started by hand', async () => {
-  const text = await source('quickstart/pi');
+  const text = await source('quickstart/pi-in-sandbox');
   assert.ok(text.includes('https://github.com/HaikeiLabs/pi-agent-template'));
   assert.ok(text.includes('./setup.sh'));
   assert.match(text, /`kei connect pi` does not start `kei-proxy serve`/);
@@ -62,6 +62,20 @@ test('R13: the Pi quickstart uses the sandbox template and says when kei-proxy s
   assert.match(last.heading, /Run one allowed and one denied call$/);
   assert.match(last.body, /\*\*Allowed:\*\* `Run ls\.`[^\n]*\n2\. \*\*Denied:\*\* `Run git push --force\.`/);
   assert.doesNotMatch(text + next, /kei harness sync\n/, 'Pi asks the runtime; there is nothing to sync');
+});
+
+test('Pi sandbox addresses redirect once and the page is discoverable', async () => {
+  const rules = (await built('_redirects')).split('\n');
+  for (const [from, to] of [['/quickstart/pi', '/quickstart/pi-in-sandbox'], ['/quickstart/pi/', '/quickstart/pi-in-sandbox'], ['/quickstart/pi.md', '/quickstart/pi-in-sandbox.md']]) {
+    assert.deepEqual(rules.filter((rule) => rule.startsWith(`${from} `)), [`${from} ${to} 301`]);
+    assert.ok(!rules.some((rule) => rule.startsWith(`${to} `)), `${to} does not redirect`);
+  }
+  for (const file of ['sitemap.xml', 'llms.txt']) {
+    const text = await built(file);
+    assert.ok(text.includes('https://docs.haikeilabs.com/quickstart/pi-in-sandbox'), file);
+    assert.ok(!text.includes('https://docs.haikeilabs.com/quickstart/pi-local'), file);
+  }
+  assert.match(await source('kei/connect-your-harness/harness-setup'), /service[^.]*heartbeat/i);
 });
 
 test('R13: the Open WebUI quickstart is short and ends in an allow and a deny', async () => {
@@ -80,13 +94,13 @@ test('the published Markdown of the Pi allow and deny page has no TODO notes', a
 
 test('R13: the existing quickstart page is the chooser, and every entry point opens the new pages', async () => {
   const chooser = await source('kei/get-started/bring-your-agent');
-  const slugs = ['claude-code', 'codex', 'opencode', 'pi', 'open-webui'];
+  const slugs = ['claude-code', 'codex', 'opencode', 'pi-in-sandbox', 'open-webui'];
   for (const slug of slugs) {
     assert.ok(chooser.includes(`](/quickstart/${slug})`), `chooser ${slug}`);
   }
   assert.doesNotMatch(chooser, /^## \d/m, 'the steps moved to the quickstarts');
   const menu = (await built('index.html')).match(/<details class="site-menu[^"]*" data-menu="quickstart"[\s\S]*?<\/details>/)[0];
-  assert.deepEqual([...menu.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]).slice(0, 5), ['claude-code', 'codex', 'opencode', 'pi', 'open-webui'].map((slug) => `/quickstart/${slug}`));
+  assert.deepEqual([...menu.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]).slice(0, 5), ['claude-code', 'codex', 'opencode', 'pi-in-sandbox', 'open-webui'].map((slug) => `/quickstart/${slug}`));
   const redirects = (await built('_redirects')).split('\n');
   for (const from of ['/quickstart', '/quickstart/']) assert.ok(redirects.includes(`${from} /kei/get-started/bring-your-agent 301`), from);
 });
@@ -127,7 +141,7 @@ test('R16: the rollout guide has the four steps, each linked to its page', async
 });
 
 test('the new pages use "coding agent" copy, no exclamation marks, and no second install command', async () => {
-  for (const name of ['quickstart/claude-code', 'quickstart/codex', 'quickstart/opencode', 'quickstart/pi', 'quickstart/first-policies', 'quickstart/pi-first-policies', 'quickstart/open-webui', groupsPage, usersPage, 'kei/guides/roll-out-kei']) {
+  for (const name of ['quickstart/claude-code', 'quickstart/codex', 'quickstart/opencode', 'quickstart/pi-in-sandbox', 'quickstart/first-policies', 'quickstart/pi-first-policies', 'quickstart/open-webui', groupsPage, usersPage, 'kei/guides/roll-out-kei']) {
     const prose = (await source(name)).replace(/^```[\s\S]*?^```/gm, '').replace(/<!--.*?-->/g, '').replace(/`[^`]*`/g, '').replace(/\]\([^)]*\)/g, ']');
     assert.doesNotMatch(prose, /!/, name);
     assert.doesNotMatch(prose, /harness/i, name);

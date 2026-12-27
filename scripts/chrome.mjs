@@ -20,7 +20,7 @@ const menus = [
       { label: 'Claude Code', page: 'quickstart/claude-code.md', href: '/quickstart/claude-code' },
       { label: 'Codex', page: 'quickstart/codex.md', href: '/quickstart/codex' },
       { label: 'OpenCode', page: 'quickstart/opencode.md', href: '/quickstart/opencode' },
-      { label: 'Pi', page: 'quickstart/pi.md', href: '/quickstart/pi' },
+      { label: 'Pi in a sandbox', page: 'quickstart/pi-in-sandbox.md', href: '/quickstart/pi-in-sandbox' },
       { label: 'Open WebUI', page: 'quickstart/open-webui.md', href: '/quickstart/open-webui' },
     ]],
     ['For admins', [

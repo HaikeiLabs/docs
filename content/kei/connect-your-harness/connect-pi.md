@@ -9,7 +9,7 @@ nav_order: 212
 
 # Install the Pi adapter
 
-This is the Pi part of [Set up your coding agent](/kei/connect-your-harness/harness-setup), for Pi without the [sandbox quickstart](/quickstart/pi).
+This is the Pi part of [Set up your coding agent](/kei/connect-your-harness/harness-setup), for Pi without the [sandbox quickstart](/quickstart/pi-in-sandbox).
 
 ## 1. Connect the machine
 

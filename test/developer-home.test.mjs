@@ -87,7 +87,7 @@ test('R3: the commands match the docs pages', async () => {
 });
 
 test('R3: each agent tab links its quickstart', () => {
-  for (const id of ['claude-code', 'codex', 'opencode', 'pi', 'open-webui']) assert.ok(panel(id).includes(`href="/quickstart/${id}"`), id);
+  for (const id of ['claude-code', 'codex', 'opencode', 'pi', 'open-webui']) assert.ok(panel(id).includes(`href="/quickstart/${id === 'pi' ? 'pi-in-sandbox' : id}"`), id);
 });
 
 test('R3: the Pi panel says kei-proxy serve must run', () => {
