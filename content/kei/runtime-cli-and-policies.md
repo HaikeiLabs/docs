@@ -25,5 +25,5 @@ A policy says who (a group) may do what (run a shell command, invoke a tool, or 
 ## Next
 
 - [Encrypt tool arguments in the audit log](/kei/audit/encryption) {#data-protection} to age keys you hold. With no key registered, Kei stores only a one-way digest. To read the records, see [Read the audit log](/kei/audit/logs).
-- [Add permissions and audit to your agent](/tutorials/add-permissions-and-audit), or [sign in to Kei](https://app.haikeilabs.com)
+- [Add permissions and audit to your agent](/builds/add-permissions-and-audit), or [sign in to Kei](https://app.haikeilabs.com)
 - [Policy decision and enforcement (white paper)](/research/policy-decision-and-enforcement)

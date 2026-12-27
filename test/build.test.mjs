@@ -314,8 +314,8 @@ test('_redirects 301s moved Agentware and tutorial pages to their new homes', as
       '/agentware/languages/ /agentware/reference/languages 301',
       '/agentware/languages /agentware/reference/languages 301',
       '/agentware/languages/go /agentware/build/go 301',
-      '/tutorials/build-a-protected-agent /tutorials/add-permissions-and-audit 301',
-      '/tutorials/hacker-news-research-agent /tutorials/build-an-agent-you-can-trust/ 301',
+      '/tutorials/build-a-protected-agent /builds/add-permissions-and-audit 301',
+      '/tutorials/hacker-news-research-agent /builds/build-an-agent-you-can-trust/ 301',
     ]) assert.ok(redirects.includes(`${line}\n`), `missing redirect: ${line}`);
   } finally {
     await rm(paths.root, { recursive: true, force: true });
@@ -348,7 +348,7 @@ test('real content: h1s drop the " | Agentware" suffix and the Hacker News tutor
       const h1 = (await readFile(file, 'utf8')).match(/<h1>([^<]*)<\/h1>/);
       if (h1) assert.doesNotMatch(h1[1], / \| Agentware$/, `${path.relative(outputDir, file)} h1 keeps the suffix`);
     }
-    const source = await readFile(path.join(contentDir, 'tutorials/hacker-news-research-agent.md'), 'utf8');
+    const source = await readFile(path.join(contentDir, 'builds/hacker-news-research-agent.md'), 'utf8');
     const description = source.match(/^description: "(.*)"$/m)[1];
     assert.match(description, /No Kei account required/);
     assert.ok(description.length <= 160);
@@ -365,8 +365,8 @@ test('onboarding prototype redirects use permanent canonical locations for both 
     for (const [from, destination] of [
       ['/agentware/languages', '/agentware/reference/languages'],
       ['/agentware/languages/', '/agentware/reference/languages'],
-      ['/tutorials/build-a-protected-agent', '/tutorials/add-permissions-and-audit'],
-      ['/tutorials/build-a-protected-agent/', '/tutorials/add-permissions-and-audit'],
+      ['/tutorials/build-a-protected-agent', '/builds/add-permissions-and-audit'],
+      ['/tutorials/build-a-protected-agent/', '/builds/add-permissions-and-audit'],
     ]) {
       const rule = rules.find(([source]) => source === from);
       assert.deepEqual(rule, [from, destination, '301']);

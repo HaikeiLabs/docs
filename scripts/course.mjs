@@ -12,7 +12,7 @@ export { playgroundHref };
 export const courseConfigs = {
   agentware: { id: 'agentware', base: '/agentware/course/', titleSuffix: 'Agentware course', dataPath: '/agentware/course/data/' },
   evals: { id: 'evals', base: '/evals/course/', titleSuffix: 'Evals course', dataPath: '/evals/course/data/' },
-  agent: { id: 'agent', contentPath: 'tutorials/agent-course', base: '/tutorials/build-an-agent-you-can-trust/', titleSuffix: 'Agent course', dataPath: '/tutorials/build-an-agent-you-can-trust/data/' },
+  agent: { id: 'agent', contentPath: 'builds/agent-course', base: '/builds/build-an-agent-you-can-trust/', titleSuffix: 'Agent walkthrough', dataPath: '/builds/build-an-agent-you-can-trust/data/' },
 };
 
 // TODO(learn-dallin): confirm /loop is live.
@@ -211,7 +211,7 @@ export function renderCourseHub(course, introHtml, titleActions = `<h1>${escapeH
     // title so the card layout is unchanged.
     return `<h2>${escapeHtml(group.label)}</h2><ol class="tutorial-list" start="${course.lessons[from].num}">${items}</ol>`;
   }).join('');
-  return `<div class="course-hub" data-course-hub><p class="eyebrow"><span>Course · ${course.lessons.length} lessons · ${minutes} min${newestUpdated(course.lessons) ? ` · Updated ${time(newestUpdated(course.lessons))}` : ''}</span></p>${titleActions}${keiIntroductionFor(course)}<article class="prose">${introHtml}</article><p><a class="button-primary" href="${lessonHref(course.lessons[0].id, course.config)}">Start lesson 1</a></p><div class="prose">${groups}</div></div>`;
+  return `<div class="course-hub" data-course-hub><p class="eyebrow"><span>${course.config.id === 'agent' ? 'Walkthrough' : 'Course'} · ${course.lessons.length} lessons · ${minutes} min${newestUpdated(course.lessons) ? ` · Updated ${time(newestUpdated(course.lessons))}` : ''}</span></p>${titleActions}${keiIntroductionFor(course)}<article class="prose">${introHtml}</article><p><a class="button-primary" href="${lessonHref(course.lessons[0].id, course.config)}">Start lesson 1</a></p><div class="prose">${groups}</div></div>`;
 }
 
 // Only the agent course is about Kei; the Agentware and evals courses leave its

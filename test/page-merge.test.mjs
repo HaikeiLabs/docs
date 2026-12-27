@@ -72,10 +72,10 @@ test('R20: a sidebar never shows one title twice, or one page twice', async () =
 });
 
 test('R21: the guide is "Add permissions and audit to your agent" and opens at its own URL', async () => {
-  assert.match(title('tutorials/add-permissions-and-audit.md'), /^Add permissions and audit to your agent/);
-  assert.doesNotMatch(await built('_redirects'), /^\/tutorials\/add-permissions-and-audit\/? /m);
+  assert.match(title('builds/add-permissions-and-audit.md'), /^Add permissions and audit to your agent/);
+  assert.doesNotMatch(await built('_redirects'), /^\/builds\/add-permissions-and-audit\/? /m);
   const nav = await built('kei/reference/cli.html');
-  assert.match(nav, /<a href="\/tutorials\/add-permissions-and-audit">Add permissions and audit to your agent<\/a>/);
+  assert.match(nav, /<a href="\/builds\/add-permissions-and-audit">Add permissions and audit to your agent<\/a>/);
 });
 
 test('R20, R23: page titles name the task', () => {

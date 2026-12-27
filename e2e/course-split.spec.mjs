@@ -6,12 +6,12 @@ test.beforeEach(async ({}, testInfo) => {
 
 // R32: nobody scrolls more than about half a page. 1.5 x 900 px.
 const maxHeight = 1350;
-const agent = '/tutorials/build-an-agent-you-can-trust';
+const agent = '/builds/build-an-agent-you-can-trust';
 
 test('every course and tutorial page fits 1,350 px at 1440x900, in every tab and at every stop', async ({ page, request }) => {
   test.setTimeout(300_000);
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  const paths = [...sitemap.matchAll(/<loc>https:\/\/docs\.haikeilabs\.com(\/[^<]*)<\/loc>/g)].map((match) => match[1]).filter((path) => /^\/(agentware\/course|evals\/course|tutorials)\//.test(path));
+  const paths = [...sitemap.matchAll(/<loc>https:\/\/docs\.haikeilabs\.com(\/[^<]*)<\/loc>/g)].map((match) => match[1]).filter((path) => /^\/(agentware\/course|evals\/course|builds)\//.test(path));
   expect(paths.length).toBeGreaterThan(60);
   await page.setViewportSize({ width: 1440, height: 900 });
   const tall = [];
@@ -75,8 +75,8 @@ for (const [from, to] of [
   // A hub sends #<lesson>-<section> to the lesson in its own course.
   ['/evals/course/#graders-no-tool-or-no-assertion', '/evals/course/graders/no-tool-or-no-assertion/#graders-no-tool-or-no-assertion'],
   [`${agent}/kei/#kei-ask-kei-proxy-before-every-call`, `${agent}/kei/ask-kei-proxy/#kei-ask-kei-proxy-before-every-call`],
-  ['/tutorials/add-permissions-and-audit#2-read-the-audit-record', '/tutorials/read-your-agents-audit-record'],
-  ['/tutorials/add-permissions-and-audit#next-steps', '/tutorials/run-your-agent-with-kei#next-steps'],
+  ['/builds/add-permissions-and-audit#2-read-the-audit-record', '/builds/read-your-agents-audit-record'],
+  ['/builds/add-permissions-and-audit#next-steps', '/builds/run-your-agent-with-kei#next-steps'],
 ]) {
   test(`${from} opens ${to}`, async ({ page }) => {
     await page.goto(from);

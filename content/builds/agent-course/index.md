@@ -1,6 +1,6 @@
 ---
 title: "Build an agent you can trust"
-seo_title: "Build an AI agent with permissions and audit: a hands-on course"
+seo_title: "Build an AI agent with permissions and audit"
 description: "Build a Hacker News research agent in TypeScript, block a tool before it runs, read the audit record, then hand the rules to Kei, in eight short lessons."
 type: read-and-use
 product: agentware
@@ -30,6 +30,6 @@ finish:
     href: https://playground.haikeilabs.com
 ---
 
-The model can ask for any tool. Your code decides whether it runs, and every call leaves a record. In this course you build a small TypeScript agent that reads today's top Hacker News stories, watch a local policy block a tool before it runs, read the audit record, and then move the rules to Kei so someone else can manage them.
+The model can ask for any tool. Your code decides whether it runs, and every call leaves a record. In this walkthrough you build a small TypeScript agent that reads today's top Hacker News stories, watch a local policy block a tool before it runs, read the audit record, and then move the rules to Kei so someone else can manage them.
 
 You need Node 22.18 or later and an OpenAI-compatible API key. Lessons 1 to 5 need no Kei account; lesson 7 starts with an offline run.

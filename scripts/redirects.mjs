@@ -102,3 +102,26 @@ export function mergedGuideRedirects() {
 export function mergedRedirects() {
   return Object.entries(mergedPages).flatMap(([from, to]) => [`${from} ${to} 301`, `${from}/ ${to} 301`, `${from}.md ${to.replace(/\/$/, '')}.md 301`]);
 }
+
+// Build routes and Markdown copies come from the generated site, not the test snapshot.
+// The retired Hacker News HTML page keeps redirecting; its Markdown remains available.
+export function movedBuildRedirects(routes, markdownCopies) {
+  const rules = new Map();
+  const add = (from, to) => {
+    if (rules.has(from) && rules.get(from) !== to) throw new Error(`Conflicting redirect: ${from}`);
+    rules.set(from, to);
+  };
+  add('/tutorials/hacker-news-research-agent', '/builds/build-an-agent-you-can-trust/');
+  add('/tutorials/hacker-news-research-agent/', '/builds/build-an-agent-you-can-trust/');
+  for (const route of routes.filter(route => route.startsWith('/builds/'))) {
+    const old = route.replace(/^\/builds/, '/tutorials');
+    const bare = old.replace(/\/$/, '');
+    const target = route === '/builds/hacker-news-research-agent' ? '/builds/build-an-agent-you-can-trust/' : route;
+    add(bare, target);
+    add(`${bare}/`, target);
+  }
+  for (const copy of markdownCopies.values()) {
+    if (copy.startsWith('builds/')) add(`/${copy.replace(/^builds\//, 'tutorials/')}`, `/${copy}`);
+  }
+  return [...rules].map(([from, to]) => `${from} ${to} 301`);
+}

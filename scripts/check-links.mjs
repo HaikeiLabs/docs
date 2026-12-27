@@ -21,7 +21,7 @@ function sourceTarget(destination, relativePath) {
   const pageRoute = `/${relativePath.replace(/\.md$/, '')}`;
   const url = new URL(destination, `https://docs.haikeilabs.com${pageRoute}`);
   let pathname = decodeURIComponent(url.pathname).replace(/^\/+/, '');
-  if (pathname.replace(/\/$/, '') === 'tutorials/build-an-agent-you-can-trust') return 'tutorials/agent-course/index.md';
+  if (pathname.replace(/\/$/, '') === 'builds/build-an-agent-you-can-trust') return 'builds/agent-course/index.md';
   if (['agentware', 'agentware/build', 'agentware/build/quickstart'].includes(pathname.replace(/\/$/, ''))) return 'agentware/build/overview.md';
   pathname = pathname.replace(/\.html$/, '').replace(/\/$/, '');
   if (!pathname) return null;
@@ -49,7 +49,7 @@ export async function checkLinks(contentDir = new URL('../content/', import.meta
           continue;
         }
         const target = sourceTarget(destination, file.relativePath);
-        // A folder link (/tutorials/) resolves to that folder's index.md.
+        // A folder link (/builds/) resolves to that folder's index.md.
         const folderIndex = target?.replace(/\.md$/, '/index.md');
         if (target && !available.has(target) && !available.has(folderIndex)) broken.push(`${file.relativePath}: ${destination} -> ${target}`);
       }

@@ -229,7 +229,7 @@ test('the connector deny codes are one link from the deny hints, and no code is 
 });
 
 test('a guide and its parts are one sidebar entry, and read in order', async () => {
-  const learn = await built('tutorials/index.html');
+  const learn = await built('builds/index.html');
   for (const guide of Object.keys(sections).filter((page) => page.startsWith('/agentware/guides/') || page.startsWith('/kei/guides/'))) {
     if (!manifest.some((entry) => entry.path === guide)) continue; // merged into another page (D2); its address is checked in old-addresses.test.mjs
     const { parts } = YAML.parse((await markdown(guide)).match(/^---\n([\s\S]*?)\n---/)[1]);

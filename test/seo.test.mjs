@@ -91,10 +91,10 @@ test('rendered guides include TechArticle, BreadcrumbList and Organization JSON-
 }));
 
 test('tutorial pages use HowTo and llms.txt lists every sitemap route', () => withBuild({
-  'tutorials/example.md': '---\ntitle: Tutorial example\ndescription: Follow a short example.\ntype: read-and-use\nproduct: agentware\n---\n\n## Step one\n\nDo the thing.\n',
+  'builds/example.md': '---\ntitle: Tutorial example\ndescription: Follow a short example.\ntype: read-and-use\nproduct: agentware\n---\n\n## Step one\n\nDo the thing.\n',
 }, async (paths) => {
   await buildDocs({ ...paths, assetsDir });
-  const html = await readFile(path.join(paths.outputDir, 'tutorials/example.html'), 'utf8');
+  const html = await readFile(path.join(paths.outputDir, 'builds/example.html'), 'utf8');
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
   assert.equal(schemas[0]['@type'], 'HowTo');
   const urls = [...(await readFile(path.join(paths.outputDir, 'sitemap.xml'), 'utf8')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);

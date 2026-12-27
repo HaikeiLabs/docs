@@ -8,7 +8,7 @@ language: typescript
 
 # Read your agent's audit record
 
-Step 2 of [Add permissions and audit to your agent](/tutorials/add-permissions-and-audit). The policy from step 1 decided on each call, and the agent kept a record of it.
+Step 2 of [Add permissions and audit to your agent](/builds/add-permissions-and-audit). The policy from step 1 decided on each call, and the agent kept a record of it.
 
 Every tool call is audited, allowed or denied. `agent.ts` creates an auditor and hands the client two functions:
 
