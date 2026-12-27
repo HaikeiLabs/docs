@@ -21,3 +21,4 @@ Open **Audit logs** in the web app to review recent decision records and adminis
 - [Encrypted and digest-only arguments](/kei/audit/what-the-audit-log-records#encrypted-and-digest-only-arguments) {#encrypted-and-digest-only-arguments}: how call arguments appear
 - [Export the audit log](/kei/audit/export-the-audit-log) {#export-and-retention}: the S3 archive, and how long records are kept
 - [Why was this denied?](/kei/policies/why-was-this-denied): trace one denial to its policy
+- [See what an agent session did](/kei/audit/agent-sessions): the calls of one session as a tree, with its subagents
