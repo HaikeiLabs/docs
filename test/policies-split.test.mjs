@@ -298,7 +298,7 @@ const contractsPages = ['kei-connector-contracts', 'tool-call-templates', 'use-t
   'connector-example-layout'].map((slug) => `/kei/reference/${slug}`);
 
 test('every page split off in these folders is in the map above', () => {
-  const known = new Set([...overviews, ...children, ...contractsPages, `${r}contracts-vs-agentware`, `${r}compare-identity-and-audit`, `${r}compare-agent-support-and-failure`, `${r}policy-bundle-delivery`, `${p}fix-a-denied-call-in-pi`]);
+  const known = new Set([...overviews, ...children, ...contractsPages, `${r}contracts-vs-agentware`, `${r}compare-identity-and-audit`, `${r}compare-agent-support-and-failure`, `${r}policy-bundle-delivery`, `${p}fix-a-denied-call-in-pi`, `${a}agent-sessions`]);
   const pages = manifest.map((entry) => entry.path).filter((pathname) => [p, a, r].some((folder) => pathname.startsWith(folder)));
   assert.deepEqual(pages.filter((pathname) => !known.has(pathname)), []);
 });
