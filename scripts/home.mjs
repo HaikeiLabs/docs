@@ -125,7 +125,7 @@ export function homeBody(links, exists) {
     buildCard({
       eyebrow: 'Agentware', heading: 'Build your own agent', id: 'build-your-own-agent', path: 'build',
       text: 'Write tools and run the agent loop on any OpenAI-compatible model. You need a model key, not a Kei account.',
-      actions: [[(links.trustCourse ?? links.course)?.href ?? links.agentware, 'Start the course →', 'docs-home-agentware']],
+      actions: [[(links.trustCourse ?? links.course)?.href ?? links.agentware, 'Start the walkthrough →', 'docs-home-agentware']],
     }),
     buildCard({
       eyebrow: 'Kei', heading: 'Bring the agent you use', id: 'bring-the-agent-you-use', path: 'bring',
@@ -136,7 +136,7 @@ export function homeBody(links, exists) {
       ],
     }),
   ].join('');
-  const ways = section('two-ways-to-build', 'Choose a path', 'Two ways to build', `<div class="path-grid">${cards}</div><p class="home-links">${links.course ? `<a href="${links.course.href}" data-placement="docs-home-learn-tool-calling">New to agents? Intro to tool calls, 50 min</a>` : ''}<a href="${links.tutorials}" data-placement="docs-home-all-tutorials">All tutorials and courses</a></p>`);
+  const ways = section('two-ways-to-build', 'Choose a path', 'Two ways to build', `<div class="path-grid">${cards}</div><p class="home-links">${links.course ? `<a href="${links.course.href}" data-placement="docs-home-learn-tool-calling">New to agents? Intro to tool calls, 50 min</a>` : ''}<a href="${links.tutorials}" data-placement="docs-home-all-tutorials">All builds and courses</a></p>`);
 
   const exampleSection = section('examples', 'Examples', 'Clone one and run it', `${exampleCards(examples.filter(({ home }) => home))}${exists('examples/index.md') ? '<p class="home-links"><a href="/examples/" data-placement="docs-home-examples">All examples</a></p>' : ''}`);
 
@@ -178,6 +178,6 @@ ${installLine}
 - Clone and run one: [Examples](${docsUrl}/examples/).
 - Set what your agents may run: [Policies](${docsUrl}/kei/policies/policies-explained).
 - Roll out to your organization: [the four steps](${docsUrl}/kei/guides/roll-out-kei).
-- Learn: [all tutorials and courses](${docsUrl}/tutorials/), [Haikei Skills](${docsUrl}/skills/) and [Research](${docsUrl}/research/).
+- Learn: [all builds and courses](${docsUrl}/builds/), [Haikei Skills](${docsUrl}/skills/) and [Research](${docsUrl}/research/).
 - Every page: [llms.txt](${docsUrl}/llms.txt).
 `;

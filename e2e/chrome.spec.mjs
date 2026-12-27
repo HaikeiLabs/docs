@@ -46,7 +46,7 @@ for (const width of [1440, 1100, 1024, 801, 800, 375, 320]) {
       for (const name of ['Haikei Labs on GitHub', 'Haikei on Discord']) await expect(page.locator(width <= 800 ? '#site-nav' : '.site-header').getByRole('link', { name })).toBeVisible();
       const scope = page.locator(width <= 800 ? '#site-nav' : '.site-header');
       await scope.locator('[data-menu="learn"] summary').click();
-      await expect(scope.getByRole('link', { name: 'Tutorials and guides' })).toBeVisible();
+      await expect(scope.getByRole('link', { name: 'Builds' })).toBeVisible();
       const box = await scope.locator('[data-menu="learn"] .site-menu-panel').boundingBox();
       expect(box.x + box.width).toBeLessThanOrEqual(width);
     }
@@ -89,7 +89,7 @@ test('feedback posts the guest report as multipart without credentials and says 
     sent = { method: route.request().method(), headers: await route.request().allHeaders(), body: route.request().postDataBuffer().toString() };
     await route.fulfill({ status: 201, headers: cors, json: { name: 'bug-reports/x', id: 'x', create_time: '2026-12-11T12:00:00Z', source: 'docs' } });
   });
-  await page.goto('/tutorials/build-an-agent-you-can-trust/setup/?ref=x#top');
+  await page.goto('/builds/build-an-agent-you-can-trust/setup/?ref=x#top');
   const form = page.locator('.feedback-form');
   await page.locator('.feedback summary').click();
   await form.getByRole('radio', { name: 'Not helpful' }).check();
@@ -103,8 +103,8 @@ test('feedback posts the guest report as multipart without credentials and says 
   expect(sent.headers.cookie).toBeUndefined();
   expect(sent.headers.authorization).toBeUndefined();
   expect(field('source')).toBe('docs');
-  expect(field('page')).toBe('/tutorials/build-an-agent-you-can-trust/setup/');
-  expect(field('description').replaceAll('\r\n', '\n')).toBe('Not helpful\nPage: /tutorials/build-an-agent-you-can-trust/setup/\n\nStep 2 lost me.');
+  expect(field('page')).toBe('/builds/build-an-agent-you-can-trust/setup/');
+  expect(field('description').replaceAll('\r\n', '\n')).toBe('Not helpful\nPage: /builds/build-an-agent-you-can-trust/setup/\n\nStep 2 lost me.');
 });
 
 for (const [name, respond] of [

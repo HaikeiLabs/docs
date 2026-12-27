@@ -4,7 +4,7 @@ test('Kei introduction appears on guides and the agent course', async ({ page },
   test.skip(info.project.name !== 'chromium');
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 1000 });
-    for (const [name, url] of [['guide', '/kei/guides/how-kei-fits-your-harness'], ['hub', '/tutorials/build-an-agent-you-can-trust/'], ['lesson', '/tutorials/build-an-agent-you-can-trust/setup/']]) {
+    for (const [name, url] of [['guide', '/kei/guides/how-kei-fits-your-harness'], ['hub', '/builds/build-an-agent-you-can-trust/'], ['lesson', '/builds/build-an-agent-you-can-trust/setup/']]) {
       await page.goto(url);
       const intro = page.locator('.kei-introduction');
       await expect(intro).toBeVisible();
@@ -22,7 +22,7 @@ test('Kei introduction keeps the prose measure in dark mode (D3b)', async ({ pag
   test.skip(info.project.name !== 'chromium');
   await page.addInitScript(value => localStorage.setItem('haikei-theme', value), 'dark');
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/tutorials/build-an-agent-you-can-trust/setup/');
+  await page.goto('/builds/build-an-agent-you-can-trust/setup/');
   const introBox = await page.locator('.kei-introduction').boundingBox();
   const proseBox = await page.locator('article.prose').first().boundingBox();
   expect(Math.abs(introBox.width - proseBox.width), 'intro matches the prose measure').toBeLessThan(2);

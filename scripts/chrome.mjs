@@ -50,7 +50,6 @@ const menus = [
   { key: 'learn', label: 'Learn', groups: [
     ['Courses', [
       { label: 'Intro to tool calls', meta: '50 min', page: 'agentware/course/index.md', href: '/agentware/course/' },
-      { label: 'Build an agent you can trust', meta: '35 min', page: 'tutorials/agent-course/index.md', href: '/tutorials/build-an-agent-you-can-trust/' },
       { label: 'Evaluate an AI agent', meta: '8 lessons', page: 'evals/course/index.md', href: '/evals/course/' },
     ]],
     ['Playground', [
@@ -59,7 +58,7 @@ const menus = [
       { label: 'Eval builder', playground: '/evals', placement: 'docs-header-playground-evals' },
     ]],
     ['Read', [
-      { label: 'Tutorials and guides', page: 'tutorials/index.md', href: '/tutorials/' },
+      { label: 'Builds', page: 'builds/index.md', href: '/builds/' },
       { label: 'Research', page: 'research/index.md', href: '/research/' },
     ]],
   ] },
@@ -68,7 +67,7 @@ const menus = [
 // The menu a page belongs to, so the header shows where the reader is.
 function currentMenu(currentPath) {
   if (!currentPath) return '';
-  if (/^(tutorials|guides|evals|research|agentware\/course)\//.test(currentPath)) return 'learn';
+  if (/^(builds|guides|evals|research|agentware\/course)\//.test(currentPath)) return 'learn';
   return /^(agentware|examples)\//.test(currentPath) ? 'build' : 'quickstart';
 }
 

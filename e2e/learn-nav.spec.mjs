@@ -7,7 +7,7 @@ test('Learn lists courses and builds and links to the playground', async ({ page
   await mkdir('e2e/screenshots', { recursive: true });
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto('/tutorials/');
+    await page.goto('/builds/');
     await expect(page.getByRole('heading', { name: 'Courses', exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Builds', exact: true })).toBeVisible();
     await page.screenshot({ path: path.resolve(`e2e/screenshots/learn-index-${width}.png`) });

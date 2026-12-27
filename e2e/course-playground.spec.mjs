@@ -5,7 +5,7 @@ import path from 'node:path';
 const courses = [
   { name: 'agentware', base: '/agentware/course/', last: '/agentware/course/gaps/check-a-model-family/', middle: '/agentware/course/tool-call/' },
   { name: 'evals', base: '/evals/course/', last: '/evals/course/build-one/run-your-suite/', middle: '/evals/course/a-case/' },
-  { name: 'agent', base: '/tutorials/build-an-agent-you-can-trust/', last: '/tutorials/build-an-agent-you-can-trust/your-tool/allow-your-tool/', middle: '/tutorials/build-an-agent-you-can-trust/policy/' },
+  { name: 'agent', base: '/builds/build-an-agent-you-can-trust/', last: '/builds/build-an-agent-you-can-trust/your-tool/allow-your-tool/', middle: '/builds/build-an-agent-you-can-trust/policy/' },
 ];
 
 test.beforeEach(async ({}, testInfo) => {
@@ -45,7 +45,7 @@ test('last-lesson Playground cards and the Learn menu link to their attributed t
 });
 
 test('all four tools on the tutorials index carry source placements', async ({ page }) => {
-  await page.goto('/tutorials/');
+  await page.goto('/builds/');
   for (const [tool, placement] of [
     ['builder/task', 'docs-learn-playground-agent-builder'],
     ['evals', 'docs-learn-playground-eval-builder'],
@@ -60,11 +60,11 @@ test('Tutorial 2 starts at lesson 1, walks through lesson 8, and old tutorial UR
   test.skip(testInfo.project.name !== 'chromium', 'checks the built site');
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto('/tutorials/build-an-agent-you-can-trust/');
+    await page.goto('/builds/build-an-agent-you-can-trust/');
     await expect(page.locator('h1')).toHaveText('Build an agent you can trust');
     await page.screenshot({ path: path.resolve(`e2e/screenshots/docs-agent-course-hub-${width}.png`), fullPage: width < 800 });
     await page.getByRole('link', { name: 'Start lesson 1' }).click();
-    await expect(page).toHaveURL(/\/tutorials\/build-an-agent-you-can-trust\/setup\/$/);
+    await expect(page).toHaveURL(/\/builds\/build-an-agent-you-can-trust\/setup\/$/);
     await expect(page.locator('.lesson h1')).toHaveText('Set up the project');
     await page.screenshot({ path: path.resolve(`e2e/screenshots/docs-agent-course-lesson-${width}.png`), fullPage: width < 800 });
     // Next goes through every lesson and its parts, in order.
@@ -85,6 +85,6 @@ test('Tutorial 2 starts at lesson 1, walks through lesson 8, and old tutorial UR
   for (const oldRoute of ['/tutorials/hacker-news-research-agent']) {
     const response = await request.get(new URL(oldRoute, testInfo.project.use.baseURL).href, { maxRedirects: 0 });
     expect(response.status()).toBe(301);
-    expect(response.headers().location).toBe('/tutorials/build-an-agent-you-can-trust/');
+    expect(response.headers().location).toBe('/builds/build-an-agent-you-can-trust/');
   }
 });

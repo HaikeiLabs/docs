@@ -6,6 +6,7 @@ function parseUrls(xml) {
 
 function markdownPath(pathname) {
   if (pathname === '/') return '/index.md';
+  if (pathname === '/builds/build-an-agent-you-can-trust/') return '/builds/agent-course/index.md';
   if (pathname === '/skills/') return '/skills.md';
   if (pathname.endsWith('/')) return `${pathname}index.md`;
   return `${pathname}.md`;

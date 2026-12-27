@@ -8,7 +8,7 @@ language: typescript
 
 # Register your agent with Kei
 
-Step 6 of [Add permissions and audit to your agent](/tutorials/add-permissions-and-audit). Both decisions work offline. Now prepare the machine where the agent will run with Kei.
+Step 6 of [Add permissions and audit to your agent](/builds/add-permissions-and-audit). Both decisions work offline. Now prepare the machine where the agent will run with Kei.
 
 ## What you need
 

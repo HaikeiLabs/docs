@@ -13,8 +13,8 @@ const page = ({ title, product = 'kei', nav = '', body = 'Body.' }) =>
 
 const site = {
   'agentware/build/overview.md': page({ title: 'Build on Agentware', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 1\n' }),
-  'tutorials/index.md': page({ title: 'Tutorials', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 2\n' }),
-  'tutorials/hacker-news-research-agent.md': page({ title: 'Build a Hacker News research agent | Agentware', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 3\nlanguage: typescript\n', body: '## Before you start\n\nNode.\n\n[checkpoint:run]\n\n[checkpoint:tool]'  }),
+  'builds/index.md': page({ title: 'Tutorials', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 2\n' }),
+  'builds/hacker-news-research-agent.md': page({ title: 'Build a Hacker News research agent | Agentware', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 3\nlanguage: typescript\n', body: '## Before you start\n\nNode.\n\n[checkpoint:run]\n\n[checkpoint:tool]'  }),
   'skills.md': page({ title: 'Install Haikei Skills', nav: 'nav_group: Get started\nnav_order: 4\n', body: '```bash\nnpx skills add HaikeiLabs/skills --skill haikei -a claude-code -y\n```\n\n```bash\nkei skills add\n```\n' }),
   'kei/get-started/sign-in.md': page({ title: 'Sign in to Kei', nav: 'nav_group: Get started\nnav_order: 1\n', body: 'Open the [Kei console](https://app.haikeilabs.com) and the [audit logs](https://app.haikeilabs.com/?source=docs-x-y&utm_source=docs&utm_medium=docs&utm_campaign=launch-2027-01).' }),
 };
@@ -43,7 +43,7 @@ test('ga4: one measurement ID constant matches C4', () => {
 });
 
 test('ga4: every page head loads gtag.js with Consent Mode v2 defaults before config', () => withSite(async (read) => {
-  for (const file of ['index.html', 'skills/index.html', 'kei/get-started/sign-in.html', 'tutorials/hacker-news-research-agent.html']) {
+  for (const file of ['index.html', 'skills/index.html', 'kei/get-started/sign-in.html', 'builds/hacker-news-research-agent.html']) {
     const h = head(await read(file));
     assert.match(h, /https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-EV3X1G9P73/, file);
     const consent = h.indexOf("gtag('consent', 'default'");
@@ -171,8 +171,8 @@ test('ga4: home path cards and tutorial pages carry event hooks', () => withSite
   const home = await read('index.html');
   assert.match(home, /class="path-card" data-path="build"/);
   assert.match(home, /class="path-card" data-path="bring"/);
-  assert.match(await read('tutorials/hacker-news-research-agent.html'), /<main id="main" class="content" data-tutorial="hacker-news-research-agent">/);
-  assert.doesNotMatch(await read('tutorials/index.html'), /data-tutorial=/);
+  assert.match(await read('builds/hacker-news-research-agent.html'), /<main id="main" class="content" data-tutorial="hacker-news-research-agent">/);
+  assert.doesNotMatch(await read('builds/index.html'), /data-tutorial=/);
 }));
 
 test('ga4: app links carry C4 source and UTM', () => withSite(async (read) => {
@@ -271,7 +271,7 @@ test('site.js: outbound destination classification', async () => {
 });
 
 test('tutorial checkpoints render at their markers and keep SEO titles intact', () => withSite(async (read) => {
-  const html = await read('tutorials/hacker-news-research-agent.html');
+  const html = await read('builds/hacker-news-research-agent.html');
   assert.match(html, /<h1>Build a Hacker News research agent<\/h1>/);
   assert.match(html, /<title>Build a Hacker News research agent \| Agentware · Haikei docs<\/title>/);
   assert.match(html, /<button type="button" data-checkpoint="tutorial_success" data-language="typescript">It ran<\/button><span aria-live="polite"><\/span>/);

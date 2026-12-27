@@ -26,8 +26,8 @@ groups:
     from: build-time
 finish:
   primary:
-    label: Python quick start
-    href: /agentware/build/python
+    label: Build an agent you can trust
+    href: /builds/build-an-agent-you-can-trust/
   secondary:
     label: Build your agent
     href: https://playground.haikeilabs.com/builder

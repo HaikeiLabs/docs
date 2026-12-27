@@ -33,7 +33,7 @@ const courses = {
     'release-gate': { parts: ['read-the-exit-code'], ids: { 'a-quick-check-and-a-nightly-sweep': '', 'pass-fail-or-no-evidence': 'read-the-exit-code' } },
     'build-one': { parts: ['run-your-suite'], ids: { 'write-and-run-a-suite': '' } },
   },
-  '/tutorials/build-an-agent-you-can-trust/': {
+  '/builds/build-an-agent-you-can-trust/': {
     setup: { parts: ['set-your-model-key'], ids: { 'clone-and-build': '', 'set-your-model-key': 'set-your-model-key' } },
     'the-tool': { parts: ['register-and-run'], ids: { 'the-client-fetches-the-stories': '', 'register-one-tool': 'register-and-run', 'the-loop': 'register-and-run' } },
     run: { parts: [], ids: { 'start-the-agent': '', 'the-allow': '', 'the-deny': '' } },
@@ -44,17 +44,17 @@ const courses = {
     'your-tool': { parts: ['allow-your-tool'], ids: { 'copy-the-pattern': '' } },
   },
 };
-const tutorial = '/tutorials/add-permissions-and-audit';
+const tutorial = '/builds/add-permissions-and-audit';
 const tutorialSections = {
   'what-youll-build': '',
   'before-you-start': '',
-  '1-add-a-local-policy-that-denies-a-tool': '/tutorials/deny-a-tool-in-your-code',
-  '2-read-the-audit-record': '/tutorials/read-your-agents-audit-record',
-  '3-connect-to-kei-so-someone-else-manages-the-policy': '/tutorials/connect-your-agent-to-kei-proxy',
-  '4-see-an-allowed-and-a-denied-call': '/tutorials/test-an-allowed-and-a-denied-call',
-  'next-steps': '/tutorials/run-your-agent-with-kei#next-steps',
+  '1-add-a-local-policy-that-denies-a-tool': '/builds/deny-a-tool-in-your-code',
+  '2-read-the-audit-record': '/builds/read-your-agents-audit-record',
+  '3-connect-to-kei-so-someone-else-manages-the-policy': '/builds/connect-your-agent-to-kei-proxy',
+  '4-see-an-allowed-and-a-denied-call': '/builds/test-an-allowed-and-a-denied-call',
+  'next-steps': '/builds/run-your-agent-with-kei#next-steps',
 };
-const tutorialChildren = ['deny-a-tool-in-your-code', 'read-your-agents-audit-record', 'connect-your-agent-to-kei-proxy', 'create-the-kei-evaluator', 'test-an-allowed-and-a-denied-call', 'register-your-agent-with-kei', 'run-your-agent-with-kei'].map((slug) => `/tutorials/${slug}`);
+const tutorialChildren = ['deny-a-tool-in-your-code', 'read-your-agents-audit-record', 'connect-your-agent-to-kei-proxy', 'create-the-kei-evaluator', 'test-an-allowed-and-a-denied-call', 'register-your-agent-with-kei', 'run-your-agent-with-kei'].map((slug) => `/builds/${slug}`);
 
 let outputDir;
 before(async () => {
@@ -134,7 +134,7 @@ test('the tutorial steps follow the overview, and stay one entry in the sidebar 
   const manifest = JSON.parse(await built('index.json')).map((entry) => entry.path);
   const at = manifest.indexOf(tutorial);
   assert.deepEqual(manifest.slice(at + 1, at + 1 + tutorialChildren.length), tutorialChildren);
-  const [learn, sitemap] = [await pageOf('/tutorials/'), await built('sitemap.xml')];
+  const [learn, sitemap] = [await pageOf('/builds/'), await built('sitemap.xml')];
   for (const child of tutorialChildren) {
     const html = await pageOf(child);
     assert.ok(sitemap.includes(`<loc>https://docs.haikeilabs.com${child}</loc>`), child);
