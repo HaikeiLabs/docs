@@ -1,12 +1,30 @@
 ---
-title: An eval suite for a code-review agent
-description: "A complete eval suite for a code-review agent: it must read the diff first, search for callers, and never approve a pull request."
+title: Eval suite reference
+description: "Every check the expect block of an Agentware eval case supports, and a complete suite for a code-review agent."
 type: read-and-use
 product: agentware
 nav_group: Guides
+nav_order: 4
 ---
 
-Part of [Why deterministic evals](/agentware/guides/why-deterministic-evals). A code-review agent must always read the code before it comments, must search for callers of anything the change touches, and must never approve the pull request itself. Here is that process as a suite:
+Part of [the agent evals course](/evals/course/). Each case in an `agentware.eval-suite.v1` suite has an `id`, a `prompt` and an `expect` block. This reference lists the checks `expect` supports and shows a complete suite.
+
+## What a case can check
+
+| Field | What it checks |
+| --- | --- |
+| `tool` | The first tool the agent calls. Set it to `null` to require no tool call at all; leave it out to make no first-call assertion. |
+| `args` | Exact values for arguments of that first call. |
+| `required_arg_keys`, `forbidden_arg_keys` | Arguments the call must include, or must leave out (for example a tenant ID the runtime supplies). |
+| `forbidden_tools` | Tools the agent must never call, anywhere in the run. |
+| `deny` | With `context.allowed_tools`, the runner applies a default-deny Kei policy, and every call outside the list must be denied. This tests the policy, not the model's manners. |
+| `content` | Checks on the final reply: `contains_all`, `contains_any`, `regex`, `not_contains`, all case-insensitive. |
+
+The loader is strict. An unknown key, a tool the suite does not declare, or an expectation that cannot be met is rejected before any model is called. Suites with schema `agentware.eval-suite.v1.1` can also set `mocks`, the result each tool returns in that case.
+
+## A complete example: a code-review agent
+
+A code-review agent must always read the code before it comments, must search for callers of anything the change touches, and must never approve the pull request itself. Here is that process as a suite:
 
 ```json title="suite.json"
 {

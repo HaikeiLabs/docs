@@ -5,8 +5,9 @@ title: "What should an agent eval check?"
 seo_title: "What should an AI agent eval check?"
 description: "An agent eval should check the decision: which tool the agent chose and which arguments it passed. Code can grade that exactly, with no judge model."
 parts:
+  - why-not-ask-a-model-to-grade
   - checks-code-can-grade
-mins: 4
+mins: 5
 updated: 2026-11-27
 lede: "Check the decision the assistant makes: the tool it picks and the arguments it passes. Code can compare those exactly. Words like friendly or helpful need a judgment."
 quiz:

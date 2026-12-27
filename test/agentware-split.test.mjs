@@ -5,6 +5,7 @@ import path from 'node:path';
 import test, { after, before } from 'node:test';
 import YAML from 'yaml';
 import { attachGuideParts, buildDocs } from '../scripts/build.mjs';
+import { mergedGuideMdTarget, mergedGuides } from '../scripts/redirects.mjs';
 
 // R32 batch 6: the long Agentware pages and guides became short overviews. This is every heading
 // id each long page had, and the page (and section) that holds it now. '' means it is still there.
@@ -76,32 +77,29 @@ const sections = {
     versions: '/agentware/build/compatible-versions',
   },
   '/agentware/guides/why-deterministic-evals': {
-    quickstart: '/agentware/guides/run-your-first-eval',
-    'an-eval-is-a-table-test': '/agentware/guides/how-an-eval-is-scored#an-eval-is-a-table-test',
-    'why-not-ask-a-model-to-grade': '/agentware/guides/why-not-ask-a-model-to-grade',
-    'what-a-case-can-check': '/agentware/guides/what-an-eval-case-can-check',
-    'example-a-code-review-agent': '/agentware/guides/code-review-eval-suite',
-    'repeats-and-a-pass-rate': '/agentware/guides/how-an-eval-is-scored#repeats-and-a-pass-rate',
-    'next-steps': '',
+    // Folded into the evals course (D2). The redirect target has no #fragment, so the browser
+    // keeps the old one, and a course lesson cannot carry a forward for it: course section ids
+    // are prefixed with the lesson id (stepId), so no old guide id can be an anchor there, and
+    // the part-list spans only forward the lesson's own prefixed ids. Every old id opens the
+    // top of the lesson; the PR body lists where each section's content lives now.
   },
   '/agentware/guides/catch-skill-regressions': {
-    quickstart: '/agentware/guides/rerun-evals-on-every-model',
-    'when-to-rerun-your-evals': '/agentware/guides/when-to-rerun-evals',
-    'profiles-for-each-model': '/agentware/guides/eval-model-profiles',
-    'a-workflow-with-a-model-matrix': '/agentware/guides/eval-workflow-model-matrix',
-    'choose-where-it-runs': '/agentware/guides/where-to-run-evals',
-    'read-a-drop': '/agentware/guides/read-an-eval-drop',
+    // Merged into catch-regressions (D2). The workflow, profile and runner sections landed in
+    // run-evals-in-ci; the redirect carries no #fragment, so movedScript on catch-regressions
+    // follows each old one. 'in-this-guide' is a generic TOC id with nothing to forward to.
+    quickstart: '#compare-your-models-by-hand',
+    'when-to-rerun-your-evals': '',
+    'profiles-for-each-model': '/agentware/guides/run-evals-in-ci#a-profile-for-each-model',
+    'a-workflow-with-a-model-matrix': '/agentware/guides/run-evals-in-ci#the-workflow',
+    'choose-where-it-runs': '/agentware/guides/run-evals-in-ci#choose-where-it-runs',
+    'read-a-drop': '',
     'next-steps': '',
   },
-  '/agentware/guides/run-exported-evals': {
-    quickstart: '',
-    'what-the-export-contains': '/agentware/guides/eval-export-files',
-    'run-it-on-your-machine': '/agentware/guides/run-an-eval-suite-locally',
-    'use-a-kei-model-profile': '/agentware/guides/evals-with-a-kei-model-profile',
-    'run-it-from-pi': '/agentware/guides/run-evals-from-pi',
-    'run-it-in-ci': '/agentware/guides/run-an-eval-suite-in-ci',
-    'next-steps': '',
-  },
+  // run-exported-evals and the other D2 merges redirect to a target with its own #section,
+  // so the browser lands there and drops any old fragment: the merged branch checks that
+  // section on the built page, once per page. Only pages whose redirect target has no
+  // #fragment keep a fragment map: why-deterministic-evals and catch-skill-regressions.
+  '/agentware/guides/run-exported-evals': {},
   '/agentware/guides/tool-call-middleware': {
     quickstart: '/agentware/guides/parse-tool-calls-from-two-models',
     'every-family-writes-tool-calls-differently': '/agentware/guides/tool-call-formats-by-model',
@@ -147,8 +145,53 @@ const ids = (text) => [...text.matchAll(/\sid="([^"]+)"/g)].map((match) => match
 const children = (map) => [...new Set(Object.values(map).filter(Boolean).map((target) => target.split('#')[0]))].filter((target) => target !== '/agentware/build/compatible-versions');
 const fenced = (text, lang) => [...text.matchAll(new RegExp(`^\`\`\`${lang}[^\\n]*\\n([\\s\\S]*?)^\`\`\``, 'gm'))].map((match) => match[1]);
 
+const redirects = () => built('_redirects').then((text) => text.split('\n').filter(Boolean).map((line) => line.split(/\s+/)));
+const mergedAway = (page) => !manifest.some((entry) => entry.path === page);
+
 for (const [page, fragments] of Object.entries(sections)) {
   test(`every old section link on ${page} reaches its new page`, async () => {
+    if (mergedAway(page)) {
+      // The page merged into another page (D2). Where the redirect target carries its own
+      // #fragment, the browser lands there and the old fragment is dropped (the one-hop
+      // address is checked in old-addresses.test.mjs). Where the target has none, the
+      // browser keeps the old fragment and the receiving page must forward it: it carries a
+      // data-moved span (movedScript) for each old id, and '' means the id is an anchor on
+      // the page itself.
+      const rules = await redirects();
+      const slug = page.slice(page.lastIndexOf('/') + 1);
+      const redirect = mergedGuides[slug] ?? '';
+      const landing = redirect.replace(/#.*$/, '');
+      assert.ok(landing, `${page} has a merge target`);
+      const receiving = await html(landing);
+      if (redirect.includes('#')) {
+        const [, hash] = redirect.split('#');
+        assert.ok(ids(receiving).includes(hash), `${redirect} has that section`);
+      }
+      for (const [id, target] of Object.entries(fragments)) {
+        if (!target) {
+          assert.ok(ids(receiving).includes(id), `${landing}#${id} is still an anchor`);
+          continue;
+        }
+        assert.match(receiving, new RegExp(`<span id="${id}" data-moved="${target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"></span>`), `${landing} forwards ${id}`);
+        const [pathname, hash] = target.split('#');
+        if (!pathname) {
+          assert.ok(ids(receiving).includes(hash), `${target} is on the page`);
+        } else if (hash) {
+          assert.ok(ids(await html(pathname)).includes(hash), `${target} has that section`);
+        } else {
+          assert.ok(manifest.some((entry) => entry.path === pathname), `${target} exists`);
+        }
+      }
+      const bare = landing.replace(/\/$/, '');
+      for (const stem of [page, `${page}/`, `${page}.md`]) {
+        const rule = rules.find(([source]) => source === stem);
+        assert.ok(rule, `${stem} has a redirect rule`);
+        // The .md stem lands on the final page's Markdown copy, without the fragment.
+        const expected = stem.endsWith('.md') ? mergedGuideMdTarget(bare) : landing;
+        assert.equal(rule[1].replace(/#.*$/, ''), expected, `${stem} lands on ${expected}`);
+      }
+      return;
+    }
     const overview = await html(page);
     const all = ids(overview);
     assert.deepEqual(all.filter((id, at) => all.indexOf(id) !== at), [], 'no id is used twice');
@@ -164,6 +207,7 @@ for (const [page, fragments] of Object.entries(sections)) {
   });
 
   test(`the pages split from ${page} are in search, the sitemap and llms.txt, and link back`, async () => {
+    if (mergedAway(page)) return; // merged into another page (D2): no split children left; the address is checked above
     const [sitemap, llms, redirects] = [await built('sitemap.xml'), await built('llms.txt'), await built('_redirects')];
     assert.ok(!redirects.split('\n').some((line) => line.split(/\s+/)[0].replace(/\/$/, '') === page.replace(/\/$/, '')), `${page} keeps its address`);
     for (const child of children(fragments)) {
@@ -187,6 +231,7 @@ test('the connector deny codes are one link from the deny hints, and no code is 
 test('a guide and its parts are one sidebar entry, and read in order', async () => {
   const learn = await built('tutorials/index.html');
   for (const guide of Object.keys(sections).filter((page) => page.startsWith('/agentware/guides/') || page.startsWith('/kei/guides/'))) {
+    if (!manifest.some((entry) => entry.path === guide)) continue; // merged into another page (D2); its address is checked in old-addresses.test.mjs
     const { parts } = YAML.parse((await markdown(guide)).match(/^---\n([\s\S]*?)\n---/)[1]);
     const folder = guide.slice(0, guide.lastIndexOf('/'));
     const paths = parts.map((slug) => `${folder}/${slug}`);
@@ -214,13 +259,13 @@ test('the build stops when a guide part is missing, shared or outside content/gu
 });
 
 test('every eval suite, profile and workflow on the split pages still parses', async () => {
-  const suites = { 'run-your-first-eval': [1, 2], 'code-review-eval-suite': [3, 3] };
+  const suites = { 'run-evals-on-your-model': [1, 2], 'eval-suite-reference': [3, 3] };
   for (const [slug, [tools, cases]] of Object.entries(suites)) {
     const suite = JSON.parse(fenced(await markdown(`/agentware/guides/${slug}`), 'json')[0]);
     assert.equal(suite.tools.length, tools, slug);
     assert.equal(suite.cases.length, cases, slug);
   }
-  for (const slug of ['eval-workflow-model-matrix', 'run-an-eval-suite-in-ci']) {
+  for (const slug of ['run-evals-in-ci']) {
     const workflow = YAML.parse(fenced(await markdown(`/agentware/guides/${slug}`), 'yaml')[0]);
     assert.deepEqual(workflow.permissions, { contents: 'read' }, slug);
     assert.equal(workflow.jobs.evals.steps.length, 4, slug);

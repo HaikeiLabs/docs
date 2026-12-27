@@ -8,9 +8,12 @@ const guides = [
   { slug: 'how-kei-fits-your-harness', title: 'How Kei fits your coding agent', product: 'kei' },
   { slug: 'why-build-your-own-harness', title: 'Why build your own agent?', product: 'agentware' },
   { slug: 'tool-call-middleware', title: 'Agentware tool-call middleware', product: 'agentware' },
-  { slug: 'why-deterministic-evals', title: 'Why deterministic evals', product: 'agentware' },
-  { slug: 'run-exported-evals', title: 'How to run exported evals', product: 'agentware' },
-  { slug: 'catch-skill-regressions', title: 'Catch skill regressions', product: 'agentware' },
+  // Merged (D2): the four eval guides below replaced the old slugs above them and in
+  // agentware-split.spec.mjs; their old addresses redirect (old-addresses.test.mjs).
+  { slug: 'run-evals-on-your-model', title: 'Run evals on your model', product: 'agentware' },
+  { slug: 'run-evals-in-ci', title: 'Run evals in CI', product: 'agentware' },
+  { slug: 'catch-regressions', title: 'Catch regressions', product: 'agentware' },
+  { slug: 'eval-suite-reference', title: 'Eval suite reference', product: 'agentware' },
 ];
 
 for (const guide of guides) {

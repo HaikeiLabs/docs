@@ -13,7 +13,7 @@ import { homeBody, homeMarkdown } from './home.mjs';
 import { communityBand, externalArrow, mobileMenu, nvidiaBadge, siteFooter, siteHeader } from './chrome.mjs';
 import { appLink, consoleUrl, docsUrl, githubUrl, siteUrl } from './links.mjs';
 import { closeLink, externalAttrs, openLink } from './external-links.mjs';
-import { mergedRedirects, movedGuideRedirects } from './redirects.mjs';
+import { mergedGuideRedirects, mergedRedirects, movedGuideRedirects } from './redirects.mjs';
 import { papers, splitPaper } from './papers.mjs';
 import { checkBuiltLinks, checkBuiltRoutes, checkLinks } from './check-links.mjs';
 
@@ -784,6 +784,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     '/tutorials/hacker-news-research-agent /tutorials/build-an-agent-you-can-trust/ 301',
     // The how-tos that moved to the product guides folders (D1).
     ...movedGuideRedirects(),
+    ...mergedGuideRedirects(),
     ...mergedRedirects(),
     // Moved Kei reference pages.
     '/kei/reference/whitepaper-policy-decision-and-enforcement /research/policy-decision-and-enforcement 301',
