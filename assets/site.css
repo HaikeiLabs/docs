@@ -68,9 +68,10 @@ a:hover { color: var(--color-accent-hover); }
 .nav-product-tab { flex: 1; padding: .35rem .3rem; border: 0; border-radius: .45rem; background: transparent; color: var(--color-muted); font: 500 .75rem var(--font-sans); cursor: pointer; }
 .nav-product-tab[aria-pressed="true"] { background: var(--color-surface-hover); color: var(--color-content); }
 .nav-product-tree[hidden] { display: none; }
-.nav-section { display: flex; align-items: center; gap: .45rem; margin: 1rem 0 .4rem; color: var(--color-muted); font-size: .8125rem; font-weight: 600; cursor: pointer; list-style: none; }
+.nav-section { display: flex; align-items: center; gap: .125rem; margin: 1rem 0 .4rem; color: var(--color-muted); font-size: .8125rem; font-weight: 600; cursor: pointer; list-style: none; }
 .nav-section::-webkit-details-marker { display: none; }
-.nav-section::before { content: '›'; color: var(--color-faint); font-size: 1rem; transition: transform .12s; }
+/* Wide enough for the arrow in both directions: the sidebar clips what sticks out on the left. */
+.nav-section::before { content: '›'; flex: none; width: .75rem; text-align: center; color: var(--color-faint); font-size: 1rem; transition: transform .12s; }
 /* B1: the Start here way into each product stands out from the reference groups. */
 .nav-start-here > .nav-section, li.nav-start-here > a { color: var(--color-accent-text); }
 .nav-start-here > .nav-section::before { color: var(--color-accent-text); }
