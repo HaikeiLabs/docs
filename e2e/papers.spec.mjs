@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { papers } from '../scripts/papers.mjs';
+import { stripHtmlComments } from '../scripts/render.mjs';
 
 // R32: nobody scrolls more than about half a page (1.5 x 900px at 1440x900).
 const maxHeight = 1350;
@@ -54,12 +55,12 @@ test('without JavaScript an old fragment still lands on the section link', async
   await context.close();
 });
 
-test('the overview downloads the full paper, byte for byte', async ({ page }) => {
+test('the overview downloads the full paper without author comments', async ({ page }) => {
   for (const url of overviews) {
     await page.goto(url);
     const download = page.waitForEvent('download');
     await page.locator('article').getByRole('link', { name: 'Markdown', exact: true }).click();
-    expect(await readFile(await (await download).path(), 'utf8')).toBe(await readFile(`content${url}.md`, 'utf8'));
+    expect(await readFile(await (await download).path(), 'utf8')).toBe(stripHtmlComments(await readFile(`content${url}.md`, 'utf8')));
   }
 });
 

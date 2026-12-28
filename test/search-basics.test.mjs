@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { spawn, execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { buildDocs } from '../scripts/build.mjs';
 import { headersFor, parseHeaders } from '../scripts/headers.mjs';
+import { stripHtmlComments } from '../scripts/render.mjs';
 
 let dir;
 const read = file => readFile(path.join(dir, file), 'utf8');
@@ -14,6 +17,7 @@ after(async () => { if (dir) await rm(dir, { recursive: true, force: true }); })
 test('search indexes group real pages and include their exact Markdown copies', async () => {
   const llms = await read('llms.txt');
   const full = await read('llms-full.txt');
+  assert.equal(stripHtmlComments(full), full, 'llms-full.txt has no comments outside code');
   assert.match(llms, /^## (Get started|QuickStarts)/m);
   assert.match(llms, /^## Builds/m);
   assert.match(llms, /llms-full\.txt/);
@@ -26,11 +30,53 @@ test('search indexes group real pages and include their exact Markdown copies', 
     assert.ok(next >= position, url);
     assert.ok(full.includes(title, position));
     assert.ok(full.includes(await read(copy), next), copy);
+    const markdown = await read(copy);
+    assert.equal(stripHtmlComments(markdown), markdown, copy);
     position = next + url.length;
   }
   const headers = headersFor(parseHeaders(await read('_headers')), '/llms-full.txt');
   assert.match(headers['content-type'], /^text\/plain/);
   assert.ok(headers['cache-control']);
+});
+
+test('sitemap comment check rejects comments outside code', async () => {
+  const { assertCleanMarkdown } = await import('../scripts/check-sitemap.mjs');
+  assert.throws(() => assertCleanMarkdown('before <!-- private --> after', '/page.md'), /comment/i);
+  assert.doesNotThrow(() => assertCleanMarkdown('`<!-- example -->`\n```html\n<!-- example -->\n```\n', '/page.md'));
+});
+
+test('the Markdown inventory covers copies outside the sitemap too', async () => {
+  const copies = JSON.parse(await read('markdown-copies.json'));
+  assert.ok(copies.includes('/kei/get-started/sign-in.md'));
+  assert.ok(copies.includes('/agentware/course/lessons/tool-call.md'));
+  for (const copy of copies) {
+    const text = await read(copy.slice(1));
+    assert.equal(stripHtmlComments(text), text, copy);
+  }
+});
+
+test('the running sitemap checker rejects comments in unlisted copies and full text', async () => {
+  const server = spawn(process.execPath, ['scripts/preview.mjs'], { env: { ...process.env, PREVIEW_DIR: dir, PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const copyFile = path.join(dir, 'kei/get-started/sign-in.md');
+  const fullFile = path.join(dir, 'llms-full.txt');
+  const [copy, full] = await Promise.all([readFile(copyFile, 'utf8'), readFile(fullFile, 'utf8')]);
+  try {
+    const base = await new Promise((resolve, reject) => {
+      server.stdout.once('data', chunk => resolve(chunk.toString().match(/http:\/\/127\.0\.0\.1:\d+/)?.[0]));
+      server.once('error', reject);
+      server.once('exit', code => reject(new Error(`Preview exited ${code}`)));
+    });
+    assert.ok(base);
+    const check = () => promisify(execFile)(process.execPath, ['scripts/check-sitemap.mjs'], { env: { ...process.env, DOCS_BASE_URL: base } });
+    await writeFile(copyFile, `${copy}\n<!-- private note -->\n`);
+    await assert.rejects(check(), error => /sign-in\.md contains an HTML comment/.test(error.stderr));
+    await writeFile(copyFile, copy);
+    await writeFile(fullFile, `${full}\n<!-- private note -->\n`);
+    await assert.rejects(check(), error => /llms-full\.txt contains an HTML comment/.test(error.stderr));
+  } finally {
+    await Promise.all([writeFile(copyFile, copy), writeFile(fullFile, full)]);
+    server.kill();
+  }
 });
 
 test('robots permits AI crawlers and sitemap pages have short titles and section breadcrumbs', async () => {

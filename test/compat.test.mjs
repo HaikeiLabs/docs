@@ -71,6 +71,17 @@ test('build strips whole-line HTML comments outside code fences', () => {
   assert.equal(stripHtmlComments(source), 'a\nb\n```\n<!-- keep -->\n```\n');
 });
 
+test('HTML comments outside code are removed without changing code examples', () => {
+  const input = 'before <!-- inline --> after\n<!-- multi\nline -->\n`<!-- inline code -->`\n``two ` ticks <!-- kept -->``\n````html\n<!-- fenced -->\n```\n<!-- still fenced -->\n````\n~~~html\n<!-- tilde -->\n~~~\nend <!-- last -->\n';
+  const expected = 'before  after\n`<!-- inline code -->`\n``two ` ticks <!-- kept -->``\n````html\n<!-- fenced -->\n```\n<!-- still fenced -->\n````\n~~~html\n<!-- tilde -->\n~~~\nend \n';
+  assert.equal(stripHtmlComments(input), expected);
+});
+
+test('comments after unmatched backticks are removed, but nested and multiline code stays intact', () => {
+  const input = 'Unmatched ` tick <!-- private -->\n\n`multiline\n<!-- example -->`\n\n> ```html\n> <!-- example -->\n> ```\n\n- Example:\n\n  ```html\n  <!-- list example -->\n  ```\n';
+  assert.equal(stripHtmlComments(input), input.replace('<!-- private -->', ''));
+});
+
 test('the docs carry the generated block and no stale Agentware versions', async () => {
   const result = await checkCompat();
   assert.deepEqual(result.problems, []);

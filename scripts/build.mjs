@@ -782,6 +782,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   for (const { course, dir } of courses.values()) await cp(path.join(dir, 'data'), path.join(outputDir, course.config.dataPath.slice(1)), { recursive: true, filter: source => path.basename(source) !== 'manifest.json' });
   const lessonEntries = [];
   const markdownCopies = new Map([['/', 'index.md']]);
+  const markdownFilesWritten = new Set(['/index.md']);
   const lastmod = new Map();
   for (const page of pages.flatMap(withSections)) {
     let result = renderPage(page, pages, links);
@@ -797,7 +798,8 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
         await writeFile(path.join(outputDir, lessonPage.outputPath), lessonPage.html);
         await mkdir(path.dirname(path.join(outputDir, lessonPage.source)), { recursive: true });
         const source = await readFile(path.join(entry.dir, 'lessons', (part ?? lesson).file), 'utf8');
-        await writeFile(path.join(outputDir, lessonPage.source), lessonMarkdownCopy(source, lesson, part, course.config));
+        await writeFile(path.join(outputDir, lessonPage.source), stripHtmlComments(lessonMarkdownCopy(source, lesson, part, course.config)));
+        markdownFilesWritten.add(`/${lessonPage.source}`);
         lessonEntries.push({ path: lessonPage.url, title: (part ?? lesson).title });
         markdownCopies.set(lessonPage.url, lessonPage.source);
         if (lesson.updated) lastmod.set(lessonPage.url, lesson.updated);
@@ -810,9 +812,10 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     await writeFile(htmlFile, html);
     await mkdir(path.dirname(markdownFile), { recursive: true });
     const source = course ? path.join(entry.dir, 'index.md') : path.join(contentDir, page.relativePath);
-    if (page.relativePath === examplesPath) await writeFile(markdownFile, (await readFile(source, 'utf8')).replace(examplesMarker, () => examplesMarkdown()));
-    else if (page.markdownCopy) await writeFile(markdownFile, page.markdownCopy);
-    else await cp(source, markdownFile);
+    const copy = page.markdownCopy ?? await readFile(source, 'utf8');
+    const expanded = page.relativePath === examplesPath ? copy.replace(examplesMarker, () => examplesMarkdown()) : copy;
+    await writeFile(markdownFile, stripHtmlComments(expanded));
+    markdownFilesWritten.add(`/${page.relativePath}`);
     markdownCopies.set(pageHref(page), page.relativePath);
   }
   const overview = pages.find((page) => page.relativePath === 'agentware/build/overview.md');
@@ -877,7 +880,8 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   const listedPages = searchPages(searchableManifest, searchableLessons, markdownCopies);
   await writeFile(path.join(outputDir, 'sitemap.xml'), sitemapXml(searchableManifest, searchableLessons.map(entry => entry.path), lastmod));
   await writeFile(path.join(outputDir, 'llms.txt'), llmsText(listedPages));
-  await writeFile(path.join(outputDir, 'index.md'), homeMarkdown);
+  await writeFile(path.join(outputDir, 'index.md'), stripHtmlComments(homeMarkdown));
+  await writeFile(path.join(outputDir, 'markdown-copies.json'), `${JSON.stringify([...markdownFilesWritten].sort())}\n`);
   const fullCopies = await Promise.all(listedPages.map(async page => `# ${page.title}\n\n${docsUrl}${page.path}\n\n${await readFile(path.join(outputDir, page.copy), 'utf8')}\n`));
   await writeFile(path.join(outputDir, 'llms-full.txt'), fullCopies.join('\n'));
   await writeFile(path.join(outputDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${docsUrl}/sitemap.xml\n`);

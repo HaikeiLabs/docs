@@ -4,11 +4,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseHeaders } from './headers.mjs';
 import { searchSection } from './build.mjs';
+import { stripHtmlComments } from './render.mjs';
 
 const baseUrl = process.env.DOCS_BASE_URL ?? 'http://127.0.0.1:4192';
 const origin = 'https://docs.haikeilabs.com';
 let server;
 const decode = value => value.replace(/&(?:amp|lt|gt|quot|#39);/g, entity => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" })[entity]);
+export function assertCleanMarkdown(markdown, name) {
+  if (stripHtmlComments(markdown) !== markdown) throw new Error(`${name} contains an HTML comment outside code`);
+}
 export function validatePageMetadata({ url, title, schemas, titles }) {
   if (titles.has(title)) throw new Error(`duplicate title ${title}: ${titles.get(title)} and ${url}`);
   titles.set(title, url);
@@ -39,12 +43,17 @@ async function main() {
   if (!/^text\/plain\b/i.test(fullResponse.headers.get('content-type') ?? '')) throw new Error('llms-full.txt has the wrong content type');
   if (!fullResponse.headers.get('cache-control')) throw new Error('llms-full.txt is missing a cache rule');
   const full = await fullResponse.text();
+  assertCleanMarkdown(full, '/llms-full.txt');
   if (!process.env.DOCS_BASE_URL) {
     const rules = parseHeaders(await readFile(`${process.env.PREVIEW_DIR ?? 'dist'}/_headers`, 'utf8'));
     if (rules.length > 100) throw new Error(`_headers has ${rules.length} rules; maximum is 100`);
   }
   if (!llms.includes(`${origin}/llms-full.txt`)) throw new Error('llms.txt does not link to llms-full.txt');
   const listed = [...llms.matchAll(/^- \[([^\]]+)\]\((https:\/\/docs\.haikeilabs\.com[^)]+)\) · Markdown: https:\/\/docs\.haikeilabs\.com(\/[^\s]+)$/gm)];
+  const inventory = await (await get('/markdown-copies.json')).json();
+  if (!Array.isArray(inventory) || inventory.some(copy => typeof copy !== 'string' || !copy.startsWith('/') || !copy.endsWith('.md'))) throw new Error('Invalid Markdown copy inventory');
+  if (listed.some(entry => !inventory.includes(entry[3]))) throw new Error('Markdown copy inventory omits a listed page');
+  const checkedCopies = new Set();
   const listedUrls = listed.map(entry => entry[2]);
   if (urls.length !== listedUrls.length || urls.some(url => !listedUrls.includes(url)) || new Set(listedUrls).size !== listedUrls.length) throw new Error('llms.txt and sitemap URLs differ');
   for (const group of ['Get started', 'Builds', 'Agentware', 'Kei', 'Learn', 'Resources']) if (!llms.includes(`## ${group}\n`)) throw new Error(`llms.txt is missing ${group}`);
@@ -82,10 +91,19 @@ async function main() {
     const copyResponse = await get(markdown);
     if (!/noindex/i.test(copyResponse.headers.get('x-robots-tag') ?? '')) throw new Error(`${markdown} is missing X-Robots-Tag: noindex`);
     const copy = await copyResponse.text();
+    assertCleanMarkdown(copy, markdown);
+    checkedCopies.add(markdown);
     const header = `# ${title}\n\n${url}\n\n`;
     const found = full.indexOf(header, position);
     if (found < position || full.slice(found + header.length, found + header.length + copy.length) !== copy) throw new Error(`${url} is missing or out of order in llms-full.txt`);
     position = found + header.length + copy.length;
+  }
+  for (const markdown of inventory) {
+    if (checkedCopies.has(markdown)) continue;
+    const response = await fetch(`${baseUrl}${markdown}`, { redirect: 'manual' });
+    if (response.status >= 300 && response.status < 400) continue;
+    if (response.status !== 200) throw new Error(`${markdown} returned ${response.status}, expected 200 or redirect`);
+    assertCleanMarkdown(await response.text(), markdown);
   }
   console.log(`Checked ${urls.length} sitemap pages, Markdown copies, structured data, robots, and agent indexes; llms-full.txt is ${Buffer.byteLength(full)} bytes.`);
 }

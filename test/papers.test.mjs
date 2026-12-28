@@ -77,7 +77,7 @@ test('R32: every old #fragment is an anchor on the overview and names the sectio
 test('R32: the overview and sections hold the whole paper, in order and unedited', async () => {
   for (const name of names) {
     const text = await source(name);
-    assert.equal(await built(`research/${name}.md`), text, `${name}.md is the full original`);
+    assert.equal(await built(`research/${name}.md`), stripHtmlComments(text), `${name}.md is the full original without author comments`);
     const copies = [];
     for (const url of sectionPaths(name)) copies.push((await built(`${url.slice(1)}.md`)).replace(/^---\n[\s\S]*?\n---\n\n/, ''));
     const body = bodyOf(text);
