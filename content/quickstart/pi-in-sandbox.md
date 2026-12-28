@@ -6,7 +6,8 @@ type: read-and-use
 product: kei
 nav_title: Pi in a sandbox
 nav_group: Get started
-nav_order: 6
+nav_order: 24
+nav_parent: kei/get-started/bring-your-agent
 ---
 
 The [Pi agent template](https://github.com/HaikeiLabs/pi-agent-template) runs Pi in an OpenShell sandbox and checks its tool calls with Kei. You finish with one allowed call and one denied call in your audit log.

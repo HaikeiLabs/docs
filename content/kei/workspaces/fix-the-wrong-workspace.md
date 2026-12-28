@@ -3,8 +3,9 @@ title: Fix a setup in the wrong workspace
 description: "Fix a coding agent or a runtime that uses a different Kei workspace from the one you meant."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 508
+nav_group: Troubleshooting
+nav_order: 15
+nav_parent: kei/get-started/troubleshooting
 ---
 
 # Fix a setup in the wrong workspace

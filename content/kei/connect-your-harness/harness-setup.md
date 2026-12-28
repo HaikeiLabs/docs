@@ -3,8 +3,8 @@ title: Set up your coding agent
 description: "Connect Claude Code, Codex, OpenCode or Pi to Kei with kei connect, keep the runtime online, and sync command policies."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 9
+nav_group: Manage agents
+nav_order: 10
 nav_title: Set up agent settings and sync
 ---
 

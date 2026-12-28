@@ -6,7 +6,8 @@ type: read-and-use
 product: kei
 nav_title: OpenCode
 nav_group: Get started
-nav_order: 5
+nav_order: 23
+nav_parent: kei/get-started/bring-your-agent
 ---
 
 You finish with one allowed call and one denied call in your audit log. You need OpenCode on macOS or Linux, and an owner or admin of your Kei organization to approve the sign-in.

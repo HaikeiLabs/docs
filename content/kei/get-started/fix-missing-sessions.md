@@ -3,8 +3,9 @@ title: Fix missing sessions
 description: "Find out why agent sessions do not appear in the Kei console, with kei doctor and the runtime logs."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 234
+nav_group: Troubleshooting
+nav_order: 23
+nav_parent: kei/get-started/fix-runtime-status
 ---
 
 # Fix missing sessions

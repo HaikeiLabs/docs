@@ -3,8 +3,9 @@ title: Where Kei writes your policies
 description: "The settings file Kei edits for Claude Code, Codex and OpenCode, and the hooks it installs to report tool calls."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 222
+nav_group: Manage agents
+nav_order: 12
+nav_parent: kei/connect-your-harness/harness-setup
 ---
 
 # Where Kei writes your policies

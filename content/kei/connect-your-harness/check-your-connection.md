@@ -3,8 +3,8 @@ title: Check your connection in the console
 description: "Confirm in the Kei console that your runtime installation is active, its binding is verified and its policy bundle is ready."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 214
+nav_group: Manage agents
+nav_order: 20
 ---
 
 # Check your connection in the console

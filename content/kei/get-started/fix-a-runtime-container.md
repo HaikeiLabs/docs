@@ -3,8 +3,9 @@ title: Fix a runtime container
 description: "Fix a kei-proxy container that fails with \"certificate signed by unknown authority\": install the CA bundle and check it."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 236
+nav_group: Troubleshooting
+nav_order: 22
+nav_parent: kei/get-started/fix-runtime-status
 ---
 
 # Fix a runtime container

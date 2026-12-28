@@ -6,7 +6,8 @@ type: read-and-use
 product: kei
 nav_title: Codex
 nav_group: Get started
-nav_order: 4
+nav_order: 22
+nav_parent: kei/get-started/bring-your-agent
 ---
 
 You finish with one allowed call and one denied call in your audit log. You need Codex on macOS or Linux, and an owner or admin of your Kei organization to approve the sign-in.

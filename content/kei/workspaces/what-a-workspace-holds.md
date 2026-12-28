@@ -3,8 +3,9 @@ title: What a workspace holds
 description: "Which Kei objects belong to one workspace, and which belong to the whole organization."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 501
+nav_group: Workspaces
+nav_order: 21
+nav_parent: kei/workspaces/organization-or-workspace
 ---
 
 # What a workspace holds

@@ -3,8 +3,9 @@ title: Set up a workspace with the CLI
 description: "Create a Kei workspace from the terminal, then add its group, coding agent, runtime installation and connector."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 505
+nav_group: Workspaces
+nav_order: 12
+nav_parent: kei/workspaces
 ---
 
 # Set up a workspace with the CLI

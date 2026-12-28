@@ -3,8 +3,8 @@ title: Register an agent you built
 description: "List an agent built with the Agentware SDK on a runtime installation, and fix the two common errors."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 220
+nav_group: Manage agents
+nav_order: 40
 ---
 
 # Register an agent you built

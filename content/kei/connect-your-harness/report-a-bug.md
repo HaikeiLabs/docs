@@ -3,8 +3,8 @@ title: Report a bug from your coding agent
 description: "Send a bug report with your session transcript from the terminal with kei feedback, for Claude Code, Codex or OpenCode."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 224
+nav_group: Troubleshooting
+nav_order: 40
 ---
 
 # Report a bug from your coding agent

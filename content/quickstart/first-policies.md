@@ -4,7 +4,7 @@ description: "Add two policies to Claude Code, Codex or OpenCode, then see one a
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 202
+nav_order: 30
 ---
 
 # Test an allow and a deny

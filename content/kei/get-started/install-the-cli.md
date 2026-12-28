@@ -6,7 +6,7 @@ product: kei
 validated: 2026-12-11
 validated_with: kei v0.7.2
 nav_group: Get started
-nav_order: 1
+nav_order: 10
 ---
 
 # Install the kei CLI

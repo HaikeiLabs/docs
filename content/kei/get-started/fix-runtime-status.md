@@ -3,8 +3,8 @@ title: Fix runtime status
 description: "Fix an installation that is not connected, health tiles that say Unavailable, and an agent or model that is not ready."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 235
+nav_group: Troubleshooting
+nav_order: 20
 ---
 
 # Fix runtime status

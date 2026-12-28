@@ -61,9 +61,26 @@ test('mobile navigation switches products and expands the selected group', async
   await expect(nav.locator('[data-nav-tree="kei"]')).toBeVisible();
   await expect(nav.locator('[data-nav-tree="kei"] a').first()).toHaveAttribute('href', '/kei/overview');
   const group = nav.locator('[data-nav-tree="kei"] details').filter({ hasText: 'Get started' }).first();
-  await group.locator('summary').click();
+  await group.locator('> summary').click();
   await expect(group).toHaveAttribute('open', '');
   const reference = nav.locator('[data-nav-tree="kei"] details').filter({ has: page.getByText('Reference', { exact: true }) }).first();
-  await reference.locator('summary').click();
+  await reference.locator('> summary').click();
   await expect(nav.getByRole('link', { name: 'How Kei applies policies to coding agents' })).toBeVisible();
+});
+
+test('nested sidebar pages open from the arrow, and open with their parent', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/kei/get-started/install-the-cli');
+  const tree = page.locator('#site-nav [data-nav-tree="kei"]');
+  const agent = tree.getByRole('link', { name: 'Claude Code', exact: true });
+  await expect(tree.getByRole('link', { name: 'Installer options' })).toBeVisible();
+  await expect(agent).toBeHidden();
+  // The arrow works from the keyboard and leaves the reader on the page.
+  await tree.locator('summary[aria-label="Pages under Connect your coding agent"]').press('Enter');
+  await expect(agent).toBeVisible();
+  await expect(page).toHaveURL(/install-the-cli$/);
+  await agent.click();
+  await expect(page).toHaveURL(/\/quickstart\/claude-code$/);
+  await expect(agent).toHaveAttribute('aria-current', 'page');
+  await expect(agent).toBeVisible();
 });

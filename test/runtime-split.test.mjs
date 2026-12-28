@@ -125,9 +125,12 @@ test('every new page is linked from the page before it, in search, the sitemap a
   }
 });
 
-test('a new page sits in the same sidebar group as its overview', async () => {
+// The two workspace fixes sit with the other fixes, where a reader with a problem looks.
+const fixes = new Set(['/kei/workspaces/fix-the-wrong-workspace', '/kei/workspaces/find-missing-policies']);
+
+test('a new page sits in the same sidebar group as its overview, and a fix sits in Troubleshooting', async () => {
   const group = async (pathname) => (await built(`${pathname.slice(1)}.md`)).match(/^nav_group: (.+)$/m)?.[1];
-  for (const [child, overview] of parents) assert.equal(await group(child), await group(overview), child);
+  for (const [child, overview] of parents) assert.equal(await group(child), fixes.has(child) ? 'Troubleshooting' : await group(overview), child);
 });
 
 test('kei-proxy decides and the agent calls the data source itself', async () => {

@@ -3,8 +3,9 @@ title: Test a new workspace before real use
 description: "Build a separate Kei test workspace, then check one allowed call and one denied call in it."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 506
+nav_group: Workspaces
+nav_order: 13
+nav_parent: kei/workspaces
 ---
 
 # Test a new workspace before real use

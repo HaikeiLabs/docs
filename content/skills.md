@@ -5,7 +5,7 @@ title: Install Haikei Skills
 type: reference
 product: kei
 nav_group: Get started
-nav_order: 11
+nav_order: 50
 ---
 
 # Install Haikei Skills

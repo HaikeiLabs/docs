@@ -3,8 +3,9 @@ title: See an agent's last activity
 description: "Where the Kei console shows an agent's most recent tool call, and why it differs from the runtime's status."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 219
+nav_group: Manage agents
+nav_order: 23
+nav_parent: kei/connect-your-harness/check-your-connection
 ---
 
 # See an agent's last activity

@@ -3,8 +3,8 @@ title: Why teams use Kei
 description: "How policies, audit logs and model choice make an agent trustworthy, and what Kei does not replace."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 240
+nav_group: Overview
+nav_order: 20
 ---
 
 # Why teams use Kei

@@ -3,8 +3,9 @@ title: Who can create or switch workspaces
 description: "Who can create, switch, configure and join a Kei workspace, in the console and the CLI."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 503
+nav_group: Workspaces
+nav_order: 23
+nav_parent: kei/workspaces/organization-or-workspace
 ---
 
 # Who can create or switch workspaces

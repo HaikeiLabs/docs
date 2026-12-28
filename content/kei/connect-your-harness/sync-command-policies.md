@@ -3,8 +3,9 @@ title: Sync command policies
 description: "Preview and apply Kei command policies in your coding agent, and make Kei the only source of command permissions."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 223
+nav_group: Manage agents
+nav_order: 13
+nav_parent: kei/connect-your-harness/harness-setup
 ---
 
 # Sync command policies
