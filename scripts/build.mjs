@@ -39,7 +39,7 @@ const navGroups = {
 };
 // Groups left out of the sidebar, search, sitemap.xml and llms.txt. Their pages still open at their own
 // addresses, for the customers who have the feature. Remove a name here to show the group again.
-export const hiddenNavGroups = new Set(['Connect data']); // Connectors are behind a feature flag.
+export const hiddenNavGroups = new Set(['Connect data', 'Custom connectors']); // Connectors are behind a feature flag.
 // Short steps that other pages link to. They stay out of the sidebar and index.json.
 const foldedKeiSteps = new Set(['kei/get-started/give-a-group-access.md', 'kei/get-started/sign-in.md']);
 const courseNavLabels = { agentware: 'Intro to tool calls', evals: 'Evaluate an AI agent', agent: 'Build an agent you can trust' };

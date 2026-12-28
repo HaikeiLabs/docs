@@ -64,7 +64,7 @@ a:hover { color: var(--color-accent-hover); }
 .sidebar { position: sticky; top: 3.5rem; align-self: start; max-height: calc(100vh - 3.5rem); overflow-y: auto; padding: 2rem 0; }
 .nav-product { margin: 2rem 0 .25rem; color: var(--color-content); font-size: .9375rem; font-weight: 600; letter-spacing: -.01em; }
 .nav-product:first-child { margin-top: 0; }
-.nav-product-switch { display: flex; gap: .2rem; padding: .2rem; border: 1px solid var(--color-line); border-radius: .65rem; background: var(--color-surface); }
+.nav-product-switch { display: flex; margin-bottom: 1.25rem; gap: .2rem; padding: .2rem; border: 1px solid var(--color-line); border-radius: .65rem; background: var(--color-surface); }
 .nav-product-tab { flex: 1; padding: .35rem .3rem; border: 0; border-radius: .45rem; background: transparent; color: var(--color-muted); font: 500 .75rem var(--font-sans); cursor: pointer; }
 .nav-product-tab[aria-pressed="true"] { background: var(--color-surface-hover); color: var(--color-content); }
 .nav-product-tree[hidden] { display: none; }

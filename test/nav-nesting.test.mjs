@@ -44,7 +44,7 @@ test('nested pages open on their parent and on themselves, and stay closed elsew
 
 test('every nested page is in the sidebar', async () => {
   const tree = await built('kei/reference/cli.html');
-  const nested = (await loadDocs()).filter((page) => page.nav_parent);
+  const nested = (await loadDocs()).filter((page) => page.nav_parent && !hiddenNavGroups.has(page.nav_group));
   assert.ok(nested.length > 0);
   for (const page of nested) assert.ok(tree.includes(`href="/${page.relativePath.replace(/\.md$/, '')}"`), page.relativePath);
 });
@@ -76,9 +76,15 @@ test('nav_parent must name a top-level page in the same group', async () => {
   await assert.rejects(build('nav_group: Workspaces\nnav_parent: kei/get-started/hub\n'), /must be in the same nav_group/);
 });
 
-test('a hidden group is not in the sidebar, and its pages still open', async () => {
-  assert.ok(hiddenNavGroups.has('Connect data'));
+test('hidden groups are listed nowhere, and their pages still open', async () => {
+  assert.deepEqual([...hiddenNavGroups], ['Connect data', 'Custom connectors']);
+  const manifest = JSON.parse(await built('index.json')).map((entry) => entry.path);
+  for (const page of (await loadDocs()).filter((entry) => hiddenNavGroups.has(entry.nav_group))) {
+    const url = `/${page.relativePath.replace(/\.md$/, '')}`;
+    assert.ok(!manifest.includes(url), url);
+    assert.ok((await built(`${url.slice(1)}.html`)).includes('<h1'), url);
+  }
   const html = await built('kei/connectors/connectors.html');
   assert.match(html, /<h1[^>]*>Connect a data source/);
-  assert.doesNotMatch(keiTree(html), /Connect data|\/kei\/connectors\//);
+  assert.doesNotMatch(keiTree(html), /Connect data|Custom connectors|\/kei\/connectors\//);
 });
