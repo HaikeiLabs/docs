@@ -1,11 +1,21 @@
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseHeaders } from './headers.mjs';
+import { searchSection } from './build.mjs';
 
 const baseUrl = process.env.DOCS_BASE_URL ?? 'http://127.0.0.1:4192';
 const origin = 'https://docs.haikeilabs.com';
 let server;
 const decode = value => value.replace(/&(?:amp|lt|gt|quot|#39);/g, entity => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" })[entity]);
+export function validatePageMetadata({ url, title, schemas, titles }) {
+  if (titles.has(title)) throw new Error(`duplicate title ${title}: ${titles.get(title)} and ${url}`);
+  titles.set(title, url);
+  for (const schema of schemas.filter(item => item['@type'] === 'HowTo')) {
+    if (!Array.isArray(schema.step) || !schema.step.length || schema.step.some(step => !step.name || !step.url)) throw new Error(`${url} has a HowTo without named steps and URLs`);
+  }
+}
 const get = async (url, options) => {
   const response = await fetch(`${baseUrl}${url}`, { redirect: 'manual', ...options });
   if (response.status !== 200) throw new Error(`${url} returned ${response.status}, expected 200`);
@@ -44,7 +54,7 @@ async function main() {
     const url = line.match(/^- \[[^\]]+\]\((https:\/\/docs\.haikeilabs\.com[^)]+)\)/)?.[1];
     if (!url) continue;
     const route = new URL(url).pathname;
-    const expected = route === '/' || route === '/get-started' || route.startsWith('/quickstart/') ? 'Get started' : route.startsWith('/builds/') ? 'Builds' : route.startsWith('/agentware/') ? 'Agentware' : route.startsWith('/kei/') ? 'Kei' : route.startsWith('/evals/') ? 'Learn' : 'Resources';
+    const expected = searchSection(route);
     if (group !== expected) throw new Error(`${url} is listed under ${group}, expected ${expected}`);
   }
   const robots = await (await get('/robots.txt')).text();
@@ -54,6 +64,7 @@ async function main() {
     if (!relevant.length || relevant.some(group => /^Disallow:\s*\S+/im.test(group))) throw new Error(`robots.txt blocks ${crawler}`);
   }
   let position = 0;
+  const titles = new Map();
   for (const [, title, url, markdown] of listed) {
     const route = new URL(url).pathname;
     const response = await get(route);
@@ -63,11 +74,11 @@ async function main() {
     if ([...html.matchAll(/<h1\b/gi)].length !== 1) throw new Error(`${url} does not have exactly one H1`);
     if (html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1] !== url) throw new Error(`${url} has an incorrect canonical URL`);
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map(([, json]) => JSON.parse(json));
+    validatePageMetadata({ url, title: actualTitle, schemas, titles });
     const breadcrumb = schemas.find(schema => schema['@type'] === 'BreadcrumbList');
     if (!breadcrumb || breadcrumb.itemListElement.at(-1)?.item !== url) throw new Error(`${url} has an incorrect breadcrumb`);
     const types = schemas.map(schema => schema['@type']);
-    if ((route.startsWith('/quickstart/') || route.startsWith('/builds/')) && !types.includes('HowTo')) throw new Error(`${url} is missing HowTo`);
-    if (route !== '/' && !types.some(type => ['HowTo', 'Course', 'TechArticle'].includes(type))) throw new Error(`${url} is missing page structured data`);
+    if (route !== '/' && !types.some(type => ['HowTo', 'Course', 'TechArticle', 'CollectionPage'].includes(type))) throw new Error(`${url} is missing page structured data`);
     const copyResponse = await get(markdown);
     if (!/noindex/i.test(copyResponse.headers.get('x-robots-tag') ?? '')) throw new Error(`${markdown} is missing X-Robots-Tag: noindex`);
     const copy = await copyResponse.text();
@@ -79,4 +90,6 @@ async function main() {
   console.log(`Checked ${urls.length} sitemap pages, Markdown copies, structured data, robots, and agent indexes; llms-full.txt is ${Buffer.byteLength(full)} bytes.`);
 }
 
-try { await main(); } catch (error) { console.error(error.message); process.exitCode = 1; } finally { server?.kill(); }
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try { await main(); } catch (error) { console.error(error.message); process.exitCode = 1; } finally { server?.kill(); }
+}

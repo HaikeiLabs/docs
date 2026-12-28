@@ -2,7 +2,7 @@
 id: tool-call
 num: 1
 title: "What is a tool call?"
-seo_title: "LLM tool calls explained"
+seo_title: "How do LLM tool calls work?"
 description: "Learn how LLM tool calls work: the model writes a request to run a function, your code runs it and sends back the result, and that loop is the whole agent."
 parts:
   - why-another-turn

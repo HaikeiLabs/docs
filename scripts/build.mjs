@@ -382,25 +382,49 @@ function structuredData(value) {
 function breadcrumbJsonLd(page) {
   const current = pageHref(page);
   const items = [{ name: 'Docs home', item: `${docsUrl}/` }];
-  const section = current.startsWith('/builds/') ? ['Builds', '/builds/']
-    : current.startsWith('/agentware/') ? ['Agentware', '/agentware/build/overview']
-    : current.startsWith('/kei/') ? ['Kei', '/kei/overview']
-    : current.startsWith('/quickstart/') ? ['Get started', '/get-started']
-    : current.startsWith('/evals/') ? ['Learn', '/builds/']
-    : current.startsWith('/research/') ? ['Research', '/research/'] : null;
-  if (section && section[1] !== current && (!page.paper || section[1] !== page.paper.href)) items.push({ name: section[0], item: `${docsUrl}${section[1]}` });
+  const group = searchSection(current);
+  const section = group === 'Resources' && current.startsWith('/research/') ? ['Research', '/research/'] : ({ 'Get started': ['Get started', '/get-started'], Builds: ['Builds', '/builds/'], Agentware: ['Agentware', '/agentware/build/overview'], Kei: ['Kei', '/kei/overview'], Learn: ['Learn', '/builds/'] })[group];
+  if (current !== '/' && section && section[1] !== current && (!page.paper || section[1] !== page.paper.href)) items.push({ name: section[0], item: `${docsUrl}${section[1]}` });
   if (page.paper) items.push({ name: page.paper.title, item: `${docsUrl}${page.paper.href}` });
   for (const parent of page.breadcrumbParents ?? []) if (parent.path !== current && !items.some(item => item.item === `${docsUrl}${parent.path}`)) items.push({ name: parent.title, item: `${docsUrl}${parent.path}` });
   if (current !== '/') items.push({ name: page.paper ? page.title : page.nav_title ?? page.title.replace(/ \| .+$/, ''), item: `${docsUrl}${current}` });
   return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((entry, index) => ({ '@type': 'ListItem', position: index + 1, name: entry.name, item: entry.item })) };
 }
 
+function pageSteps(page) {
+  if (page.sections?.length) return page.sections.map(part => ({ '@type': 'HowToStep', name: part.title, url: `${docsUrl}${pageHref(part)}` }));
+  const tokens = markdown.parse(stripHtmlComments(stripLeadingTitle(page.body ?? '')), {});
+  const steps = [];
+  let inSteps = false;
+  let listDepth = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type === 'heading_open') {
+      const inline = tokens[i + 1];
+      const name = (inline.children ?? []).filter(child => ['text', 'code_inline'].includes(child.type)).map(child => child.content).join('').trim();
+      inSteps = /^steps?$/i.test(name);
+      if (/^\d+[.)]\s+\S/.test(name)) steps.push({ '@type': 'HowToStep', name, url: `${docsUrl}${pageHref(page)}#${tokens[i].attrGet('id')}` });
+    } else if (tokens[i].type === 'ordered_list_open' && inSteps) listDepth += 1;
+    else if (tokens[i].type === 'ordered_list_close' && listDepth) listDepth -= 1;
+    else if (inSteps && listDepth && tokens[i].type === 'inline' && tokens[i - 1]?.type === 'paragraph_open') {
+      const link = tokens[i].children?.find(child => child.type === 'link_open');
+      const href = link?.attrGet('href');
+      if (href?.startsWith('/')) {
+        const start = tokens[i].children.indexOf(link);
+        const name = tokens[i].children.slice(start + 1).find(child => child.type === 'text')?.content;
+        if (name) steps.push({ '@type': 'HowToStep', name, url: `${docsUrl}${href}` });
+      }
+    }
+  }
+  return steps;
+}
+
 function pageStructuredData(page, contentData) {
-  const primary = contentData ?? (pageHref(page).startsWith('/builds/') || pageHref(page).startsWith('/quickstart/')
-    ? { '@context': 'https://schema.org', '@type': 'HowTo', name: page.title, description: page.description.trim() }
-    : { '@context': 'https://schema.org', '@type': 'TechArticle', headline: page.title, description: page.description.trim(), url: `${docsUrl}${pageHref(page)}`, author: { '@type': 'Organization', name: 'Haikei Labs' }, ...(page.articleUpdated && { dateModified: page.articleUpdated }), ...(page.paper && { isPartOf: { '@type': 'TechArticle', headline: page.paper.title, url: `${docsUrl}${page.paper.href}` } }) });
-  const howTo = contentData && pageHref(page).startsWith('/builds/') ? [{ '@context': 'https://schema.org', '@type': 'HowTo', name: page.title, description: page.description.trim(), url: `${docsUrl}${pageHref(page)}` }] : [];
-  return [primary, ...howTo, breadcrumbJsonLd(page)];
+  const url = `${docsUrl}${pageHref(page)}`;
+  const steps = !page.courseParent && (url.includes('/quickstart/') || url.includes('/builds/')) ? pageSteps(page) : [];
+  const article = { '@context': 'https://schema.org', '@type': 'TechArticle', headline: page.title, description: page.description.trim(), url, author: { '@type': 'Organization', name: 'Haikei Labs' }, ...(page.articleUpdated && { dateModified: page.articleUpdated }), ...(page.paper && { isPartOf: { '@type': 'TechArticle', headline: page.paper.title, url: `${docsUrl}${page.paper.href}` } }), ...(page.courseParent && { isPartOf: { '@type': 'Course', name: page.courseParent.title, url: `${docsUrl}${page.courseParent.path}` } }) };
+  const howTo = steps.length ? { '@context': 'https://schema.org', '@type': 'HowTo', name: page.title, description: page.description.trim(), url, step: steps } : null;
+  const primary = contentData ?? (pageHref(page) === '/builds/' ? { '@context': 'https://schema.org', '@type': 'CollectionPage', name: page.title, description: page.description.trim(), url } : howTo ?? article);
+  return [primary, ...(contentData && howTo ? [howTo] : []), breadcrumbJsonLd(page)];
 }
 
 const organizationJsonLd = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Haikei Labs', url: `${siteUrl}/` };
@@ -450,7 +474,14 @@ export function assetHash(files) {
 }
 
 function browserTitle(title) {
-  const page = title.replace(/(?: · (?:Haikei docs|Agentware course|Evals course|Agent walkthrough|Principal Model v1\.[01]|Policy decisions)| \| Agentware)+$/g, '').trim();
+  let page = title.replace(/(?: · (?:Haikei docs|Agentware course|Evals course|Agent walkthrough)| \| Agentware)+$/g, '').trim();
+  const paper = page.match(/^(.*?) · (Principal Model v1\.[01]|Policy decisions)$/);
+  if (paper) {
+    const limit = 46 - paper[2].length - 2;
+    let name = paper[1];
+    if (name.length > limit) { const cut = name.slice(0, limit - 1); name = `${cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length).replace(/[\s,;:.–-]+$/, '')}…`; }
+    page = `${name}, ${paper[2]}`;
+  }
   return `${page} · ${siteName}`;
 }
 
@@ -581,7 +612,7 @@ function renderCourseHubPage(page, course, pages) {
 function renderLessonPage(page, course, lesson, part, pages, assetVersion) {
   const meta = part ? partMeta(lesson, part, course.config) : lessonMeta(lesson, course.config);
   const { title, file } = part ?? lesson;
-  const lessonPage = { ...page, title, nav_title: title, description: meta.description, articleUpdated: (part ?? lesson).updated, canonicalPath: meta.path, breadcrumbParents: [{ title: course.hub.title, path: course.config.base }, ...(part ? [{ title: lesson.title, path: lessonMeta(lesson, course.config).path }] : [])], relativePath: `${course.config.id}/course/${lesson.id}/${part ? `${part.id}/` : ''}index.md` };
+  const lessonPage = { ...page, title, nav_title: title, description: meta.description, articleUpdated: (part ?? lesson).updated, canonicalPath: meta.path, courseParent: { title: course.hub.title, path: course.config.base }, breadcrumbParents: [{ title: course.hub.title, path: course.config.base }, ...(part ? [{ title: lesson.title, path: lessonMeta(lesson, course.config).path }] : [])], relativePath: `${course.config.id}/course/${lesson.id}/${part ? `${part.id}/` : ''}index.md` };
   const sourcePage = { ...lessonPage, relativePath: `${course.config.contentPath ?? `${course.config.id}/course`}/lessons/${file}` };
   return { url: meta.path, source: sourcePage.relativePath, outputPath: `${meta.path.slice(1)}index.html`, html: layout(title, renderCourseRail(course, lesson.id, part?.id), renderLesson(course, lesson, { part, assetVersion, titleActions: pageActions(sourcePage, { lesson: true }) }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(lessonPage) }) };
 }
@@ -605,12 +636,12 @@ function sitemapXml(manifest, extra = [], lastmod = new Map()) {
 
 // markdown maps a page path to its Markdown copy. Only the page is a Markdown link:
 // check:sitemap compares the links with sitemap.xml.
-function searchSection(url) {
+export function searchSection(url) {
   if (url === '/' || url === '/get-started' || url.startsWith('/quickstart/')) return 'Get started';
   if (url.startsWith('/builds/')) return 'Builds';
+  if (url.startsWith('/agentware/course/') || url.startsWith('/evals/')) return 'Learn';
   if (url.startsWith('/agentware/')) return 'Agentware';
   if (url.startsWith('/kei/')) return 'Kei';
-  if (url.startsWith('/evals/')) return 'Learn';
   return 'Resources';
 }
 

@@ -2,7 +2,7 @@
 id: tags
 num: 4
 title: "What does an LLM actually read? Chat templates and tags"
-seo_title: "LLM chat templates and tags"
+seo_title: "What does an LLM actually read?"
 description: "Learn how a chat template turns your messages and tool calls into one string of text, and how Qwen3 ChatML and GPT-OSS Harmony tag tool calls differently."
 parts:
   - how-models-mark-tool-calls

@@ -100,12 +100,16 @@ test('rendered guides include TechArticle, BreadcrumbList and Organization JSON-
 }));
 
 test('tutorial pages use HowTo and llms.txt lists every sitemap route', () => withBuild({
-  'builds/example.md': '---\ntitle: Tutorial example\ndescription: Follow a short example.\ntype: read-and-use\nproduct: agentware\n---\n\n## Step one\n\nDo the thing.\n',
+  'builds/example.md': '---\ntitle: Tutorial example\ndescription: Follow a short example.\ntype: read-and-use\nproduct: agentware\n---\n\n## 1. Step one\n\nDo the thing.\n',
+  'builds/list.md': '---\ntitle: Steps example\ndescription: Follow a list.\ntype: read-and-use\nproduct: agentware\n---\n\n## Steps\n\n1. [Do the thing](/builds/example)\n\n[More information](/kei/setup/example)\n',
 }, async (paths) => {
   await buildDocs({ ...paths, assetsDir });
   const html = await readFile(path.join(paths.outputDir, 'builds/example.html'), 'utf8');
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
   assert.equal(schemas[0]['@type'], 'HowTo');
+  const list = await readFile(path.join(paths.outputDir, 'builds/list.html'), 'utf8');
+  const howto = [...list.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) => JSON.parse(json)).find(item => item['@type'] === 'HowTo');
+  assert.deepEqual(howto.step.map(step => step.url), [`${docs}/builds/example`]);
   const urls = [...(await readFile(path.join(paths.outputDir, 'sitemap.xml'), 'utf8')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
   const llms = await readFile(path.join(paths.outputDir, 'llms.txt'), 'utf8');
   for (const url of urls) assert.ok(llms.includes(`](${url})`), `${url} is listed in llms.txt`);
