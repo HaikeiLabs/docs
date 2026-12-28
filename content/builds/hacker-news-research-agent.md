@@ -9,7 +9,7 @@ language: typescript
 
 # Build a Hacker News research agent
 
-In this tutorial you build an AI agent that reads today's top Hacker News stories and answers questions about them. The agent uses one tool to fetch the titles and URLs of the top five stories, checks every tool call against a local policy, and prints an audit record for each call. It takes about 15 minutes. No Kei account is required.
+In this walkthrough you build an AI agent that reads today's top Hacker News stories and answers questions about them. The agent uses one tool to fetch the titles and URLs of the top five stories, checks every tool call against a local policy, and prints an audit record for each call. It takes about 15 minutes. No Kei account is required.
 
 ## What you'll build
 
@@ -32,7 +32,7 @@ The default model is `gpt-4o-mini`. To use another model or an OpenAI-compatible
 
 ## 1. Install Haikei Skills (optional)
 
-Haikei Skills teach your coding assistant how to work with Agentware and Kei, so it can answer questions while you build. Install them from the [Skills page](/skills/) if you want that help. You can also skip this step and follow the tutorial on its own.
+Haikei Skills teach your coding assistant how to work with Agentware and Kei, so it can answer questions while you build. Install them from the [Skills page](/skills/) if you want that help. You can also skip this step and follow the walkthrough on its own.
 
 ## 2. Create the project
 
@@ -108,7 +108,7 @@ Add a tool to the registry in `agent.ts`, give it a name, description and input 
 
 ### Add permissions and audit
 
-The local policy in this tutorial is a guardrail you wrote and run yourself. Next: [add permissions and audit](/tutorials/add-permissions-and-audit) — read the audit record this agent produces, then move the allow and deny decisions to Kei policies, so `kei-proxy` checks each tool call and someone else manages the rules.
+The local policy in this walkthrough is a guardrail you wrote and run yourself. Next: [add permissions and audit](/builds/add-permissions-and-audit) — read the audit record this agent produces, then move the allow and deny decisions to Kei policies, so `kei-proxy` checks each tool call and someone else manages the rules.
 
 Go deeper: [Policy and audit for Agentware SDK agents](/agentware/build/policy-and-audit), for how the runtime checks each call and records the decision in the audit log.
 
@@ -116,6 +116,6 @@ Go deeper: [Policy and audit for Agentware SDK agents](/agentware/build/policy-a
 
 The same agent exists in Go: [examples/go/first-agent](https://github.com/HaikeiLabs/agentware/tree/main/examples/go/first-agent). It needs Go 1.27 or later and runs with `go run .` against any OpenAI-compatible endpoint. The loop, the `hn_top_stories` tool and the audited tool client live in `agent/agent.go`; a local rule in `agent/policy.go` denies `hn_post_comment` the same way. The example also ships a test that runs the whole loop against a fake model and a fake Hacker News API, so it needs no key and no network.
 
-### Related tutorials
+### Related builds
 
-See the [tutorials index](/tutorials/) for more step-by-step guides.
+See the [builds index](/builds/) for more step-by-step guides.

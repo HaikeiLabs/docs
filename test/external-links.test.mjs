@@ -24,8 +24,8 @@ before(async () => {
   await mkdir(path.join(contentDir, 'kei/setup'), { recursive: true });
   await writeFile(path.join(contentDir, 'agentware/build/overview.md'), '---\ntitle: Agentware\ndescription: Test page.\ntype: reference\nproduct: agentware\n---\n\nOverview.\n');
   await writeFile(path.join(contentDir, 'kei/setup/example.md'), `---\ntitle: Example\ndescription: Test page.\ntype: reference\nproduct: kei\n---\n\n${body}\n`);
-  await mkdir(path.join(contentDir, 'tutorials'), { recursive: true });
-  await writeFile(path.join(contentDir, 'tutorials/index.md'), '---\ntitle: Learn\ndescription: Test page.\ntype: reference\nproduct: agentware\n---\n\nLearn.\n');
+  await mkdir(path.join(contentDir, 'builds'), { recursive: true });
+  await writeFile(path.join(contentDir, 'builds/index.md'), '---\ntitle: Learn\ndescription: Test page.\ntype: reference\nproduct: agentware\n---\n\nLearn.\n');
   await buildDocs({ contentDir, outputDir, assetsDir: new URL('../assets/', import.meta.url).pathname });
   html = (await readFile(path.join(outputDir, 'kei/setup/example.html'), 'utf8')).match(/<article class="prose">[\s\S]*?<\/article>/)[0];
 });
@@ -106,6 +106,6 @@ test('external links in page templates are marked, internal ones are not', async
   assertMarked(page, 'https://github.com/HaikeiLabs/docs/edit/main/content/');
   assertMarked(page, 'https://playground.haikeilabs.com/?source=docs-sidebar-learn-playground');
   assertUnmarked(page, '/kei/setup/example.md');
-  const learn = await readFile(path.join(root, 'dist/tutorials/index.html'), 'utf8');
+  const learn = await readFile(path.join(root, 'dist/builds/index.html'), 'utf8');
   assertMarked(learn, 'https://playground.haikeilabs.com/evals?source=docs-learn-playground-eval-builder');
 });

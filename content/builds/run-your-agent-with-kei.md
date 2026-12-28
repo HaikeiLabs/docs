@@ -8,7 +8,7 @@ language: typescript
 
 # Run your agent with Kei
 
-Step 7 of [Add permissions and audit to your agent](/tutorials/add-permissions-and-audit). The runtime is registered. Now the policies in your workspace decide.
+Step 7 of [Add permissions and audit to your agent](/builds/add-permissions-and-audit). The runtime is registered. Now the policies in your workspace decide.
 
 The real run happens where the agent is deployed, on the server or container from step 6. On the server or container, set the socket path and the runtime token, then start:
 
@@ -30,4 +30,4 @@ The same two calls run, and the decisions come from the policy bundle in your wo
 - [Read the audit log](/kei/audit/logs) — the fields Kei records for every decision.
 - [Bring the agent you use](/kei/get-started/bring-your-agent) — connect Claude Code or Codex to Kei and watch it allow one command and deny another.
 
-More step-by-step guides are in the [tutorials index](/tutorials/).
+More step-by-step guides are in the [builds index](/builds/).

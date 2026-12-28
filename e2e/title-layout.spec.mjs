@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // Review of #171: the title spans the content column and the page actions sit on their own line below it.
 const pages = [
   ['course hub', '/evals/course/'],
-  ['course hub (tutorial)', '/tutorials/build-an-agent-you-can-trust/'],
+  ['course hub (tutorial)', '/builds/build-an-agent-you-can-trust/'],
   ['lesson', '/agentware/course/tool-call/'],
   ['build page', '/agentware/build/overview'],
   ['guide', '/guides/how-kei-fits-your-harness/'],
@@ -12,7 +12,7 @@ const pages = [
 const hubs = [
   ['agentware', '/agentware/course/'],
   ['evals', '/evals/course/'],
-  ['agent', '/tutorials/build-an-agent-you-can-trust/'],
+  ['agent', '/builds/build-an-agent-you-can-trust/'],
 ];
 
 test.beforeEach(async ({}, testInfo) => {
@@ -70,7 +70,7 @@ test('course hubs go from the intro straight to Start lesson 1', async ({ page }
 
 test('the Kei introduction is one compact paragraph with its link inline', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  for (const [name, url] of [['agent', '/tutorials/build-an-agent-you-can-trust/'], ['lesson', '/tutorials/build-an-agent-you-can-trust/setup/'], ['guide', '/guides/how-kei-fits-your-harness/']]) {
+  for (const [name, url] of [['agent', '/builds/build-an-agent-you-can-trust/'], ['lesson', '/builds/build-an-agent-you-can-trust/setup/'], ['guide', '/guides/how-kei-fits-your-harness/']]) {
     await page.goto(url);
     const intro = page.locator('.kei-introduction');
     await expect(intro.locator('p > a')).toHaveText('How Kei fits your coding agent');

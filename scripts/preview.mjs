@@ -11,7 +11,7 @@ const headers = parseHeaders(await readFile(path.join(root, '_headers'), 'utf8')
 const redirects = (await readFile(path.join(root, '_redirects'), 'utf8').catch(() => ''))
   .split(/\r?\n/).map(line => line.trim().split(/\s+/)).filter(parts => parts.length >= 3 && /^3\d\d$/.test(parts[2]));
 
-createServer(async (request, response) => {
+const server = createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const redirect = redirects.find(([from]) => from === pathname);
@@ -31,4 +31,5 @@ createServer(async (request, response) => {
     response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     response.end('Not found');
   }
-}).listen(Number(process.env.PORT ?? 4173), '127.0.0.1', () => console.log(`Previewing docs at http://localhost:${process.env.PORT ?? 4173}`));
+});
+server.listen(Number(process.env.PORT ?? 4173), '127.0.0.1', () => console.log(`Previewing docs at http://127.0.0.1:${server.address().port}`));

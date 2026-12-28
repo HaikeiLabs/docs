@@ -30,7 +30,7 @@ test('pages that introduce connectors say they are behind a feature flag', async
 test('product wording: tool calls, the kei CLI, step-by-step, and admins addressed as you', async () => {
   assert.doesNotMatch(await read('content/kei/reference/product-terms.md'), /every tool call/);
   for (const file of ['how-policies-are-distributed', 'cli-sign-in-errors']) assert.doesNotMatch(await read(`content/kei/reference/${file}.md`), /Kei CLI/, file);
-  for (const file of ['run-your-agent-with-kei', 'hacker-news-research-agent']) assert.doesNotMatch(await read(`content/tutorials/${file}.md`), /step by step guides/, file);
+  for (const file of ['run-your-agent-with-kei', 'hacker-news-research-agent']) assert.doesNotMatch(await read(`content/builds/${file}.md`), /step by step guides/, file);
   const answer = await read('content/kei/policies/answer-an-access-request.md');
   assert.match(answer, /^You can:$/m);
   assert.doesNotMatch(answer, /The admin can|Add you|your group/);

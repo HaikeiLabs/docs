@@ -72,7 +72,7 @@ test('every page\u2019s Markdown copy names exactly its own page as canonical, a
     assert.equal(robots, 'noindex', url);
     if (url.includes('/lessons/')) { assert.equal(link, undefined, url); continue; }
     const html = url.endsWith('/index.md') ? url.replace(/index\.md$/, '') : url.replace(/\.md$/, '');
-    const page = url === '/tutorials/agent-course/index.md' ? '/tutorials/build-an-agent-you-can-trust/' : url === '/skills.md' || url.startsWith('/guides/') ? `${html}/` : html;
+    const page = url === '/builds/hacker-news-research-agent.md' ? '/builds/build-an-agent-you-can-trust/' : url === '/builds/agent-course/index.md' ? '/builds/build-an-agent-you-can-trust/' : url === '/skills.md' || url.startsWith('/guides/') ? `${html}/` : html;
     assert.equal(link, `<https://docs.haikeilabs.com${page}>; rel="canonical"`, url);
   }
 }));

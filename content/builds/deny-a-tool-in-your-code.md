@@ -8,7 +8,7 @@ language: typescript
 
 # Deny a tool in your code
 
-Step 1 of [Add permissions and audit to your agent](/tutorials/add-permissions-and-audit). You keep the agent from the previous tutorial and look at the function that decides for every tool call.
+Step 1 of [Add permissions and audit to your agent](/builds/add-permissions-and-audit). You keep the agent from the previous walkthrough and look at the function that decides for every tool call.
 
 The agent holds its policy in code. In `agent.ts`, the `evaluate` function inside `withPolicy` decides for every tool call:
 

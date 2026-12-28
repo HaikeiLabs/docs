@@ -49,9 +49,9 @@ test('R2: the menus carry the mockup entries, and every section stays reachable'
   const texts = (name) => links(menu(html, name)).map((link) => link.text);
   assert.deepEqual(texts('quickstart').slice(0, 5), ['Claude Code', 'Codex', 'OpenCode', 'Pi', 'Open WebUI']);
   assert.deepEqual(texts('build'), ['Build your first agent', 'TypeScript', 'Go', 'Python', 'Examples', 'Add Kei to your agent', 'Agentware reference']);
-  assert.deepEqual(texts('learn'), ['Intro to tool calls 50 min', 'Build an agent you can trust 35 min', 'Evaluate an AI agent 8 lessons', 'Break my guardrails', 'Agent builder', 'Eval builder', 'Tutorials and guides', 'Research']);
+  assert.deepEqual(texts('learn'), ['Intro to tool calls 50 min', 'Evaluate an AI agent 8 lessons', 'Break my guardrails', 'Agent builder', 'Eval builder', 'Builds', 'Research']);
   const hrefs = links(html).map((link) => link.href);
-  for (const href of ['/kei/overview', '/agentware/build/overview', '/skills/', '/tutorials/', '/research/', '/agentware/course/', '/evals/course/']) assert.ok(hrefs.includes(href), `${href} is in a menu`);
+  for (const href of ['/kei/overview', '/agentware/build/overview', '/skills/', '/builds/', '/research/', '/agentware/course/', '/evals/course/']) assert.ok(hrefs.includes(href), `${href} is in a menu`);
   for (const link of links(menu(html, 'learn') + menu(html, 'build')).filter((entry) => entry.href.startsWith('https://'))) assertExternal(link);
 });
 

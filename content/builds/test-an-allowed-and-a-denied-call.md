@@ -8,7 +8,7 @@ language: typescript
 
 # Test an allowed and a denied call
 
-Step 5 of [Add permissions and audit to your agent](/tutorials/add-permissions-and-audit). The evaluator is ready. Put it in front of the tool and check both decisions on your laptop.
+Step 5 of [Add permissions and audit to your agent](/builds/add-permissions-and-audit). The evaluator is ready. Put it in front of the tool and check both decisions on your laptop.
 
 Each call goes through the evaluator:
 

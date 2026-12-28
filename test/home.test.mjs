@@ -15,9 +15,9 @@ const page = ({ title, product = 'kei', type = 'read-and-use', nav = '', extra =
 // Get started pages, the skills page and the tutorials folder.
 const site = {
   'agentware/build/overview.md': page({ title: 'Build on Agentware', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 1\n' }),
-  'tutorials/index.md': page({ title: 'Build an agent that does a real job', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 2\n', extra: 'seo_title: "Agentware tutorials: build task-specific AI agents"\n' }),
-  'tutorials/hacker-news-research-agent.md': page({ title: 'Build a Hacker News research agent', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 3\n' }),
-  'tutorials/add-permissions-and-audit.md': page({ title: 'Build an agent you can trust', product: 'agentware' }),
+  'builds/index.md': page({ title: 'Build an agent that does a real job', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 2\n', extra: 'seo_title: "Agentware tutorials: build task-specific AI agents"\n' }),
+  'builds/example-agent.md': page({ title: 'Build a Hacker News research agent', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 3\n' }),
+  'builds/add-permissions-and-audit.md': page({ title: 'Build an agent you can trust', product: 'agentware' }),
   'skills.md': page({ title: 'Install Haikei Skills in Claude Code, Codex, OpenCode or Pi', nav: 'nav_group: Get started\nnav_order: 4\n' }),
   'agentware/build/typescript.md': page({ title: 'Set up a TypeScript harness', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 5\n' }),
   'agentware/build/go.md': page({ title: 'Set up a Go harness', product: 'agentware', nav: 'nav_group: Get started\nnav_order: 6\n' }),
@@ -68,11 +68,11 @@ test('docs home: PAGES title, H1 and description, two path cards in order', () =
 test('docs home: Agentware path opens Tutorial 2 in the docs shell', () => withSite({}, async (paths) => {
   await buildDocs(paths);
   const html = await read(paths, 'index.html');
-  assert.match(html, /<a class="path-primary button-primary" href="\/agentware\/build\/overview" data-placement="docs-home-agentware">Start the course →<\/a>/);
+  assert.match(html, /<a class="path-primary button-primary" href="\/agentware\/build\/overview" data-placement="docs-home-agentware">Start the walkthrough →<\/a>/);
 }));
 
 test('docs home: until peer pages land, cards fall back to pages that exist', () => withSite({
-  'tutorials/hacker-news-research-agent.md': null,
+  'builds/example-agent.md': null,
   'kei/get-started/bring-your-agent.md': null,
 }, async (paths) => {
   await buildDocs(paths);
@@ -98,7 +98,7 @@ test('sidebar: Learn comes first, then the Agentware and Kei product trees', () 
   assert.ok(sidebar.indexOf('>Get started<', sidebar.indexOf('<p class="nav-product">Agentware</p>')) < sidebar.indexOf('<p class="nav-product">Kei</p>'));
   // index.json and prev/next follow the same order.
   const manifest = JSON.parse(await read(paths, 'index.json'));
-  assert.equal(manifest[0].path, '/tutorials/');
+  assert.equal(manifest[0].path, '/builds/');
 }));
 
 test('nav_order must be unique within a sidebar group', () => withSite({
@@ -109,42 +109,42 @@ test('nav_order must be unique within a sidebar group', () => withSite({
 
 test('header menus leave out pages that do not exist', () => withSite({}, async (paths) => {
   await buildDocs(paths);
-  for (const file of ['index.html', 'kei/reference/cli.html', 'tutorials/index.html', 'skills/index.html']) {
+  for (const file of ['index.html', 'kei/reference/cli.html', 'builds/index.html', 'skills/index.html']) {
     const nav = (await read(paths, file)).match(/<nav class="global-nav" aria-label="Site">[\s\S]*?<\/nav>/)?.[0];
     assert.ok(nav, `${file} has a site nav`);
     assert.deepEqual(hrefs(nav).filter((href) => href.startsWith('/')), [
       '/skills/', '/kei/reference/cli',
       '/agentware/build/overview', '/agentware/build/typescript', '/agentware/build/go',
-      '/tutorials/',
+      '/builds/',
     ], file);
   }
 }));
 
-test('tutorials: content/tutorials/<slug>.md builds /tutorials/<slug>, index.md builds /tutorials/', () => withSite({
-  'kei/reference/cli.md': page({ title: 'Reference: kei CLI', type: 'reference', body: '[Tutorials](/tutorials/) and [the HN agent](/tutorials/hacker-news-research-agent).' }),
+test('tutorials: content/builds/<slug>.md builds /builds/<slug>, index.md builds /builds/', () => withSite({
+  'kei/reference/cli.md': page({ title: 'Reference: kei CLI', type: 'reference', body: '[Tutorials](/builds/) and [the HN agent](/builds/example-agent).' }),
 }, async (paths) => {
   await buildDocs(paths);
-  const tutorial = await read(paths, 'tutorials/hacker-news-research-agent.html');
-  assert.match(tutorial, new RegExp(`<link rel="canonical" href="${docs}/tutorials/hacker-news-research-agent">`));
-  const index = await read(paths, 'tutorials/index.html');
-  assert.match(index, new RegExp(`<link rel="canonical" href="${docs}/tutorials/">`));
+  const tutorial = await read(paths, 'builds/example-agent.html');
+  assert.match(tutorial, new RegExp(`<link rel="canonical" href="${docs}/builds/example-agent">`));
+  const index = await read(paths, 'builds/index.html');
+  assert.match(index, new RegExp(`<link rel="canonical" href="${docs}/builds/">`));
   assert.match(index, /<title>Agentware tutorials: build task-specific AI agents<\/title>/);
   assert.match(index, /<h1>Learn<\/h1>/);
-  assert.match(index, /href="\/tutorials\/hacker-news-research-agent"/);
-  assert.equal((await stat(path.join(paths.outputDir, 'tutorials/index.md'))).isFile(), true);
-  assert.match(index, /href="\/tutorials\/index\.md" data-page-action="view_markdown">View as Markdown/);
+  assert.match(index, /href="\/builds\/example-agent"/);
+  assert.equal((await stat(path.join(paths.outputDir, 'builds/index.md'))).isFile(), true);
+  assert.match(index, /href="\/builds\/index\.md" data-page-action="view_markdown">View as Markdown/);
   const manifest = JSON.parse(await read(paths, 'index.json'));
-  assert.ok(manifest.some((entry) => entry.slug === 'tutorials' && entry.path === '/tutorials/'));
-  assert.ok(manifest.some((entry) => entry.slug === 'tutorials/hacker-news-research-agent'));
+  assert.ok(manifest.some((entry) => entry.slug === 'builds' && entry.path === '/builds/'));
+  assert.ok(manifest.some((entry) => entry.slug === 'builds/example-agent'));
   const headers = await read(paths, '_headers');
-  assert.match(headers, new RegExp(`^/tutorials/index\\.md\\n  Link: <${docs}/tutorials/>; rel="canonical"$`, 'm'));
-  assert.match(await read(paths, 'sitemap.xml'), new RegExp(`<loc>${docs}/tutorials/</loc>`));
+  assert.match(headers, new RegExp(`^/builds/index\\.md\\n  Link: <${docs}/builds/>; rel="canonical"$`, 'm'));
+  assert.match(await read(paths, 'sitemap.xml'), new RegExp(`<loc>${docs}/builds/</loc>`));
 }));
 
-test('tutorials must sit directly under content/tutorials/', () => withSite({
-  'tutorials/nested/deep.md': page({ title: 'Deep', product: 'agentware' }),
+test('tutorials must sit directly under content/builds/', () => withSite({
+  'builds/nested/deep.md': page({ title: 'Deep', product: 'agentware' }),
 }, async (paths) => {
-  await assert.rejects(buildDocs(paths), /tutorials\/nested\/deep\.md: tutorials must use content\/tutorials\/<slug>\.md/);
+  await assert.rejects(buildDocs(paths), /builds\/nested\/deep\.md: tutorials must use content\/builds\/<slug>\.md/);
 }));
 
 test('kei pages: product-root and section paths build, deeper nesting is rejected', () => withSite({
@@ -166,9 +166,9 @@ test('kei pages must not nest deeper than a section', () => withSite({
 }));
 
 test('a link to a missing tutorial fails the link check', () => withSite({
-  'kei/reference/cli.md': page({ title: 'Reference: kei CLI', type: 'reference', body: '[Missing](/tutorials/missing-agent)' }),
+  'kei/reference/cli.md': page({ title: 'Reference: kei CLI', type: 'reference', body: '[Missing](/builds/missing-agent)' }),
 }, async (paths) => {
-  await assert.rejects(buildDocs(paths), /\/tutorials\/missing-agent/);
+  await assert.rejects(buildDocs(paths), /\/builds\/missing-agent/);
 }));
 
 test('/agentware/ and /agentware/build/ redirect to one canonical URL', () => withSite({}, async (paths) => {

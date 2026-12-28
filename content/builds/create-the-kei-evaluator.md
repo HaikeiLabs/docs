@@ -8,7 +8,7 @@ language: typescript
 
 # Create the Kei evaluator
 
-Step 4 of [Add permissions and audit to your agent](/tutorials/add-permissions-and-audit). The example is installed. This is the code that asks Kei for a decision.
+Step 4 of [Add permissions and audit to your agent](/builds/add-permissions-and-audit). The example is installed. This is the code that asks Kei for a decision.
 
 The example reads the socket path, opens the client, and builds a `KeiProxyEvaluator` that sends every call to `kei-proxy authorize`:
 

@@ -20,14 +20,14 @@ before(async () => {
 after(() => rm(outputDir, { recursive: true, force: true }));
 
 test('the Learn sidebar lists the courses, then the guides, with a highlighted Start here entry (B1, R20)', async () => {
-  for (const file of ['index.html', 'tutorials/index.html', 'agentware/build/overview.html', 'kei/reference/cli.html']) {
+  for (const file of ['index.html', 'builds/index.html', 'agentware/build/overview.html', 'kei/reference/cli.html']) {
     const nav = sidebarOf(await read(file));
     const learnTree = nav.match(/<div class="nav-product-tree" data-nav-tree="learn"[\s\S]*?<\/div>/)[0];
     assert.deepEqual([...learnTree.matchAll(/nav-section">([^<]+)</g)].map((match) => match[1]), ['Courses', 'Builds']);
     // B1: the recommended entry point is highlighted.
-    assert.match(learnTree, /<li class="nav-start-here"><a href="\/tutorials\/"(?: aria-current="page")?>Start here<\/a>/);
+    assert.match(learnTree, /<li class="nav-start-here"><a href="\/builds\/"(?: aria-current="page")?>Start here<\/a>/);
     assert.match(nav, /<a href="\/agentware\/course\/">Intro to tool calls<\/a>/, file);
-    assert.match(nav, /<a href="\/tutorials\/build-an-agent-you-can-trust\/">Build an agent you can trust<\/a>/, file);
+    assert.match(nav, /<a href="\/builds\/build-an-agent-you-can-trust\/">Build an agent you can trust<\/a>/, file);
     assert.match(nav, /<a href="\/evals\/course\/">Evaluate an AI agent<\/a>/, file);
     // R8: the home leaves the sidebar's Playground link out.
     if (file !== 'index.html') assert.match(nav, /href="https:\/\/playground\.haikeilabs\.com\/\?source=docs-sidebar-learn-playground" data-placement="docs-sidebar-learn-playground">Try the Playground/, file);
@@ -49,7 +49,7 @@ test('lesson previous/next render as buttons on every lesson (B5)', async () => 
   for (const [dir, ids] of [
     ['agentware/course', ['tool-call', 'schema', 'api', 'tags', 'reasoning', 'mcp', 'loop', 'build-time', 'runtime', 'gaps']],
     ['evals/course', ['what-to-evaluate', 'a-case', 'graders', 'skill-evals', 'same-cases-many-models', 'reading-a-report', 'release-gate', 'build-one']],
-    ['tutorials/build-an-agent-you-can-trust', ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool']],
+    ['builds/build-an-agent-you-can-trust', ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool']],
   ]) {
     const pages = await pagesOf(dir, ids);
     for (const id of pages) {
@@ -80,7 +80,7 @@ test('course hub lesson groups render as ordered lists (D3)', async () => {
   assert.match(groups, /<h2>Agentware<\/h2><ol class="tutorial-list" start="8">/);
   assert.doesNotMatch(groups, /<ul class="tutorial-list">/);
   assert.match(groups, /<strong><span data-check><\/span>1\. What is a tool call\?<\/strong>/);
-  for (const file of ['evals/course/index.html', 'tutorials/build-an-agent-you-can-trust/index.html']) {
+  for (const file of ['evals/course/index.html', 'builds/build-an-agent-you-can-trust/index.html']) {
     assert.match(await read(file), /<ol class="tutorial-list" start="1">/, file);
   }
 });
@@ -93,30 +93,34 @@ test('index.json and the sitemap list the evals course hub once', async () => {
 });
 
 test('Tutorial 2 builds a course hub and eight lesson routes with the agent event id', async () => {
-  const hub = await read('tutorials/build-an-agent-you-can-trust/index.html');
+  const hub = await read('builds/build-an-agent-you-can-trust/index.html');
   assert.match(hub, /data-course-hub/);
   assert.match(hub, /data-course="agent"/);
   const ids = ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool'];
   for (const id of ids) {
-    const lesson = await read(`tutorials/build-an-agent-you-can-trust/${id}/index.html`);
+    const lesson = await read(`builds/build-an-agent-you-can-trust/${id}/index.html`);
     assert.match(lesson, /data-course="agent"/);
-    assert.match(lesson, new RegExp(`href="/tutorials/build-an-agent-you-can-trust/${id}/"`));
+    assert.match(lesson, new RegExp(`href="/builds/build-an-agent-you-can-trust/${id}/"`));
   }
   const sitemap = await read('sitemap.xml');
-  assert.equal(sitemap.match(/<loc>[^<]*\/tutorials\/build-an-agent-you-can-trust\//g).length, 1 + (await pagesOf('tutorials/build-an-agent-you-can-trust', ids)).length);
+  assert.equal(sitemap.match(/<loc>[^<]*\/builds\/build-an-agent-you-can-trust\//g).length, 1 + (await pagesOf('builds/build-an-agent-you-can-trust', ids)).length);
 });
 
 test('the learning index lists courses before the hands-on tutorial listing', async () => {
-  const html = await read('tutorials/index.html');
+  const html = await read('builds/index.html');
   const prose = html.match(/<article class="prose">([\s\S]*?)<\/article>/)[1];
   assert.match(prose, /<h2>Builds<\/h2>/);
   assert.doesNotMatch(prose, /<h2>Tutorials<\/h2>/);
   const tool = position(prose, '/agentware/course/');
-  const trust = position(prose, '/tutorials/build-an-agent-you-can-trust/');
+  const trust = position(prose, '/builds/build-an-agent-you-can-trust/');
   const evals = position(prose, '/evals/course/');
-  const hn = position(prose, '/tutorials/hacker-news-research-agent');
-  assert.ok(tool >= 0 && trust > tool && evals > trust, 'the courses are linked in the mockup order');
-  assert.ok(hn > evals, 'tutorial pages appear in the guides list');
+  const hn = position(prose, '/builds/hacker-news-research-agent');
+  assert.ok(tool >= 0 && evals > tool && trust > evals, 'the courses are linked in the mockup order');
+  assert.equal(hn, -1, 'retired Hacker News page is not listed');
+  const builds = prose.match(/<h2>Builds<\/h2>(<ul class="tutorial-list is-compact">[\s\S]*?<\/ul>)/);
+  assert.ok(builds, 'one Builds list uses the existing cards');
+  assert.deepEqual([...builds[1].matchAll(/<li><a href="([^"]+)/g)].map(match => match[1]), ['/builds/build-an-agent-you-can-trust/', '/builds/add-permissions-and-audit']);
+  assert.equal((prose.match(/<h2>Builds<\/h2>/g) ?? []).length, 1);
   for (const path of ['/builder/task', '/evals', '/policy', '/play']) {
     assert.match(prose, new RegExp(`href="https://playground\\.haikeilabs\\.com${path.replaceAll('/', '\\/')}\\?source=docs-learn-playground-[a-z-]+"`));
   }
@@ -131,7 +135,7 @@ test('guide front matter joins the Learn index and sidebar', async () => {
     await mkdir(path.join(contentDir, 'guides'), { recursive: true });
     await writeFile(path.join(contentDir, 'guides/example.md'), '---\ntitle: Example guide\ndescription: An example guide.\ntype: read-and-use\nproduct: kei\nsection: guides\n---\n\n# Example guide\n\nGuide text.\n');
     await buildDocs({ contentDir, outputDir: path.join(root, 'dist') });
-    const index = await readFile(path.join(root, 'dist/tutorials/index.html'), 'utf8');
+    const index = await readFile(path.join(root, 'dist/builds/index.html'), 'utf8');
     const guide = await readFile(path.join(root, 'dist/guides/example/index.html'), 'utf8');
     assert.match(index, /href="\/guides\/example\/"[^>]*><strong>Example guide<\/strong>/);
     // B1+D2: the guide joins the single merged Learn menu.
@@ -147,7 +151,7 @@ test('guide front matter joins the Learn index and sidebar', async () => {
 
 test('the agent course introduces Kei', async () => {
   // The Agentware and evals pages leave it out; setup-vocab.test.mjs checks that.
-  for (const file of ['tutorials/build-an-agent-you-can-trust/index.html', 'tutorials/build-an-agent-you-can-trust/setup/index.html']) {
+  for (const file of ['builds/build-an-agent-you-can-trust/index.html', 'builds/build-an-agent-you-can-trust/setup/index.html']) {
     const html = await read(file);
     assert.match(html, /Kei is the platform that adds guardrails, tool-call policies, model routing and audit logs to the coding agent you already use/ , file);
     assert.match(html, /href="\/kei\/guides\/how-kei-fits-your-harness">How Kei fits your coding agent/, file);
@@ -155,7 +159,7 @@ test('the agent course introduces Kei', async () => {
 });
 
 test('course hubs go from the intro to Start lesson 1 with no Playground card (B3, D2b)', async () => {
-  for (const file of ['agentware/course/index.html', 'evals/course/index.html', 'tutorials/build-an-agent-you-can-trust/index.html']) {
+  for (const file of ['agentware/course/index.html', 'evals/course/index.html', 'builds/build-an-agent-you-can-trust/index.html']) {
     const html = await read(file);
     assert.doesNotMatch(html, /class="playground-card"/, file);
     assert.match(html, /<\/article><p><a class="button-primary" href="[^"]+">Start lesson 1<\/a><\/p>/, file);
@@ -166,7 +170,7 @@ test('only the last page of each course carries the playground card (D2b)', asyn
   for (const [dir, ids, target] of [
     ['agentware/course', ['tool-call', 'schema', 'api', 'tags', 'reasoning', 'mcp', 'loop', 'build-time', 'runtime', 'gaps'], '/loop'],
     ['evals/course', ['what-to-evaluate', 'a-case', 'graders', 'skill-evals', 'same-cases-many-models', 'reading-a-report', 'release-gate', 'build-one'], '/evals'],
-    ['tutorials/build-an-agent-you-can-trust', ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool'], '/builder'],
+    ['builds/build-an-agent-you-can-trust', ['setup', 'the-tool', 'run', 'policy', 'audit', 'kei', 'see-it', 'your-tool'], '/builder'],
   ]) {
     const pages = await pagesOf(dir, ids);
     for (const [index, id] of pages.entries()) {
@@ -182,7 +186,7 @@ test('only the last page of each course carries the playground card (D2b)', asyn
 });
 
 test('course lessons keep outbound links at the lesson end (B3)', async () => {
-  for (const dir of ['agentware/course/lessons', 'evals/course/lessons', 'tutorials/agent-course/lessons']) {
+  for (const dir of ['agentware/course/lessons', 'evals/course/lessons', 'builds/agent-course/lessons']) {
     const files = (await readdir(new URL(`../content/${dir}`, import.meta.url), { recursive: true })).filter(name => name.endsWith('.md'));
     for (const name of files) {
       const raw = await readFile(new URL(`../content/${dir}/${name}`, import.meta.url), 'utf8');
@@ -204,7 +208,7 @@ test('course pages expose their source Markdown and quickstart redirects', async
     ['agentware/course/index.html', 'agentware/course/index.md'],
     ['agentware/course/tool-call/index.html', 'agentware/course/lessons/tool-call.md'],
     ['evals/course/what-to-evaluate/index.html', 'evals/course/lessons/what-to-evaluate.md'],
-    ['tutorials/build-an-agent-you-can-trust/setup/index.html', 'tutorials/agent-course/lessons/setup.md'],
+    ['builds/build-an-agent-you-can-trust/setup/index.html', 'builds/agent-course/lessons/setup.md'],
   ]) {
     assert.ok((await read(markdownFile)).length > 0, markdownFile);
     assert.ok((await read(htmlFile)).includes(`href="/${markdownFile}" data-page-action="view_markdown"`), htmlFile);
@@ -216,7 +220,7 @@ test('course pages expose their source Markdown and quickstart redirects', async
 
 test('the docs home gives a course CTA and links to all tutorials and courses', async () => {
   const card = (await read('index.html')).match(/<div class="path-card" data-path="build"[\s\S]*?<\/ul><\/div>/)[0];
-  const course = position(card, '/tutorials/build-an-agent-you-can-trust/');
+  const course = position(card, '/builds/build-an-agent-you-can-trust/');
   assert.ok(course > 0);
   assert.match(card, /data-placement="docs-home-agentware"/);
   assert.match(await read('index.html'), /data-placement="docs-home-all-tutorials"/);
