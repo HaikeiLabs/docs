@@ -81,3 +81,7 @@ The Agentware compatibility table in `content/agentware/build/overview.md` is ge
 - Tutorials: `content/tutorials/<slug>.md` is served at `/tutorials/<slug>`, and `content/tutorials/index.md` at `/tutorials/`, which lists every tutorial page. `seo_title` (optional) replaces the `<title>` and `og:title` when the page title and the search title differ.
 - Research: `content/research/<slug>.md` is served at `/research/<slug>`, and `content/research/index.md` at `/research/`. The Research entry in the Learn menu and the Research sidebar tree appear once that index exists; the papers never join the Kei reference group. White papers live here. Each version of a paper gets its own page with its date and source commit.
 - Verbatim copies: put a line `<!-- verbatim:begin -->` above text that reproduces a historical document exactly as written. `check:language` and `check:links` skip everything after the marker and still check everything above it. The marker line is dropped from the HTML.
+
+## Draft pages
+
+Set `draft: true` in a page's front matter to omit it and its `parts` from the default build. To preview drafts locally, run `DOCS_INCLUDE_DRAFTS=1 npm run build`; draft pages display a notice and request no indexing. Published pages must not link to drafts. To launch a draft guide or Build, remove `draft: true` from its overview.

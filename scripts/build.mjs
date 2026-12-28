@@ -16,6 +16,7 @@ import { closeLink, externalAttrs, openLink } from './external-links.mjs';
 import { mergedGuideRedirects, mergedRedirects, movedGuideRedirects, movedBuildRedirects } from './redirects.mjs';
 import { papers, splitPaper } from './papers.mjs';
 import { checkBuiltLinks, checkBuiltRoutes, checkLinks } from './check-links.mjs';
+import { draftPaths } from './drafts.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const markdown = createMarkdown();
@@ -92,6 +93,7 @@ function validatePage(relativePath, raw) {
   if (descriptionLength > maxDescriptionLength) throw new Error(`${relativePath}: description is ${descriptionLength} characters; keep it to ${maxDescriptionLength} or fewer`);
   if (!allowedTypes.has(data.type)) throw new Error(`${relativePath}: type must be read-and-use, make-and-maintain, or reference`);
   if (!allowedProducts.has(data.product)) throw new Error(`${relativePath}: product must be kei or agentware`);
+  if (data.draft !== undefined && typeof data.draft !== 'boolean') throw new Error(`${relativePath}: draft must be a boolean`);
   if (data.nav_group !== undefined && !navGroups[data.product].includes(data.nav_group)) throw new Error(`${relativePath}: nav_group must be one of ${navGroups[data.product].join(', ')}`);
   if (data.seo_title !== undefined && (typeof data.seo_title !== 'string' || !data.seo_title.trim())) throw new Error(`${relativePath}: seo_title must be a non-empty string`);
   if (data.nav_title !== undefined && (typeof data.nav_title !== 'string' || !data.nav_title.trim())) throw new Error(`${relativePath}: nav_title must be a non-empty string`);
@@ -514,7 +516,7 @@ function browserTitle(title) {
   return `${page} · ${siteName}`;
 }
 
-function layout(title, nav, content, { toc = '', mermaid = false, description = homeDescription, canonical = '/', ogType = 'website', fullTitle = title, pages = [], currentPath = '', tutorial = '', notFound = false, home = false, variant = '', image, jsonLd } = {}) {
+function layout(title, nav, content, { toc = '', mermaid = false, description = homeDescription, canonical = '/', ogType = 'website', fullTitle = title, pages = [], currentPath = '', tutorial = '', notFound = false, home = false, variant = '', image, jsonLd, draft = false } = {}) {
   fullTitle = home ? homeTitle : browserTitle(fullTitle);
   const bodyClass = notFound ? 'not-found-page' : home ? 'home-page' : '';
   return `<!doctype html>
@@ -523,7 +525,7 @@ function layout(title, nav, content, { toc = '', mermaid = false, description = 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(fullTitle)}</title>
-  ${seoHead({ title: fullTitle, description, canonical, ogType, image })}
+  ${seoHead({ title: fullTitle, description, canonical, ogType, image })}${draft ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}
   ${jsonLdScripts(jsonLd)}
   <script>${themeInit}</script>
   ${ga4Snippet}
@@ -625,9 +627,9 @@ function renderPage(page, pages, links = siteLinks(pages)) {
   }
   const listing = page.relativePath === 'builds/index.md' ? (tutorialList(pages) ? `<h2>Builds</h2>${tutorialList(pages)}` : '') : page.relativePath === examplesPath ? exampleCards(examples, { heading: 'h2' }) : '';
   const actionsPage = { ...page, title: page.relativePath === 'builds/index.md' ? 'Learn' : displayTitle(page) };
-  const body = `${pageActions(actionsPage)}${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
+  const body = `${pageActions(actionsPage)}${page.draft ? '<p class="draft-notice"><strong>Draft</strong> — local preview only.</p>' : ''}${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
   const fullTitle = page.seo_title ?? page.title;
-  return { outputPath, html: layout(page.title, sidebar(pages, page.relativePath), body, { toc: renderToc(env.toc), mermaid: rendered.includes('class="mermaid"'), description: page.description.trim(), canonical: pageHref(page), ogType: 'article', fullTitle, pages, currentPath: page.relativePath, tutorial: tutorialSlug(page), jsonLd: pageStructuredData(page) }) };
+  return { outputPath, html: layout(page.title, sidebar(pages, page.relativePath), body, { toc: renderToc(env.toc), mermaid: rendered.includes('class="mermaid"'), description: page.description.trim(), canonical: pageHref(page), ogType: 'article', fullTitle, pages, currentPath: page.relativePath, tutorial: tutorialSlug(page), jsonLd: pageStructuredData(page), draft: page.draft }) };
 }
 
 // Course (owner, 2026-11-25): the hub at /agentware/course/ plus one indexable page per
@@ -636,7 +638,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
 function renderCourseHubPage(page, course, pages) {
   const intro = markdown.render(stripHtmlComments(stripLeadingTitle(page.body)), { appSource: 'docs-course-console' });
   const fullTitle = page.seo_title ?? page.title;
-  return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro, pageActions(page)), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(page, courseJsonLd(course)) }) };
+  return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro, `${pageActions(page)}${page.draft ? '<p><strong>Draft</strong> — local preview only.</p>' : ''}`), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(page, courseJsonLd(course)), draft: page.draft }) };
 }
 
 // One page of a lesson; part is null for the lesson's first page.
@@ -644,8 +646,9 @@ function renderLessonPage(page, course, lesson, part, pages, assetVersion) {
   const meta = part ? partMeta(lesson, part, course.config) : lessonMeta(lesson, course.config);
   const { title, file } = part ?? lesson;
   const lessonPage = { ...page, title, nav_title: title, description: meta.description, articleUpdated: (part ?? lesson).updated, canonicalPath: meta.path, courseParent: { title: course.hub.title, path: course.config.base }, breadcrumbParents: [{ title: course.hub.title, path: course.config.base }, ...(part ? [{ title: lesson.title, path: lessonMeta(lesson, course.config).path }] : [])], relativePath: `${course.config.id}/course/${lesson.id}/${part ? `${part.id}/` : ''}index.md` };
+  const isDraft = page.draft || lesson.draft || part?.draft;
   const sourcePage = { ...lessonPage, relativePath: `${course.config.contentPath ?? `${course.config.id}/course`}/lessons/${file}` };
-  return { url: meta.path, source: sourcePage.relativePath, outputPath: `${meta.path.slice(1)}index.html`, html: layout(title, renderCourseRail(course, lesson.id, part?.id), renderLesson(course, lesson, { part, assetVersion, titleActions: pageActions(sourcePage, { lesson: true }) }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(lessonPage) }) };
+  return { url: meta.path, source: sourcePage.relativePath, outputPath: `${meta.path.slice(1)}index.html`, html: layout(title, renderCourseRail(course, lesson.id, part?.id), renderLesson(course, lesson, { part, assetVersion, titleActions: `${pageActions(sourcePage, { lesson: true })}${isDraft ? '<p><strong>Draft</strong> — local preview only.</p>' : ''}` }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(lessonPage), draft: isDraft }) };
 }
 
 function renderHome(pages) {
@@ -757,7 +760,8 @@ export async function loadDocs(contentDir = path.join(repoRoot, 'content')) {
   const pages = [];
   for (const file of files) pages.push(validatePage(file.relativePath, await readFile(file.absolute, 'utf8')));
   pages.sort((a, b) => a.product.localeCompare(b.product) || a.relativePath.localeCompare(b.relativePath));
-  checkNavOrder(pages);
+  const drafts = draftPaths(pages);
+  checkNavOrder(pages.filter(page => !drafts.has(page.relativePath)));
   checkNavParents(pages);
   return pages;
 }
@@ -771,12 +775,58 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     return openLink(tokens, index, options, env, self);
   };
   markdown.renderer.rules.link_close = closeLink;
-  const pages = attachGuideParts(await loadDocs(contentDir));
+  const allPages = await loadDocs(contentDir);
+  const drafts = draftPaths(allPages);
+  const includeDrafts = process.env.DOCS_INCLUDE_DRAFTS === '1';
+  const routeKey = route => {
+    const url = new URL(route, docsUrl);
+    return url.origin === docsUrl ? url.pathname.replace(/\.(?:md|html)$/, '').replace(/\/$/, '') : '';
+  };
+  const hiddenRoutes = new Set();
+  if (!includeDrafts) for (const page of allPages.filter(page => drafts.has(page.relativePath))) {
+    hiddenRoutes.add(routeKey(pageHref(page)));
+    hiddenRoutes.add(routeKey(`/${page.relativePath}`));
+  }
+  attachGuideParts(allPages); // Validate ownership before excluding any draft parts.
+  const selected = allPages.filter(page => includeDrafts || !drafts.has(page.relativePath)).map(page => {
+    const visible = drafts.has(page.relativePath) ? { ...page, draft: true } : { ...page };
+    if (!includeDrafts && drafts.has(visible.nav_parent)) delete visible.nav_parent;
+    if (!includeDrafts && Array.isArray(visible.parts)) visible.parts = visible.parts.filter(slug => !drafts.has(path.posix.join(path.posix.dirname(page.relativePath), `${slug}.md`)));
+    return visible;
+  });
+  const pages = attachGuideParts(selected);
   const courses = new Map();
   for (const config of Object.values(courseConfigs)) {
     const dir = config.contentPath ? path.join(contentDir, config.contentPath) : config.id === 'agentware' ? courseDir : path.join(contentDir, config.id, 'course');
     if (!existsSync(path.join(dir, 'index.md'))) continue;
+    const draftHubPath = config.contentPath ? `${config.contentPath}/index.md` : `${config.id}/course/index.md`;
+    if (drafts.has(draftHubPath) && !includeDrafts) continue;
     const course = loadCourse(dir, { latest: readLatestAgentware(compatFile) });
+    const allLessons = course.lessons;
+    if (!includeDrafts) for (const lesson of allLessons) {
+      const lessonHidden = Boolean(lesson.draft);
+      if (lessonHidden) {
+        hiddenRoutes.add(routeKey(`${config.base}${lesson.id}/`));
+        hiddenRoutes.add(routeKey(`/${draftHubPath.replace(/index\.md$/, '')}lessons/${lesson.id}.md`));
+      }
+      for (const part of lesson.parts) if (lessonHidden || part.draft) {
+        hiddenRoutes.add(routeKey(`${config.base}${lesson.id}/${part.id}/`));
+        hiddenRoutes.add(routeKey(`/${draftHubPath.replace(/index\.md$/, '')}lessons/${lesson.id}/${part.id}.md`));
+      }
+    }
+    course.lessons = allLessons.filter(lesson => includeDrafts || !lesson.draft).map(lesson => ({
+      ...lesson,
+      parts: lesson.parts.filter(part => includeDrafts || (!lesson.draft && !part.draft))
+        .map(part => lesson.draft ? { ...part, draft: true } : part),
+    }));
+    if (!includeDrafts) {
+      course.hub.groups = course.hub.groups.flatMap((group, index) => {
+        const start = allLessons.findIndex(lesson => lesson.id === group.from);
+        const end = index + 1 < course.hub.groups.length ? allLessons.findIndex(lesson => lesson.id === course.hub.groups[index + 1].from) : allLessons.length;
+        const first = allLessons.slice(start, end).find(lesson => !lesson.draft);
+        return first ? [{ ...group, from: first.id }] : [];
+      });
+    }
     if (course.hub.course !== config.id) throw new Error(`${dir}: expected course: ${config.id}`);
     courses.set(config.id, { course, dir });
     for (const warning of course.warnings) console.warn(formatWarning(warning));
@@ -784,11 +834,12 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     // may hold the real hub too; its front matter must not mix into the fixture course.
     const relativePath = config.contentPath ? `${config.contentPath}/index.md` : `${config.id}/course/index.md`;
     const hub = validatePage(relativePath, await readFile(path.join(dir, 'index.md'), 'utf8'));
+    if (drafts.has(relativePath)) hub.draft = true;
     const existing = pages.findIndex(page => page.relativePath === relativePath);
     if (existing === -1) pages.push(hub);
     else pages[existing] = hub;
   }
-  checkNavOrder(pages);
+  checkNavOrder(pages.filter(page => !page.draft));
   checkNavParents(pages);
   pages.forEach((page, index) => { if (papers[page.relativePath]) pages[index] = splitPaper(page, markdown); });
   await checkLinks(contentDir);
@@ -823,7 +874,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     const hubPath = entry?.course.config.contentPath ? `${entry.course.config.contentPath}/index.md` : `${page.course}/course/index.md`;
     const course = entry && page.relativePath === hubPath ? entry.course : null;
     if (course) {
-      result = renderCourseHubPage(page, course, pages);
+      if (course.lessons.length) result = renderCourseHubPage(page, course, pages);
       if (newestUpdated(course.lessons)) lastmod.set(pageHref(page), newestUpdated(course.lessons));
       for (const [lesson, part] of course.lessons.flatMap((entry) => [null, ...entry.parts].map((item) => [entry, item]))) {
         const lessonPage = renderLessonPage(page, course, lesson, part, pages, version);
@@ -898,7 +949,11 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
       `${base}/docs/whitepapers/policy-decision-and-enforcement.pdf https://haikeilabs.com/whitepapers/policy-decision-and-enforcement.pdf 301`,
     ]),
     '',
-  ].join('\n'));
+  ].filter(line => {
+    if (includeDrafts || !line) return true;
+    const [from, to] = line.split(/\s+/);
+    return !hiddenRoutes.has(routeKey(from)) && !hiddenRoutes.has(routeKey(to));
+  }).join('\n'));
   await writeFile(path.join(outputDir, 'index.html'), renderHome(pages));
   // Page manifest consumed by `kei docs` (HAI-735). Keep this shape stable.
   const manifest = orderedPages(pages).filter(page => page.relativePath !== retiredBuildPath).map((page) => ({ slug: pageSlug(page), title: page.paper ? page.seo_title : page.title, path: pageHref(page), product: page.product }));
