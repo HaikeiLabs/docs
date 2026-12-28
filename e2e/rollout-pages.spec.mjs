@@ -5,7 +5,7 @@ const pages = [
   ['/quickstart/claude-code', 'Connect Claude Code to Kei', 'quickstart-claude-code'],
   ['/quickstart/codex', 'Connect Codex to Kei', 'quickstart-codex'],
   ['/quickstart/opencode', 'Connect OpenCode to Kei', 'quickstart-opencode'],
-  ['/quickstart/pi', 'Connect Pi to Kei', 'quickstart-pi'],
+  ['/quickstart/pi-in-sandbox', 'Connect Pi to Kei in a sandbox', 'quickstart-pi-in-sandbox'],
   ['/quickstart/first-policies', 'Test an allow and a deny', 'quickstart-first-policies'],
   ['/quickstart/pi-first-policies', 'Test an allow and a deny in Pi', 'quickstart-pi-first-policies'],
   ['/quickstart/open-webui', 'Connect Open WebUI to Kei', 'quickstart-open-webui'],
@@ -63,5 +63,15 @@ test('the rollout guide leads to each step', async ({ page }, info) => {
     await page.goto('/guides/roll-out-kei/');
     await page.locator('main article').getByRole('link', { name: link, exact: true }).first().click();
     await expect(page.locator('main h1')).toHaveText(title);
+  }
+});
+
+test('old Pi links keep their fragments through one redirect', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium');
+  for (const fragment of ['1-install-the-kei-cli', '2-create-the-sandbox', '3-add-two-policies', '4-run-one-allowed-and-one-denied-call']) {
+    await page.goto(`/quickstart/pi#${fragment}`);
+    const destination = fragment.startsWith('1-') || fragment.startsWith('2-') ? 'pi-in-sandbox' : 'pi-first-policies';
+    await expect(page).toHaveURL(new RegExp(`/quickstart/${destination}#${fragment}$`));
+    await expect(page.locator(`[id="${fragment}"]`)).toHaveCount(1);
   }
 });

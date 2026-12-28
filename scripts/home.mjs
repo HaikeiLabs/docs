@@ -64,7 +64,7 @@ function agents(link) {
         setup('connect-pi', 'install the Pi adapter'),
         link('agentware/build/start-the-runtime-daemon.md', '/agentware/build/start-the-runtime-daemon', 'start the daemon'),
       ].filter(Boolean).join(', then ')}.`,
-      note: everyone, results: shellResults, more: [quickstart('pi')],
+      note: everyone, results: shellResults, more: [quickstart('pi-in-sandbox')],
     },
     {
       id: 'open-webui', name: 'Open WebUI', ask: 'Ask your coding agent',

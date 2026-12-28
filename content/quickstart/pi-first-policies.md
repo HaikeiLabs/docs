@@ -9,7 +9,7 @@ nav_order: 203
 
 # Test an allow and a deny in Pi
 
-These are the last two steps of [Connect Pi to Kei](/quickstart/pi). The sandbox must exist first.
+These are the last two steps of [Connect Pi to Kei in a sandbox](/quickstart/pi-in-sandbox). The sandbox must exist first.
 
 ## 3. Add two policies
 
@@ -22,7 +22,7 @@ kei policy create --workspace Default --group autogroup:member --deny "shell:git
 
 ## 4. Run one allowed and one denied call
 
-Start Pi, then ask for each call:
+Start Pi in the sandbox, then ask for each call:
 
 ```sh
 openshell sandbox exec pi-agent --tty -- start-pi

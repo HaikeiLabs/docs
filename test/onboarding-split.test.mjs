@@ -104,7 +104,7 @@ const sections = {
   '/quickstart/claude-code': { '1-install-the-kei-cli': '', '2-sign-in': '', '3-connect-claude-code': '', ...policies },
   '/quickstart/codex': { '1-install-the-kei-cli': '', '2-sign-in': '', '3-connect-codex': '', ...policies },
   '/quickstart/opencode': { '1-install-the-kei-cli': '', '2-sign-in': '', '3-connect-opencode': '', ...policies },
-  '/quickstart/pi': {
+  '/quickstart/pi-in-sandbox': {
     '1-install-the-kei-cli': '', '2-create-the-sandbox': '',
     '3-add-two-policies': '/quickstart/pi-first-policies#3-add-two-policies',
     '4-run-one-allowed-and-one-denied-call': '/quickstart/pi-first-policies#4-run-one-allowed-and-one-denied-call',
