@@ -35,7 +35,7 @@ const allowedProducts = new Set(['kei', 'agentware']);
 // picks one of its product's groups with nav_group. Learn and Research group by path.
 const navGroups = {
   agentware: ['Get started', 'Add permissions and audit', 'Guides', 'Reference'],
-  kei: ['Get started', 'Roll out to your organization', 'Write policies', 'Connect data', 'See what happened', 'Guides', 'Reference'],
+  kei: ['Overview', 'Get started', 'Roll out to your organization', 'Write policies', 'Connect data', 'See what happened', 'Manage agents', 'Workspaces', 'Troubleshooting', 'Guides', 'Reference'],
 };
 // Short steps that other pages link to. They stay out of the sidebar and index.json.
 const foldedKeiSteps = new Set(['kei/get-started/give-a-group-access.md', 'kei/get-started/sign-in.md']);
@@ -91,6 +91,7 @@ function validatePage(relativePath, raw) {
   if (data.nav_group !== undefined && !navGroups[data.product].includes(data.nav_group)) throw new Error(`${relativePath}: nav_group must be one of ${navGroups[data.product].join(', ')}`);
   if (data.seo_title !== undefined && (typeof data.seo_title !== 'string' || !data.seo_title.trim())) throw new Error(`${relativePath}: seo_title must be a non-empty string`);
   if (data.nav_title !== undefined && (typeof data.nav_title !== 'string' || !data.nav_title.trim())) throw new Error(`${relativePath}: nav_title must be a non-empty string`);
+  if (data.nav_parent !== undefined && (typeof data.nav_parent !== 'string' || !data.nav_parent.trim())) throw new Error(`${relativePath}: nav_parent must be a content path without .md, like kei/workspaces`);
   if (data.nav_order !== undefined && (!Number.isInteger(data.nav_order) || data.nav_order < 0)) throw new Error(`${relativePath}: nav_order must be a non-negative integer`);
   const parts = relativePath.split('/');
   // Product-root hub pages (content/<product>/<slug>.md) are allowed alongside section pages.
@@ -110,7 +111,7 @@ function validatePage(relativePath, raw) {
     throw new Error(`${relativePath}: validated must be a real YYYY-MM-DD date and validated_with must match kei vX.Y.Z`);
   }
   if (data.order !== undefined && !(Number.isInteger(data.order) && data.order > 0)) throw new Error(`${relativePath}: order must be a positive integer`);
-  return { ...data, seo_title: data.seo_title?.trim(), nav_title: data.nav_title?.trim(), nav_group: data.nav_group ?? 'Reference', nav_order: data.nav_order, validated, validated_with: validatedWith, body: parsed.content, relativePath };
+  return { ...data, seo_title: data.seo_title?.trim(), nav_title: data.nav_title?.trim(), nav_group: data.nav_group ?? 'Reference', nav_order: data.nav_order, nav_parent: data.nav_parent && `${data.nav_parent.trim()}.md`, validated, validated_with: validatedWith, body: parsed.content, relativePath };
 }
 
 async function markdownFiles(directory, root = directory) {
@@ -156,6 +157,22 @@ function navProduct(page) {
   return page.product === 'agentware' ? 'agentware' : 'kei';
 }
 
+// A page with nav_parent sits under that page in the sidebar, right after it in reading order.
+function nestPages(sectionPages) {
+  return sectionPages.filter((page) => !page.nav_parent)
+    .flatMap((page) => [page, ...sectionPages.filter((child) => child.nav_parent === page.relativePath)]);
+}
+
+// Nesting is one level deep and stays inside one sidebar group, so no page can drop out of the sidebar.
+function checkNavParents(pages) {
+  for (const page of pages.filter((entry) => entry.nav_parent)) {
+    const parent = pages.find((entry) => entry.relativePath === page.nav_parent);
+    if (!parent) throw new Error(`${page.relativePath}: nav_parent ${page.nav_parent} is not a page`);
+    if (parent.nav_parent) throw new Error(`${page.relativePath}: nav_parent ${page.nav_parent} is nested itself; use its parent`);
+    if (navProduct(parent) !== navProduct(page) || parent.nav_group !== page.nav_group) throw new Error(`${page.relativePath}: nav_parent ${page.nav_parent} must be in the same nav_group`);
+  }
+}
+
 // Sidebar sections in display order: [{ product, label, group, pages }], empty sections dropped.
 // Explicit nav_order is preferred; the legacy `order` field remains supported during migration.
 function navSections(pages) {
@@ -171,12 +188,12 @@ function navSections(pages) {
   if (tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Builds', pages: tutorialPages });
   const keiOverview = pages.find((page) => page.relativePath === keiOverviewPath);
   for (const [product, label] of navProducts.filter(([key]) => ['agentware', 'kei'].includes(key))) {
-    if (product === 'kei' && keiOverview) sections.push({ product, label, group: 'Overview', pages: [keiOverview] });
     for (const group of navGroups[product]) {
       const sectionPages = pages.filter((page) => navProduct(page) === product && page.nav_group === group && page.relativePath !== keiOverviewPath
         && !(product === 'kei' && foldedKeiSteps.has(page.relativePath)));
       sectionPages.sort((a, b) => (a.nav_order ?? a.order ?? Number.MAX_SAFE_INTEGER) - (b.nav_order ?? b.order ?? Number.MAX_SAFE_INTEGER) || a.relativePath.localeCompare(b.relativePath));
-      if (sectionPages.length) sections.push({ product, label, group, pages: sectionPages });
+      if (product === 'kei' && group === 'Overview' && keiOverview) sectionPages.unshift(keiOverview);
+      if (sectionPages.length) sections.push({ product, label, group, pages: nestPages(sectionPages) });
     }
   }
   // R25: the papers have their own tree and stay out of the Kei reference group.
@@ -237,7 +254,15 @@ function sidebar(pages, currentPath = '') {
     const currentSections = sections.filter((section) => section.product === product);
     if (!currentSections.length) return '';
     const groups = currentSections.map((section) => {
-      const entries = section.pages.map((page) => `<li${page.relativePath === 'builds/index.md' ? ' class="nav-start-here"' : ''}><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : hasSection(page) ? ' aria-current="true"' : ''}>${escapeHtml(navTitle(page))}</a></li>`).join('');
+      const entry = (page) => {
+        const children = section.pages.filter((child) => child.nav_parent === page.relativePath);
+        const className = page.relativePath === 'builds/index.md' ? 'nav-start-here' : children.length ? 'nav-parent' : '';
+        // The page keeps its own link; the arrow next to it opens the pages under it without leaving this one.
+        const open = [page, ...children].some((item) => item.relativePath === currentPath);
+        const nested = children.length ? `<details class="nav-children"${open ? ' open' : ''}><summary aria-label="Pages under ${escapeHtml(navTitle(page))}"></summary><ul>${children.map(entry).join('')}</ul></details>` : '';
+        return `<li${className ? ` class="${className}"` : ''}><a href="${pageHref(page)}"${page.relativePath === currentPath ? ' aria-current="page"' : hasSection(page) ? ' aria-current="true"' : ''}>${escapeHtml(navTitle(page))}</a>${nested}</li>`;
+      };
+      const entries = section.pages.filter((page) => !page.nav_parent).map(entry).join('');
       const playgroundPlacement = 'docs-sidebar-learn-playground';
       // R8: on the home the header's Learn menu is the one way into the Playground.
       const playground = section.group === 'Courses' && currentPath !== '' ? `<li><a${externalAttrs(playgroundHref('/', playgroundPlacement))} href="${escapeHtml(playgroundHref('/', playgroundPlacement))}" data-placement="${playgroundPlacement}">Try the Playground${externalArrow}</a></li>` : '';
@@ -474,7 +499,9 @@ function layout(title, nav, content, { toc = '', mermaid = false, description = 
 `;
 }
 
-function pager(ordered, page) {
+// From a page that others sit under, Next goes on to the next step, not into the details.
+function pager(pagesInOrder, page) {
+  const ordered = page.nav_parent ? pagesInOrder : pagesInOrder.filter((entry) => !entry.nav_parent);
   const { prev, next } = neighbours(ordered, page);
   if (!prev && !next) return '';
   const link = (target, dir, label) => target
@@ -660,6 +687,7 @@ export async function loadDocs(contentDir = path.join(repoRoot, 'content')) {
   for (const file of files) pages.push(validatePage(file.relativePath, await readFile(file.absolute, 'utf8')));
   pages.sort((a, b) => a.product.localeCompare(b.product) || a.relativePath.localeCompare(b.relativePath));
   checkNavOrder(pages);
+  checkNavParents(pages);
   return pages;
 }
 
@@ -690,6 +718,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     else pages[existing] = hub;
   }
   checkNavOrder(pages);
+  checkNavParents(pages);
   pages.forEach((page, index) => { if (papers[page.relativePath]) pages[index] = splitPaper(page, markdown); });
   await checkLinks(contentDir);
   await rm(outputDir, { recursive: true, force: true });
