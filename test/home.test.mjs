@@ -128,7 +128,7 @@ test('tutorials: content/builds/<slug>.md builds /builds/<slug>, index.md builds
   assert.match(tutorial, new RegExp(`<link rel="canonical" href="${docs}/builds/example-agent">`));
   const index = await read(paths, 'builds/index.html');
   assert.match(index, new RegExp(`<link rel="canonical" href="${docs}/builds/">`));
-  assert.match(index, /<title>Agentware tutorials: build task-specific AI agents<\/title>/);
+  assert.match(index, /<title>Agentware tutorials: build task-specific AI agents · Haikei docs<\/title>/);
   assert.match(index, /<h1>Learn<\/h1>/);
   assert.match(index, /href="\/builds\/example-agent"/);
   assert.equal((await stat(path.join(paths.outputDir, 'builds/index.md'))).isFile(), true);

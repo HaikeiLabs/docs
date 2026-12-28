@@ -18,7 +18,7 @@ for (const theme of ['light', 'dark']) {
       for (const [id, title] of lessons) {
         await page.goto(`/agentware/course/${id}/`);
         await expect(page).toHaveURL(new RegExp(`/agentware/course/${id}/$`));
-        await expect(page).toHaveTitle(`${title} · Agentware course`);
+        await expect(page).toHaveTitle(`${title} · Haikei docs`);
         await expect(page.locator('.lesson')).toHaveCount(1);
         await expect(page.locator('.lesson:visible h1')).toHaveText(title);
         await expect(page.locator(`[data-lesson-link="${id}"]`)).toHaveAttribute('aria-current', 'page');

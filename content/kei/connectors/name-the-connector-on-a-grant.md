@@ -1,4 +1,5 @@
 ---
+seo_title: "Name a connector in an agent tool grant"
 title: Name the connector when you grant an agent tool
 nav_title: Name the connector on a tool grant
 description: "Why a grant on an agent tool must name the connector whose credential it may receive, and why time-bound grants release none."

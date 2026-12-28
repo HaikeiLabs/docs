@@ -1,4 +1,5 @@
 ---
+seo_title: "Kei connector contracts specification"
 title: kei-connector-contracts, the platform specification
 description: "What kei-connector-contracts contains: tool definition schemas, the call template validator, capabilities, providers, and conformance tests."
 type: reference

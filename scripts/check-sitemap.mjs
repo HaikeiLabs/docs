@@ -1,65 +1,82 @@
+import { spawn } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { parseHeaders } from './headers.mjs';
+
 const baseUrl = process.env.DOCS_BASE_URL ?? 'http://127.0.0.1:4192';
-
-function parseUrls(xml) {
-  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
-}
-
-function markdownPath(pathname) {
-  if (pathname === '/') return '/index.md';
-  if (pathname === '/builds/build-an-agent-you-can-trust/') return '/builds/agent-course/index.md';
-  if (pathname === '/skills/') return '/skills.md';
-  if (pathname.endsWith('/')) return `${pathname}index.md`;
-  return `${pathname}.md`;
-}
-
-function decodeHtml(value) {
-  return value.replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" })[entity]);
-}
+const origin = 'https://docs.haikeilabs.com';
+let server;
+const decode = value => value.replace(/&(?:amp|lt|gt|quot|#39);/g, entity => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" })[entity]);
+const get = async (url, options) => {
+  const response = await fetch(`${baseUrl}${url}`, { redirect: 'manual', ...options });
+  if (response.status !== 200) throw new Error(`${url} returned ${response.status}, expected 200`);
+  return response;
+};
 
 async function main() {
-  const sitemapResponse = await fetch(`${baseUrl}/sitemap.xml`);
-  if (!sitemapResponse.ok) throw new Error(`sitemap.xml returned ${sitemapResponse.status}`);
-  const urls = parseUrls(await sitemapResponse.text());
-  if (!urls.length) throw new Error('sitemap.xml contains no URLs');
-
-  const llmsResponse = await fetch(`${baseUrl}/llms.txt`);
-  if (!llmsResponse.ok) throw new Error(`llms.txt returned ${llmsResponse.status}`);
-  const llms = await llmsResponse.text();
-  const listed = [...llms.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map(([, url]) => url);
-  const missing = urls.filter((url) => !listed.includes(url));
-  const extra = listed.filter((url) => !urls.includes(url));
-  if (missing.length || extra.length) throw new Error(`llms.txt URL mismatch; missing: ${missing.join(', ') || 'none'}; extra: ${extra.join(', ') || 'none'}`);
-
-  const indexResponse = await fetch(`${baseUrl}/index.json`);
-  if (!indexResponse.ok) throw new Error(`index.json returned ${indexResponse.status}`);
-  const manifest = await indexResponse.json();
-  const markdownPaths = ['/index.md', ...manifest.map(({ path }) => markdownPath(path))];
-  for (const pathname of [...new Set(markdownPaths)]) {
-    const response = await fetch(`${baseUrl}${pathname}`, { method: 'HEAD' });
-    if (!response.ok) throw new Error(`${pathname} returned ${response.status}`);
-    if (!/noindex/i.test(response.headers.get('x-robots-tag') ?? '')) throw new Error(`${pathname} is missing X-Robots-Tag: noindex`);
+  if (!process.env.DOCS_BASE_URL) {
+    server = spawn(process.execPath, ['scripts/preview.mjs'], { env: { ...process.env, PORT: '4192' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Preview server did not start')), 10000);
+      server.stdout.once('data', () => { clearTimeout(timer); resolve(); });
+      server.once('exit', code => { clearTimeout(timer); reject(new Error(`Preview server exited: ${code}`)); });
+    });
   }
-
-  for (const url of urls) {
+  const sitemap = await (await get('/sitemap.xml')).text();
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => decode(url));
+  if (!urls.length || new Set(urls).size !== urls.length) throw new Error('Sitemap is empty or has duplicate URLs');
+  const llms = await (await get('/llms.txt')).text();
+  const fullResponse = await get('/llms-full.txt');
+  if (!/^text\/plain\b/i.test(fullResponse.headers.get('content-type') ?? '')) throw new Error('llms-full.txt has the wrong content type');
+  if (!fullResponse.headers.get('cache-control')) throw new Error('llms-full.txt is missing a cache rule');
+  const full = await fullResponse.text();
+  if (!process.env.DOCS_BASE_URL) {
+    const rules = parseHeaders(await readFile(`${process.env.PREVIEW_DIR ?? 'dist'}/_headers`, 'utf8'));
+    if (rules.length > 100) throw new Error(`_headers has ${rules.length} rules; maximum is 100`);
+  }
+  if (!llms.includes(`${origin}/llms-full.txt`)) throw new Error('llms.txt does not link to llms-full.txt');
+  const listed = [...llms.matchAll(/^- \[([^\]]+)\]\((https:\/\/docs\.haikeilabs\.com[^)]+)\) · Markdown: https:\/\/docs\.haikeilabs\.com(\/[^\s]+)$/gm)];
+  const listedUrls = listed.map(entry => entry[2]);
+  if (urls.length !== listedUrls.length || urls.some(url => !listedUrls.includes(url)) || new Set(listedUrls).size !== listedUrls.length) throw new Error('llms.txt and sitemap URLs differ');
+  for (const group of ['Get started', 'Builds', 'Agentware', 'Kei', 'Learn', 'Resources']) if (!llms.includes(`## ${group}\n`)) throw new Error(`llms.txt is missing ${group}`);
+  let group = '';
+  for (const line of llms.split('\n')) {
+    if (line.startsWith('## ')) group = line.slice(3);
+    const url = line.match(/^- \[[^\]]+\]\((https:\/\/docs\.haikeilabs\.com[^)]+)\)/)?.[1];
+    if (!url) continue;
     const route = new URL(url).pathname;
-    const response = await fetch(`${baseUrl}${route}`);
-    if (!response.ok) throw new Error(`${url} returned ${response.status}`);
-    const html = await response.text();
-    const title = decodeHtml(html.match(/<title>([^<]*)<\/title>/i)?.[1] ?? '');
-    const h1Count = [...html.matchAll(/<h1\b/gi)].length;
-    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1];
-    const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
-    if (h1Count !== 1) throw new Error(`${url} has ${h1Count} H1 elements; expected one`);
-    if (title.length > 65) throw new Error(`${url} title is ${title.length} characters; maximum is 65`);
-    if (canonical !== url) throw new Error(`${url} canonical is ${canonical ?? 'missing'}`);
-    if (!jsonLd.length) throw new Error(`${url} has no JSON-LD`);
-    for (const [, value] of jsonLd) JSON.parse(value);
+    const expected = route === '/' || route === '/get-started' || route.startsWith('/quickstart/') ? 'Get started' : route.startsWith('/builds/') ? 'Builds' : route.startsWith('/agentware/') ? 'Agentware' : route.startsWith('/kei/') ? 'Kei' : route.startsWith('/evals/') ? 'Learn' : 'Resources';
+    if (group !== expected) throw new Error(`${url} is listed under ${group}, expected ${expected}`);
   }
-
-  console.log(`Checked ${urls.length} sitemap URLs, ${markdownPaths.length} Markdown copies, their metadata and JSON-LD, and llms.txt.`);
+  const robots = await (await get('/robots.txt')).text();
+  const groups = robots.split(/(?=^User-agent:)/im);
+  for (const crawler of ['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'Google-Extended', 'PerplexityBot']) {
+    const relevant = groups.filter(group => new RegExp(`^User-agent:\\s*(?:\\*|${crawler})\\s*$`, 'im').test(group));
+    if (!relevant.length || relevant.some(group => /^Disallow:\s*\S+/im.test(group))) throw new Error(`robots.txt blocks ${crawler}`);
+  }
+  let position = 0;
+  for (const [, title, url, markdown] of listed) {
+    const route = new URL(url).pathname;
+    const response = await get(route);
+    const html = await response.text();
+    const actualTitle = decode(html.match(/<title>([^<]*)<\/title>/i)?.[1] ?? '');
+    if (route !== '/' && (actualTitle.length > 60 || !actualTitle.endsWith(' · Haikei docs') || / \| Agentware| · Haikei docs · Haikei docs/.test(actualTitle))) throw new Error(`${url} has invalid title: ${actualTitle}`);
+    if ([...html.matchAll(/<h1\b/gi)].length !== 1) throw new Error(`${url} does not have exactly one H1`);
+    if (html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1] !== url) throw new Error(`${url} has an incorrect canonical URL`);
+    const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map(([, json]) => JSON.parse(json));
+    const breadcrumb = schemas.find(schema => schema['@type'] === 'BreadcrumbList');
+    if (!breadcrumb || breadcrumb.itemListElement.at(-1)?.item !== url) throw new Error(`${url} has an incorrect breadcrumb`);
+    const types = schemas.map(schema => schema['@type']);
+    if ((route.startsWith('/quickstart/') || route.startsWith('/builds/')) && !types.includes('HowTo')) throw new Error(`${url} is missing HowTo`);
+    if (route !== '/' && !types.some(type => ['HowTo', 'Course', 'TechArticle'].includes(type))) throw new Error(`${url} is missing page structured data`);
+    const copyResponse = await get(markdown);
+    if (!/noindex/i.test(copyResponse.headers.get('x-robots-tag') ?? '')) throw new Error(`${markdown} is missing X-Robots-Tag: noindex`);
+    const copy = await copyResponse.text();
+    const header = `# ${title}\n\n${url}\n\n`;
+    const found = full.indexOf(header, position);
+    if (found < position || full.slice(found + header.length, found + header.length + copy.length) !== copy) throw new Error(`${url} is missing or out of order in llms-full.txt`);
+    position = found + header.length + copy.length;
+  }
+  console.log(`Checked ${urls.length} sitemap pages, Markdown copies, structured data, robots, and agent indexes; llms-full.txt is ${Buffer.byteLength(full)} bytes.`);
 }
 
-main().catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+try { await main(); } catch (error) { console.error(error.message); process.exitCode = 1; } finally { server?.kill(); }

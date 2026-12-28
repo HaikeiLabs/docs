@@ -1,4 +1,5 @@
 ---
+seo_title: "OpenAI and Anthropic tool call formats"
 id: compare-the-formats
 title: "How do OpenAI and Anthropic represent the same tool call?"
 lede: "Follow Tokyo through the three tabs, one for each message your program sends or receives."

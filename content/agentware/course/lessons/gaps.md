@@ -2,7 +2,7 @@
 id: gaps
 num: 10
 title: "Agentware tool-calling gaps: how do you find one?"
-seo_title: "Agentware tool-calling gaps: how do you find one?"
+seo_title: "Find Agentware tool-calling gaps"
 description: "See how this course found the Agentware SDK's tool-call gaps for GPT-OSS Harmony and MiniMax M2, both now fixed, and how to check a new model family yourself."
 parts:
   - check-a-model-family

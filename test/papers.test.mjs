@@ -121,7 +121,7 @@ test('R32: section pages keep the citation and historical status of their paper'
       const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
       const part = schemas.find((schema) => schema['@type'] === 'TechArticle');
       assert.deepEqual(part.isPartOf, { '@type': 'TechArticle', headline: title, url: `${docs}/research/${name}` });
-      assert.deepEqual(schemas.find((schema) => schema['@type'] === 'BreadcrumbList').itemListElement.map((item) => item.item), [`${docs}/`, `${docs}/research/${name}`, `${docs}${url}`]);
+      assert.deepEqual(schemas.find((schema) => schema['@type'] === 'BreadcrumbList').itemListElement.map((item) => item.item), [`${docs}/`, `${docs}/research/`, `${docs}/research/${name}`, `${docs}${url}`]);
       assert.equal(/Historical version, superseded/.test(article(html)), historical, url);
     }
   }

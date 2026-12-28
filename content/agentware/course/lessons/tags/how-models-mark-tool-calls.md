@@ -1,4 +1,5 @@
 ---
+seo_title: "Tool call tags in Qwen3, GPT-OSS and Claude"
 id: how-models-mark-tool-calls
 title: "How do Qwen3, GPT-OSS and Claude mark a tool call?"
 lede: "A chat template turns messages into text. Tool calls are part of that text, and each model family marks them its own way."

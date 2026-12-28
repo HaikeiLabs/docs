@@ -1,5 +1,5 @@
 ---
-seo_title: Install Haikei Skills for your coding assistant
+seo_title: "Install Haikei Skills for coding assistants"
 description: One command teaches your coding assistant to build with Agentware and Kei. Pick your assistant, copy the command, and try a starter prompt.
 title: Install Haikei Skills
 type: reference

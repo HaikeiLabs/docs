@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import { newestUpdated, readLatestAgentware } from './course-version.mjs';
 import { defaultCompatFile, formatWarning } from './course-validate.mjs';
-import { courseConfigs, courseJsonLd, lessonJsonLd, lessonMarkdownCopy, lessonMeta, loadCourse, partJsonLd, partMeta, playgroundHref, renderCourseHub, renderCourseRail, renderLesson, renderPlaygroundCard } from './course.mjs';
+import { courseConfigs, courseJsonLd, lessonMarkdownCopy, lessonMeta, loadCourse, partMeta, playgroundHref, renderCourseHub, renderCourseRail, renderLesson, renderPlaygroundCard } from './course.mjs';
 import { createMarkdown, escapeHtml, neighbours, renderKeiIntroduction, renderToc, stripHtmlComments, stripLeadingTitle } from './render.mjs';
 import { examples, exampleCards, examplesMarkdown } from './examples.mjs';
 import { homeBody, homeMarkdown } from './home.mjs';
@@ -128,6 +128,7 @@ async function markdownFiles(directory, root = directory) {
 // Every other page drops .md (/kei/get-started/sign-in).
 const folderPages = new Set(['skills.md']);
 function pageHref(page) {
+  if (page.canonicalPath) return page.canonicalPath;
   if (page.course && courseConfigs[page.course]) return courseConfigs[page.course].base;
   if (page.relativePath.endsWith('/index.md')) return `/${page.relativePath.slice(0, -'index.md'.length)}`;
   if (page.relativePath.startsWith('guides/')) return `/${page.relativePath.replace(/\.md$/, '')}/`;
@@ -381,16 +382,25 @@ function structuredData(value) {
 function breadcrumbJsonLd(page) {
   const current = pageHref(page);
   const items = [{ name: 'Docs home', item: `${docsUrl}/` }];
+  const section = current.startsWith('/builds/') ? ['Builds', '/builds/']
+    : current.startsWith('/agentware/') ? ['Agentware', '/agentware/build/overview']
+    : current.startsWith('/kei/') ? ['Kei', '/kei/overview']
+    : current.startsWith('/quickstart/') ? ['Get started', '/get-started']
+    : current.startsWith('/evals/') ? ['Learn', '/builds/']
+    : current.startsWith('/research/') ? ['Research', '/research/'] : null;
+  if (section && section[1] !== current && (!page.paper || section[1] !== page.paper.href)) items.push({ name: section[0], item: `${docsUrl}${section[1]}` });
   if (page.paper) items.push({ name: page.paper.title, item: `${docsUrl}${page.paper.href}` });
+  for (const parent of page.breadcrumbParents ?? []) if (parent.path !== current && !items.some(item => item.item === `${docsUrl}${parent.path}`)) items.push({ name: parent.title, item: `${docsUrl}${parent.path}` });
   if (current !== '/') items.push({ name: page.paper ? page.title : page.nav_title ?? page.title.replace(/ \| .+$/, ''), item: `${docsUrl}${current}` });
   return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((entry, index) => ({ '@type': 'ListItem', position: index + 1, name: entry.name, item: entry.item })) };
 }
 
 function pageStructuredData(page, contentData) {
-  const primary = contentData ?? (page.relativePath.startsWith('builds/')
+  const primary = contentData ?? (pageHref(page).startsWith('/builds/') || pageHref(page).startsWith('/quickstart/')
     ? { '@context': 'https://schema.org', '@type': 'HowTo', name: page.title, description: page.description.trim() }
-    : { '@context': 'https://schema.org', '@type': 'TechArticle', headline: page.title, description: page.description.trim(), url: `${docsUrl}${pageHref(page)}`, author: { '@type': 'Organization', name: 'Haikei Labs' }, ...(page.paper && { isPartOf: { '@type': 'TechArticle', headline: page.paper.title, url: `${docsUrl}${page.paper.href}` } }) });
-  return [primary, breadcrumbJsonLd(page)];
+    : { '@context': 'https://schema.org', '@type': 'TechArticle', headline: page.title, description: page.description.trim(), url: `${docsUrl}${pageHref(page)}`, author: { '@type': 'Organization', name: 'Haikei Labs' }, ...(page.articleUpdated && { dateModified: page.articleUpdated }), ...(page.paper && { isPartOf: { '@type': 'TechArticle', headline: page.paper.title, url: `${docsUrl}${page.paper.href}` } }) });
+  const howTo = contentData && pageHref(page).startsWith('/builds/') ? [{ '@context': 'https://schema.org', '@type': 'HowTo', name: page.title, description: page.description.trim(), url: `${docsUrl}${pageHref(page)}` }] : [];
+  return [primary, ...howTo, breadcrumbJsonLd(page)];
 }
 
 const organizationJsonLd = { '@context': 'https://schema.org', '@type': 'Organization', name: 'Haikei Labs', url: `${siteUrl}/` };
@@ -439,7 +449,13 @@ export function assetHash(files) {
   return hash.digest('hex').slice(0, 10);
 }
 
-function layout(title, nav, content, { toc = '', mermaid = false, description = homeDescription, canonical = '/', ogType = 'website', fullTitle = `${title} · ${siteName}`, pages = [], currentPath = '', tutorial = '', notFound = false, home = false, variant = '', image, jsonLd } = {}) {
+function browserTitle(title) {
+  const page = title.replace(/(?: · (?:Haikei docs|Agentware course|Evals course|Agent walkthrough|Principal Model v1\.[01]|Policy decisions)| \| Agentware)+$/g, '').trim();
+  return `${page} · ${siteName}`;
+}
+
+function layout(title, nav, content, { toc = '', mermaid = false, description = homeDescription, canonical = '/', ogType = 'website', fullTitle = title, pages = [], currentPath = '', tutorial = '', notFound = false, home = false, variant = '', image, jsonLd } = {}) {
+  fullTitle = home ? homeTitle : browserTitle(fullTitle);
   const bodyClass = notFound ? 'not-found-page' : home ? 'home-page' : '';
   return `<!doctype html>
 <html lang="en">
@@ -548,7 +564,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
   const listing = page.relativePath === 'builds/index.md' ? (tutorialList(pages) ? `<h2>Builds</h2>${tutorialList(pages)}` : '') : page.relativePath === examplesPath ? exampleCards(examples, { heading: 'h2' }) : '';
   const actionsPage = { ...page, title: page.relativePath === 'builds/index.md' ? 'Learn' : displayTitle(page) };
   const body = `${pageActions(actionsPage)}${validation}<article class="prose">${rendered}${listing}</article>${pager(orderedPages(pages), page)}`;
-  const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
+  const fullTitle = page.seo_title ?? page.title;
   return { outputPath, html: layout(page.title, sidebar(pages, page.relativePath), body, { toc: renderToc(env.toc), mermaid: rendered.includes('class="mermaid"'), description: page.description.trim(), canonical: pageHref(page), ogType: 'article', fullTitle, pages, currentPath: page.relativePath, tutorial: tutorialSlug(page), jsonLd: pageStructuredData(page) }) };
 }
 
@@ -557,7 +573,7 @@ function renderPage(page, pages, links = siteLinks(pages)) {
 // Markdown twin), so they cost no _headers rules; sitemap.xml lists them.
 function renderCourseHubPage(page, course, pages) {
   const intro = markdown.render(stripHtmlComments(stripLeadingTitle(page.body)), { appSource: 'docs-course-console' });
-  const fullTitle = page.seo_title ?? `${page.title} · ${siteName}`;
+  const fullTitle = page.seo_title ?? page.title;
   return { outputPath: pageOutputPath(page), html: layout(page.title, renderCourseRail(course), renderCourseHub(course, intro, pageActions(page)), { variant: 'course', description: page.description.trim(), canonical: pageHref(page), fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(page, courseJsonLd(course)) }) };
 }
 
@@ -565,9 +581,9 @@ function renderCourseHubPage(page, course, pages) {
 function renderLessonPage(page, course, lesson, part, pages, assetVersion) {
   const meta = part ? partMeta(lesson, part, course.config) : lessonMeta(lesson, course.config);
   const { title, file } = part ?? lesson;
-  const lessonPage = { ...page, title, nav_title: title, description: meta.description, relativePath: `${course.config.id}/course/${lesson.id}/${part ? `${part.id}/` : ''}index.md` };
+  const lessonPage = { ...page, title, nav_title: title, description: meta.description, articleUpdated: (part ?? lesson).updated, canonicalPath: meta.path, breadcrumbParents: [{ title: course.hub.title, path: course.config.base }, ...(part ? [{ title: lesson.title, path: lessonMeta(lesson, course.config).path }] : [])], relativePath: `${course.config.id}/course/${lesson.id}/${part ? `${part.id}/` : ''}index.md` };
   const sourcePage = { ...lessonPage, relativePath: `${course.config.contentPath ?? `${course.config.id}/course`}/lessons/${file}` };
-  return { url: meta.path, source: sourcePage.relativePath, outputPath: `${meta.path.slice(1)}index.html`, html: layout(title, renderCourseRail(course, lesson.id, part?.id), renderLesson(course, lesson, { part, assetVersion, titleActions: pageActions(sourcePage, { lesson: true }) }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(lessonPage, part ? partJsonLd(course, lesson, part) : lessonJsonLd(course, lesson)) }) };
+  return { url: meta.path, source: sourcePage.relativePath, outputPath: `${meta.path.slice(1)}index.html`, html: layout(title, renderCourseRail(course, lesson.id, part?.id), renderLesson(course, lesson, { part, assetVersion, titleActions: pageActions(sourcePage, { lesson: true }) }), { variant: 'course', description: meta.description, canonical: meta.path, ogType: 'article', fullTitle: meta.fullTitle, pages, currentPath: page.relativePath, image: courseCard, jsonLd: pageStructuredData(lessonPage) }) };
 }
 
 function renderHome(pages) {
@@ -589,10 +605,28 @@ function sitemapXml(manifest, extra = [], lastmod = new Map()) {
 
 // markdown maps a page path to its Markdown copy. Only the page is a Markdown link:
 // check:sitemap compares the links with sitemap.xml.
-export function llmsText(manifest, extra = [], markdown = new Map()) {
-  const pages = [{ title: 'Haikei documentation', path: '/' }, ...manifest, ...extra.map((url) => ({ title: url.split('/').filter(Boolean).at(-1)?.replace(/-/g, ' ') ?? 'Course lesson', path: url }))];
-  const copy = (url) => markdown.has(url) ? ` · Markdown: ${docsUrl}/${markdown.get(url)}` : '';
-  return `# Haikei Labs documentation\n\nGuides for building and using AI agents with Agentware, Haikei Skills, and Kei.\n\n${pages.map(({ title, path: url }) => `- [${title}](${docsUrl}${url})${copy(url)}`).join('\n')}\n`;
+function searchSection(url) {
+  if (url === '/' || url === '/get-started' || url.startsWith('/quickstart/')) return 'Get started';
+  if (url.startsWith('/builds/')) return 'Builds';
+  if (url.startsWith('/agentware/')) return 'Agentware';
+  if (url.startsWith('/kei/')) return 'Kei';
+  if (url.startsWith('/evals/')) return 'Learn';
+  return 'Resources';
+}
+
+function searchPages(manifest, extra, markdown) {
+  const entries = [{ title: 'Haikei documentation', path: '/' }, ...manifest, ...extra];
+  return ['Get started', 'Builds', 'Agentware', 'Kei', 'Learn', 'Resources'].flatMap(section => entries.filter(entry => searchSection(entry.path) === section).map(entry => ({ ...entry, section, copy: markdown.get(entry.path) })));
+}
+
+export function llmsText(pages) {
+  let section = '';
+  const lines = pages.map(page => {
+    const heading = page.section === section ? '' : `\n## ${page.section}\n\n`;
+    section = page.section;
+    return `${heading}- [${page.title}](${docsUrl}${page.path}) · Markdown: ${docsUrl}/${page.copy}\n`;
+  });
+  return `# Haikei Labs documentation\n\nGuides for building and using AI agents with Agentware, Haikei Skills, and Kei.\n\n[Full text](${docsUrl}/llms-full.txt)\n${lines.join('')}`;
 }
 
 // Cloudflare Pages _headers. Cache rules by asset type come first, then one shared noindex
@@ -642,12 +676,14 @@ export function headersFile(pages, assets) {
     ['/:course/course/data/*', cacheControl.data],
     ['/sitemap.xml', cacheControl.hourly],
     ['/robots.txt', cacheControl.hourly],
+    ['/llms.txt', cacheControl.hourly],
+    ['/llms-full.txt', cacheControl.hourly],
   ];
   const canonical = [...canonicalRules(pages), ['/index.md', '/']];
   const total = cacheRules.length + 1 + canonical.length;
   if (total > maxHeaderRules) throw new Error(`_headers would need ${total} rules (${cacheRules.length} cache rules, 1 Markdown noindex rule and ${canonical.length} Markdown canonical rules); Cloudflare Pages allows ${maxHeaderRules}.`);
   return [
-    ...cacheRules.map(([pattern, value]) => `${pattern}\n  Cache-Control: ${value}\n`),
+    ...cacheRules.map(([pattern, value]) => `${pattern}\n  Cache-Control: ${value}\n${pattern.startsWith('/llms') ? '  Content-Type: text/plain; charset=utf-8\n' : ''}`),
     '/*.md\n  X-Robots-Tag: noindex\n',
     ...canonical.map(([pattern, href]) => `${pattern}\n  Link: <${docsUrl}${href}>; rel="canonical"\n`),
   ].join('');
@@ -713,7 +749,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   if (existsSync(path.join(assetsDir, 'social'))) await cp(path.join(assetsDir, 'social'), path.join(outputDir, 'assets/social'), { recursive: true });
   const links = siteLinks(pages);
   for (const { course, dir } of courses.values()) await cp(path.join(dir, 'data'), path.join(outputDir, course.config.dataPath.slice(1)), { recursive: true, filter: source => path.basename(source) !== 'manifest.json' });
-  const lessonPaths = [];
+  const lessonEntries = [];
   const markdownCopies = new Map([['/', 'index.md']]);
   const lastmod = new Map();
   for (const page of pages.flatMap(withSections)) {
@@ -731,7 +767,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
         await mkdir(path.dirname(path.join(outputDir, lessonPage.source)), { recursive: true });
         const source = await readFile(path.join(entry.dir, 'lessons', (part ?? lesson).file), 'utf8');
         await writeFile(path.join(outputDir, lessonPage.source), lessonMarkdownCopy(source, lesson, part, course.config));
-        lessonPaths.push(lessonPage.url);
+        lessonEntries.push({ path: lessonPage.url, title: (part ?? lesson).title });
         markdownCopies.set(lessonPage.url, lessonPage.source);
         if (lesson.updated) lastmod.set(lessonPage.url, lesson.updated);
       }
@@ -804,9 +840,15 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     entry.nav_title = navTitle(page);
   }
   await writeFile(path.join(outputDir, 'index.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-  await writeFile(path.join(outputDir, 'sitemap.xml'), sitemapXml(manifest, lessonPaths, lastmod));
-  await writeFile(path.join(outputDir, 'llms.txt'), llmsText(manifest, lessonPaths, markdownCopies));
+  const redirectPaths = new Set((await readFile(path.join(outputDir, '_redirects'), 'utf8')).split(/\r?\n/).map(line => line.trim().split(/\s+/)).filter(fields => /^3\d\d$/.test(fields[2] ?? '')).map(fields => fields[0]));
+  const searchableManifest = manifest.filter(entry => !redirectPaths.has(entry.path));
+  const searchableLessons = lessonEntries.filter(entry => !redirectPaths.has(entry.path));
+  const listedPages = searchPages(searchableManifest, searchableLessons, markdownCopies);
+  await writeFile(path.join(outputDir, 'sitemap.xml'), sitemapXml(searchableManifest, searchableLessons.map(entry => entry.path), lastmod));
+  await writeFile(path.join(outputDir, 'llms.txt'), llmsText(listedPages));
   await writeFile(path.join(outputDir, 'index.md'), homeMarkdown);
+  const fullCopies = await Promise.all(listedPages.map(async page => `# ${page.title}\n\n${docsUrl}${page.path}\n\n${await readFile(path.join(outputDir, page.copy), 'utf8')}\n`));
+  await writeFile(path.join(outputDir, 'llms-full.txt'), fullCopies.join('\n'));
   await writeFile(path.join(outputDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${docsUrl}/sitemap.xml\n`);
   await writeFile(path.join(outputDir, '_headers'), headersFile([...orderedPages(pages), ...pages.filter(page => page.relativePath === retiredBuildPath)], assets));
   const notFoundLinks = siteLinks(pages);

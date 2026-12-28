@@ -1,6 +1,6 @@
 ---
 title: "How do you evaluate an AI agent? A course on agent evals"
-seo_title: "How do you evaluate an AI agent? Agent evals course"
+seo_title: "Evaluate AI agents: a course"
 description: "Learn agent evals: write cases for tool calls, grade them with code, test a skill, compare models, read a report and gate a release, in eight short lessons."
 type: read-and-use
 product: agentware

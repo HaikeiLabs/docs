@@ -82,6 +82,15 @@ test('a rendered page carries canonical, description, Open Graph and Twitter tag
   assert.match(html, new RegExp(`<meta name="twitter:image" content="${shareCard}">`));
 }));
 
+test('a supplied title suffix is emitted only once and leaves the heading alone', () => withBuild({
+  'kei/setup/example.md': '---\ntitle: Example\nseo_title: "Example · Haikei docs"\ndescription: Example.\ntype: reference\nproduct: kei\n---\n\nBody.\n',
+}, async paths => {
+  await buildDocs({ ...paths, assetsDir });
+  const html = await readFile(path.join(paths.outputDir, 'kei/setup/example.html'), 'utf8');
+  assert.match(html, /<title>Example · Haikei docs<\/title>/);
+  assert.match(html, /<h1>Example<\/h1>/);
+}));
+
 test('rendered guides include TechArticle, BreadcrumbList and Organization JSON-LD', () => withBuild({}, async (paths) => {
   await buildDocs({ ...paths, assetsDir });
   const html = await readFile(path.join(paths.outputDir, 'kei/setup/example.html'), 'utf8');

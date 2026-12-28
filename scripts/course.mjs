@@ -93,7 +93,7 @@ export function plainText(markdown, max = Infinity) {
 export function lessonMeta(lesson, config = courseConfigs.agentware) {
   return {
     path: lessonHref(lesson.id, config),
-    fullTitle: lesson.seo_title ?? `${lesson.title} · ${config.titleSuffix}`,
+    fullTitle: lesson.seo_title ?? lesson.title,
     description: lesson.description ?? plainText(lesson.lede, maxDescription),
   };
 }
@@ -102,7 +102,7 @@ export function lessonMeta(lesson, config = courseConfigs.agentware) {
 export function partMeta(lesson, part, config) {
   return {
     path: partHref(lesson, part, config),
-    fullTitle: part.seo_title ?? `${part.title} · ${config.titleSuffix}`,
+    fullTitle: part.seo_title ?? part.title,
     description: part.description ?? plainText(part.lede, maxDescription),
   };
 }
@@ -142,9 +142,6 @@ export function courseJsonLd(course) {
     ...courseRef(course),
     description: course.hub.description,
     provider,
-    educationalLevel: 'Beginner',
-    inLanguage: 'en',
-    isAccessibleForFree: true,
     ...dateModified(newestUpdated(course.lessons)),
     hasPart: course.lessons.map(lesson => ({ '@type': 'LearningResource', name: lesson.title, url: `${docsOrigin}${lessonHref(lesson.id, course.config)}` })),
   };

@@ -1,4 +1,5 @@
 ---
+seo_title: "Read connector secrets from a secret manager"
 title: Read connector secrets from your secret manager
 description: "Let the Kei runtime (kei-proxy) read connector secrets from your own AWS Secrets Manager, Azure Key Vault, or GCP Secret Manager. Kei stores only the name."
 type: read-and-use

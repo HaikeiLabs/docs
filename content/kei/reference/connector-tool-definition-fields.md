@@ -1,4 +1,5 @@
 ---
+seo_title: "Connector tool definition fields"
 title: What the custom connector tool definition declares
 description: "Step 1, continued: what the custom connector tool definition declares, from its permission gate to its auth placement."
 type: read-and-use

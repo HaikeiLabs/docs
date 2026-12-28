@@ -273,7 +273,7 @@ test('site.js: outbound destination classification', async () => {
 test('tutorial checkpoints render at their markers and keep SEO titles intact', () => withSite(async (read) => {
   const html = await read('builds/hacker-news-research-agent.html');
   assert.match(html, /<h1>Build a Hacker News research agent<\/h1>/);
-  assert.match(html, /<title>Build a Hacker News research agent \| Agentware · Haikei docs<\/title>/);
+  assert.match(html, /<title>Build a Hacker News research agent · Haikei docs<\/title>/);
   assert.match(html, /<button type="button" data-checkpoint="tutorial_success" data-language="typescript">It ran<\/button><span aria-live="polite"><\/span>/);
   assert.match(html, /<button type="button" data-checkpoint="first_custom_tool" data-language="typescript">I added a tool<\/button><span aria-live="polite"><\/span>/);
 }));

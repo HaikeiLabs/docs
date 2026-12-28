@@ -2,7 +2,7 @@
 id: build-time
 num: 8
 title: "How does Agentware format tools for each model?"
-seo_title: "How does Agentware format tools for each model?"
+seo_title: "Agentware tool formats for models"
 description: "See how the Agentware SDK picks a tool-call formatter from the model name and writes your tools for Claude, Qwen3, GPT-OSS and MiniMax, with real output."
 parts:
   - prepare-a-tool
