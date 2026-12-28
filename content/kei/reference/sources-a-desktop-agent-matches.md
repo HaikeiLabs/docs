@@ -3,8 +3,9 @@ title: Sources a desktop agent matches
 description: "Who each policy source pattern matches when Kei writes policies into a coding agent."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 803
+nav_group: How Kei works
+nav_order: 63
+nav_parent: kei/reference/harness-rendering
 ---
 
 # Sources a desktop agent matches

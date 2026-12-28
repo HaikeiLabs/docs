@@ -3,8 +3,9 @@ title: Compare agent support and failure
 description: "Which coding agents Kei, OPA, Cedar, MCP gateways and sandboxes support, and whether each one fails closed."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1302
+nav_group: How Kei works
+nav_order: 122
+nav_parent: kei/reference/kei-vs-opa-cedar-gateways-sandboxes
 ---
 
 # Compare agent support and failure

@@ -3,8 +3,9 @@ title: The Go providers package
 description: "The providers package in kei-connector-contracts: typed Go clients for protected connectors, which an agent can use instead of a template."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1010
+nav_group: Custom connectors
+nav_order: 84
+nav_parent: kei/reference/agentware-connector-engine
 ---
 
 # The Go providers package

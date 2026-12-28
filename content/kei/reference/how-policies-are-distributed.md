@@ -3,8 +3,9 @@ title: How policies are distributed
 description: "Follow a Kei policy from the console or CLI, through a policy bundle, to the settings of each coding agent."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1101
+nav_group: How Kei works
+nav_order: 21
+nav_parent: kei/reference/how-it-works
 ---
 
 # How policies are distributed

@@ -6,7 +6,8 @@ product: kei
 validated: 2026-10-22
 validated_with: kei v0.2.11
 nav_group: Write policies
-nav_order: 54
+nav_order: 64
+nav_parent: kei/policies/govern-harness-commands
 ---
 
 # When a deny is skipped

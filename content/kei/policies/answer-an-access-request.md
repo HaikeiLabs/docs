@@ -4,7 +4,8 @@ description: "For owners and admins: add someone to a group, write a policy, or 
 type: read-and-use
 product: kei
 nav_group: Write policies
-nav_order: 82
+nav_order: 142
+nav_parent: kei/policies/ask-for-access
 ---
 
 # Answer an access request

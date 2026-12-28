@@ -59,7 +59,7 @@ test('R20: the sidebar uses the task-named groups of mockup board 2b', async () 
   };
   assert.deepEqual(groups('learn'), ['Courses', 'Builds']);
   assert.deepEqual(groups('agentware'), ['Get started', 'Add permissions and audit', 'Guides', 'Reference']);
-  assert.deepEqual(groups('kei'), ['Overview', 'Get started', 'Roll out to your organization', 'Write policies', 'Connect data', 'See what happened', 'Manage agents', 'Workspaces', 'Troubleshooting', 'Guides', 'Reference']);
+  assert.deepEqual(groups('kei'), ['Overview', 'Get started', 'Roll out to your organization', 'Write policies', 'See what happened', 'Manage agents', 'Workspaces', 'Runtime', 'Troubleshooting', 'Guides', 'How Kei works', 'Custom connectors', 'Reference']);
 });
 
 test('R20: a sidebar never shows one title twice, or one page twice', async () => {

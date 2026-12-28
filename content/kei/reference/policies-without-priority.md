@@ -4,7 +4,8 @@ description: "What changed when Kei moved from priority order to deny-overrides,
 type: reference
 product: kei
 nav_group: Write policies
-nav_order: 33
+nav_order: 103
+nav_parent: kei/reference/how-kei-decides
 ---
 
 # Policies have no priority

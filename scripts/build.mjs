@@ -35,8 +35,11 @@ const allowedProducts = new Set(['kei', 'agentware']);
 // picks one of its product's groups with nav_group. Learn and Research group by path.
 const navGroups = {
   agentware: ['Get started', 'Add permissions and audit', 'Guides', 'Reference'],
-  kei: ['Overview', 'Get started', 'Roll out to your organization', 'Write policies', 'Connect data', 'See what happened', 'Manage agents', 'Workspaces', 'Troubleshooting', 'Guides', 'Reference'],
+  kei: ['Overview', 'Get started', 'Roll out to your organization', 'Write policies', 'Connect data', 'See what happened', 'Manage agents', 'Workspaces', 'Runtime', 'Troubleshooting', 'Guides', 'How Kei works', 'Custom connectors', 'Reference'],
 };
+// Groups left out of the sidebar, search, sitemap.xml and llms.txt. Their pages still open at their own
+// addresses, for the customers who have the feature. Remove a name here to show the group again.
+export const hiddenNavGroups = new Set(['Connect data']); // Connectors are behind a feature flag.
 // Short steps that other pages link to. They stay out of the sidebar and index.json.
 const foldedKeiSteps = new Set(['kei/get-started/give-a-group-access.md', 'kei/get-started/sign-in.md']);
 const courseNavLabels = { agentware: 'Intro to tool calls', evals: 'Evaluate an AI agent', agent: 'Build an agent you can trust' };
@@ -188,7 +191,7 @@ function navSections(pages) {
   if (tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Builds', pages: tutorialPages });
   const keiOverview = pages.find((page) => page.relativePath === keiOverviewPath);
   for (const [product, label] of navProducts.filter(([key]) => ['agentware', 'kei'].includes(key))) {
-    for (const group of navGroups[product]) {
+    for (const group of navGroups[product].filter((name) => !hiddenNavGroups.has(name))) {
       const sectionPages = pages.filter((page) => navProduct(page) === product && page.nav_group === group && page.relativePath !== keiOverviewPath
         && !(product === 'kei' && foldedKeiSteps.has(page.relativePath)));
       sectionPages.sort((a, b) => (a.nav_order ?? a.order ?? Number.MAX_SAFE_INTEGER) - (b.nav_order ?? b.order ?? Number.MAX_SAFE_INTEGER) || a.relativePath.localeCompare(b.relativePath));
@@ -837,7 +840,7 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
   await writeFile(path.join(outputDir, 'llms.txt'), llmsText(manifest, lessonPaths, markdownCopies));
   await writeFile(path.join(outputDir, 'index.md'), homeMarkdown);
   await writeFile(path.join(outputDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${docsUrl}/sitemap.xml\n`);
-  await writeFile(path.join(outputDir, '_headers'), headersFile([...orderedPages(pages), ...pages.filter(page => page.relativePath === retiredBuildPath)], assets));
+  await writeFile(path.join(outputDir, '_headers'), headersFile([...orderedPages(pages), ...pages.filter(page => page.relativePath === retiredBuildPath || hiddenNavGroups.has(page.nav_group))], assets));
   const notFoundLinks = siteLinks(pages);
   const notFound = `<div class="not-found"><p class="eyebrow">404 · Page not found</p><h1>We couldn't find that page</h1><p>It may have moved when the docs were reorganized. Start from the docs home, or open one of the two ways to start.</p><a class="button-primary" href="/">Go to docs home</a><div class="not-found-links"><a href="${notFoundLinks.agentware}">Build your own agent <span aria-hidden="true">→</span></a><a href="${notFoundLinks.kei}">Bring the agent you use <span aria-hidden="true">→</span></a></div></div>`;
   await writeFile(path.join(outputDir, '404.html'), layout('Page not found', sidebar(pages), notFound, { description: 'Find your way back to Haikei documentation.', canonical: '/404', pages, notFound: true }));

@@ -3,8 +3,8 @@ title: Deny reason codes and hints
 description: "Every reason_code a kei-proxy deny can return, with the hint that tells you what to fix next."
 type: reference
 product: agentware
-nav_order: 1
 nav_group: Reference
+nav_order: 40
 ---
 
 Every deny response from `kei-proxy` carries a `reason_code` that explains why the tool call was denied, and an actionable `hint` describing the next step a developer should take. The SDK surfaces both fields unchanged from the runtime response.

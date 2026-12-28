@@ -5,7 +5,8 @@ type: reference
 product: kei
 nav_title: Policy decision examples
 nav_group: Write policies
-nav_order: 40
+nav_order: 104
+nav_parent: kei/reference/how-kei-decides
 ---
 
 # See how Kei decides: worked examples

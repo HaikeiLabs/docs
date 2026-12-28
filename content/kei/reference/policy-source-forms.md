@@ -4,7 +4,8 @@ description: "How to name a policy source in kei policy create and kei policy te
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 202
+nav_order: 42
+nav_parent: kei/reference/policy-file-syntax
 ---
 
 # Source forms in commands and older policies

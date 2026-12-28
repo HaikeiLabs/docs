@@ -4,7 +4,8 @@ description: "The Agentware SDK release and the minimum kei-proxy and kei-cli ve
 type: reference
 product: agentware
 nav_group: Get started
-nav_order: 104
+nav_order: 142
+nav_parent: agentware/build/connect-an-agent-to-kei
 ---
 
 These are the versions that work together for [Build your first agent](/agentware/build/overview).

@@ -3,8 +3,9 @@ title: Register tools from a TypeScript agent
 description: "Register the tools of a TypeScript agent with Kei over the runtime socket, so your policies can allow or deny each one by name."
 type: read-and-use
 product: agentware
-nav_order: 7
 nav_group: Get started
+nav_order: 42
+nav_parent: agentware/build/typescript
 ---
 
 This is step 2 of [Set up a TypeScript agent](/agentware/build/typescript). Use `ToolSpec` with a `harness_executor` route. The tool name must match the name your agent authorizes:

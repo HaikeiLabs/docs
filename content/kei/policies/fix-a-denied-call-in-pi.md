@@ -4,7 +4,8 @@ description: "Update kei, kei-proxy and the Pi adapter when Pi reports no_matchi
 type: read-and-use
 product: kei
 nav_group: See what happened
-nav_order: 23
+nav_order: 43
+nav_parent: kei/policies/why-was-this-denied
 ---
 
 # Fix a denied call in Pi

@@ -4,7 +4,8 @@ description: "Step 4 of the local runtime setup: register the Agentware SDK agen
 type: read-and-use
 product: agentware
 nav_group: Add permissions and audit
-nav_order: 104
+nav_order: 24
+nav_parent: agentware/build/runtime-setup
 ---
 
 This is step 4 of [Set up a local Kei runtime for an Agentware SDK agent](/agentware/build/runtime-setup). The agent type is **SDK (Agentware)**; its API kind is `custom`. Use the installation ID from the console. The CLI resolves the assigned agent for that installation; if there is no default agent, assign one with:

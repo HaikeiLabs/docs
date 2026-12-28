@@ -3,8 +3,9 @@ title: Connector deny reason codes
 description: "Every reason_code a kei-proxy deny returns for a connector, its credential or its OAuth connection, with the hint that says what to fix."
 type: reference
 product: agentware
-nav_order: 2
 nav_group: Reference
+nav_order: 41
+nav_parent: agentware/reference/deny-hints
 ---
 
 These are the connector and OAuth codes from [Deny reason codes and hints](/agentware/reference/deny-hints). The hint on each row is the text the response carries.

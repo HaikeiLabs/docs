@@ -4,7 +4,8 @@ description: "Step 8 of the Open WebUI setup: check the boot log, the tool expor
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 609
+nav_order: 110
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # Verify the Open WebUI deployment

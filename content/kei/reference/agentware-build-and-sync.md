@@ -3,8 +3,9 @@ title: Build the provider call and sync the manifest
 description: "How Agentware builds the provider request after an allow, and how it syncs the tool manifest to Kei over HTTPS or the runtime socket."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1007
+nav_group: Custom connectors
+nav_order: 81
+nav_parent: kei/reference/agentware-connector-engine
 ---
 
 # Build the provider call and sync the manifest

@@ -4,7 +4,8 @@ description: "Everyone may run git, but contractors may not push. See who the de
 type: reference
 product: kei
 nav_group: Write policies
-nav_order: 44
+nav_order: 108
+nav_parent: kei/reference/how-kei-decides
 ---
 
 # Example: a deny for one group

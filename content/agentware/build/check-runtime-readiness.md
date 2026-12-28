@@ -4,7 +4,8 @@ description: "Step 3 of the local runtime setup: check kei-proxy readiness over 
 type: read-and-use
 product: agentware
 nav_group: Add permissions and audit
-nav_order: 103
+nav_order: 23
+nav_parent: agentware/build/runtime-setup
 ---
 
 This is step 3 of [Set up a local Kei runtime for an Agentware SDK agent](/agentware/build/runtime-setup), after you [start the runtime daemon](/agentware/build/start-the-runtime-daemon). `kei-proxy serve` keeps the runtime heartbeat running itself. Check readiness through the Unix socket from another terminal:

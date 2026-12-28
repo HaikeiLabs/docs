@@ -4,7 +4,8 @@ description: "How Kei decides a tool call that needs several capabilities: every
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 902
+nav_order: 62
+nav_parent: kei/reference/tools-and-capabilities
 ---
 
 # Required capabilities

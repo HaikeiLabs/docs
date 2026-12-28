@@ -4,7 +4,8 @@ description: "Step 5 of the local runtime setup: create a group and two policies
 type: read-and-use
 product: agentware
 nav_group: Add permissions and audit
-nav_order: 107
+nav_order: 27
+nav_parent: agentware/build/runtime-setup
 ---
 
 This is step 5 of [Set up a local Kei runtime for an Agentware SDK agent](/agentware/build/runtime-setup).

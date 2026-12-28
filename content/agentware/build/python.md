@@ -3,8 +3,8 @@ title: Set up a Python agent
 description: "Install the Agentware Python SDK and run an offline agent that demonstrates allowed and denied tool calls."
 type: read-and-use
 product: agentware
-nav_order: 4
 nav_group: Get started
+nav_order: 80
 ---
 
 Add Kei policies to a Python agent. Kei policies are deterministic guardrails for the tool calls your agent can make. The SDK provides the `KeiProxySocketAuthorizeClient` and optional helper types for assembling an agent.

@@ -3,8 +3,9 @@ title: Agentware and connector policy checks
 description: "How kei-proxy authorize checks each Agentware tool call, connector operation and MCP tool."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 804
+nav_group: How Kei works
+nav_order: 64
+nav_parent: kei/reference/harness-rendering
 ---
 
 # Agentware and connector policy checks

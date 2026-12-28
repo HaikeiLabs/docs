@@ -3,8 +3,9 @@ title: Policies a desktop agent receives
 description: "Which Kei policies are written into Claude Code, Codex and OpenCode, and what happens when one is skipped."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 802
+nav_group: How Kei works
+nav_order: 62
+nav_parent: kei/reference/harness-rendering
 ---
 
 # Policies a desktop agent receives

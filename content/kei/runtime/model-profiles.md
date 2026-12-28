@@ -3,9 +3,9 @@ title: Choose a model for your agent
 description: "Choose a model endpoint for a configured agent with Kei model profiles, and understand what changes when you switch profiles."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 6
 nav_title: Choose a model
+nav_group: Runtime
+nav_order: 80
 ---
 
 # Choose a model for your agent

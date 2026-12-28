@@ -3,8 +3,9 @@ title: The Haikei eval CI gate
 description: "Which evals run on a pull request and at night in HaikeiLabs repositories, the score each suite needs, and how long cases are handled."
 type: reference
 product: agentware
-nav_order: 6
 nav_group: Reference
+nav_order: 63
+nav_parent: agentware/reference/how-haikei-evals-work
 ---
 
 Part of [How Haikei evals work](/agentware/reference/how-haikei-evals-work). Each repository carries a copy of the same workflow template.

@@ -4,7 +4,8 @@ description: "What agent, coding agent, execution loop, tool call and related wo
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 1501
+nav_order: 81
+nav_parent: kei/reference/glossary
 ---
 
 # Agent terms

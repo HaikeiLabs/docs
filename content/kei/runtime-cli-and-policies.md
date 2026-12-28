@@ -4,8 +4,8 @@ seo_title: "Kei runtime, CLI and policy management for AI agents"
 description: "Set up the kei-proxy runtime, use the kei CLI, write allow and deny policies, and protect sensitive command arguments with your own keys."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 3
+nav_group: Runtime
+nav_order: 20
 ---
 
 Three things protect an agent with Kei: the runtime that decides each call in your environment, the `kei` CLI that sets it up, and the policies it enforces.

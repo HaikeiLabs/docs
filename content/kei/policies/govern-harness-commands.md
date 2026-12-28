@@ -7,7 +7,7 @@ product: kei
 validated: 2026-10-22
 validated_with: kei v0.2.11
 nav_group: Write policies
-nav_order: 50
+nav_order: 60
 ---
 
 # Govern coding agent commands

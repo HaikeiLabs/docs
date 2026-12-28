@@ -6,7 +6,7 @@ product: kei
 validated: 2026-10-21
 validated_with: kei v0.2.5
 nav_group: Roll out to your organization
-nav_order: 4
+nav_order: 60
 ---
 
 # Set policies by group

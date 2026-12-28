@@ -3,8 +3,9 @@ title: Providers or templates
 description: "When to use the Go providers package from kei-connector-contracts and when to describe a provider call as a tool call template."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1011
+nav_group: Custom connectors
+nav_order: 85
+nav_parent: kei/reference/agentware-connector-engine
 ---
 
 # Providers or templates

@@ -3,8 +3,9 @@ title: TypeScript and Python SDKs
 description: "What the Agentware TypeScript and Python packages ship, how to install each one, and where its build guide is."
 type: reference
 product: agentware
-nav_order: 8
 nav_group: Reference
+nav_order: 21
+nav_parent: agentware/reference/languages
 ---
 
 Part of [Agentware languages and status](/agentware/reference/languages), which compares all four languages.

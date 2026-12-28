@@ -3,8 +3,8 @@ title: How Haikei evals work
 description: "How HaikeiLabs tests skills and agents: table-test cases, deterministic checks, the CI gate and nightly sweep, and the models that run them."
 type: reference
 product: agentware
-nav_order: 3
 nav_group: Reference
+nav_order: 60
 ---
 
 Haikei tests what it ships with two eval systems. Both grade with deterministic checks and no LLM judge. One tests skills: does a coding agent find, load and follow a [Haikei Skill](/skills/)? The other tests agents: does a model call the right tool with the right arguments?

@@ -4,7 +4,8 @@ description: "Find the deciding policy in the Kei policies list, the group drawe
 type: reference
 product: kei
 nav_group: Write policies
-nav_order: 32
+nav_order: 102
+nav_parent: kei/reference/how-kei-decides
 ---
 
 # See which policy won

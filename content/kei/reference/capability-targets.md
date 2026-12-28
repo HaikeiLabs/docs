@@ -4,7 +4,8 @@ description: "How a capability: target matches a connector capability, and how c
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 901
+nav_order: 61
+nav_parent: kei/reference/tools-and-capabilities
 ---
 
 # Capability targets

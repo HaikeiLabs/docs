@@ -4,7 +4,8 @@ description: "Step 5 of the Open WebUI setup: pull or mirror the openwebui-kei i
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 605
+nav_order: 106
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # Get and run the openwebui-kei image

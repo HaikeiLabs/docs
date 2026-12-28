@@ -4,7 +4,8 @@ description: "The effect and enabled values of a Kei policy, and why priority is
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 205
+nav_order: 45
+nav_parent: kei/reference/policy-file-syntax
 ---
 
 # Policy effect and state

@@ -4,7 +4,8 @@ description: "What a Kei policy can control, how it reaches your agents, and wha
 type: read-and-use
 product: kei
 nav_group: Write policies
-nav_order: 11
+nav_order: 21
+nav_parent: kei/policies/policies-explained
 ---
 
 # How policies take effect

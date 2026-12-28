@@ -6,7 +6,7 @@ description: "Connect a Go, Python, or TypeScript agent to a local kei-proxy dae
 type: read-and-use
 product: agentware
 nav_group: Add permissions and audit
-nav_order: 1
+nav_order: 20
 ---
 
 This guide connects a custom Go, Python, or TypeScript agent to a local `kei-proxy` daemon. The daemon is the runtime and policy enforcement point; Kei stores installation and agent metadata. Provider payloads, customer content, and credentials stay out of the control plane.

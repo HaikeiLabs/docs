@@ -4,7 +4,8 @@ description: "Every check the expect block of an Agentware eval case supports, a
 type: read-and-use
 product: agentware
 nav_group: Guides
-nav_order: 4
+nav_order: 23
+nav_parent: agentware/guides/run-evals-on-your-model
 ---
 
 Part of [the agent evals course](/evals/course/). Each case in an `agentware.eval-suite.v1` suite has an `id`, a `prompt` and an `expect` block. This reference lists the checks `expect` supports and shows a complete suite.

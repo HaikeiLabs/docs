@@ -4,7 +4,8 @@ description: "What Haikei Labs, Agentware, Haikei Skills, Kei, sovereign AI and 
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 1504
+nav_order: 84
+nav_parent: kei/reference/glossary
 ---
 
 # Product and sovereignty terms

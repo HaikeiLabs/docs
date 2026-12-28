@@ -4,7 +4,8 @@ description: "Step 7 of the Open WebUI setup: give the container a kei.tool-mani
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 607
+nav_order: 108
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # Provide the Open WebUI tools file

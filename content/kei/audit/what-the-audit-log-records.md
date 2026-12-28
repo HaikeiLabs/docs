@@ -4,7 +4,8 @@ description: "The fields in a Kei audit record, what is redacted, and how encryp
 type: reference
 product: kei
 nav_group: See what happened
-nav_order: 11
+nav_order: 21
+nav_parent: kei/audit/logs
 ---
 
 # What the audit log records

@@ -3,8 +3,9 @@ title: Policy bundle delivery
 description: "The endpoint a Kei runtime fetches its policy bundle from, how often it refreshes, and when a bundle expires."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 701
+nav_group: How Kei works
+nav_order: 81
+nav_parent: kei/reference/how-policy-bundles-reach-a-runtime
 ---
 
 # Policy bundle delivery

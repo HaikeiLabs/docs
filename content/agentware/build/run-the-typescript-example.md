@@ -3,8 +3,9 @@ title: Run the TypeScript example
 description: "Run the minimal TypeScript agent on your machine to see one allowed and one denied tool call, then point it at a live kei-proxy daemon."
 type: read-and-use
 product: agentware
-nav_order: 6
 nav_group: Get started
+nav_order: 41
+nav_parent: agentware/build/typescript
 ---
 
 This is step 1 of [Set up a TypeScript agent](/agentware/build/typescript). Start without Kei, then run the same agent against a real runtime.

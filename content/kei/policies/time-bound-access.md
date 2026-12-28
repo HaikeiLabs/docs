@@ -6,7 +6,7 @@ product: kei
 validated: 2026-10-21
 validated_with: kei v0.2.5
 nav_group: Write policies
-nav_order: 70
+nav_order: 120
 ---
 
 # Time-bound access

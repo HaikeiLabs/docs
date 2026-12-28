@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test, { after, before } from 'node:test';
-import { buildDocs, loadDocs } from '../scripts/build.mjs';
+import { buildDocs, hiddenNavGroups, loadDocs } from '../scripts/build.mjs';
 
 const assetsDir = new URL('../assets/', import.meta.url).pathname;
 let outputDir;
@@ -24,11 +24,14 @@ test('Kei Get started opens to five links', async () => {
   ]);
 });
 
-test('Manage agents, Workspaces and Troubleshooting open to at most five links', async () => {
-  const tree = keiTree(await built('kei/reference/cli.html'));
-  for (const name of ['Manage agents', 'Workspaces', 'Troubleshooting']) {
-    const count = topLinks(group(tree, name)).length;
-    assert.ok(count > 0 && count <= 5, `${name}: ${count}`);
+test('every Agentware and Kei group opens to at most seven links', async () => {
+  const html = await built('kei/reference/cli.html');
+  for (const product of ['agentware', 'kei']) {
+    const tree = html.match(new RegExp(`data-nav-tree="${product}"[\\s\\S]*?</div>`))[0];
+    for (const [, name] of tree.matchAll(/<summary class="nav-section">([^<]+)</g)) {
+      const count = topLinks(group(tree, name)).length;
+      assert.ok(count > 0 && count <= 7, `${product}, ${name}: ${count}`);
+    }
   }
 });
 
@@ -40,7 +43,7 @@ test('nested pages open on their parent and on themselves, and stay closed elsew
 });
 
 test('every nested page is in the sidebar', async () => {
-  const tree = keiTree(await built('kei/reference/cli.html'));
+  const tree = await built('kei/reference/cli.html');
   const nested = (await loadDocs()).filter((page) => page.nav_parent);
   assert.ok(nested.length > 0);
   for (const page of nested) assert.ok(tree.includes(`href="/${page.relativePath.replace(/\.md$/, '')}"`), page.relativePath);
@@ -71,4 +74,11 @@ test('nav_parent must name a top-level page in the same group', async () => {
   await assert.rejects(build('nav_group: Get started\nnav_parent: kei/get-started/missing\n'), /child\.md: nav_parent kei\/get-started\/missing\.md is not a page/);
   await assert.rejects(build('nav_group: Get started\nnav_parent: kei/get-started/step\n'), /step\.md is nested itself/);
   await assert.rejects(build('nav_group: Workspaces\nnav_parent: kei/get-started/hub\n'), /must be in the same nav_group/);
+});
+
+test('a hidden group is not in the sidebar, and its pages still open', async () => {
+  assert.ok(hiddenNavGroups.has('Connect data'));
+  const html = await built('kei/connectors/connectors.html');
+  assert.match(html, /<h1[^>]*>Connect a data source/);
+  assert.doesNotMatch(keiTree(html), /Connect data|\/kei\/connectors\//);
 });

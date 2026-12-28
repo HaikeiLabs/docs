@@ -3,8 +3,8 @@ title: How policies render into coding agents
 description: "How Kei turns a policy bundle into native permission settings for Claude Code, Codex, and OpenCode."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 800
+nav_group: How Kei works
+nav_order: 60
 ---
 
 # How policies render into coding agents

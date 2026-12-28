@@ -3,8 +3,9 @@ title: What it takes to leave Kei
 description: "Export your policies and audit history, remove your runtimes, and ask for your organization to be deleted."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1402
+nav_group: How Kei works
+nav_order: 102
+nav_parent: kei/reference/sovereignty-posture
 ---
 
 # What it takes to leave Kei

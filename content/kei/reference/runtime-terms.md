@@ -4,7 +4,8 @@ description: "What runtime, runtime credential, workspace, connector and inferen
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 1502
+nav_order: 82
+nav_parent: kei/reference/glossary
 ---
 
 # Runtime and data terms

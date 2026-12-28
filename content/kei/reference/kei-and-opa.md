@@ -3,8 +3,9 @@ title: Kei and Open Policy Agent
 description: "What Open Policy Agent does, when to use it, and what Kei adds for agent tool calls."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1303
+nav_group: How Kei works
+nav_order: 123
+nav_parent: kei/reference/kei-vs-opa-cedar-gateways-sandboxes
 ---
 
 # Kei and Open Policy Agent

@@ -4,8 +4,9 @@ nav_title: OpenAI-compatible endpoints
 description: "Point an Agentware SDK at any OpenAI-compatible chat endpoint, and how provider extras such as Gemini 3 thought signatures are kept."
 type: reference
 product: agentware
-nav_order: 10
 nav_group: Reference
+nav_order: 23
+nav_parent: agentware/reference/languages
 ---
 
 One of two provider paths in [Agentware languages and status](/agentware/reference/languages). It needs Agentware 0.17.0 or later and works in TypeScript, Python, Go, and Rust.

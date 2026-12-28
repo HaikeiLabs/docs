@@ -3,8 +3,9 @@ title: Go and Rust SDKs
 description: "What the Agentware Go module and Rust workspace ship, how to install the Go module, and what is not published yet."
 type: reference
 product: agentware
-nav_order: 9
 nav_group: Reference
+nav_order: 22
+nav_parent: agentware/reference/languages
 ---
 
 Part of [Agentware languages and status](/agentware/reference/languages), which compares all four languages.

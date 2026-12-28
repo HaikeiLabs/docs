@@ -119,20 +119,20 @@ test('sidebar groups pages by the nav_group they pick', async () => {
     await mkdir(path.join(paths.contentDir, 'kei', 'reference'), { recursive: true });
     await writeFile(path.join(paths.contentDir, 'kei/get-started/sign-in.md'), '---\ntitle: Sign in\ndescription: Test page.\ntype: read-and-use\nproduct: kei\nnav_group: Get started\nnav_order: 1\n---\n\nSign in.\n');
     await writeFile(path.join(paths.contentDir, 'kei/get-started/connect.md'), '---\ntitle: Connect\ndescription: Test page.\ntype: read-and-use\nproduct: kei\nnav_group: Get started\nnav_order: 2\n---\n\nConnect.\n');
-    await writeFile(path.join(paths.contentDir, 'kei/make-and-maintain/runtime.md'), '---\ntitle: Deploy a runtime\ndescription: Test page.\ntype: read-and-use\nproduct: kei\nnav_group: Connect data\nnav_order: 1\n---\n\nDeploy it.\n');
+    await writeFile(path.join(paths.contentDir, 'kei/make-and-maintain/runtime.md'), '---\ntitle: Deploy a runtime\ndescription: Test page.\ntype: read-and-use\nproduct: kei\nnav_group: Write policies\nnav_order: 1\n---\n\nDeploy it.\n');
     await writeFile(path.join(paths.contentDir, 'kei/reference/cli.md'), '---\ntitle: "Reference: kei CLI"\ndescription: Test page.\ntype: reference\nproduct: kei\n---\n\nUse it.\n');
     const pages = await buildDocs({ ...paths, assetsDir });
     const html = await readFile(path.join(paths.outputDir, 'index.html'), 'utf8');
     assert.equal(pages.length, 5);
     assert.match(html, /<summary class="nav-section">Get started<\/summary>/);
-    assert.match(html, /<summary class="nav-section">Connect data<\/summary>/);
+    assert.match(html, /<summary class="nav-section">Write policies<\/summary>/);
     assert.match(html, /<summary class="nav-section">Reference<\/summary>/);
     // The fixture's Agentware overview has no nav_group, so Agentware shows a Reference group first.
     assert.equal((html.match(/class="nav-section"/g) ?? []).length, 4);
     assert.ok(html.indexOf('<p class="nav-product">Agentware</p>') < html.indexOf('<p class="nav-product">Kei</p>'));
     const groups = [
       ['Get started', 'href="/kei/get-started/connect"'],
-      ['Connect data', 'href="/kei/make-and-maintain/runtime"'],
+      ['Write policies', 'href="/kei/make-and-maintain/runtime"'],
       ['Reference', 'href="/kei/reference/cli"'],
     ];
     for (const [label, link] of groups) {

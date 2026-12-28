@@ -37,16 +37,16 @@ test('search supports slash, arrow keys and Enter without sending query text', a
   await page.keyboard.press('/');
   const search = page.locator('.header-search [data-search-box]');
   await expect(search).toBeFocused();
-  await search.fill('connectors, explained');
-  const result = page.getByRole('option').filter({ hasText: 'Connectors, explained' }).getByRole('link');
+  await search.fill('policies, explained');
+  const result = page.getByRole('option').filter({ hasText: 'Policies, explained' }).getByRole('link');
   await expect(result).toBeVisible();
   await page.waitForTimeout(300);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/kei\/connectors\/connectors-explained$/);
+  await expect(page).toHaveURL(/\/kei\/policies\/policies-explained$/);
   const events = await page.evaluate(() => JSON.parse(localStorage.getItem('docs-test-events') || '[]'));
   expect(JSON.stringify(events)).toContain('docs_search');
-  expect(JSON.stringify(events)).not.toContain('connectors, explained');
+  expect(JSON.stringify(events)).not.toContain('policies, explained');
   expect(JSON.stringify(events)).toContain('query_length');
   expect(JSON.stringify(events)).toContain('result_count');
 });
@@ -63,8 +63,8 @@ test('mobile navigation switches products and expands the selected group', async
   const group = nav.locator('[data-nav-tree="kei"] details').filter({ hasText: 'Get started' }).first();
   await group.locator('> summary').click();
   await expect(group).toHaveAttribute('open', '');
-  const reference = nav.locator('[data-nav-tree="kei"] details').filter({ has: page.getByText('Reference', { exact: true }) }).first();
-  await reference.locator('> summary').click();
+  const howItWorks = nav.locator('[data-nav-tree="kei"] details').filter({ has: page.getByText('How Kei works', { exact: true }) }).first();
+  await howItWorks.locator('> summary').click();
   await expect(nav.getByRole('link', { name: 'How Kei applies policies to coding agents' })).toBeVisible();
 });
 

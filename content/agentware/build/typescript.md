@@ -3,8 +3,8 @@ title: Set up a TypeScript agent
 description: "Install the Agentware TypeScript SDK and run an offline agent that demonstrates allowed and denied tool calls."
 type: read-and-use
 product: agentware
-nav_order: 2
 nav_group: Get started
+nav_order: 40
 ---
 
 Add Kei policies to a TypeScript agent. Kei policies are deterministic guardrails for the tool calls your agent can make. The SDK provides the `KeiProxySocketAuthorizeClient` and tool registration helpers.

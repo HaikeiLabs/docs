@@ -3,8 +3,9 @@ title: One credential, or one per agent
 description: "When your agents can share one Kei runtime credential, and when each agent needs its own."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 520
+nav_group: Runtime
+nav_order: 61
+nav_parent: kei/runtime/runtime-credential
 ---
 
 # One credential, or one per agent

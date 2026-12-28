@@ -4,7 +4,8 @@ description: "What you need before you deploy the openwebui-kei image, and how K
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 600
+nav_order: 101
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # Before you set up Open WebUI with Kei

@@ -4,7 +4,8 @@ description: "Which Kei policies Codex rules can enforce, by policy source and d
 type: reference
 product: kei
 nav_group: Write policies
-nav_order: 53
+nav_order: 63
+nav_parent: kei/policies/govern-harness-commands
 ---
 
 # What Codex enforces

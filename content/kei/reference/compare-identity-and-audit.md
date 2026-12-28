@@ -3,8 +3,9 @@ title: Compare identity and audit
 description: "Whose identity Kei, OPA, Cedar, an MCP gateway and a sandbox use, and what each one records."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1301
+nav_group: How Kei works
+nav_order: 121
+nav_parent: kei/reference/kei-vs-opa-cedar-gateways-sandboxes
 ---
 
 # Compare identity and audit

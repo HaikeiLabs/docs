@@ -4,7 +4,8 @@ description: "Read an audit log entry to see which Kei policy denied a call and 
 type: read-and-use
 product: kei
 nav_group: See what happened
-nav_order: 21
+nav_order: 41
+nav_parent: kei/policies/why-was-this-denied
 ---
 
 # Find a denial in the audit log

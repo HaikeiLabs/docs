@@ -3,8 +3,9 @@ title: Skill evals and agent evals
 description: "What Haikei checks in a skill eval and in an Agentware agent eval, how each runner sets up a case, and what its exit codes mean."
 type: reference
 product: agentware
-nav_order: 4
 nav_group: Reference
+nav_order: 61
+nav_parent: agentware/reference/how-haikei-evals-work
 ---
 
 Part of [How Haikei evals work](/agentware/reference/how-haikei-evals-work). Both systems grade with fixed rules, never with another model.

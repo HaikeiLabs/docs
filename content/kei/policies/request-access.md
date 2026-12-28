@@ -4,7 +4,8 @@ description: "Find out what was denied, send an owner or admin what they need, a
 type: read-and-use
 product: kei
 nav_group: Write policies
-nav_order: 81
+nav_order: 141
+nav_parent: kei/policies/ask-for-access
 ---
 
 # Request access

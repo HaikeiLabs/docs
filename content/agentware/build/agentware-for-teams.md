@@ -3,8 +3,9 @@ title: Use Agentware as a team
 description: "Set up runtime installations and credentials for developer machines, staging, production and CI when a team builds with Agentware."
 type: read-and-use
 product: agentware
-nav_order: 6
 nav_group: Add permissions and audit
+nav_order: 44
+nav_parent: agentware/build/policy-and-audit
 ---
 
 Part of [Policy and audit for Agentware SDK agents](/agentware/build/policy-and-audit). Give each environment its own runtime installation and credential.

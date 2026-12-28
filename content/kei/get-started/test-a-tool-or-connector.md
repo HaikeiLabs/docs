@@ -4,7 +4,8 @@ description: "See one allowed and one denied call for a tool or a connector, and
 type: read-and-use
 product: kei
 nav_group: Write policies
-nav_order: 64
+nav_order: 84
+nav_parent: kei/policies/test-before-you-sync
 ---
 
 # Test a tool or a connector
