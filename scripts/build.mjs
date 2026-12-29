@@ -250,7 +250,7 @@ function checkNavOrder(pages) {
 }
 
 function sidebar(pages, currentPath = '', { home = false } = {}) {
-  const currentProduct = pages.find(page => page.relativePath === currentPath && navProduct(page) === 'learn') || currentPath.startsWith('builds/') || currentPath.startsWith('guides/') || currentPath.startsWith('agentware/course/') || currentPath.startsWith('evals/course/') || currentPath === '' ? 'learn' : /^(agentware|examples)\//.test(currentPath) ? 'agentware' : currentPath.startsWith('research/') ? 'research' : 'kei';
+  const currentProduct = pages.find(page => page.relativePath === currentPath && navProduct(page) === 'learn') || currentPath.startsWith('builds/') || currentPath.startsWith('guides/') || currentPath.startsWith('agentware/course/') || currentPath.startsWith('evals/course/') ? 'learn' : /^(agentware|examples)\//.test(currentPath) ? 'agentware' : currentPath.startsWith('research/') ? 'research' : 'kei';
   const sections = navSections(pages);
   const hasSection = (page) => Boolean(page.sections?.some((section) => section.relativePath === currentPath));
   const products = navProducts.filter(([key]) => sections.some((section) => section.product === key)).map(([key, label]) => `<button type="button" class="nav-product-tab" data-nav-product="${key}" aria-pressed="${key === currentProduct}">${label}</button>`).join('');
