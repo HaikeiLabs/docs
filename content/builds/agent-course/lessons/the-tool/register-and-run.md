@@ -1,6 +1,7 @@
 ---
 id: register-and-run
 title: "Register the tool and run the loop"
+description: "Register the story-fetching tool so the example model can call it."
 lede: "The client can fetch the stories. Now show the tool to the model."
 ---
 

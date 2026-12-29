@@ -1,6 +1,7 @@
 ---
 id: run-your-suite
 title: "Run your suite"
+description: "Run an agent eval suite on your machine or try it in the browser."
 lede: "You have a suite file. Run it on your machine, or try it in the browser first."
 ---
 

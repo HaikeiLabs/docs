@@ -2,6 +2,7 @@
 seo_title: "Reasoning to send back after a tool call"
 id: send-reasoning-back
 title: "Which reasoning should you send back after a tool call?"
+description: "Compare model family rules for returning reasoning that accompanies a tool call."
 lede: "Each model family has its own rule for the reasoning that came with a tool call."
 ---
 

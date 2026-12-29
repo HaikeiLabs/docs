@@ -3,7 +3,7 @@ id: release-gate
 num: 7
 title: "How do you gate a release on evals?"
 seo_title: "How do you gate a release on agent evals?"
-description: "Gate a release on evals with a quick check on each pull request and a wider nightly sweep with repeats. An unreachable model is blocked, never scored as 0%."
+description: "Gate a release with pull request checks and repeated nightly evals, and see how an unreachable model is handled."
 parts:
   - read-the-exit-code
 mins: 5

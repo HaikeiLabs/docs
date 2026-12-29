@@ -3,7 +3,7 @@ id: same-cases-many-models
 num: 5
 title: "How do you compare LLMs on the same eval?"
 seo_title: "How do you compare LLMs on one agent eval?"
-description: "To compare LLMs fairly, keep the eval cases and checks fixed, change only the model profile, and repeat each case. Per-case counts show what an average hides."
+description: "Compare models using the same eval cases and repeated runs, then read per-case counts alongside averages."
 parts:
   - compare-four-profiles
   - read-per-case-counts

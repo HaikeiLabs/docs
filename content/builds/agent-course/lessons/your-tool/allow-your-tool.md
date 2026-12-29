@@ -1,6 +1,7 @@
 ---
 id: allow-your-tool
 title: "Allow your tool and try it"
+description: "Add code and an allow rule for your own tool in the example agent."
 lede: "You have the tool itself. It still needs code behind it and a rule that allows it."
 ---
 

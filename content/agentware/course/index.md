@@ -2,7 +2,7 @@
 title: "Intro to tool calls"
 seo_title: "Intro to tool calls"
 nav_title: "Intro to tool calls"
-description: "Learn how LLM tool calling works: one Python function, the OpenAI and Anthropic APIs, model chat templates, MCP, and a full agent loop, in ten short lessons."
+description: "Learn how tool calling works, from a Python function and model APIs to chat templates, MCP and an agent loop."
 type: read-and-use
 product: agentware
 course: agentware

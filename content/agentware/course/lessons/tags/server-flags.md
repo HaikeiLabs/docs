@@ -1,6 +1,7 @@
 ---
 id: server-flags
 title: "Server flags for self-hosting"
+description: "See which server flags tell a self-hosted model how to parse tool-call formats."
 lede: "If you run the model yourself, tell the server which of these formats to parse."
 ---
 

@@ -3,7 +3,7 @@ id: build-one
 num: 8
 title: "How do you build your own agent eval?"
 seo_title: "How do you build your own agent eval?"
-description: "Write your own agent eval suite as one JSON file, build one for a practice agent in the Playground, and run it on your own model with the Agentware eval runner."
+description: "Write an agent eval suite as JSON, try it in the Playground and run it with the Agentware eval runner."
 parts:
   - run-your-suite
 mins: 4

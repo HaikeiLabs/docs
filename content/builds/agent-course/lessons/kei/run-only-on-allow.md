@@ -1,6 +1,7 @@
 ---
 id: run-only-on-allow
 title: "The evaluator replaces evaluate"
+description: "Put the Kei policy evaluator in front of a tool so it runs only when allowed."
 lede: "The evaluator is ready. Put it in front of the tool."
 ---
 

@@ -2,6 +2,7 @@
 seo_title: "Find and run an MCP server tool"
 id: find-and-run-a-tool
 title: "How do you find and run a tool on an MCP server?"
+description: "See the MCP messages an agent sends to discover and run a tool on a server."
 lede: "Your agent is the client. These are the two messages it sends the tool server."
 ---
 

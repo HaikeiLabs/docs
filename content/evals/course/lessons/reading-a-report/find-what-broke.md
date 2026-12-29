@@ -1,6 +1,7 @@
 ---
 id: find-what-broke
 title: "The score went up. What broke?"
+description: "Compare eval reports by totals and by case to find what broke."
 lede: "Compare the two reports, first by their totals and then by each case."
 ---
 

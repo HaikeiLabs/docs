@@ -1,6 +1,7 @@
 ---
 id: agent-loop
 title: "What makes this loop an agent?"
+description: "See the code that sends tool results back to a model and keeps an agent loop running."
 lede: "You watched the requests go back and forth. This is the code that keeps them going."
 ---
 

@@ -1,6 +1,7 @@
 ---
 id: step-through-the-loop
 title: "Step through the loop"
+description: "Step through a recorded agent loop and compare its requests."
 lede: "Pause the recorded run at each stop and compare the requests."
 ---
 

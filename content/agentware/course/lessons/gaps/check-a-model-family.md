@@ -1,6 +1,7 @@
 ---
 id: check-a-model-family
 title: "Check a new model family yourself"
+description: "Check a model family for tool-call gaps before relying on text mode."
 lede: "You can run the same check on any model before you rely on text mode."
 ---
 

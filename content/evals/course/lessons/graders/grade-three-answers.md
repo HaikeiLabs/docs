@@ -1,6 +1,7 @@
 ---
 id: grade-three-answers
 title: "Watch the grader score three answers"
+description: "Compare three agent answers with their eval cases and grader results."
 lede: "Pick a tab to see the case, what the model did, and what the grader says."
 ---
 

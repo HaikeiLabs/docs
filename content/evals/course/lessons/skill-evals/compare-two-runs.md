@@ -1,6 +1,7 @@
 ---
 id: compare-two-runs
 title: "Two runs of the same cases"
+description: "Compare skill eval runs with and without the skill using the same cases."
 lede: "To see what a skill does, run the same cases with it and without it."
 ---
 

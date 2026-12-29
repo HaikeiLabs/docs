@@ -1,6 +1,7 @@
 ---
 id: no-tool-or-no-assertion
 title: "No tool, or no assertion?"
+description: "Distinguish a check that forbids a tool from a case with no tool assertion."
 lede: "You saw the grader run. Now look closer at what each kind of check asks for."
 ---
 
