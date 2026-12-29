@@ -4,7 +4,7 @@ description: "The single reference for how Kei evaluates policies against a requ
 type: reference
 product: kei
 nav_group: Write policies
-nav_order: 30
+nav_order: 100
 ---
 
 # How Kei decides

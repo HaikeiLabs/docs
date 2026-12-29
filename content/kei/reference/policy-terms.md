@@ -4,7 +4,8 @@ description: "What Kei policies, dual identity, audit record and related words m
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 1503
+nav_order: 83
+nav_parent: kei/reference/glossary
 ---
 
 # Policy and audit terms

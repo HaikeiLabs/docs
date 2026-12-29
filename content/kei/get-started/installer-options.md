@@ -4,7 +4,8 @@ description: "Install the kei CLI to another folder, pin a version, install only
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 207
+nav_order: 11
+nav_parent: kei/get-started/install-the-cli
 ---
 
 # Installer options

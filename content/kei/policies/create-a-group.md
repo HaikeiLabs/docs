@@ -6,7 +6,8 @@ product: kei
 validated: 2026-10-21
 validated_with: kei v0.2.5
 nav_group: Roll out to your organization
-nav_order: 401
+nav_order: 61
+nav_parent: kei/policies/groups-and-autogroups
 ---
 
 # Create a group

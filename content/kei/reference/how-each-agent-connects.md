@@ -3,8 +3,9 @@ title: How each agent connects
 description: "How Claude Code, Codex, OpenCode, Pi, Open WebUI and Agentware agents connect to one Kei runtime."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1102
+nav_group: How Kei works
+nav_order: 22
+nav_parent: kei/reference/how-it-works
 ---
 
 # How each agent connects

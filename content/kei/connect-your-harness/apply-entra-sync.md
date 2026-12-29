@@ -4,7 +4,8 @@ description: "Turn off dry run after you approve the report, remove people who l
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 204
+nav_order: 44
+nav_parent: kei/connect-your-harness/directory-sync
 ---
 
 # Apply the Entra sync

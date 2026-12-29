@@ -4,7 +4,8 @@ description: "Let Kei directory sync sign in to your Entra app with a short-live
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 202
+nav_order: 42
+nav_parent: kei/connect-your-harness/directory-sync
 ---
 
 # Add an Entra federated credential

@@ -4,7 +4,7 @@ description: "The control point Agentware puts around your agent tool calls, and
 type: read-and-use
 product: agentware
 nav_group: Get started
-nav_order: 101
+nav_order: 120
 ---
 
 From [Build your first agent](/agentware/build/overview): Agentware puts one control point around your agent's tool calls.

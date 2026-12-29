@@ -4,7 +4,8 @@ description: "Step 3 of the Open WebUI setup: the two kinds of permit a working 
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 603
+nav_order: 104
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # Write the Open WebUI policies

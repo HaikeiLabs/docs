@@ -3,8 +3,9 @@ title: Find policies that do not show up
 description: "Fix a kei policy list that is empty, or that shows policies from another Kei workspace."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 509
+nav_group: Troubleshooting
+nav_order: 31
+nav_parent: kei/get-started/fix-a-missing-deny
 ---
 
 # Find policies that do not show up

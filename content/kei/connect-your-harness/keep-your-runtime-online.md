@@ -3,8 +3,9 @@ title: Keep your runtime online
 description: "Check, install or remove the Kei runtime service, which sends heartbeats even when no coding agent is running."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 217
+nav_group: Manage agents
+nav_order: 24
+nav_parent: kei/connect-your-harness/check-your-connection
 ---
 
 # Keep your runtime online

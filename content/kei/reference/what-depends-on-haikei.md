@@ -3,8 +3,9 @@ title: What depends on Haikei
 description: "What keeps working, and what stops, for each Kei control if Haikei is unavailable."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1401
+nav_group: How Kei works
+nav_order: 101
+nav_parent: kei/reference/sovereignty-posture
 ---
 
 # What depends on Haikei

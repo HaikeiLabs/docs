@@ -3,8 +3,8 @@ title: Troubleshoot setup
 description: "Fix the most common problems in Kei setup, on your machine or in a runtime container. Find your symptom, its cause, and the fix."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 13
+nav_group: Troubleshooting
+nav_order: 10
 ---
 
 # Troubleshoot setup

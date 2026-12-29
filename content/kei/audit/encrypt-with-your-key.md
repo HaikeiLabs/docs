@@ -4,7 +4,8 @@ description: "Create an age key, register it with Kei so new audit arguments are
 type: read-and-use
 product: kei
 nav_group: See what happened
-nav_order: 31
+nav_order: 61
+nav_parent: kei/audit/encryption
 ---
 
 # Encrypt tool arguments with your key

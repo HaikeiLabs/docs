@@ -4,7 +4,8 @@ description: "Review, disable and rotate the keys that encrypt Kei audit argumen
 type: read-and-use
 product: kei
 nav_group: See what happened
-nav_order: 32
+nav_order: 62
+nav_parent: kei/audit/encryption
 ---
 
 # Manage audit encryption keys

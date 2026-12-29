@@ -3,8 +3,8 @@ title: Describe a tool
 description: "Describe tool parameters with JSON Schema and share the schema with model providers."
 type: read-and-use
 product: agentware
-nav_order: 7
 nav_group: Add permissions and audit
+nav_order: 60
 ---
 
 A tool gives an agent an action it can call. Describe it with a **name**, a **description** of what it does, and **parameters**, the inputs it accepts. Write the parameters in JSON Schema, a format for describing the shape and allowed values of JSON data. See the [types a parameter can have](/agentware/build/tool-schema-types#parameter-types) {#parameter-types}.

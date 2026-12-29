@@ -4,7 +4,8 @@ description: "Which workspace a kei command uses, what the CLI can and cannot ma
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 2
+nav_order: 22
+nav_parent: kei/reference/cli
 ---
 
 # CLI scope and upgrades

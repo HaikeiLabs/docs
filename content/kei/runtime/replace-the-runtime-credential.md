@@ -3,8 +3,9 @@ title: Replace the runtime credential
 description: "Replace a Kei runtime credential that leaked or belongs to the wrong workspace, then check that the runtime is back online."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 521
+nav_group: Runtime
+nav_order: 62
+nav_parent: kei/runtime/runtime-credential
 ---
 
 # Replace the runtime credential

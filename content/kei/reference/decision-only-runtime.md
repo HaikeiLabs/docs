@@ -3,8 +3,9 @@ title: The decision-only runtime
 description: "What kei-proxy does for a tool call: authorize, release the credential, and audit. It never runs the provider call or stores provider data."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1008
+nav_group: Custom connectors
+nav_order: 82
+nav_parent: kei/reference/agentware-connector-engine
 ---
 
 # The decision-only runtime

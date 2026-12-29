@@ -3,8 +3,9 @@ title: Missing policy bundle fields
 description: "Why an older Kei runtime gets a policy bundle without the newest fields, and how to receive them."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 702
+nav_group: How Kei works
+nav_order: 82
+nav_parent: kei/reference/how-policy-bundles-reach-a-runtime
 ---
 
 # Missing policy bundle fields

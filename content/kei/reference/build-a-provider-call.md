@@ -3,8 +3,9 @@ title: Build the provider call after an allow
 description: "Step 4 of the custom connector example: build the provider request from the template after kei-proxy allows the call, inject the credential, and run it."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1025
+nav_group: Custom connectors
+nav_order: 45
+nav_parent: kei/reference/write-a-connector-tool-definition
 ---
 
 # Build the provider call after an allow

@@ -3,8 +3,9 @@ title: What protects a connected service
 description: "The three separate parts that protect a service such as Gmail: provider approval, the runtime credential and the policy rule."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 522
+nav_group: Runtime
+nav_order: 63
+nav_parent: kei/runtime/runtime-credential
 ---
 
 # What protects a connected service

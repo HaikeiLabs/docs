@@ -4,7 +4,8 @@ description: "Step 8, continued: one allowed and one denied call from Open WebUI
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 610
+nav_order: 111
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # Test Open WebUI calls and the audit

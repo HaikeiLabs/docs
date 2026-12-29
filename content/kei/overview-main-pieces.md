@@ -3,8 +3,8 @@ title: The main pieces of Kei
 description: "What policies, audit logs, model profiles and the Kei runtime each do, and what stays in your environment."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 241
+nav_group: Overview
+nav_order: 30
 ---
 
 # The main pieces of Kei

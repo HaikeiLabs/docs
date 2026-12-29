@@ -4,7 +4,8 @@ description: "Symptoms, causes, and fixes for the openwebui-kei container: boot 
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 611
+nav_order: 112
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # Troubleshoot Open WebUI with Kei

@@ -3,8 +3,9 @@ title: Fix sync and hooks
 description: "Fix an empty agent list and Kei hooks that stay inactive after a sync."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 232
+nav_group: Troubleshooting
+nav_order: 13
+nav_parent: kei/get-started/troubleshooting
 ---
 
 # Fix sync and hooks

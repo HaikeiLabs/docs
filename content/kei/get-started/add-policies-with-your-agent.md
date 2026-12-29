@@ -4,7 +4,8 @@ description: "The second half of the agent-readable guide: add two policies, syn
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 204
+nav_order: 41
+nav_parent: get-started
 ---
 
 # Add policies with your coding agent

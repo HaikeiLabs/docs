@@ -3,8 +3,9 @@ title: Run the Python example
 description: "Run the minimal Python agent on your machine to see one allowed and one denied tool call, then point it at a live kei-proxy daemon."
 type: read-and-use
 product: agentware
-nav_order: 11
 nav_group: Get started
+nav_order: 81
+nav_parent: agentware/build/python
 ---
 
 This is step 1 of [Set up a Python agent](/agentware/build/python). Start without Kei, then run the same agent against a real runtime.

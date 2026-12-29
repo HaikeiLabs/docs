@@ -4,8 +4,9 @@ nav_title: Sessions and delegation
 description: "Keep the identity of the person who started a task on every tool call, across runtime sessions and delegated work."
 type: read-and-use
 product: agentware
-nav_order: 4
 nav_group: Add permissions and audit
+nav_order: 42
+nav_parent: agentware/build/policy-and-audit
 ---
 
 Part of [Policy and audit for Agentware SDK agents](/agentware/build/policy-and-audit). Kei decides for the person who started the task, so every call has to carry that identity.

@@ -3,8 +3,9 @@ title: What the custom connector tool definition declares
 description: "Step 1, continued: what the custom connector tool definition declares, from its permission gate to its auth placement."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1021
+nav_group: Custom connectors
+nav_order: 41
+nav_parent: kei/reference/write-a-connector-tool-definition
 ---
 
 # What the custom connector tool definition declares

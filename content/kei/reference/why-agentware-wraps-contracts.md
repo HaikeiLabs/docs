@@ -3,8 +3,9 @@ title: Why Agentware wraps kei-connector-contracts
 description: "Why a custom connector author needs only the Agentware dependency, and never imports kei-connector-contracts directly."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1012
+nav_group: Custom connectors
+nav_order: 21
+nav_parent: kei/reference/contracts-vs-agentware
 ---
 
 # Why Agentware wraps kei-connector-contracts

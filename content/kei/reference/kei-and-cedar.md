@@ -3,8 +3,9 @@ title: Kei and Cedar
 description: "What Cedar does, when to use it, and how its decision rule relates to Kei policies."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1304
+nav_group: How Kei works
+nav_order: 124
+nav_parent: kei/reference/kei-vs-opa-cedar-gateways-sandboxes
 ---
 
 # Kei and Cedar

@@ -4,7 +4,7 @@ description: "Definitions of the terms used across the Kei docs: agent, coding a
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 1500
+nav_order: 80
 ---
 
 # Kei terms

@@ -3,8 +3,9 @@ title: Fix install problems
 description: "Fix a kei installer that stops with Permission denied, a missing kei.yaml, or a kei command that prints kubectl output."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 230
+nav_group: Troubleshooting
+nav_order: 11
+nav_parent: kei/get-started/troubleshooting
 ---
 
 # Fix install problems

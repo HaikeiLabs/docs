@@ -4,7 +4,8 @@ description: "How the openwebui-kei container reads tool definitions with and wi
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 608
+nav_order: 109
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # How the Open WebUI container loads tools

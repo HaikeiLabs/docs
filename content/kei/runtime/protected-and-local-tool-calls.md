@@ -3,8 +3,9 @@ title: Protected and local tool calls
 description: "Which agent tool calls Kei checks, which stay local, and what to do when you are not sure."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 511
+nav_group: Runtime
+nav_order: 45
+nav_parent: kei/runtime/tenant-runtime
 ---
 
 # Protected and local tool calls

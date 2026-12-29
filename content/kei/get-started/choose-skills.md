@@ -4,7 +4,8 @@ description: "Install the skill for your task next to the haikei router, use a p
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 208
+nav_order: 51
+nav_parent: skills
 ---
 
 # Choose other Haikei Skills

@@ -3,8 +3,9 @@ title: How an agent imports and uses templates
 description: "How an agent pins a contracts version, loads and validates tool call templates at startup, registers them, and uses them after an allow."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1003
+nav_group: Custom connectors
+nav_order: 62
+nav_parent: kei/reference/kei-connector-contracts
 ---
 
 # How an agent imports and uses templates

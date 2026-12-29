@@ -3,8 +3,9 @@ title: "Planned: the agent kind registry"
 description: "A planned policy bundle field that lists the coding agent kinds Kei knows, and the order it will ship in."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 703
+nav_group: How Kei works
+nav_order: 83
+nav_parent: kei/reference/how-policy-bundles-reach-a-runtime
 ---
 
 # Planned: the agent kind registry

@@ -4,7 +4,8 @@ description: "A GitHub Actions workflow that runs your eval suites on pull reque
 type: read-and-use
 product: agentware
 nav_group: Guides
-nav_order: 2
+nav_order: 21
+nav_parent: agentware/guides/run-evals-on-your-model
 ---
 
 When your evals run in CI, a regression fails a check before it ships. This guide covers the workflow, the profiles it uses, where it runs, and what each choice does. To run a suite once on your machine first, see [Run evals on your model](/agentware/guides/run-evals-on-your-model). To compare models by hand and read a drop, see [Catch regressions](/agentware/guides/catch-regressions). Commit the suite files under `evals/`.

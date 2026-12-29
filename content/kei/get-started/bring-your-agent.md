@@ -5,7 +5,7 @@ description: "Pick your coding agent and connect it to Kei. Each quickstart ends
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 2
+nav_order: 20
 ---
 
 # Connect your coding agent

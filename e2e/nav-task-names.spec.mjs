@@ -13,7 +13,7 @@ test('task-named nav screenshots (B1, D2)', async ({ page }, info) => {
     // Desktop sidebar: the kei tree highlights the group to start with.
     await page.goto('/kei/reference/cli');
     const tree = page.locator('[data-nav-tree="kei"]');
-    await expect(tree.locator('details.nav-start-here summary')).toHaveText('Get started');
+    await expect(tree.locator('details.nav-start-here > summary')).toHaveText('Get started');
     await page.screenshot({ path: `e2e/screenshots/nav-start-here-${theme}-1440.png`, clip: { x: 0, y: 0, width: 420, height: 900 } });
   }
   // Mobile menu: the Learn tree with the highlighted Start here entry.

@@ -3,8 +3,9 @@ title: Register a custom connector tool with Kei
 description: "Step 3 of the custom connector example: what the registration needs, a plan and the Kei UUIDs, and what the sync does."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1023
+nav_group: Custom connectors
+nav_order: 43
+nav_parent: kei/reference/write-a-connector-tool-definition
 ---
 
 # Register a custom connector tool with Kei

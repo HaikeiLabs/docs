@@ -4,7 +4,7 @@ description: "How Kei policies match tool: and capability: targets, how required
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 900
+nav_order: 60
 ---
 
 # Tools and capabilities

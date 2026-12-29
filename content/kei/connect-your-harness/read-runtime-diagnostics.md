@@ -3,8 +3,9 @@ title: Read the runtime diagnostics
 description: "What healthy Diagnostics look like in the Kei console: heartbeat, model provider, policy bundle and runtime credential."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 216
+nav_group: Manage agents
+nav_order: 22
+nav_parent: kei/connect-your-harness/check-your-connection
 ---
 
 # Read the runtime diagnostics

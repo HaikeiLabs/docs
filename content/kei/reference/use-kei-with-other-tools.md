@@ -3,8 +3,9 @@ title: Use Kei with other tools
 description: "How a sandbox, Kei policies, an MCP gateway, and OPA or Cedar fit together for a team of coding agents."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1307
+nav_group: How Kei works
+nav_order: 127
+nav_parent: kei/reference/kei-vs-opa-cedar-gateways-sandboxes
 ---
 
 # Use Kei with other tools

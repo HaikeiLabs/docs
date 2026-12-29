@@ -4,7 +4,8 @@ description: "Where Kei archives audit records for durable history, what they co
 type: read-and-use
 product: kei
 nav_group: See what happened
-nav_order: 12
+nav_order: 22
+nav_parent: kei/audit/logs
 ---
 
 # Export the audit log

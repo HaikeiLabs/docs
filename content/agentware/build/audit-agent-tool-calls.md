@@ -3,8 +3,9 @@ title: Audit your agent's tool calls
 description: "What to record for each tool call an Agentware agent makes, what never leaves your environment, and where to read the entries."
 type: read-and-use
 product: agentware
-nav_order: 5
 nav_group: Add permissions and audit
+nav_order: 43
+nav_parent: agentware/build/policy-and-audit
 ---
 
 Part of [Policy and audit for Agentware SDK agents](/agentware/build/policy-and-audit). Every decision is recorded, on an allow and on a deny.

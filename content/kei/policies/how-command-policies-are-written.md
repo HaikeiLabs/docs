@@ -4,7 +4,8 @@ description: "Where Claude Code, Codex and OpenCode keep the command policies th
 type: reference
 product: kei
 nav_group: Write policies
-nav_order: 52
+nav_order: 62
+nav_parent: kei/policies/govern-harness-commands
 ---
 
 # How Kei writes command policies

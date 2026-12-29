@@ -4,8 +4,9 @@ nav_title: Native Anthropic Messages
 description: "The Agentware formatters for native Anthropic Messages in each language, and how signed thinking blocks are kept and replayed."
 type: reference
 product: agentware
-nav_order: 11
 nav_group: Reference
+nav_order: 24
+nav_parent: agentware/reference/languages
 ---
 
 One of two provider paths in [Agentware languages and status](/agentware/reference/languages). It needs Agentware 0.17.0 or later and works in TypeScript, Python, Go, and Rust.

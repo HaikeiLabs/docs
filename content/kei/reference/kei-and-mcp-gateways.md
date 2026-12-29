@@ -3,8 +3,9 @@ title: Kei and MCP gateways
 description: "What an MCP gateway does, when to use one, and which agent calls only Kei sees."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1305
+nav_group: How Kei works
+nav_order: 125
+nav_parent: kei/reference/kei-vs-opa-cedar-gateways-sandboxes
 ---
 
 # Kei and MCP gateways

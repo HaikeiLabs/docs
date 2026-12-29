@@ -5,7 +5,8 @@ description: "One command teaches OpenCode or Pi to build with Agentware and Kei
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 209
+nav_order: 52
+nav_parent: skills
 ---
 
 # Install Haikei Skills in OpenCode or Pi

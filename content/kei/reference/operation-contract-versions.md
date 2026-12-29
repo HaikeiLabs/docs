@@ -3,8 +3,9 @@ title: Operation ids and contract versions
 description: "How operation ids work as policy targets, and how operation contracts change within a version and across versions."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1005
+nav_group: Custom connectors
+nav_order: 64
+nav_parent: kei/reference/kei-connector-contracts
 ---
 
 # Operation ids and contract versions

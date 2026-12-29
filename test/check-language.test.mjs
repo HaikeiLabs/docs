@@ -211,3 +211,8 @@ test('allows the playground name, the deterministic guardrails category and Agen
   assert.deepEqual(findViolations(page('kei', 'Deterministic guardrails')), []);
   assert.deepEqual(findViolations(page('agentware', 'Agent-loop guardrails')), []);
 });
+
+test('nav_parent is a content path in front matter, and prose elsewhere', () => {
+  assert.deepEqual(findViolations('---\ntitle: Sync\nnav_parent: kei/connect-your-harness/harness-setup\n---\n\nSync.\n'), []);
+  assert.equal(findViolations('---\ntitle: Sync\n---\n\nnav_parent: your harness\n').length, 1);
+});

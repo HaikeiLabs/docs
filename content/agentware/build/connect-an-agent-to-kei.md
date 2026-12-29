@@ -4,7 +4,7 @@ description: "The short path from the kei CLI to a running agent: sign in, creat
 type: read-and-use
 product: agentware
 nav_group: Get started
-nav_order: 102
+nav_order: 140
 ---
 
 This is the Kei path from [Build your first agent](/agentware/build/overview). [Run Kei locally for your agent](/agentware/build/runtime-setup) has each step in full.

@@ -4,7 +4,8 @@ description: "Match a denied command or tool call to its likely cause and the fi
 type: read-and-use
 product: kei
 nav_group: See what happened
-nav_order: 22
+nav_order: 42
+nav_parent: kei/policies/why-was-this-denied
 ---
 
 # Common reasons for denials

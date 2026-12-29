@@ -3,8 +3,8 @@ title: Set up a workspace
 description: "What a Kei workspace scopes, and how to set up a new workspace, test it, and promote it to real use."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 12
+nav_group: Workspaces
+nav_order: 10
 ---
 
 # Set up a workspace

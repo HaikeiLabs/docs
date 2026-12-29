@@ -6,7 +6,8 @@ product: kei
 validated: 2026-10-21
 validated_with: kei v0.2.5
 nav_group: Write policies
-nav_order: 23
+nav_order: 43
+nav_parent: kei/policies/create-policies
 ---
 
 # Check a policy

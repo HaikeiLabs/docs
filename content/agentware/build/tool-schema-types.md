@@ -3,8 +3,9 @@ title: Tool schema types and field names
 description: "The JSON Schema types a tool parameter can have, and the field that holds the schema in OpenAI-compatible, Anthropic and MCP tool definitions."
 type: read-and-use
 product: agentware
-nav_order: 8
 nav_group: Add permissions and audit
+nav_order: 61
+nav_parent: agentware/build/describe-a-tool
 ---
 
 Look up a type or a field name here while you [describe a tool](/agentware/build/describe-a-tool).

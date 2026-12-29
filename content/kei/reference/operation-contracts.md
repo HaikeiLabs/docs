@@ -3,8 +3,9 @@ title: Operation contracts in the specification
 description: "The typed proto description of each connector operation: the operation option and the types buf generates from it."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1004
+nav_group: Custom connectors
+nav_order: 63
+nav_parent: kei/reference/kei-connector-contracts
 ---
 
 # Operation contracts in the specification

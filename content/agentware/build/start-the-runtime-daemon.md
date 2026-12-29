@@ -4,7 +4,8 @@ description: "Step 2 of the local runtime setup: choose a socket path, give kei-
 type: read-and-use
 product: agentware
 nav_group: Add permissions and audit
-nav_order: 102
+nav_order: 22
+nav_parent: agentware/build/runtime-setup
 ---
 
 This is step 2 of [Set up a local Kei runtime for an Agentware SDK agent](/agentware/build/runtime-setup). Choose a short, user-writable socket path and configure it in the environment of `kei-proxy` and the agent. macOS limits Unix socket paths to 104 bytes; keep the full path comfortably below that limit. The SDK reads `KEI_RUNTIME_SOCKET_PATH` from its process environment and otherwise uses `/run/kei-proxy/runtime.sock`.

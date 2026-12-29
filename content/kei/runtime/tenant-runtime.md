@@ -3,8 +3,8 @@ title: Tenant-side connector runtime
 description: "Deploy the Kei connector runtime beside a service, bot, or Agentware agent. Credentials, payloads, and results stay in your environment."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 5
+nav_group: Runtime
+nav_order: 40
 ---
 # Tenant-side connector runtime
 

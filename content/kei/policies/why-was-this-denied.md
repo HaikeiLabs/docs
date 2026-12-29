@@ -4,7 +4,7 @@ description: "Find out why Kei denied a tool call or command, using the audit lo
 type: read-and-use
 product: kei
 nav_group: See what happened
-nav_order: 20
+nav_order: 40
 ---
 
 # Why was this denied?

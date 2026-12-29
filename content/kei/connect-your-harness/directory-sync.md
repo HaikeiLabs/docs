@@ -4,7 +4,7 @@ description: "Sync one Microsoft Entra security group and its direct user member
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 2
+nav_order: 40
 ---
 
 # Sync an Entra security group to Kei

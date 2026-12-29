@@ -4,7 +4,7 @@ description: "Invite people to Kei, send them one prompt that connects their cod
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 3
+nav_order: 80
 ---
 
 <!-- TODO(confirm): an owner or admin has to approve kei login, and the token is issued to the person who approves. Confirm this is the intended flow for employees' machines, or replace step 3 when members can approve their own sign-in. -->

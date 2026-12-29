@@ -4,7 +4,8 @@ description: "Step 6 of the Open WebUI setup: the environment variables the open
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 606
+nav_order: 107
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # Set the Open WebUI container environment

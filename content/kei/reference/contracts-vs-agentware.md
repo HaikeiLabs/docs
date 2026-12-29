@@ -4,8 +4,8 @@ title: Contracts, Agentware, and how to build a custom connector
 description: "How kei-connector-contracts, Agentware, and connectors fit together, and how to build a custom connector."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 10
+nav_group: Custom connectors
+nav_order: 20
 ---
 
 # Contracts, Agentware, and how to build a custom connector

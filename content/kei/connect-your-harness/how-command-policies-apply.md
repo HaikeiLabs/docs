@@ -3,8 +3,9 @@ title: How command policies apply
 description: "How Kei command policies reach Claude Code, Codex, OpenCode and Pi, and who decides when no policy matches a command."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 221
+nav_group: Manage agents
+nav_order: 11
+nav_parent: kei/connect-your-harness/harness-setup
 ---
 
 # How command policies apply

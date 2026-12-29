@@ -4,7 +4,8 @@ description: "Step 1 of the Open WebUI setup: create the chat agent and an openw
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 601
+nav_order: 102
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # Create the Open WebUI agent and installation

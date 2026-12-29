@@ -3,8 +3,9 @@ title: Read runtime status in the console
 description: "What Connected, Unknown and Never seen mean on the Agents page, and how they differ from an agent's last activity."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 218
+nav_group: Manage agents
+nav_order: 21
+nav_parent: kei/connect-your-harness/check-your-connection
 ---
 
 # Read runtime status in the console

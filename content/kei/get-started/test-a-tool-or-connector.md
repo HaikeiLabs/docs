@@ -3,8 +3,9 @@ title: Test a tool or a connector
 description: "See one allowed and one denied call for a tool or a connector, and check a decision without making the call."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 205
+nav_group: Write policies
+nav_order: 84
+nav_parent: kei/policies/test-before-you-sync
 ---
 
 # Test a tool or a connector

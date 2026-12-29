@@ -46,8 +46,8 @@ test('every page action stays visible and focusable on one compact row', async (
         await expect(action).toBeVisible();
         await action.focus();
         await expect(action).toBeFocused();
-        const box = await action.boundingBox();
-        const rowBox = await row.boundingBox();
+        // Both boxes at one moment: focus can still be scrolling the page between two separate reads.
+        const [box, rowBox] = await action.evaluate((element) => [element, element.closest('.page-links')].map((node) => node.getBoundingClientRect().toJSON()));
         expect(box.y, `${name} ${width}: the action sits in the row`).toBeGreaterThanOrEqual(rowBox.y - 1);
         expect(box.y + box.height, `${name} ${width}: the action is not clipped`).toBeLessThanOrEqual(rowBox.y + rowBox.height + 1);
       }
