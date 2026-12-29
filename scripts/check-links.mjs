@@ -2,6 +2,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import MarkdownIt from 'markdown-it';
 import { verbatimMarker } from './check-language.mjs';
+import { draftMetadata, draftPaths } from './drafts.mjs';
 
 const markdown = new MarkdownIt();
 
@@ -33,8 +34,10 @@ export async function checkLinks(contentDir = new URL('../content/', import.meta
   const files = await markdownFiles(contentDir);
   const available = new Set(files.map((file) => file.relativePath));
   const broken = [];
+  const sources = new Map(await Promise.all(files.map(async file => [file.relativePath, await readFile(file.absolute, 'utf8')])));
+  const drafts = draftPaths(files.map(file => draftMetadata(file.relativePath, sources.get(file.relativePath))));
   for (const file of files) {
-    const source = await readFile(file.absolute, 'utf8');
+    const source = sources.get(file.relativePath);
     // Links in a verbatim historical copy are reproduced as written and are not checked.
     const start = verbatimMarker(source);
     const tokens = markdown.parse(start < 0 ? source : source.slice(0, start), {});
@@ -51,7 +54,11 @@ export async function checkLinks(contentDir = new URL('../content/', import.meta
         const target = sourceTarget(destination, file.relativePath);
         // A folder link (/builds/) resolves to that folder's index.md.
         const folderIndex = target?.replace(/\.md$/, '/index.md');
-        if (target && !available.has(target) && !available.has(folderIndex)) broken.push(`${file.relativePath}: ${destination} -> ${target}`);
+        const courseTarget = target?.replace(/^(agentware|evals)\/course\/(?!lessons\/|index\.md)(.+)\.md$/, '$1/course/lessons/$2.md')
+          .replace(/^builds\/build-an-agent-you-can-trust\/(.+)\.md$/, 'builds/agent-course/lessons/$1.md');
+        const resolved = available.has(target) ? target : available.has(folderIndex) ? folderIndex : courseTarget;
+        if (target && !drafts.has(file.relativePath) && drafts.has(resolved)) broken.push(`${file.relativePath}: published page links to draft ${destination}`);
+        if (target && !available.has(target) && !available.has(folderIndex) && !available.has(courseTarget)) broken.push(`${file.relativePath}: ${destination} -> ${target}`);
       }
     }
   }
