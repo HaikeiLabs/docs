@@ -213,7 +213,7 @@ test('built pages ship theme-init before stylesheets, header links, TOC and page
     assert.match(header, /class="header-link header-signin" href="https:\/\/app\.haikeilabs\.com\/\?source=docs-header-signin&amp;utm_source=docs&amp;utm_medium=docs&amp;utm_campaign=evergreen">Sign in</);
     // M1: the docs stay readable as a guest — the sign-in button is an invitation, not a gate.
     assert.doesNotMatch(html, /Sign in to continue|Sign in to view/);
-    assert.match(header, /href="\/">Docs</);
+    assert.match(header, /<a class="site-nav-link" href="\/">Quickstart</);
     assert.match(header, /<nav class="global-nav" aria-label="Site">/);
     assert.match(header, /href="https:\/\/github\.com\/HaikeiLabs" target="_blank" rel="noopener noreferrer" aria-label="Haikei Labs on GitHub"></);
     assert.match(html, /class="toc"/);

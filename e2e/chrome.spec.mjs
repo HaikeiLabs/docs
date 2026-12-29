@@ -15,11 +15,11 @@ test('header menus open one at a time and close on Escape, outside click and foc
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/kei/overview');
   const menu = (name) => page.locator(`.site-header [data-menu="${name}"]`);
-  await menu('quickstart').locator('summary').click();
-  await expect(menu('quickstart').getByRole('link', { name: 'Claude Code' })).toBeVisible();
+  await menu('documentation').locator('summary').click();
+  await expect(menu('documentation').getByRole('link', { name: 'Claude Code' })).toBeVisible();
   await menu('learn').locator('summary').click();
   await expect(menu('learn').getByRole('link', { name: 'Research' })).toBeVisible();
-  await expect(menu('quickstart')).not.toHaveAttribute('open', '');
+  await expect(menu('documentation')).not.toHaveAttribute('open', '');
   await page.keyboard.press('Escape');
   await expect(menu('learn')).not.toHaveAttribute('open', '');
   await expect(menu('learn').locator('summary')).toBeFocused();
@@ -32,7 +32,7 @@ test('header menus open one at a time and close on Escape, outside click and foc
   await expect(menu('build')).not.toHaveAttribute('open', '');
 });
 
-for (const width of [1440, 1100, 1024, 801, 800, 375, 320]) {
+for (const width of [1440, 1100, 1024, 861, 801, 800, 375, 320]) {
   test(`the chrome fits at ${width}px and every menu is reachable`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const url of ['/', '/kei/overview', '/agentware/course/tool-call/']) {
@@ -143,7 +143,7 @@ for (const theme of ['light', 'dark']) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.screenshot({ path: `${shot('home')}-1440.png`, fullPage: true });
-    for (const name of ['quickstart', 'build', 'learn']) {
+    for (const name of ['documentation', 'build', 'learn']) {
       await page.locator(`.site-header [data-menu="${name}"] summary`).click();
       await page.screenshot({ path: `${shot(`header-${name}`)}-1440.png`, clip: { x: 0, y: 0, width: 1440, height: 560 } });
     }
@@ -164,7 +164,7 @@ for (const theme of ['light', 'dark']) {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.getByRole('button', { name: 'Menu' }).click();
-    await page.locator('#site-nav [data-menu="quickstart"] summary').click();
+    await page.locator('#site-nav [data-menu="documentation"] summary').click();
     await page.screenshot({ path: `${shot('header-menu')}-375.png` });
   });
 }

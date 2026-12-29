@@ -34,7 +34,8 @@ test('R2: every page has the logo, the three action menus, search, icons, Consol
   for (const file of pages) {
     const top = header(await read(file));
     assert.match(top, /<a class="brand" href="https:\/\/haikeilabs\.com"[^>]*>[\s\S]*?<span class="wordmark">Haikei Labs<\/span><\/a>/, file);
-    assert.deepEqual([...top.matchAll(/<summary[^>]*>([^<]+)/g)].map((match) => match[1]), ['Quickstart', 'Build', 'Learn'], file);
+    assert.deepEqual([...top.matchAll(/<summary[^>]*>([^<]+)/g)].map((match) => match[1]), ['Documentation', 'Build', 'Learn'], file);
+    assert.doesNotMatch(top, /docs-label/, 'no Docs pill');
     assert.match(top, /class="header-search docs-search"/);
     assert.match(top, /<a class="icon-link" href="https:\/\/github\.com\/HaikeiLabs" target="_blank" rel="noopener noreferrer" aria-label="Haikei Labs on GitHub">\s*<svg/);
     assert.match(top, /<a class="icon-link" href="https:\/\/discord\.gg\/g6QaTYWXDa" target="_blank" rel="noopener noreferrer" aria-label="Haikei on Discord">\s*<svg/);
@@ -47,7 +48,11 @@ test('R2: every page has the logo, the three action menus, search, icons, Consol
 test('R2: the menus carry the mockup entries, and every section stays reachable', async () => {
   const html = header(await read('index.html'));
   const texts = (name) => links(menu(html, name)).map((link) => link.text);
-  assert.deepEqual(texts('quickstart').slice(0, 5), ['Claude Code', 'Codex', 'OpenCode', 'Pi in a sandbox', 'Open WebUI']);
+  assert.deepEqual(texts('documentation'), ['Overview', 'Claude Code', 'Codex', 'OpenCode', 'Pi in a sandbox', 'Open WebUI', 'Roll out to your organization', 'Give a group access', 'Sync an Entra security group', 'Haikei Skills', 'Kei reference']);
+  const overviews = links(html).filter((link) => link.href === '/kei/overview');
+  assert.deepEqual(overviews.map((link) => link.text), ['Overview'], 'one link to the Kei overview');
+  // The menu was called Quickstart: analytics keep that placement.
+  assert.match(overviews[0].attributes, /data-placement="docs-header-quickstart"/);
   assert.deepEqual(texts('build'), ['Build your first agent', 'TypeScript', 'Go', 'Python', 'Examples', 'Add Kei to your agent', 'Agentware reference']);
   assert.deepEqual(texts('learn'), ['Intro to tool calls 50 min', 'Evaluate an AI agent 8 lessons', 'Break my guardrails', 'Agent builder', 'Eval builder', 'Builds', 'Research']);
   const hrefs = links(html).map((link) => link.href);
@@ -55,20 +60,34 @@ test('R2: the menus carry the mockup entries, and every section stays reachable'
   for (const link of links(menu(html, 'learn') + menu(html, 'build')).filter((entry) => entry.href.startsWith('https://'))) assertExternal(link);
 });
 
-test('R2: the quickstart policy group is "Set policies for your agent" and no menu label says guardrails except the game', async () => {
+test('R2: the documentation policy group is "Set policies for your agent" and no menu label says guardrails except the game', async () => {
   const html = header(await read('index.html'));
   const headings = (block) => [...block.matchAll(/<p class="eyebrow site-menu-heading">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.deepEqual(headings(menu(html, 'quickstart')), ['Set policies for your agent', 'For admins', 'Kei']);
+  assert.deepEqual(headings(menu(html, 'documentation')), ['Set policies for your agent', 'For admins', 'Kei']);
   // "guardrails" is the policies feature's word only; the one exception is the
   // playground's product name, "Break my guardrails".
   const labels = (block) => headings(block).concat(links(block).map((link) => link.text));
   for (const file of ['index.html', 'kei/reference/cli.html']) {
     const page = await read(file);
-    for (const name of ['quickstart', 'build', 'learn']) {
+    for (const name of ['documentation', 'build', 'learn']) {
       const offenders = labels(menu(header(page), name)).filter((label) => /guardrails/i.test(label) && label !== 'Break my guardrails');
       assert.deepEqual(offenders, [], `${file} ${name} menu`);
     }
   }
+});
+
+test('Quickstart is the first link of the header and the mobile menu, and is current on the docs home only', async () => {
+  for (const file of pages) {
+    const html = await read(file);
+    for (const name of ['global-nav', 'sidebar-global']) {
+      const nav = part(html, new RegExp(`<nav class="${name}"[\\s\\S]*?</nav>`), `${file} ${name}`);
+      const current = file === 'index.html' ? ' aria-current="page"' : '';
+      assert.ok(nav.slice(nav.indexOf('>') + 1).startsWith(`<a class="site-nav-link" href="/"${current}>Quickstart</a>`), `${file} ${name}`);
+    }
+  }
+  const home = await read('index.html');
+  assert.match(home, /<p class="eyebrow">Quickstart<\/p><h1 id="start-title">/);
+  assert.doesNotMatch(home, /Developer home/i);
 });
 
 test('the product switch reads Kei, Agentware, Learn, Research, and opens the product of the page', async () => {
@@ -89,7 +108,7 @@ test('R2: menu links open pages and anchors that exist', async () => {
 });
 
 test('R2: the menu that holds the current section is marked', async () => {
-  for (const [file, name] of [['kei/reference/cli.html', 'quickstart'], ['skills/index.html', 'quickstart'], ['agentware/build/go.html', 'build'], ['agentware/course/tool-call/index.html', 'learn'], ['research/index.html', 'learn']]) {
+  for (const [file, name] of [['kei/overview.html', 'documentation'], ['kei/reference/cli.html', 'documentation'], ['skills/index.html', 'documentation'], ['agentware/build/go.html', 'build'], ['agentware/course/tool-call/index.html', 'learn'], ['research/index.html', 'learn']]) {
     const marked = [...header(await read(file)).matchAll(/<details class="site-menu is-current" data-menu="([^"]+)"/g)].map((match) => match[1]);
     assert.deepEqual(marked, [name], file);
   }
@@ -99,7 +118,7 @@ test('R2: the mobile menu panel holds the same menus on docs pages and lessons',
   for (const file of pages) {
     const html = await read(file);
     const panel = part(html, /<aside class="sidebar[^"]*" id="site-nav">[\s\S]*?<\/aside>/, `${file} panel`);
-    for (const name of ['quickstart', 'build', 'learn']) assert.deepEqual(links(menu(panel, name)).map((link) => link.href), links(menu(header(html), name)).map((link) => link.href), `${file} ${name}`);
+    for (const name of ['documentation', 'build', 'learn']) assert.deepEqual(links(menu(panel, name)).map((link) => link.href), links(menu(header(html), name)).map((link) => link.href), `${file} ${name}`);
     for (const text of ['Console', 'Sign in']) assert.ok(links(panel).some((link) => link.text === text), `${file} ${text}`);
   }
 });

@@ -58,7 +58,7 @@ test('without JavaScript the tabs are links to six stacked panels', async ({ bro
 
 test('the header and the hero open the rollout guide, and the header opens Examples', async ({ page }) => {
   await page.goto('/kei/overview');
-  await page.locator('.global-nav [data-menu="quickstart"] summary').click();
+  await page.locator('.global-nav [data-menu="documentation"] summary').click();
   await page.locator('.global-nav').getByRole('link', { name: 'Roll out to your organization' }).click();
   await expect(page).toHaveURL(/\/kei\/guides\/roll-out-kei$/);
   await page.goto('/');

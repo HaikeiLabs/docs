@@ -58,7 +58,7 @@ const homeDescription = 'Guides for Agentware, Haikei Skills and Kei: build an A
 // C3a paths. Peers write these pages; until one lands, links fall back to a page that exists.
 const retiredBuildPath = 'builds/hacker-news-research-agent.md';
 const bringYourAgentPath = 'kei/get-started/bring-your-agent.md';
-// The Kei section opens on this overview: the Quickstart menu's What is Kei link and the first Kei sidebar entry.
+// The Kei section opens on this overview: the Documentation menu's Overview link and the first Kei sidebar entry.
 const keiOverviewPath = 'kei/overview.md';
 // The Examples page (R17): scripts/examples.mjs fills its marker line, in the HTML and the Markdown copy.
 const examplesPath = 'examples/index.md';
@@ -249,7 +249,7 @@ function checkNavOrder(pages) {
   if (clashes.length) throw new Error(`Duplicate nav_order values:\n${clashes.join('\n')}`);
 }
 
-function sidebar(pages, currentPath = '') {
+function sidebar(pages, currentPath = '', { home = false } = {}) {
   const currentProduct = pages.find(page => page.relativePath === currentPath && navProduct(page) === 'learn') || currentPath.startsWith('builds/') || currentPath.startsWith('guides/') || currentPath.startsWith('agentware/course/') || currentPath.startsWith('evals/course/') || currentPath === '' ? 'learn' : /^(agentware|examples)\//.test(currentPath) ? 'agentware' : currentPath.startsWith('research/') ? 'research' : 'kei';
   const sections = navSections(pages);
   const hasSection = (page) => Boolean(page.sections?.some((section) => section.relativePath === currentPath));
@@ -276,7 +276,7 @@ function sidebar(pages, currentPath = '') {
     }).join('');
     return `<div class="nav-product-tree" data-nav-tree="${product}"${product !== currentProduct ? ' hidden' : ''}><p class="nav-product">${label}</p>${groups}</div>`;
   }).join('');
-  return `<aside class="sidebar" id="site-nav">${mobileMenu(pages, currentPath)}<div class="nav-product-switch" role="group" aria-label="Documentation products">${products}</div><nav aria-label="Documentation">${trees}</nav></aside>`;
+  return `<aside class="sidebar" id="site-nav">${mobileMenu(pages, currentPath, home)}<div class="nav-product-switch" role="group" aria-label="Documentation products">${products}</div><nav aria-label="Documentation">${trees}</nav></aside>`;
 }
 
 // Targets shared by the home cards and the global nav. A C3a page that has not landed
@@ -494,7 +494,7 @@ function layout(title, nav, content, { toc = '', mermaid = false, description = 
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
   <a class="skip-link" href="#main">Skip to content</a>
-  ${siteHeader({ pages, currentPath, search: searchControl() })}
+  ${siteHeader({ pages, currentPath, home, search: searchControl() })}
   <div class="layout${variant === 'course' ? ' course-layout' : ''}">${variant === 'course' ? `<aside class="sidebar menu-only" id="site-nav">${mobileMenu(pages, currentPath)}</aside>` : ''}${nav}<main id="main" class="content"${tutorial ? ` data-tutorial="${escapeHtml(tutorial)}"` : ''}>${content}</main>${toc}</div>
   ${communityBand()}
   ${siteFooter()}
@@ -604,7 +604,7 @@ function renderLessonPage(page, course, lesson, part, pages, assetVersion) {
 function renderHome(pages) {
   const paths = new Set(pages.map((page) => page.relativePath));
   const body = homeBody(siteLinks(pages), (relativePath) => paths.has(relativePath));
-  return layout('Haikei documentation', sidebar(pages), body, { fullTitle: homeTitle, pages, home: true, jsonLd: [
+  return layout('Haikei documentation', sidebar(pages, '', { home: true }), body, { fullTitle: homeTitle, pages, home: true, jsonLd: [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Haikei Labs documentation', url: `${docsUrl}/` },
     breadcrumbJsonLd({ title: 'Docs home', nav_title: 'Docs home', relativePath: '' }),
   ] });

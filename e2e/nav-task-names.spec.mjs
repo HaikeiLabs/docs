@@ -8,7 +8,7 @@ test('task-named nav screenshots (B1, D2)', async ({ page }, info) => {
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await page.addInitScript(value => localStorage.setItem('haikei-theme', value), 'dark');
     await page.goto('/kei/overview');
-    await expect(page.locator('.global-nav > details > summary')).toHaveText(['Quickstart', 'Build', 'Learn']);
+    await expect(page.locator('.global-nav > a, .global-nav > details > summary')).toHaveText(['Quickstart', 'Documentation', 'Build', 'Learn']);
     await page.screenshot({ path: `e2e/screenshots/nav-task-names-${theme}-1440.png`, clip: { x: 0, y: 0, width: 1440, height: 64 } });
     // Desktop sidebar: the kei tree highlights the group to start with.
     await page.goto('/kei/reference/cli');

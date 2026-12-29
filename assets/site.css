@@ -13,8 +13,6 @@ a:hover { color: var(--color-accent-hover); }
 .site-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: .75rem; height: 3.5rem; padding: 0 clamp(1rem, 3vw, 2rem); border-bottom: 1px solid var(--color-line); background: var(--color-ground); }
 .brand { display: flex; flex: none; white-space: nowrap; align-items: center; gap: .6rem; color: var(--color-content); font-weight: 600; letter-spacing: -.03em; text-decoration: none; }
 .brand:hover { color: var(--color-content); }
-.docs-label { text-decoration: none; padding: .1rem .55rem; border: 1px solid var(--color-line-strong); border-radius: 9999px; color: var(--color-muted); font: 500 .75rem/1.4 var(--font-mono); letter-spacing: .04em; }
-.docs-label:hover { border-color: var(--color-accent-text); color: var(--color-accent-text); }
 .header-spacer { flex: 1; }
 .docs-search { position: relative; flex: 0 1 15rem; min-width: 9rem; }
 .docs-search-input { display: block; width: 100%; height: 2.25rem; padding: 0 2rem 0 .75rem; border: 1px solid var(--color-line); border-radius: .55rem; background: var(--color-surface); color: var(--color-content); font: 400 .8125rem var(--font-sans); }
@@ -26,15 +24,15 @@ a:hover { color: var(--color-accent-hover); }
 .search-results a { display: block; padding: .45rem .6rem; border-radius: .4rem; color: var(--color-content); font-size: .875rem; text-decoration: none; }
 .search-results a:hover, .search-results a[aria-selected="true"] { background: var(--color-surface-hover); color: var(--color-accent-text); }
 .search-result-category { display: block; padding: 0 .6rem .25rem; color: var(--color-faint); font: 500 .6875rem var(--font-mono); text-transform: capitalize; }
-/* The Quickstart, Build and Learn menus (R2): dropdowns in the header, accordions at the top of the mobile menu. */
+/* The Quickstart link and the Documentation, Build and Learn menus (R2): dropdowns in the header, accordions at the top of the mobile menu. */
 .global-nav { display: flex; align-items: center; gap: .1rem; margin-left: .5rem; }
 .site-menu { position: relative; }
-.site-menu > summary { display: flex; align-items: center; gap: .4rem; padding: .3rem .6rem; border-radius: .5rem; color: var(--color-muted); font-size: .875rem; font-weight: 500; white-space: nowrap; cursor: pointer; list-style: none; }
+.site-nav-link, .site-menu > summary { display: flex; align-items: center; gap: .4rem; padding: .3rem .6rem; border-radius: .5rem; color: var(--color-muted); font-size: .875rem; font-weight: 500; white-space: nowrap; text-decoration: none; cursor: pointer; list-style: none; }
 .site-menu > summary::-webkit-details-marker { display: none; }
 .site-menu > summary::after { content: ''; width: .4rem; height: .4rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-.1rem) rotate(45deg); }
 .site-menu[open] > summary::after { transform: translateY(.1rem) rotate(225deg); }
-.site-menu > summary:hover, .site-menu[open] > summary { background: var(--color-surface-hover); color: var(--color-content); }
-.site-menu.is-current > summary { color: var(--color-accent-text); }
+.site-nav-link:hover, .site-menu > summary:hover, .site-menu[open] > summary { background: var(--color-surface-hover); color: var(--color-content); }
+.site-nav-link[aria-current], .site-menu.is-current > summary { color: var(--color-accent-text); }
 .site-menu-panel ul { margin: 0; padding: 0; list-style: none; }
 .site-menu-panel a { display: flex; align-items: center; gap: .4rem; padding: .35rem .65rem; border-radius: .5rem; color: var(--color-content); font-size: .875rem; line-height: 1.5; text-decoration: none; }
 .site-menu-panel a:hover { background: var(--color-surface-hover); color: var(--color-content); }
@@ -337,6 +335,8 @@ ol.home-tiles > li::before { counter-increment: step; content: '0' counter(step)
   .header-search { flex-shrink: 100; min-width: 5rem; }
   .site-header > .header-console { display: none; }
 }
+/* The Quickstart link and three menus need the wordmark's room before they move into the Menu panel. */
+@media (max-width: 860px) { .wordmark { display: none; } }
 @media (max-width: 1100px) {
   .example-grid, .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -353,7 +353,7 @@ ol.home-tiles > li::before { counter-increment: step; content: '0' counter(step)
   .menu-hint kbd { font-family: var(--font-mono); }
   .global-nav { display: none; }
   .sidebar-global { display: block; margin: 0 0 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-line); }
-  .sidebar-global .site-menu > summary { justify-content: space-between; min-height: 44px; padding: 0 .75rem; font-size: 1rem; }
+  .sidebar-global > .site-nav-link, .sidebar-global .site-menu > summary { justify-content: space-between; min-height: 44px; padding: 0 .75rem; font-size: 1rem; }
   .sidebar-global .site-menu-panel { padding: 0 0 .5rem .25rem; }
   .sidebar .site-menu-panel li a { display: flex; min-height: 40px; padding: .3rem .65rem; border: 0; color: var(--color-content); }
   .sidebar .site-menu-panel li a[aria-current] { color: var(--color-accent-text); }
@@ -361,7 +361,6 @@ ol.home-tiles > li::before { counter-increment: step; content: '0' counter(step)
   .sidebar-account .header-link { padding: .35rem .85rem; }
   .community-cards { grid-template-columns: minmax(0, 1fr); }
   .path-grid { grid-template-columns: 1fr; }
-  .wordmark { display: none; }
   .site-header { gap: .5rem; padding: 0 1rem; }
     .header-link { padding: 0 .25rem; }
   .layout { display: block; }

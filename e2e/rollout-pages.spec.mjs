@@ -47,12 +47,12 @@ for (const [url, title, name] of pages) {
   }
 }
 
-test('the Quickstart menu opens the Claude Code quickstart', async ({ page }, info) => {
+test('the Documentation menu opens the Claude Code quickstart', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  await page.locator('.global-nav [data-menu="quickstart"] summary').click();
-  await page.locator('.global-nav [data-menu="quickstart"]').getByRole('link', { name: 'Claude Code' }).click();
+  await page.locator('.global-nav [data-menu="documentation"] summary').click();
+  await page.locator('.global-nav [data-menu="documentation"]').getByRole('link', { name: 'Claude Code' }).click();
   await expect(page).toHaveURL(/\/quickstart\/claude-code$/);
   await expect(page.locator('main h1')).toHaveText('Connect Claude Code to Kei');
 });

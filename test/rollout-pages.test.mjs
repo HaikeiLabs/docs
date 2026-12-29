@@ -99,8 +99,8 @@ test('R13: the existing quickstart page is the chooser, and every entry point op
     assert.ok(chooser.includes(`](/quickstart/${slug})`), `chooser ${slug}`);
   }
   assert.doesNotMatch(chooser, /^## \d/m, 'the steps moved to the quickstarts');
-  const menu = (await built('index.html')).match(/<details class="site-menu[^"]*" data-menu="quickstart"[\s\S]*?<\/details>/)[0];
-  assert.deepEqual([...menu.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]).slice(0, 5), ['claude-code', 'codex', 'opencode', 'pi-in-sandbox', 'open-webui'].map((slug) => `/quickstart/${slug}`));
+  const menu = (await built('index.html')).match(/<details class="site-menu[^"]*" data-menu="documentation"[\s\S]*?<\/details>/)[0];
+  assert.deepEqual([...menu.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]).slice(1, 6), ['claude-code', 'codex', 'opencode', 'pi-in-sandbox', 'open-webui'].map((slug) => `/quickstart/${slug}`));
   const redirects = (await built('_redirects')).split('\n');
   for (const from of ['/quickstart', '/quickstart/']) assert.ok(redirects.includes(`${from} /kei/get-started/bring-your-agent 301`), from);
 });

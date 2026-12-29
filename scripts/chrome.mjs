@@ -13,9 +13,14 @@ export const externalArrow = '<svg class="external-arrow" viewBox="0 0 24 24" fi
 export const newTab = 'target="_blank" rel="noopener noreferrer"';
 
 // The header menus. `page` is the content file the link needs: an entry whose page does
-// not exist is left out, so a menu never links nowhere.
+// not exist is left out, so a menu never links nowhere. A group with no heading is a plain
+// list. Clicks are reported as `docs-header-<key>`, or under the menu's own `placement`.
 const menus = [
-  { key: 'quickstart', label: 'Quickstart', groups: [
+  // This menu was called Quickstart; it keeps that analytics placement so its history stays in one series.
+  { key: 'documentation', label: 'Documentation', placement: 'docs-header-quickstart', groups: [
+    ['', [
+      { label: 'Overview', page: 'kei/overview.md', href: '/kei/overview' },
+    ]],
     ['Set policies for your agent', [
       { label: 'Claude Code', page: 'quickstart/claude-code.md', href: '/quickstart/claude-code' },
       { label: 'Codex', page: 'quickstart/codex.md', href: '/quickstart/codex' },
@@ -29,7 +34,6 @@ const menus = [
       { label: 'Sync an Entra security group', page: 'kei/connect-your-harness/directory-sync.md', href: '/kei/connect-your-harness/directory-sync' },
     ]],
     ['Kei', [
-      { label: 'What is Kei', page: 'kei/overview.md', href: '/kei/overview' },
       { label: 'Haikei Skills', page: 'skills.md', href: '/skills/' },
       { label: 'Kei reference', page: 'kei/reference/cli.md', href: '/kei/reference/cli' },
     ]],
@@ -68,23 +72,25 @@ const menus = [
 function currentMenu(currentPath) {
   if (!currentPath) return '';
   if (/^(builds|guides|evals|research|agentware\/course)\//.test(currentPath)) return 'learn';
-  return /^(agentware|examples)\//.test(currentPath) ? 'build' : 'quickstart';
+  return /^(agentware|examples)\//.test(currentPath) ? 'build' : 'documentation';
 }
 
-// <details> keeps the menus working without JavaScript. The shared name closes the other
-// menus; the header and the mobile panel use different names.
-function siteMenus(pages, currentPath, name) {
+// The Quickstart link to the docs home, then the menus. <details> keeps the menus working
+// without JavaScript. The shared name closes the other menus; the header and the mobile
+// panel use different names.
+function siteMenus(pages, currentPath, name, home) {
   const exists = new Set(pages.map((page) => page.relativePath));
-  const entry = (menu) => ({ label, meta, href, page, playground, placement = `docs-header-${menu}` }) => {
+  const entry = (menuPlacement) => ({ label, meta, href, page, playground, placement = menuPlacement }) => {
     const target = playground ? playgroundHref(playground, placement) : href;
     const external = target.startsWith('https://');
     const current = page && page === currentPath && !target.includes('#') ? ' aria-current="page"' : '';
     return `<li><a href="${escapeHtml(target)}" data-placement="${placement}"${external ? ` ${newTab}` : ''}${current}><span>${label}</span>${meta ? ` <span class="site-menu-meta">${meta}</span>` : ''}${external ? externalArrow : ''}</a></li>`;
   };
-  return menus.map(({ key, label, groups }) => {
+  const quickstart = `<a class="site-nav-link" href="/"${home ? ' aria-current="page"' : ''}>Quickstart</a>`;
+  return quickstart + menus.map(({ key, label, groups, placement = `docs-header-${key}` }) => {
     const body = groups.map(([heading, entries]) => [heading, entries.filter(({ page }) => !page || exists.has(page))])
       .filter(([, entries]) => entries.length)
-      .map(([heading, entries]) => `<p class="eyebrow site-menu-heading">${heading}</p><ul>${entries.map(entry(key)).join('')}</ul>`).join('');
+      .map(([heading, entries]) => `${heading ? `<p class="eyebrow site-menu-heading">${heading}</p>` : ''}<ul>${entries.map(entry(placement)).join('')}</ul>`).join('');
     return `<details class="site-menu${key === currentMenu(currentPath) ? ' is-current' : ''}" data-menu="${key}" name="${name}"><summary>${label}</summary><div class="site-menu-panel">${body}</div></details>`;
   }).join('');
 }
@@ -92,12 +98,11 @@ function siteMenus(pages, currentPath, name) {
 const iconLinks = `<a class="icon-link" href="${githubUrl}" ${newTab} aria-label="Haikei Labs on GitHub">${githubIcon}</a><a class="icon-link" href="${discordUrl}" ${newTab} aria-label="Haikei on Discord">${discordIcon}</a>`;
 const accountLinks = `<a class="header-link header-console" href="${escapeHtml(appLink(`${consoleUrl}/`, 'docs-header-console'))}" ${newTab}>Console${externalArrow}</a><a class="header-link header-signin" href="${escapeHtml(appLink(`${consoleUrl}/`, 'docs-header-signin'))}">Sign in</a>`;
 
-export function siteHeader({ pages, currentPath, search }) {
+export function siteHeader({ pages, currentPath, home, search }) {
   return `<header class="site-header">
     <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
     <a class="brand" href="${siteUrl}" aria-label="Haikei Labs home">${logoMark}<span class="wordmark">Haikei Labs</span></a>
-    <a class="docs-label" href="/">Docs</a>
-    <nav class="global-nav" aria-label="Site">${siteMenus(pages, currentPath, 'site-menu')}</nav>
+    <nav class="global-nav" aria-label="Site">${siteMenus(pages, currentPath, 'site-menu', home)}</nav>
     <span class="header-spacer"></span>
     ${search}
     ${iconLinks}
@@ -107,8 +112,8 @@ export function siteHeader({ pages, currentPath, search }) {
 }
 
 // The top of the mobile menu panel: the header's menus as accordions, then its links.
-export function mobileMenu(pages, currentPath) {
-  return `<div class="menu-hint">Press <kbd>Esc</kbd> to close <span>Focus returns to Menu</span></div><nav class="sidebar-global" aria-label="Site menu">${siteMenus(pages, currentPath, 'mobile-menu')}<div class="sidebar-account">${iconLinks}${accountLinks}</div></nav>`;
+export function mobileMenu(pages, currentPath, home) {
+  return `<div class="menu-hint">Press <kbd>Esc</kbd> to close <span>Focus returns to Menu</span></div><nav class="sidebar-global" aria-label="Site menu">${siteMenus(pages, currentPath, 'mobile-menu', home)}<div class="sidebar-account">${iconLinks}${accountLinks}</div></nav>`;
 }
 
 // assets/site.js sends the form. Without JavaScript the feedback row is hidden.
