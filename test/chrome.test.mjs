@@ -71,6 +71,14 @@ test('R2: the quickstart policy group is "Set policies for your agent" and no me
   }
 });
 
+test('the product switch reads Kei, Agentware, Learn, Research, and opens the product of the page', async () => {
+  for (const [file, current] of [['kei/reference/cli.html', 'kei'], ['agentware/build/go.html', 'agentware'], ['builds/index.html', 'learn'], ['research/index.html', 'research'], ['index.html', 'learn']]) {
+    const tabs = [...(await read(file)).matchAll(/data-nav-product="([^"]+)" aria-pressed="([^"]+)">([^<]+)</g)];
+    assert.deepEqual(tabs.map((tab) => tab[3]), ['Kei', 'Agentware', 'Learn', 'Research'], file);
+    assert.deepEqual(tabs.filter((tab) => tab[2] === 'true').map((tab) => tab[1]), [current], file);
+  }
+});
+
 test('R2: menu links open pages and anchors that exist', async () => {
   for (const link of links(header(await read('index.html'))).filter((entry) => entry.href.startsWith('/'))) {
     const [pathname, anchor] = link.href.split('#');

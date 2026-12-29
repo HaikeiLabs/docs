@@ -129,7 +129,7 @@ test('sidebar groups pages by the nav_group they pick', async () => {
     assert.match(html, /<summary class="nav-section">Reference<\/summary>/);
     // The fixture's Agentware overview has no nav_group, so Agentware shows a Reference group first.
     assert.equal((html.match(/class="nav-section"/g) ?? []).length, 4);
-    assert.ok(html.indexOf('<p class="nav-product">Agentware</p>') < html.indexOf('<p class="nav-product">Kei</p>'));
+    assert.ok(html.indexOf('<p class="nav-product">Kei</p>') < html.indexOf('<p class="nav-product">Agentware</p>'));
     const groups = [
       ['Get started', 'href="/kei/get-started/connect"'],
       ['Write policies', 'href="/kei/make-and-maintain/runtime"'],

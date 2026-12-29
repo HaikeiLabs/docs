@@ -43,7 +43,8 @@ export const hiddenNavGroups = new Set(['Connect data', 'Custom connectors']); /
 // Short steps that other pages link to. They stay out of the sidebar and index.json.
 const foldedKeiSteps = new Set(['kei/get-started/give-a-group-access.md', 'kei/get-started/sign-in.md']);
 const courseNavLabels = { agentware: 'Intro to tool calls', evals: 'Evaluate an AI agent', agent: 'Build an agent you can trust' };
-const navProducts = [['learn', 'Learn'], ['agentware', 'Agentware'], ['kei', 'Kei'], ['research', 'Research']];
+// The order of the sidebar's product switch. navSections sets the reading order (previous/next, index.json).
+const navProducts = [['kei', 'Kei'], ['agentware', 'Agentware'], ['learn', 'Learn'], ['research', 'Research']];
 const maxDescriptionLength = 160;
 // C5 share card. design-system exports it; copy it into assets/social/ (no runtime fetch).
 const shareCardPath = '/assets/social/share-docs-1200x627.png';
@@ -190,7 +191,7 @@ function navSections(pages) {
   if (learnPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Courses', pages: learnPages });
   if (tutorialPages.length) sections.push({ product: 'learn', label: 'Learn', group: 'Builds', pages: tutorialPages });
   const keiOverview = pages.find((page) => page.relativePath === keiOverviewPath);
-  for (const [product, label] of navProducts.filter(([key]) => ['agentware', 'kei'].includes(key))) {
+  for (const [product, label] of [['agentware', 'Agentware'], ['kei', 'Kei']]) {
     for (const group of navGroups[product].filter((name) => !hiddenNavGroups.has(name))) {
       const sectionPages = pages.filter((page) => navProduct(page) === product && page.nav_group === group && page.relativePath !== keiOverviewPath
         && !(product === 'kei' && foldedKeiSteps.has(page.relativePath)));

@@ -27,6 +27,7 @@ test('task-named nav screenshots (B1, D2)', async ({ page }, info) => {
     await page.getByRole('button', { name: 'Menu' }).click();
     const nav = page.locator('#site-nav');
     await expect(nav).toBeVisible();
+    await expect(nav.locator('.nav-product-tab')).toHaveText(['Kei', 'Agentware', 'Learn', 'Research']);
     const learnTree = nav.locator('[data-nav-tree="learn"]');
     await expect(learnTree.locator('details summary').first()).toHaveText('Courses');
     await expect(learnTree.locator('li.nav-start-here a').first()).toHaveText('Start here');
