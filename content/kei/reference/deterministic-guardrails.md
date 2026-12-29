@@ -3,8 +3,8 @@ title: Deterministic guardrails
 description: "Kei policies are deterministic guardrails: a fixed rule engine, not a model, decides each tool call, and any matching deny wins."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1200
+nav_group: How Kei works
+nav_order: 40
 ---
 
 # Deterministic guardrails

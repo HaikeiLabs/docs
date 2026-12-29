@@ -3,8 +3,9 @@ title: How Kei checks a connector call
 description: "What happens between an agent asking for a tool and calling the data source, or being denied."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 510
+nav_group: Runtime
+nav_order: 44
+nav_parent: kei/runtime/tenant-runtime
 ---
 
 # How Kei checks a connector call

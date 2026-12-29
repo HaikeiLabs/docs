@@ -3,8 +3,8 @@ title: How Kei applies policies to coding agents
 description: "How Kei applies policies to coding agents across Claude Code, Codex, OpenCode, Pi, Open WebUI, and Agentware agents."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1100
+nav_group: How Kei works
+nav_order: 20
 ---
 
 # How Kei applies policies to coding agents

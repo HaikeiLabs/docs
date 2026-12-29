@@ -4,7 +4,7 @@ description: "Reference for the kei CLI: commands for signing in and administeri
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 0
+nav_order: 20
 ---
 
 # Reference: kei CLI

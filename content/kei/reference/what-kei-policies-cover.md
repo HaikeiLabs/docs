@@ -3,8 +3,9 @@ title: What Kei policies cover
 description: "Where Kei enforces policy, what identity- and group-based policies limit, and what is not yet supported."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1201
+nav_group: How Kei works
+nav_order: 41
+nav_parent: kei/reference/deterministic-guardrails
 ---
 
 # What Kei policies cover

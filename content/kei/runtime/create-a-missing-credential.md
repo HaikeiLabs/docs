@@ -3,8 +3,9 @@ title: Create a missing runtime credential
 description: "Fix a Kei runtime installation that shows pending and not configured, and read its heartbeat status."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 513
+nav_group: Runtime
+nav_order: 42
+nav_parent: kei/runtime/tenant-runtime
 ---
 
 # Create a missing runtime credential

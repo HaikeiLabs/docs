@@ -4,7 +4,8 @@ description: "How Kei collects the policies that match a request, and where each
 type: reference
 product: kei
 nav_group: Write policies
-nav_order: 31
+nav_order: 101
+nav_parent: kei/reference/how-kei-decides
 ---
 
 # How a request is evaluated

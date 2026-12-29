@@ -6,7 +6,8 @@ type: read-and-use
 product: kei
 nav_title: Open WebUI
 nav_group: Get started
-nav_order: 7
+nav_order: 25
+nav_parent: kei/get-started/bring-your-agent
 ---
 
 Open WebUI connects through the `openwebui-kei` image, not `kei connect`. You finish with one allowed and one denied tool call in your audit log. You need a container platform, a secret manager, an OpenAI-compatible model endpoint, and a Kei owner or admin.

@@ -3,8 +3,8 @@ title: Organization or workspace
 description: "What a Kei organization owns, what a workspace owns, and how the CLI selects each one."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 500
+nav_group: Workspaces
+nav_order: 20
 ---
 
 # Organization or workspace

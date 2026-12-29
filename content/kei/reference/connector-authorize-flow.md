@@ -3,8 +3,9 @@ title: The authorize flow
 description: "The sequence for one tool call that Kei checks: the agent asks kei-proxy, builds the provider call after an allow, and Kei receives digests only."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1009
+nav_group: Custom connectors
+nav_order: 83
+nav_parent: kei/reference/agentware-connector-engine
 ---
 
 # The authorize flow

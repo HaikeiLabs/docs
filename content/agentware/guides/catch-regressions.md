@@ -4,7 +4,8 @@ description: "Rerun your evals when a skill, prompt, coding agent or model chang
 type: read-and-use
 product: agentware
 nav_group: Guides
-nav_order: 3
+nav_order: 22
+nav_parent: agentware/guides/run-evals-on-your-model
 ---
 
 An agent that passed its evals last week can fail them today without anyone touching its code. A skill was reworded, the coding agent updated itself, or the model behind an endpoint changed. Evals catch this only if they run when those things change. This guide covers [comparing models by hand](#compare-your-models-by-hand) {#quickstart}, [when to rerun your evals](#when-to-rerun-your-evals), and [how to read a drop](#read-a-drop). To run the suites on pull requests and nightly, see [Run evals in CI](/agentware/guides/run-evals-in-ci). If you have not written a suite yet, start with [the agent evals course](/evals/course/), whose first lesson asks What should an agent eval check?, and [Run evals on your model](/agentware/guides/run-evals-on-your-model).

@@ -4,7 +4,8 @@ description: "Add two Kei policies for Pi in the sandbox, then see one allowed a
 type: read-and-use
 product: kei
 nav_group: Get started
-nav_order: 203
+nav_order: 31
+nav_parent: quickstart/first-policies
 ---
 
 # Test an allow and a deny in Pi

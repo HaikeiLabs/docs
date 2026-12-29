@@ -4,7 +4,8 @@ description: "Every target a Kei policy can control: commands, skills, paths, ca
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 203
+nav_order: 43
+nav_parent: kei/reference/policy-file-syntax
 ---
 
 # Policy targets

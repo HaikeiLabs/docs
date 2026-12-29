@@ -3,8 +3,9 @@ title: Run the runtime in Docker
 description: "Install kei-proxy in a Discord bot container, give it its credential, and keep it running beside the bot."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 512
+nav_group: Runtime
+nav_order: 41
+nav_parent: kei/runtime/tenant-runtime
 ---
 
 # Run the runtime in Docker

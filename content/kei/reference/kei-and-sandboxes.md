@@ -3,8 +3,9 @@ title: Kei and sandboxes
 description: "What a sandbox limits, when to use one, and what Kei decides beside it."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1306
+nav_group: How Kei works
+nav_order: 126
+nav_parent: kei/reference/kei-vs-opa-cedar-gateways-sandboxes
 ---
 
 # Kei and sandboxes

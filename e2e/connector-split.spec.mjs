@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readdir } from 'node:fs/promises';
 
 test.beforeEach(async ({}, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'connector pages run against the full preview project');
@@ -7,9 +8,10 @@ test.beforeEach(async ({}, testInfo) => {
 // R32: nobody scrolls more than about half a page. 1.5 x 900 px.
 const maxHeight = 1350;
 
-test('every connector page fits 1,350 px at 1440x900', async ({ page, request }) => {
+test('every connector page fits 1,350 px at 1440x900', async ({ page }) => {
   test.setTimeout(120_000);
-  const pages = (await (await request.get('/index.json')).json()).filter((entry) => entry.path.startsWith('/kei/connectors/'));
+  // From the source files: index.json leaves these pages out while Connect data is hidden.
+  const pages = (await readdir('content/kei/connectors')).map((name) => ({ path: `/kei/connectors/${name.replace(/\.md$/, '')}` }));
   expect(pages.length).toBeGreaterThan(6);
   await page.setViewportSize({ width: 1440, height: 900 });
   const tall = [];

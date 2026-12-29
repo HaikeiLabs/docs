@@ -4,7 +4,8 @@ description: "Step 1 of the local runtime setup: sign in with the kei CLI, creat
 type: read-and-use
 product: agentware
 nav_group: Add permissions and audit
-nav_order: 101
+nav_order: 21
+nav_parent: agentware/build/runtime-setup
 ---
 
 This is step 1 of [Set up a local Kei runtime for an Agentware SDK agent](/agentware/build/runtime-setup).

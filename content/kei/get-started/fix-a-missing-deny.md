@@ -3,8 +3,8 @@ title: If the deny doesn't happen
 description: "Fix a coding agent that asks instead of refusing, has no new rules, or gets the wrong decision from a Kei policy."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 206
+nav_group: Troubleshooting
+nav_order: 30
 ---
 
 # If the deny doesn't happen

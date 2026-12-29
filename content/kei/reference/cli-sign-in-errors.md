@@ -4,7 +4,8 @@ description: "Fix the errors and waits you can see when you run kei login and ap
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 1
+nav_order: 21
+nav_parent: kei/reference/cli
 ---
 
 # CLI sign-in errors

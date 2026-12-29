@@ -3,8 +3,9 @@ title: Fix console setup
 description: "Fix a setup step that does not tick, a missing group grant, an error on the Policies page, and a control-plane URL that shows 404."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 233
+nav_group: Troubleshooting
+nav_order: 14
+nav_parent: kei/get-started/troubleshooting
 ---
 
 # Fix console setup

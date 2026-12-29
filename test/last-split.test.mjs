@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test, { after, before } from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { buildDocs } from '../scripts/build.mjs';
+import { buildDocs, hiddenNavGroups } from '../scripts/build.mjs';
 
 // R32, last pages: docs#180 owned these four, so every batch skipped them. Each is now a short
 // overview. This is every heading id each long page had, and the page (and section) that holds
@@ -119,14 +119,15 @@ for (const [page, fragments] of Object.entries(sections)) {
     }
   });
 
-  test(`the pages split from ${page} are in search, the sitemap and llms.txt, and link back`, async () => {
+  test(`the pages split from ${page} are listed unless their group is hidden, and link back`, async () => {
     const [sitemap, llms, redirects] = [await built('sitemap.xml'), await built('llms.txt'), await built('_redirects')];
     assert.ok(!redirects.split('\n').some((line) => line.split(/\s+/)[0].replace(/\/$/, '') === page), `${page} keeps its address`);
     const overview = await built(`${page.slice(1)}.md`);
     for (const child of [...children(fragments), ...(continued[page] ?? [])]) {
-      assert.ok(manifest.some((entry) => entry.path === child), `${child} in index.json`);
-      assert.ok(sitemap.includes(`<loc>https://docs.haikeilabs.com${child}</loc>`), `${child} in sitemap.xml`);
-      assert.ok(llms.includes(`https://docs.haikeilabs.com${child}.md`), `${child} in llms.txt`);
+      const listed = !hiddenNavGroups.has((await built(`${child.slice(1)}.md`)).match(/^nav_group: (.+)$/m)?.[1]);
+      assert.equal(manifest.some((entry) => entry.path === child), listed, `${child} in index.json`);
+      assert.equal(sitemap.includes(`<loc>https://docs.haikeilabs.com${child}</loc>`), listed, `${child} in sitemap.xml`);
+      assert.equal(llms.includes(`https://docs.haikeilabs.com${child}.md`), listed, `${child} in llms.txt`);
       assert.ok(opening(await built(`${child.slice(1)}.md`)).includes(`](${page})`), `${child} opens with a link to ${page}`);
       assert.match(overview, new RegExp(`\\]\\(${child}[)#]`), `${page} links ${child}`);
     }

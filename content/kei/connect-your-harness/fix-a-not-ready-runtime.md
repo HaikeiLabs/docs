@@ -3,8 +3,9 @@ title: Fix a runtime that is not ready
 description: "Read the policy bundle reason in Diagnostics, and see what happens to calls while the bundle is not ready."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 215
+nav_group: Troubleshooting
+nav_order: 21
+nav_parent: kei/get-started/fix-runtime-status
 ---
 
 # Fix a runtime that is not ready

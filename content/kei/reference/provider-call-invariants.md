@@ -3,8 +3,9 @@ title: Provider call invariants
 description: "Step 4, continued: the rules the provider call follows: the template never holds the credential, and the credential is injected after the allow."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1026
+nav_group: Custom connectors
+nav_order: 46
+nav_parent: kei/reference/write-a-connector-tool-definition
 ---
 
 # Provider call invariants

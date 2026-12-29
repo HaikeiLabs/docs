@@ -4,7 +4,8 @@ description: "A git push matches an allow and a deny. See why Kei denies it."
 type: reference
 product: kei
 nav_group: Write policies
-nav_order: 41
+nav_order: 105
+nav_parent: kei/reference/how-kei-decides
 ---
 
 # Example: a deny beats an allow

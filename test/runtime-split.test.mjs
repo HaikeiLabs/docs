@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test, { after, before } from 'node:test';
-import { buildDocs } from '../scripts/build.mjs';
+import { buildDocs, hiddenNavGroups } from '../scripts/build.mjs';
 
 // R32 batch 5: each long runtime or workspace page became a short overview. This is every
 // section id the long page had, and the page (and section) that holds it now. '' means it is
@@ -111,12 +111,13 @@ test('the old runtime and workspace addresses stay: none of them redirects', asy
   for (const page of Object.keys(sections)) assert.ok(!rules.some((from) => from === page || from === `${page}/`), page);
 });
 
-test('every new page is linked from the page before it, in search, the sitemap and llms.txt, has a Markdown copy, and links back', async () => {
+test('every new page is linked from the page before it, listed unless its group is hidden, has a Markdown copy, and links back', async () => {
   const [sitemap, llms] = [await built('sitemap.xml'), await built('llms.txt')];
   for (const [child, overview] of parents) {
-    assert.ok(manifest.some((entry) => entry.path === child), `${child} in index.json`);
-    assert.ok(sitemap.includes(`<loc>https://docs.haikeilabs.com${child}</loc>`), `${child} in sitemap.xml`);
-    assert.ok(llms.includes(`https://docs.haikeilabs.com${child}.md`), `${child}.md in llms.txt`);
+    const listed = !hiddenNavGroups.has((await built(`${child.slice(1)}.md`)).match(/^nav_group: (.+)$/m)?.[1]);
+    assert.equal(manifest.some((entry) => entry.path === child), listed, `${child} in index.json`);
+    assert.equal(sitemap.includes(`<loc>https://docs.haikeilabs.com${child}</loc>`), listed, `${child} in sitemap.xml`);
+    assert.equal(llms.includes(`https://docs.haikeilabs.com${child}.md`), listed, `${child}.md in llms.txt`);
     const from = secondSteps[child] ?? overview;
     assert.ok((await built(`${from.slice(1)}.md`)).includes(`](${child}`), `${from} links ${child}`);
     // The first paragraph after the title gives one line of context and the way back.
@@ -125,9 +126,12 @@ test('every new page is linked from the page before it, in search, the sitemap a
   }
 });
 
-test('a new page sits in the same sidebar group as its overview', async () => {
+// The two workspace fixes sit with the other fixes, where a reader with a problem looks.
+const fixes = new Set(['/kei/workspaces/fix-the-wrong-workspace', '/kei/workspaces/find-missing-policies']);
+
+test('a new page sits in the same sidebar group as its overview, and a fix sits in Troubleshooting', async () => {
   const group = async (pathname) => (await built(`${pathname.slice(1)}.md`)).match(/^nav_group: (.+)$/m)?.[1];
-  for (const [child, overview] of parents) assert.equal(await group(child), await group(overview), child);
+  for (const [child, overview] of parents) assert.equal(await group(child), fixes.has(child) ? 'Troubleshooting' : await group(overview), child);
 });
 
 test('kei-proxy decides and the agent calls the data source itself', async () => {

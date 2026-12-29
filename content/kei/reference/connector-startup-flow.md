@@ -3,8 +3,9 @@ title: Custom connector startup flow
 description: "Step 5 of the custom connector example: the full startup flow, from pinned schemas through one registration to serving tool calls."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1027
+nav_group: Custom connectors
+nav_order: 47
+nav_parent: kei/reference/write-a-connector-tool-definition
 ---
 
 # Custom connector startup flow

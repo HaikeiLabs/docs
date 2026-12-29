@@ -3,8 +3,9 @@ title: Custom connector registration example
 description: "Step 3, the complete code: convert the template to a ToolSpec, add its plan, build the kei.tool-manifest/v4 document, and sync it."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1024
+nav_group: Custom connectors
+nav_order: 44
+nav_parent: kei/reference/write-a-connector-tool-definition
 ---
 
 # Custom connector registration example

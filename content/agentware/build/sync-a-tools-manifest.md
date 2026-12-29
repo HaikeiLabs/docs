@@ -4,7 +4,8 @@ description: "The alternative to socket registration: keep a kei.tool-manifest/v
 type: read-and-use
 product: agentware
 nav_group: Add permissions and audit
-nav_order: 105
+nav_order: 25
+nav_parent: agentware/build/runtime-setup
 ---
 
 This is the alternative to [socket registration](/agentware/build/register-an-sdk-agent#register-tools-over-the-runtime-socket) in step 4 of [Set up a local Kei runtime for an Agentware SDK agent](/agentware/build/runtime-setup).

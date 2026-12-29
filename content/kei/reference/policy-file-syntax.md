@@ -4,7 +4,7 @@ description: "Reference for the source and target patterns in a Kei policy: grou
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 200
+nav_order: 40
 ---
 
 # Policy file syntax

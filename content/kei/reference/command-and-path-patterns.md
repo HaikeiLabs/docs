@@ -4,7 +4,8 @@ description: "How shell:, skill: and path: targets match in a Kei policy, with e
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 204
+nav_order: 44
+nav_parent: kei/reference/policy-file-syntax
 ---
 
 # Command and path patterns

@@ -3,8 +3,9 @@ title: Fix sign-in problems
 description: "Fix kei login when it fails on a phone or a remote machine, and see what to do when a prompt asks for a runtime token."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 231
+nav_group: Troubleshooting
+nav_order: 12
+nav_parent: kei/get-started/troubleshooting
 ---
 
 # Fix sign-in problems

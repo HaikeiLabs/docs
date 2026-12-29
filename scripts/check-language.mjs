@@ -85,6 +85,8 @@ export function stripCode(source) {
     // The lesson's agentware: field is a schema key holding a release version
     // (agentware: 0.18.1). Blank the whole field in front matter only.
     if (frontMatter) stripped = stripped.replace(/^\s*agentware:.*$/, (field) => ' '.repeat(field.length));
+    // nav_parent: is a content path (kei/connect-your-harness/connect-pi), an address like a link target.
+    if (frontMatter) stripped = stripped.replace(/^(\s*nav_parent:\s*)(.*)$/, blankValue);
     out.push(stripped);
   }
   return out.join('\n');

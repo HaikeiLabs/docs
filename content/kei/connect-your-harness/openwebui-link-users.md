@@ -4,7 +4,8 @@ description: "Step 4 of the Open WebUI setup: link each Open WebUI user to a Kei
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 604
+nav_order: 105
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # Link Open WebUI users to Kei

@@ -4,7 +4,8 @@ description: "Create a read-only Microsoft Entra app registration for Kei direct
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 201
+nav_order: 41
+nav_parent: kei/connect-your-harness/directory-sync
 ---
 
 # Register an Entra app for the sync

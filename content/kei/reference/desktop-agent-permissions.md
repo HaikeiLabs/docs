@@ -3,8 +3,9 @@ title: Desktop agent permissions
 description: "How a Kei allow or deny appears in Claude Code, Codex and OpenCode settings."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 801
+nav_group: How Kei works
+nav_order: 61
+nav_parent: kei/reference/harness-rendering
 ---
 
 # Desktop agent permissions

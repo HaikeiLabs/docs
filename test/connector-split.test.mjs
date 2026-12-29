@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test, { after, before } from 'node:test';
-import { buildDocs } from '../scripts/build.mjs';
+import { buildDocs, hiddenNavGroups } from '../scripts/build.mjs';
 import { createMarkdown } from '../scripts/render.mjs';
 
 // R32 batch 4: each long connector page became a short overview. This is every heading id the
@@ -132,18 +132,21 @@ test('the old connector addresses stay: none of them redirects', async () => {
   for (const page of Object.keys(sections)) assert.ok(!rules.some((from) => from.startsWith(`${c}${page}`)), page);
 });
 
-test('every connector page is in search, the sitemap and llms.txt, has a Markdown copy, and links back', async () => {
-  const pages = manifest.filter((entry) => entry.path.startsWith(c)).map((entry) => entry.path);
+// While Connect data is hidden, its pages open at their addresses and are listed nowhere.
+test('every connector page is built, is listed only when Connect data shows, has a Markdown copy, and links back', async () => {
+  const listed = !hiddenNavGroups.has('Connect data');
+  const pages = (await readdir(path.join(outputDir, c))).filter((name) => name.endsWith('.html')).map((name) => `${c}${name.replace(/\.html$/, '')}`);
   const children = new Set(Object.values(sections).flatMap((map) => Object.values(map)).filter(Boolean).map((target) => target.split('#')[0]));
   const [sitemap, llms] = [await built('sitemap.xml'), await built('llms.txt')];
-  for (const child of children) assert.ok(pages.includes(child), `${child} is in index.json`);
+  for (const child of children) assert.ok(pages.includes(child), `${child} is built`);
   const overviews = Object.keys(sections).map((page) => `${c}${page}`);
   const links = async (pathname) => [...(await built(`${pathname.slice(1)}.md`)).matchAll(/\]\((\/kei\/connectors\/[\w-]+)/g)].map((match) => match[1]);
   const direct = new Set((await Promise.all(overviews.map(links))).flat());
   const near = new Set([...direct, ...(await Promise.all([...direct].map(links))).flat()]);
   for (const pathname of pages) {
-    assert.ok(sitemap.includes(`<loc>https://docs.haikeilabs.com${pathname}</loc>`), `${pathname} in sitemap.xml`);
-    assert.ok(llms.includes(`https://docs.haikeilabs.com${pathname}.md`), `${pathname}.md in llms.txt`);
+    assert.equal(manifest.some((entry) => entry.path === pathname), listed, `${pathname} in index.json`);
+    assert.equal(sitemap.includes(`<loc>https://docs.haikeilabs.com${pathname}</loc>`), listed, `${pathname} in sitemap.xml`);
+    assert.equal(llms.includes(`https://docs.haikeilabs.com${pathname}.md`), listed, `${pathname}.md in llms.txt`);
     const markdown = await built(`${pathname.slice(1)}.md`);
     if (overviews.includes(pathname)) continue;
     // The first paragraph after the title gives one line of context and the way back.

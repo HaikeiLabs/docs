@@ -3,8 +3,9 @@ title: Promote a tested workspace
 description: "Read the audit records of a Kei test workspace, recreate its setup in the real workspace, then clean up."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 507
+nav_group: Workspaces
+nav_order: 14
+nav_parent: kei/workspaces
 ---
 
 # Promote a tested workspace

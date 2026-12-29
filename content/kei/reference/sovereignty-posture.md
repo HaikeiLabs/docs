@@ -4,8 +4,8 @@ description: "Assess data, AI and agent sovereignty in Kei, including what depen
 type: reference
 product: kei
 nav_title: Sovereignty posture
-nav_group: Reference
-nav_order: 1400
+nav_group: How Kei works
+nav_order: 100
 ---
 
 # Sovereignty posture

@@ -3,8 +3,8 @@ title: The Agentware connector engine
 description: "How Agentware loads and validates tool call templates and turns them into tool registrations, without a contracts dependency."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1006
+nav_group: Custom connectors
+nav_order: 80
 ---
 
 # The Agentware connector engine

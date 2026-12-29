@@ -4,7 +4,8 @@ description: "Step 2 of the Open WebUI setup: create and assign the model profil
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 602
+nav_order: 103
+nav_parent: kei/connect-your-harness/openwebui
 ---
 
 # Give Open WebUI a model profile

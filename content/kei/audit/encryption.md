@@ -5,7 +5,7 @@ description: "Encrypt audit tool-call arguments with age and keys you hold. Kei 
 type: read-and-use
 product: kei
 nav_group: See what happened
-nav_order: 30
+nav_order: 60
 ---
 
 # Audit tool-argument encryption

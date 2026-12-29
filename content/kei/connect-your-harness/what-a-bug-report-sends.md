@@ -3,8 +3,9 @@ title: What a bug report sends
 description: "What kei feedback reads, redacts and shows you before a bug report leaves your machine."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 225
+nav_group: Troubleshooting
+nav_order: 41
+nav_parent: kei/connect-your-harness/report-a-bug
 ---
 
 # What a bug report sends

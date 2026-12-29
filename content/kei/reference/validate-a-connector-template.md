@@ -3,8 +3,9 @@ title: Validate a custom connector template
 description: "Step 2 of the custom connector example: validate the tool call template with the Agentware Go SDK, which reports every problem at once."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1022
+nav_group: Custom connectors
+nav_order: 42
+nav_parent: kei/reference/write-a-connector-tool-definition
 ---
 
 # Validate a custom connector template

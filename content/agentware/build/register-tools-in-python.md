@@ -3,8 +3,9 @@ title: Register tools from a Python agent
 description: "Register the tools of a Python agent with Kei over the runtime socket, so your policies can allow or deny each one by name."
 type: read-and-use
 product: agentware
-nav_order: 12
 nav_group: Get started
+nav_order: 82
+nav_parent: agentware/build/python
 ---
 
 This is step 2 of [Set up a Python agent](/agentware/build/python). Use `ToolSpec` with a `harness_executor` route. The tool name must match the name your agent authorizes:

@@ -3,8 +3,9 @@ title: Custom connector example layout
 description: "The directory layout of the custom connector example, and the single Agentware dependency in its go.mod."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1028
+nav_group: Custom connectors
+nav_order: 48
+nav_parent: kei/reference/write-a-connector-tool-definition
 ---
 
 # Custom connector example layout

@@ -3,8 +3,9 @@ title: Set up a workspace in the console
 description: "Create a Kei workspace in the console, then add its groups, connectors, runtime installation and coding agent."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 504
+nav_group: Workspaces
+nav_order: 11
+nav_parent: kei/workspaces
 ---
 
 # Set up a workspace in the console

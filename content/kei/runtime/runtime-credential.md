@@ -3,8 +3,8 @@ title: Keep the runtime credential safe
 description: "What the Kei runtime credential is, when each agent needs its own, where to store it, and how to replace one that leaks."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 4
+nav_group: Runtime
+nav_order: 60
 ---
 
 # Keep the runtime credential safe

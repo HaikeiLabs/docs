@@ -4,7 +4,8 @@ description: "Who a Kei policy can name: groups, autogroups, coding agents and t
 type: reference
 product: kei
 nav_group: Reference
-nav_order: 201
+nav_order: 41
+nav_parent: kei/reference/policy-file-syntax
 ---
 
 # Policy sources

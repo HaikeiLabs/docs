@@ -3,8 +3,9 @@ title: Try a Go agent without Kei
 description: "Run a Go agent against the fake kei-proxy socket from the Agentware repository, with one allowed and one denied tool call."
 type: read-and-use
 product: agentware
-nav_order: 10
 nav_group: Get started
+nav_order: 63
+nav_parent: agentware/build/go
 ---
 
 This is step 3 of [Set up a Go agent](/agentware/build/go). It runs the program from [Authorize a tool call in Go](/agentware/build/authorize-a-tool-in-go) against a fake socket, so you need no Kei account.

@@ -3,8 +3,8 @@ title: Install the Pi adapter
 description: "Connect Pi to Kei on your own machine: run kei connect, then install the skills and the Pi adapter with a checksum check."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 212
+nav_group: Manage agents
+nav_order: 30
 ---
 
 # Install the Pi adapter

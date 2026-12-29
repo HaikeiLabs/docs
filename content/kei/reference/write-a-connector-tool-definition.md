@@ -3,8 +3,8 @@ title: Write a custom connector tool definition
 description: "Step 1 of the custom connector example: write a kei.tool-definition/v1 file with a permission, parameters, and HTTP transport metadata."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 1020
+nav_group: Custom connectors
+nav_order: 40
 ---
 
 # Write a custom connector tool definition

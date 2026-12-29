@@ -4,7 +4,7 @@ description: "A tool call or command was denied and you need access. Learn how K
 type: read-and-use
 product: kei
 nav_group: Write policies
-nav_order: 80
+nav_order: 140
 ---
 
 # Ask for access

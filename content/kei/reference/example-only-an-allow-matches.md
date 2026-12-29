@@ -4,7 +4,8 @@ description: "A git status matches an allow and no deny. See why Kei allows it."
 type: reference
 product: kei
 nav_group: Write policies
-nav_order: 42
+nav_order: 106
+nav_parent: kei/reference/how-kei-decides
 ---
 
 # Example: only an allow matches

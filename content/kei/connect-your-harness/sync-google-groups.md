@@ -4,7 +4,7 @@ description: "Import Google Groups and the members you choose into a Kei workspa
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 1
+nav_order: 20
 ---
 
 <!-- TODO(confirm): the console shows this page only when a setting is on for the organization, and its own text says Google consent and app verification are still being validated. Confirm both are done for every customer before this page is promoted. -->

@@ -3,9 +3,9 @@ title: Set up Open WebUI with Kei
 description: "Run Open WebUI with the openwebui-kei image so Kei checks and audits every model call and protected tool call."
 type: read-and-use
 product: kei
-nav_group: Roll out to your organization
-nav_order: 6
 nav_title: Deploy Open WebUI
+nav_group: Roll out to your organization
+nav_order: 100
 ---
 # Set up Open WebUI with Kei
 

@@ -4,7 +4,7 @@ description: "A Kei policy says which group may do what, and whether it is allow
 type: read-and-use
 product: kei
 nav_group: Write policies
-nav_order: 10
+nav_order: 20
 ---
 
 # Policies, explained

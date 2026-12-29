@@ -4,7 +4,8 @@ description: "How each kind of agent connects to Kei: the Agentware SDK, Claude 
 type: read-and-use
 product: agentware
 nav_group: Get started
-nav_order: 103
+nav_order: 141
+nav_parent: agentware/build/connect-an-agent-to-kei
 ---
 
 This table compares the agent types from [Build your first agent](/agentware/build/overview). | Agent type | How it connects |

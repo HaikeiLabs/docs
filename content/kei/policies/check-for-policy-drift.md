@@ -6,7 +6,8 @@ product: kei
 validated: 2026-10-21
 validated_with: kei v0.2.5
 nav_group: Write policies
-nav_order: 63
+nav_order: 83
+nav_parent: kei/policies/test-before-you-sync
 ---
 
 # Check for policy drift

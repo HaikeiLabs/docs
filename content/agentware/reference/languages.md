@@ -3,8 +3,8 @@ title: Agentware languages and status | Agentware
 description: "The Agentware SDKs for TypeScript, Python, Go, and Rust, with a status matrix: what each language ships, and what it does not yet have."
 type: reference
 product: agentware
-nav_order: 7
 nav_group: Reference
+nav_order: 20
 ---
 
 Agentware ships one version across four languages, and each language is at a different point on the way to a complete SDK.

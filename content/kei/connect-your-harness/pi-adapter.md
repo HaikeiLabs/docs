@@ -3,8 +3,9 @@ title: What the Pi adapter checks
 description: "Which Pi calls the Kei adapter allows, denies or leaves to Pi, how to install it for one project, and how to update it."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 213
+nav_group: Manage agents
+nav_order: 31
+nav_parent: kei/connect-your-harness/connect-pi
 ---
 
 # What the Pi adapter checks

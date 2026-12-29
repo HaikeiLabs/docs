@@ -3,8 +3,9 @@ title: Check that policies are enforced
 description: "Check one allowed and one denied call through the Kei runtime, and see what a disabled kei-proxy does."
 type: read-and-use
 product: kei
-nav_group: Reference
-nav_order: 514
+nav_group: Runtime
+nav_order: 43
+nav_parent: kei/runtime/tenant-runtime
 ---
 
 # Check that policies are enforced

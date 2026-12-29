@@ -4,7 +4,7 @@ description: "Review Kei decision and admin records in the audit log: what each 
 type: read-and-use
 product: kei
 nav_group: See what happened
-nav_order: 10
+nav_order: 20
 ---
 
 # Read the audit log

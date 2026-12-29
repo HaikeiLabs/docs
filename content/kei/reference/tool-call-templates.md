@@ -3,8 +3,9 @@ title: Tool call templates
 description: "The tool call template profile: the rules every kei.tool-definition/v1 entry must meet before an agent can register it."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1002
+nav_group: Custom connectors
+nav_order: 61
+nav_parent: kei/reference/kei-connector-contracts
 ---
 
 # Tool call templates

@@ -3,8 +3,9 @@ title: Choose the workspace the CLI uses
 description: "How the kei CLI picks a workspace, and what the default workspace is for."
 type: read-and-use
 product: kei
-nav_group: Get started
-nav_order: 502
+nav_group: Workspaces
+nav_order: 22
+nav_parent: kei/workspaces/organization-or-workspace
 ---
 
 # Choose the workspace the CLI uses

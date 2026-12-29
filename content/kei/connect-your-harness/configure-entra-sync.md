@@ -4,7 +4,8 @@ description: "Point Kei directory sync at one Entra security group with a dry ru
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
-nav_order: 203
+nav_order: 43
+nav_parent: kei/connect-your-harness/directory-sync
 ---
 
 # Configure Entra directory sync

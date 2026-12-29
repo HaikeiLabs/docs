@@ -3,8 +3,9 @@ title: Eval models and repeats
 description: "The sampling settings Haikei uses for each eval model, and why a suite is scored over several runs of each case."
 type: reference
 product: agentware
-nav_order: 5
 nav_group: Reference
+nav_order: 62
+nav_parent: agentware/reference/how-haikei-evals-work
 ---
 
 Part of [How Haikei evals work](/agentware/reference/how-haikei-evals-work). The checks are deterministic; the answers are sampled. The model profiles fix the sampling:

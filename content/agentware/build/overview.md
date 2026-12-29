@@ -4,7 +4,7 @@ title: Build your first agent
 type: read-and-use
 product: agentware
 nav_group: Get started
-nav_order: 1
+nav_order: 20
 ---
 
 Agentware is an open-source SDK for building your own agent: call typed tools, add guardrails, and record tool decisions. Start with an offline echo example, then adapt the tool to a research, monitoring, or workflow application. [Kei](/kei/overview) is an optional integration that allows or denies operations.

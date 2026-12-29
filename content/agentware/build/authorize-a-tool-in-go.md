@@ -3,8 +3,9 @@ title: Authorize a tool call in Go
 description: "Open a runtime session from a Go agent, ask kei-proxy for a decision on each tool call, and run the tool only on an explicit allow."
 type: read-and-use
 product: agentware
-nav_order: 8
 nav_group: Get started
+nav_order: 61
+nav_parent: agentware/build/go
 ---
 
 This is step 1 of [Set up a Go agent](/agentware/build/go). Open a session for the caller, make authorization requests, and execute the tool only after an explicit allow:

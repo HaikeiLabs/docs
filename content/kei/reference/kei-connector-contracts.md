@@ -4,8 +4,8 @@ title: kei-connector-contracts, the platform specification
 description: "What kei-connector-contracts contains: tool definition schemas, the call template validator, capabilities, providers, and conformance tests."
 type: reference
 product: kei
-nav_group: Reference
-nav_order: 1001
+nav_group: Custom connectors
+nav_order: 60
 ---
 
 # kei-connector-contracts, the platform specification

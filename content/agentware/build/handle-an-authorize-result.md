@@ -3,8 +3,9 @@ title: Handle an authorize result
 description: "What each kei-proxy authorize exit code means for an Agentware agent, and which deny fields to show the user."
 type: read-and-use
 product: agentware
-nav_order: 3
 nav_group: Add permissions and audit
+nav_order: 41
+nav_parent: agentware/build/policy-and-audit
 ---
 
 Part of [Policy and audit for Agentware SDK agents](/agentware/build/policy-and-audit). Your agent runs a tool only on an explicit allow; this page covers every other result.
