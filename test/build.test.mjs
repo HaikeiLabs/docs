@@ -129,7 +129,7 @@ test('sidebar groups pages by the nav_group they pick', async () => {
     assert.match(html, /<summary class="nav-section">Reference<\/summary>/);
     // The fixture's Agentware overview has no nav_group, so Agentware shows a Reference group first.
     assert.equal((html.match(/class="nav-section"/g) ?? []).length, 4);
-    assert.ok(html.indexOf('<p class="nav-product">Agentware</p>') < html.indexOf('<p class="nav-product">Kei</p>'));
+    assert.ok(html.indexOf('<p class="nav-product">Kei</p>') < html.indexOf('<p class="nav-product">Agentware</p>'));
     const groups = [
       ['Get started', 'href="/kei/get-started/connect"'],
       ['Write policies', 'href="/kei/make-and-maintain/runtime"'],
@@ -213,7 +213,7 @@ test('built pages ship theme-init before stylesheets, header links, TOC and page
     assert.match(header, /class="header-link header-signin" href="https:\/\/app\.haikeilabs\.com\/\?source=docs-header-signin&amp;utm_source=docs&amp;utm_medium=docs&amp;utm_campaign=evergreen">Sign in</);
     // M1: the docs stay readable as a guest — the sign-in button is an invitation, not a gate.
     assert.doesNotMatch(html, /Sign in to continue|Sign in to view/);
-    assert.match(header, /href="\/">Docs</);
+    assert.match(header, /<a class="site-nav-link" href="\/">Quickstart</);
     assert.match(header, /<nav class="global-nav" aria-label="Site">/);
     assert.match(header, /href="https:\/\/github\.com\/HaikeiLabs" target="_blank" rel="noopener noreferrer" aria-label="Haikei Labs on GitHub"></);
     assert.match(html, /class="toc"/);

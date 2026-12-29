@@ -82,23 +82,24 @@ test('docs home: until peer pages land, cards fall back to pages that exist', ()
   assert.deepEqual(hrefs(cards[1]), ['/kei/get-started/sign-in']);
 }));
 
-test('sidebar: Learn comes first, then the Agentware and Kei product trees', () => withSite({}, async (paths) => {
+test('sidebar: the products are Kei, Agentware, Learn, and the reading order starts with Learn', () => withSite({}, async (paths) => {
   await buildDocs(paths);
   const sidebar = sidebarOf(await read(paths, 'kei/reference/cli.html'));
   const products = [...sidebar.matchAll(/<p class="nav-product">([^<]+)<\/p>/g)].map((match) => match[1]);
-  assert.deepEqual(products, ['Learn', 'Agentware', 'Kei']);
+  assert.deepEqual(products, ['Kei', 'Agentware', 'Learn']);
+  assert.deepEqual([...sidebar.matchAll(/data-nav-product="([^"]+)"/g)].map((match) => match[1]), ['kei', 'agentware', 'learn']);
   const sections = [...sidebar.matchAll(/<summary class="nav-section">([^<]+)<\/summary>/g)].map((match) => match[1]);
-  assert.deepEqual(sections, ['Courses', 'Builds', 'Get started', 'Add permissions and audit', 'Get started', 'Reference']);
+  assert.deepEqual(sections, ['Get started', 'Reference', 'Get started', 'Add permissions and audit', 'Courses', 'Builds']);
   const startHere = sidebar.slice(sidebar.indexOf('>Get started<', sidebar.indexOf('<p class="nav-product">Agentware</p>')), sidebar.indexOf('>Add permissions and audit<'));
   assert.deepEqual([...startHere.matchAll(/<li><a href="([^"]+)"/g)].map((match) => match[1]), [
     '/agentware/build/overview',
     '/agentware/build/typescript',
     '/agentware/build/go',
   ]);
-  assert.ok(sidebar.indexOf('>Get started<', sidebar.indexOf('<p class="nav-product">Agentware</p>')) < sidebar.indexOf('<p class="nav-product">Kei</p>'));
-  // index.json and prev/next follow the same order.
+  // index.json and prev/next keep their own order: Learn, Agentware, Kei.
   const manifest = JSON.parse(await read(paths, 'index.json'));
   assert.equal(manifest[0].path, '/builds/');
+  assert.ok(manifest.findIndex((entry) => entry.path.startsWith('/agentware/')) < manifest.findIndex((entry) => entry.path.startsWith('/kei/')));
 }));
 
 test('nav_order must be unique within a sidebar group', () => withSite({
@@ -113,6 +114,7 @@ test('header menus leave out pages that do not exist', () => withSite({}, async 
     const nav = (await read(paths, file)).match(/<nav class="global-nav" aria-label="Site">[\s\S]*?<\/nav>/)?.[0];
     assert.ok(nav, `${file} has a site nav`);
     assert.deepEqual(hrefs(nav).filter((href) => href.startsWith('/')), [
+      '/',
       '/skills/', '/kei/reference/cli',
       '/agentware/build/overview', '/agentware/build/typescript', '/agentware/build/go',
       '/builds/',

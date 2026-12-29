@@ -41,10 +41,10 @@ test('no built page, menu, prompt, sitemap or llms.txt links to a removed Cursor
   for (const file of files) assert.doesNotMatch(await built(file), pattern, file);
 });
 
-test('the home page and the quickstart menu do not offer Cursor as a coding agent', async () => {
+test('the home page and the documentation menu do not offer Cursor as a coding agent', async () => {
   const home = await built('index.html');
   assert.doesNotMatch(home, /id="agent-cursor"/);
   assert.doesNotMatch(home, /Cursor CLI/);
-  const menu = home.match(/<details class="site-menu[^"]*" data-menu="quickstart"[\s\S]*?<\/details>/)[0];
+  const menu = home.match(/<details class="site-menu[^"]*" data-menu="documentation"[\s\S]*?<\/details>/)[0];
   assert.doesNotMatch(menu, /Cursor/);
 });
