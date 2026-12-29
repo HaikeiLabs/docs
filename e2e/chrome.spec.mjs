@@ -25,7 +25,8 @@ test('header menus open one at a time and close on Escape, outside click and foc
   await expect(menu('learn').locator('summary')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(menu('learn')).toHaveAttribute('open', '');
-  await page.locator('main h1').click();
+  // The far end of the heading: the open menu reaches close to its middle, and over it with wider fonts.
+  await page.locator('main h1').click({ position: { x: 690, y: 20 } });
   await expect(menu('learn')).not.toHaveAttribute('open', '');
   await menu('build').locator('summary').click();
   await page.locator('.header-search input').focus();
