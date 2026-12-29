@@ -1,4 +1,5 @@
 ---
+seo_title: "Separate reasoning from tool calls"
 id: separate-reasoning
 title: "Why separate reasoning before looking for tool calls?"
 lede: "Reasoning can contain a draft of a tool call, so take it out before you parse the reply."

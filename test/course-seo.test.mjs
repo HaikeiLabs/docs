@@ -49,16 +49,16 @@ test('each lesson gets its own pre-rendered page with one visible lesson and rea
 
 test('lesson head: title, description, canonical, Open Graph and Twitter tags fall back to title and lede', () => withCourseBuild(null, async (read) => {
   const html = await read('agentware/course/api/index.html');
-  assert.equal(attr(html, /<title>([^<]*)<\/title>/), 'API · Agentware course');
+  assert.equal(attr(html, /<title>([^<]*)<\/title>/), 'API · Haikei docs');
   assert.equal(attr(html, /<meta name="description" content="([^"]*)">/), 'Fixture lesson.');
   assert.equal(attr(html, /<link rel="canonical" href="([^"]*)">/), `${docs}/agentware/course/api/`);
   assert.equal(attr(html, /<meta property="og:url" content="([^"]*)">/), `${docs}/agentware/course/api/`);
-  assert.equal(attr(html, /<meta property="og:title" content="([^"]*)">/), 'API · Agentware course');
+  assert.equal(attr(html, /<meta property="og:title" content="([^"]*)">/), 'API · Haikei docs');
   assert.equal(attr(html, /<meta property="og:type" content="([^"]*)">/), 'article');
   assert.equal(attr(html, /<meta property="og:image" content="([^"]*)">/), `${docs}/assets/images/course-og.png`);
   assert.equal(attr(html, /<meta property="og:image:height" content="([^"]*)">/), '630');
   assert.equal(attr(html, /<meta name="twitter:card" content="([^"]*)">/), 'summary_large_image');
-  assert.equal(attr(html, /<meta name="twitter:title" content="([^"]*)">/), 'API · Agentware course');
+  assert.equal(attr(html, /<meta name="twitter:title" content="([^"]*)">/), 'API · Haikei docs');
   assert.equal(attr(html, /<meta name="twitter:description" content="([^"]*)">/), 'Fixture lesson.');
 }));
 
@@ -67,7 +67,7 @@ test('lesson head prefers seo_title and description, and a long Markdown lede be
   edit(dir, 'lessons/loop.md', (s) => s.replace('lede: Fixture lesson.', `lede: "The **loop** calls \`run_tool\` and [repeats](/agentware/build/python) ${'until the model answers in plain text '.repeat(6).trim()}."`));
 }, async (read) => {
   const api = await read('agentware/course/api/index.html');
-  assert.equal(attr(api, /<title>([^<]*)<\/title>/), 'How do LLM APIs send tool calls?');
+  assert.equal(attr(api, /<title>([^<]*)<\/title>/), 'How do LLM APIs send tool calls? · Haikei docs');
   assert.equal(attr(api, /<meta name="description" content="([^"]*)">/), 'The OpenAI and Anthropic request and response shapes for one tool call.');
   assert.match(api, /<h1>API<\/h1>/, 'the visible H1 stays the lesson title');
   const loop = attr(await read('agentware/course/loop/index.html'), /<meta name="description" content="([^"]*)">/);
@@ -77,21 +77,15 @@ test('lesson head prefers seo_title and description, and a long Markdown lede be
   assert.match(loop, /…$/);
 }));
 
-test('lesson JSON-LD is a LearningResource that is part of the Course', () => withCourseBuild(null, async (read) => {
-  const [data] = jsonLd(await read('agentware/course/steps/index.html'));
+test('lesson JSON-LD is a TechArticle with the course in its breadcrumb', () => withCourseBuild(null, async (read) => {
+  const [data, breadcrumb] = jsonLd(await read('agentware/course/steps/index.html'));
   assert.equal(data['@context'], 'https://schema.org');
-  assert.equal(data['@type'], 'LearningResource');
-  assert.equal(data.name, 'Steps');
+  assert.equal(data['@type'], 'TechArticle');
+  assert.equal(data.headline, 'Steps');
   assert.equal(data.description, 'Fixture lesson.');
   assert.equal(data.url, `${docs}/agentware/course/steps/`);
-  assert.equal(data.educationalLevel, 'Beginner');
-  assert.equal(data.learningResourceType, 'Lesson');
-  assert.equal(data.position, 2);
-  assert.equal(data.timeRequired, 'PT4M');
-  assert.deepEqual(data.provider, { '@type': 'Organization', name: 'Haikei Labs', url: 'https://haikeilabs.com' });
-  assert.equal(data.isPartOf['@type'], 'Course');
-  assert.equal(data.isPartOf.name, 'Agentware course');
-  assert.equal(data.isPartOf.url, `${docs}/agentware/course/`);
+  assert.equal(breadcrumb['@type'], 'BreadcrumbList');
+  assert.ok(breadcrumb.itemListElement.some(item => item.item === `${docs}/agentware/course/`));
 }));
 
 test('the hub lists every lesson as a link, starts the course and carries Course JSON-LD', () => withCourseBuild(null, async (read) => {
@@ -108,7 +102,6 @@ test('the hub lists every lesson as a link, starts the course and carries Course
   assert.equal(data['@type'], 'Course');
   assert.equal(data.name, 'Agentware course');
   assert.equal(data.description, 'Learn tool calling from scratch.');
-  assert.equal(data.educationalLevel, 'Beginner');
   assert.equal(data.provider.name, 'Haikei Labs');
   assert.deepEqual(data.hasPart.map((part) => part.url), lessonIds.map((id) => `${docs}/agentware/course/${id}/`));
 }));
@@ -117,7 +110,7 @@ test('the hub uses its seo_title when the front matter has one', () => withCours
   edit(dir, 'index.md', (s) => s.replace('title: Agentware course\n', 'title: Agentware course\nseo_title: "How do LLM tool calls work? A free course"\n'));
 }, async (read) => {
   const html = await read('agentware/course/index.html');
-  assert.equal(attr(html, /<title>([^<]*)<\/title>/), 'How do LLM tool calls work? A free course');
+  assert.equal(attr(html, /<title>([^<]*)<\/title>/), 'How do LLM tool calls work? A free course · Haikei docs');
   assert.equal(jsonLd(html)[0].name, 'Agentware course');
 }));
 
@@ -126,7 +119,7 @@ test('JSON-LD escapes < so lesson text cannot close the script element', () => w
 }, async (read) => {
   const html = await read('agentware/course/api/index.html');
   assert.doesNotMatch(html, /<\/script><b>x/);
-  assert.equal(jsonLd(html)[0].name, 'API </script><b>x');
+  assert.equal(jsonLd(html)[0].headline, 'API </script><b>x');
 }));
 
 test('sitemap lists the hub and every lesson page; index.json and _headers gain nothing per lesson', () => withCourseBuild(null, async (read) => {

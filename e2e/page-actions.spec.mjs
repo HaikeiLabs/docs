@@ -39,3 +39,12 @@ test('page actions copy Markdown and the assistant prompt', async ({ page, conte
   expect(prompt).toContain('Ask me what I’m building and which agents I run before you suggest changes.');
   await expect(page.getByRole('link', { name: 'View as Markdown' })).toHaveAttribute('href', '/kei/reference/how-it-works.md');
 });
+
+test('Copy Markdown uses the cleaned served copy', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/kei/overview');
+  const served = await page.evaluate(() => fetch('/kei/overview.md').then(response => response.text()));
+  expect(served).not.toContain('<!--');
+  await page.getByRole('button', { name: 'Copy Markdown' }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(served);
+});

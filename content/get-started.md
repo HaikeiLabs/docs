@@ -1,6 +1,6 @@
 ---
 title: Set up Kei with your coding agent
-seo_title: "Set up Kei with your coding agent: an agent-readable guide"
+seo_title: "Set up Kei with your coding agent"
 nav_title: Let your agent set it up
 description: "A short guide for a coding agent to follow: install the kei CLI, connect to Kei, add two policies, and show one allow and one deny."
 type: read-and-use

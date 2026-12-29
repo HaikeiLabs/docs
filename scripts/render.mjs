@@ -170,19 +170,66 @@ export function stripLeadingTitle(body) {
   return body.replace(/^\s*# [^\n]*\n+/, '');
 }
 
-// Whole-line HTML comments (such as the generated compat block markers) stay in the
-// raw Markdown but are dropped from the HTML; the renderer escapes inline HTML.
+// Remove author comments while preserving examples in Markdown code spans and blocks.
+// Markdown-it supplies source line ranges for fenced and indented blocks, including
+// fences nested inside lists or blockquotes. Inline code can use any number of ticks.
+const commentParser = new MarkdownIt({ html: true });
+const inlineCodeParser = new MarkdownIt({ html: false });
 export function stripHtmlComments(body) {
-  let fence = null;
-  return body.split('\n').filter((line) => {
-    const marker = line.match(/^\s*(`{3,}|~{3,})/);
-    if (marker) {
-      if (!fence) fence = marker[1][0];
-      else if (marker[1][0] === fence) fence = null;
-      return true;
+  if (!body.includes('<!--')) return body;
+  const lineStarts = [0];
+  for (let i = 0; i < body.length; i++) if (body[i] === '\n') lineStarts.push(i + 1);
+  const tokens = commentParser.parse(body, {});
+  const blocks = tokens.filter(token => ['fence', 'code_block'].includes(token.type) && token.map)
+    .map(token => [lineStarts[token.map[0]], lineStarts[token.map[1]] ?? body.length]);
+  const inlineRanges = inlineCodeParser.parse(body, {}).filter(token => token.type === 'inline' && token.map)
+    .map(token => [lineStarts[token.map[0]], lineStarts[token.map[1]] ?? body.length]);
+  let output = '', i = 0, block = 0, inline = 0;
+  while (i < body.length) {
+    while (blocks[block] && i >= blocks[block][1]) block++;
+    while (inlineRanges[inline] && i >= inlineRanges[inline][1]) inline++;
+    if (blocks[block] && i >= blocks[block][0]) {
+      output += body.slice(i, blocks[block][1]);
+      i = blocks[block][1];
+      continue;
     }
-    return fence || !/^\s*<!--.*-->\s*$/.test(line);
-  }).join('\n');
+    if (body[i] === '`') {
+      let slashes = 0;
+      for (let n = i - 1; n >= 0 && body[n] === '\\'; n--) slashes++;
+      let end = i;
+      while (body[end] === '`') end++;
+      const inlineEnd = inlineRanges[inline] && i >= inlineRanges[inline][0] ? inlineRanges[inline][1] : i;
+      if (slashes % 2 === 0 && inlineEnd > i) {
+        const ticks = end - i;
+        let candidate = end;
+        while ((candidate = body.indexOf('`', candidate)) !== -1 && candidate < inlineEnd) {
+          let close = candidate;
+          while (body[close] === '`') close++;
+          if (close - candidate === ticks) { output += body.slice(i, close); i = close; break; }
+          candidate = close;
+        }
+        if (candidate !== -1 && candidate < inlineEnd) continue;
+      }
+      output += body.slice(i, end);
+      i = end;
+      continue;
+    }
+    if (body.startsWith('<!--', i)) {
+      const closing = body.indexOf('-->', i + 4);
+      const end = closing < 0 ? body.length : closing + 3;
+      const startOfLine = body.lastIndexOf('\n', i - 1) + 1;
+      const nextNewline = body.indexOf('\n', end);
+      const endOfLine = nextNewline < 0 ? body.length : nextNewline;
+      const prefix = body.slice(startOfLine, i);
+      if (/^[\t ]*$/.test(prefix) && /^[\t \r]*$/.test(body.slice(end, endOfLine))) {
+        output = output.slice(0, output.length - prefix.length);
+        i = nextNewline < 0 ? body.length : nextNewline + 1;
+      } else i = end;
+      continue;
+    }
+    output += body[i++];
+  }
+  return output;
 }
 
 export function createMarkdown() {

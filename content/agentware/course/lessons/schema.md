@@ -2,7 +2,7 @@
 id: schema
 num: 2
 title: "How do you describe a tool to an LLM?"
-seo_title: "How do you describe a tool to an LLM? Name and JSON Schema"
+seo_title: "How do you describe a tool to an LLM?"
 description: "Learn how to describe a tool to an LLM with a name, a description and a JSON Schema for its parameters, and how to map tool names back to your functions."
 parts:
   - name-to-python-call

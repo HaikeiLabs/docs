@@ -1,6 +1,6 @@
 ---
 title: Build an agent that does a real job
-seo_title: "Agentware builds and courses: learn tool calling and evals"
+seo_title: "Agentware builds and courses"
 description: Free courses on LLM tool calling and agent evals, then step-by-step walkthroughs that build a working agent, starting with a Hacker News research agent.
 type: read-and-use
 product: agentware

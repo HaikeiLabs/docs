@@ -2,7 +2,7 @@
 id: graders
 num: 3
 title: "How does an eval grader score a case?"
-seo_title: "How does an eval grader score an agent's answer?"
+seo_title: "How does an eval grader score an answer?"
 description: "An eval grader compares the agent's decision and reply with each check in the case. Every mismatch is a failure, and a case passes only when there are none."
 parts:
   - grade-three-answers

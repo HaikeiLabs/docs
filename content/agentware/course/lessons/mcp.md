@@ -2,7 +2,7 @@
 id: mcp
 num: 6
 title: "What is MCP?"
-seo_title: "What is MCP? Model Context Protocol tools explained"
+seo_title: "What is MCP? Model Context Protocol tools"
 description: "Learn what MCP (Model Context Protocol) is: how a tool server lists and runs tools over JSON-RPC, and how to convert MCP tools for OpenAI and Anthropic."
 parts:
   - find-and-run-a-tool

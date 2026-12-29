@@ -1,4 +1,5 @@
 ---
+seo_title: "Describe MCP tools to OpenAI and Anthropic"
 id: convert-mcp-tools
 title: "How do you describe an MCP tool to OpenAI or Anthropic?"
 lede: "Use the declaration you got from `tools/list`."

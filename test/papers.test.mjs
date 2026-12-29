@@ -77,7 +77,7 @@ test('R32: every old #fragment is an anchor on the overview and names the sectio
 test('R32: the overview and sections hold the whole paper, in order and unedited', async () => {
   for (const name of names) {
     const text = await source(name);
-    assert.equal(await built(`research/${name}.md`), text, `${name}.md is the full original`);
+    assert.equal(await built(`research/${name}.md`), stripHtmlComments(text), `${name}.md is the full original without author comments`);
     const copies = [];
     for (const url of sectionPaths(name)) copies.push((await built(`${url.slice(1)}.md`)).replace(/^---\n[\s\S]*?\n---\n\n/, ''));
     const body = bodyOf(text);
@@ -121,7 +121,7 @@ test('R32: section pages keep the citation and historical status of their paper'
       const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
       const part = schemas.find((schema) => schema['@type'] === 'TechArticle');
       assert.deepEqual(part.isPartOf, { '@type': 'TechArticle', headline: title, url: `${docs}/research/${name}` });
-      assert.deepEqual(schemas.find((schema) => schema['@type'] === 'BreadcrumbList').itemListElement.map((item) => item.item), [`${docs}/`, `${docs}/research/${name}`, `${docs}${url}`]);
+      assert.deepEqual(schemas.find((schema) => schema['@type'] === 'BreadcrumbList').itemListElement.map((item) => item.item), [`${docs}/`, `${docs}/research/`, `${docs}/research/${name}`, `${docs}${url}`]);
       assert.equal(/Historical version, superseded/.test(article(html)), historical, url);
     }
   }

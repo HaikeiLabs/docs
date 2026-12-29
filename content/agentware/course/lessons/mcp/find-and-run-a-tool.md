@@ -1,4 +1,5 @@
 ---
+seo_title: "Find and run an MCP server tool"
 id: find-and-run-a-tool
 title: "How do you find and run a tool on an MCP server?"
 lede: "Your agent is the client. These are the two messages it sends the tool server."

@@ -1,6 +1,6 @@
 ---
 title: "Set up the runtime, CLI and policies"
-seo_title: "Kei runtime, CLI and policy management for AI agents"
+seo_title: "Kei runtime, CLI and policy management"
 description: "Set up the kei-proxy runtime, use the kei CLI, write allow and deny policies, and protect sensitive command arguments with your own keys."
 type: read-and-use
 product: kei

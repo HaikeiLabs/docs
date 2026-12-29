@@ -2,7 +2,7 @@
 id: reading-a-report
 num: 6
 title: "How do you read an eval report?"
-seo_title: "How do you read an eval report? Regression or flake"
+seo_title: "How do you read an eval report?"
 description: "Read an eval report case by case, not just by its pass rate. Compare each case with the baseline to tell a regression from a flake or a fix."
 parts:
   - find-what-broke

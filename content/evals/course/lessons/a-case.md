@@ -2,7 +2,7 @@
 id: a-case
 num: 2
 title: "What is an eval case?"
-seo_title: "What is an eval case? A prompt and its expect block"
+seo_title: "What is an eval case?"
 description: "An eval case is one prompt plus an expect block: the tool the agent must call, its exact arguments, the tools it must not call, and words the reply needs."
 parts:
   - forbid-a-tool

@@ -1,4 +1,5 @@
 ---
+seo_title: "Check runtime access to connector secrets"
 title: Check that the runtime can read a connector secret
 description: "Run kei-proxy credential sync, then confirm the connector moves from pending to connected."
 type: read-and-use

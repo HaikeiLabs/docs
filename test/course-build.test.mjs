@@ -35,9 +35,9 @@ test('both courses build with their own paths, lesson titles and widget data', a
       await cp(`test/fixtures/course/${id}`, path.join(contentDir, id, 'course'), { recursive: true });
     }
     await buildDocs({ contentDir, outputDir });
-    for (const [id, title] of [['agentware', 'Agentware'], ['evals', 'Evals']]) {
+    for (const id of ['agentware', 'evals']) {
       const html = await readFile(path.join(outputDir, id, 'course/api/index.html'), 'utf8');
-      assert.match(html, new RegExp(`<title>API · ${title} course</title>`));
+      assert.match(html, /<title>API · Haikei docs<\/title>/);
       assert.ok(html.includes(`href="/${id}/course/api/"`));
       assert.match(html, new RegExp(`data-src="/${id}/course/data/compare-fixture\\.json\\?v=[0-9a-f]{10}"`));
       assert.ok(await readFile(path.join(outputDir, id, 'course/data/compare-fixture.json')));
