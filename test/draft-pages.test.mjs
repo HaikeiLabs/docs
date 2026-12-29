@@ -169,3 +169,15 @@ test('a draft quickstart is omitted from the home content and global menus', asy
     await t.test('global menus', () => assert.doesNotMatch(menu, /\/quickstart\/claude-code/));
   } finally { await rm(f.root, { recursive: true, force: true }); }
 });
+
+test('a published overview does not expose a draft part in its Markdown or full-text index', async (t) => {
+  const f = await fixture();
+  try {
+    await writeFile(path.join(f.contentDir, 'builds/guide.md'), page('Public guide', 'parts: [hidden-part]\n'));
+    await writeFile(path.join(f.contentDir, 'builds/hidden-part.md'), page('Draft part', 'draft: true\n'));
+    await buildDocs(f);
+    for (const name of ['builds/guide.md', 'llms-full.txt']) {
+      await t.test(name, async () => assert.doesNotMatch(await readFile(path.join(f.outputDir, name), 'utf8'), /hidden-part/));
+    }
+  } finally { await rm(f.root, { recursive: true, force: true }); }
+});

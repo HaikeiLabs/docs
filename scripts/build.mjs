@@ -120,6 +120,19 @@ function validatePage(relativePath, raw) {
   return { ...data, seo_title: data.seo_title?.trim(), nav_title: data.nav_title?.trim(), nav_group: data.nav_group ?? 'Reference', nav_order: data.nav_order, nav_parent: data.nav_parent && `${data.nav_parent.trim()}.md`, validated, validated_with: validatedWith, body: parsed.content, relativePath };
 }
 
+// A published overview can list a draft part. Keep its raw copy consistent with
+// the rendered page, while preserving unchanged Markdown byte for byte.
+function visiblePartsCopy(raw, visibleParts) {
+  if (!Array.isArray(visibleParts)) return raw;
+  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!match) return raw;
+  const document = YAML.parseDocument(match[1]);
+  const parts = document.get('parts', true)?.toJSON();
+  if (!Array.isArray(parts) || (parts.length === visibleParts.length && parts.every((part, index) => part === visibleParts[index]))) return raw;
+  document.set('parts', visibleParts);
+  return `---\n${document.toString()}---\n${raw.slice(match[0].length)}`;
+}
+
 async function markdownFiles(directory, root = directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
@@ -882,7 +895,8 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
         await writeFile(path.join(outputDir, lessonPage.outputPath), lessonPage.html);
         await mkdir(path.dirname(path.join(outputDir, lessonPage.source)), { recursive: true });
         const source = await readFile(path.join(entry.dir, 'lessons', (part ?? lesson).file), 'utf8');
-        await writeFile(path.join(outputDir, lessonPage.source), stripHtmlComments(lessonMarkdownCopy(source, lesson, part, course.config)));
+        const visibleSource = !includeDrafts && !part ? visiblePartsCopy(source, lesson.parts.map(item => item.id)) : source;
+        await writeFile(path.join(outputDir, lessonPage.source), stripHtmlComments(lessonMarkdownCopy(visibleSource, lesson, part, course.config)));
         markdownFilesWritten.add(`/${lessonPage.source}`);
         lessonEntries.push({ path: lessonPage.url, title: (part ?? lesson).title });
         markdownCopies.set(lessonPage.url, lessonPage.source);
@@ -897,7 +911,8 @@ export async function buildDocs({ contentDir = path.join(repoRoot, 'content'), o
     await mkdir(path.dirname(markdownFile), { recursive: true });
     const source = course ? path.join(entry.dir, 'index.md') : path.join(contentDir, page.relativePath);
     const copy = page.markdownCopy ?? await readFile(source, 'utf8');
-    const expanded = page.relativePath === examplesPath ? copy.replace(examplesMarker, () => examplesMarkdown()) : copy;
+    const publicCopy = includeDrafts ? copy : visiblePartsCopy(copy, page.parts);
+    const expanded = page.relativePath === examplesPath ? publicCopy.replace(examplesMarker, () => examplesMarkdown()) : publicCopy;
     await writeFile(markdownFile, stripHtmlComments(expanded));
     markdownFilesWritten.add(`/${page.relativePath}`);
     markdownCopies.set(pageHref(page), page.relativePath);
