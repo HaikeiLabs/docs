@@ -17,9 +17,10 @@ a:hover { color: var(--color-accent-hover); }
 .docs-label:hover { border-color: var(--color-accent-text); color: var(--color-accent-text); }
 .header-spacer { flex: 1; }
 .docs-search { position: relative; flex: 0 1 15rem; min-width: 9rem; }
-.docs-search-input { width: 100%; height: 2.25rem; padding: 0 2rem 0 .75rem; border: 1px solid var(--color-line); border-radius: .55rem; background: var(--color-surface); color: var(--color-content); font: 400 .8125rem var(--font-sans); }
+.docs-search-input { display: block; width: 100%; height: 2.25rem; padding: 0 2rem 0 .75rem; border: 1px solid var(--color-line); border-radius: .55rem; background: var(--color-surface); color: var(--color-content); font: 400 .8125rem var(--font-sans); }
 .docs-search-input::placeholder { color: var(--color-faint); }
-.search-shortcut { position: absolute; top: .32rem; right: .55rem; color: var(--color-faint); font: 500 .75rem var(--font-mono); pointer-events: none; }
+/* As tall as the box, with the key centered in it, so no font or box size can move it. */
+.search-shortcut { position: absolute; inset-block: 0; right: .55rem; display: flex; align-items: center; color: var(--color-faint); font: 500 .75rem var(--font-mono); pointer-events: none; }
 .search-results { position: absolute; top: calc(100% + .35rem); left: 0; z-index: 20; width: max(100%, 20rem); max-height: 22rem; overflow: auto; margin: 0; padding: .35rem; border: 1px solid var(--color-line); border-radius: .65rem; background: var(--color-ground); box-shadow: 0 1px 2px rgba(0,0,0,.05); list-style: none; }
 .search-results[hidden] { display: none; }
 .search-results a { display: block; padding: .45rem .6rem; border-radius: .4rem; color: var(--color-content); font-size: .875rem; text-decoration: none; }

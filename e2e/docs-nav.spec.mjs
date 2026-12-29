@@ -51,6 +51,22 @@ test('search supports slash, arrow keys and Enter without sending query text', a
   expect(JSON.stringify(events)).toContain('result_count');
 });
 
+test('the slash in the search box is vertically centered', async ({ page }) => {
+  for (const width of [1440, 1024, 801]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const url of ['/', '/kei/overview', '/agentware/course/', '/404.html']) {
+      await page.goto(url);
+      const offset = await page.locator('.docs-search').evaluate((box) => {
+        const middle = (rect) => rect.top + rect.height / 2;
+        const text = document.createRange();
+        text.selectNodeContents(box.querySelector('.search-shortcut'));
+        return middle(text.getBoundingClientRect()) - middle(box.querySelector('input').getBoundingClientRect());
+      });
+      expect(Math.abs(offset), `${url} at ${width}px`).toBeLessThanOrEqual(0.5);
+    }
+  }
+});
+
 test('mobile navigation switches products and expands the selected group', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
