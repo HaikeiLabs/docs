@@ -22,7 +22,7 @@ Use your workspace name if not `Default`. Then run `kei doctor`: every line shou
 
 ## 2. Turn the rules into policy rows
 
-Each allow and deny entry in `~/.claude/settings.json` becomes a policy row against your group ([Write a policy](/kei/policies/create-policies)). `Bash(git status)` becomes `shell:git status`, and a deny rule becomes a `--deny` row — deny wins ([How Kei decides](/kei/reference/how-kei-decides)).
+Each allow and deny entry in `~/.claude/settings.json` becomes a policy row ([Write a policy](/kei/policies/create-policies)). `Bash(git status)` becomes `shell:git status`, a deny rule becomes a `--deny` row; deny wins.
 
 ```sh
 kei policy create --workspace Default --group autogroup:member --allow "shell:kubectl get"
