@@ -55,7 +55,8 @@ test('Next goes from a parent to the next step, and from a nested page to its ne
   assert.equal(await next('kei/get-started/bring-your-agent.html'), '/quickstart/first-policies');
   assert.equal(await next('quickstart/claude-code.html'), '/quickstart/codex');
   assert.equal(await next('quickstart/open-webui.html'), '/quickstart/de-claude');
-  assert.equal(await next('quickstart/de-claude.html'), '/quickstart/first-policies');
+  assert.equal(await next('quickstart/de-claude.html'), '/quickstart/de-claude-scan');
+  assert.equal(await next('quickstart/de-claude-verify.html'), '/quickstart/first-policies');
 });
 
 test('nav_parent must name a top-level page in the same group', async () => {
