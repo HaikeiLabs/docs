@@ -29,4 +29,4 @@ Read `kei-runtime.log` and `kei-proxy-serve.log` in your Logs directory:
 - **`kei runtime heartbeat` is refused:** another `kei-proxy` process owns the runtime state directory. Run only one. `kei-proxy serve` already reports heartbeats.
 - **`flush returned status 400`:** the audit collector could not upload its records, and its spool keeps growing.
 
-Restart the coding agent session afterward. Sessions appear once the heartbeat and hook checks show `PASS`.
+Restart the coding agent session afterward. Sessions appear once the heartbeat and hook checks show `PASS`. Then [see what a session did](/kei/audit/agent-sessions).
