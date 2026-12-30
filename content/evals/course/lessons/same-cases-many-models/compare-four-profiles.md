@@ -1,6 +1,7 @@
 ---
 id: compare-four-profiles
 title: "Compare four model profiles"
+description: "Compare four model profiles by repeating eval cases and counting passes."
 lede: "You can repeat a case and count its passes. Now do that for four profiles."
 ---
 

@@ -1,6 +1,7 @@
 ---
 id: how-an-eval-is-scored
 title: "How an eval is scored"
+description: "Learn how an eval suite scores repeated runs and reports a pass rate."
 lede: "A suite is a table test: same transcript, same verdict, and a pass rate over repeated runs."
 ---
 

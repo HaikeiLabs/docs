@@ -1,6 +1,7 @@
 ---
 id: read-the-exit-code
 title: "Pass, fail, or no evidence"
+description: "Read an eval gate exit code to decide what happens to a release."
 lede: "The gate ends with one number that says what to do next."
 ---
 

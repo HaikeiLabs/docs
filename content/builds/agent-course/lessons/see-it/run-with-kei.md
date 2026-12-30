@@ -1,6 +1,7 @@
 ---
 id: run-with-kei
 title: "The real run"
+description: "Run the example with Kei policies and inspect the decisions in the audit log."
 lede: "You saw both decisions offline. Now let the policies in your workspace decide."
 ---
 

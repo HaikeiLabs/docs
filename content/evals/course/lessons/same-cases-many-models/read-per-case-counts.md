@@ -1,6 +1,7 @@
 ---
 id: read-per-case-counts
 title: "One lookup can hide a wrong argument"
+description: "Read per-case eval counts to see what model averages leave out."
 lede: "You compared four profiles. Their averages leave something out."
 ---
 

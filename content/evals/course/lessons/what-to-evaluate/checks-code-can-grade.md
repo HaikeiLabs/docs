@@ -1,6 +1,7 @@
 ---
 id: checks-code-can-grade
 title: "Which checks can code grade?"
+description: "Check an assistant’s decision with code in an agent eval."
 lede: "You know what the assistant decided. Now check that decision with two lines of code."
 ---
 

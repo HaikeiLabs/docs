@@ -1,6 +1,7 @@
 ---
 id: set-your-model-key
 title: "Set your model key"
+description: "Set a model key for the example agent."
 lede: "The example is installed. Give it a model to talk to."
 ---
 

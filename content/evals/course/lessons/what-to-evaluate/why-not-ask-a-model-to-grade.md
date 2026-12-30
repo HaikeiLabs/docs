@@ -1,6 +1,7 @@
 ---
 id: why-not-ask-a-model-to-grade
 title: "Why not ask a model to grade?"
+description: "Learn why a model judge can miss agent actions and add noise to eval results."
 lede: "A judge model grades the words, not the actions, and adds noise of its own."
 ---
 

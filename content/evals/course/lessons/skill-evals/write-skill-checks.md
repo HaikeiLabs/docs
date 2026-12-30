@@ -1,6 +1,7 @@
 ---
 id: write-skill-checks
 title: "Expectations for people, checks for code"
+description: "Write skill eval checks for both a human reader and a program."
 lede: "A skill case says what a good reply looks like twice: once for a person, once for the program."
 ---
 

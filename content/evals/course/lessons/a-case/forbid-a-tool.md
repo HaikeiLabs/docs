@@ -1,6 +1,7 @@
 ---
 id: forbid-a-tool
 title: "How do you say what the assistant must not do?"
+description: "Write an eval case that forbids a tool call when an order number is missing."
 lede: "The second case in the suite has no order number, so a lookup would be a guess."
 ---
 

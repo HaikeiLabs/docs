@@ -1,6 +1,7 @@
 ---
 id: regression-or-flake
 title: "Consistent miss or flake?"
+description: "Use eval report results to distinguish a regression from a flaky case."
 lede: "One case broke and others moved. This is how to tell a real change from noise."
 ---
 

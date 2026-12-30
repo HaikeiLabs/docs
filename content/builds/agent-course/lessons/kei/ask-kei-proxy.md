@@ -1,6 +1,7 @@
 ---
 id: ask-kei-proxy
 title: "Ask kei-proxy before every call"
+description: "See how the example agent asks Kei for a policy decision on each tool call."
 lede: "The example is installed. This is how it sends each call to Kei for a decision."
 ---
 

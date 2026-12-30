@@ -1,6 +1,7 @@
 ---
 id: try-a-wrong-answer
 title: "Try a wrong answer too"
+description: "Test whether a skill eval check catches a wrong answer."
 lede: "A check that accepts every reply tells you nothing."
 ---
 

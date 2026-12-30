@@ -1,6 +1,7 @@
 ---
 id: prepare-a-tool
 title: "How does Agentware prepare a tool for a model?"
+description: "Register a tool, choose a formatter and describe the tool for Agentware."
 lede: "Register the tool, choose the formatter, then describe the tool in one of two ways."
 ---
 

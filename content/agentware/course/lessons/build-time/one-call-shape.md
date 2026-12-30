@@ -1,6 +1,7 @@
 ---
 id: one-call-shape
 title: "What differs, and what comes back?"
+description: "See what the agent loop reads from a tool call across model formats."
 lede: "You saw the same tool in each format. This is what to notice, and what your loop reads at the end."
 ---
 

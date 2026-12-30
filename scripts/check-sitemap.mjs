@@ -13,6 +13,12 @@ const decode = value => value.replace(/&(?:amp|lt|gt|quot|#39);/g, entity => ({ 
 export function assertCleanMarkdown(markdown, name) {
   if (stripHtmlComments(markdown) !== markdown) throw new Error(`${name} contains an HTML comment outside code`);
 }
+export function validateDescription({ url, description, descriptions }) {
+  if (typeof description !== 'string' || !description.trim()) throw new Error(`${url} has a missing description`);
+  if (description.length > 155) throw new Error(`${url} has a description of ${description.length} characters; maximum is 155`);
+  if (descriptions.has(description)) throw new Error(`duplicate description: ${descriptions.get(description)} and ${url}`);
+  descriptions.set(description, url);
+}
 export function validatePageMetadata({ url, title, schemas, titles }) {
   if (titles.has(title)) throw new Error(`duplicate title ${title}: ${titles.get(title)} and ${url}`);
   titles.set(title, url);
@@ -74,6 +80,7 @@ async function main() {
   }
   let position = 0;
   const titles = new Map();
+  const descriptions = new Map();
   for (const [, title, url, markdown] of listed) {
     const route = new URL(url).pathname;
     const response = await get(route);
@@ -83,6 +90,10 @@ async function main() {
     if ([...html.matchAll(/<h1\b/gi)].length !== 1) throw new Error(`${url} does not have exactly one H1`);
     if (html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1] !== url) throw new Error(`${url} has an incorrect canonical URL`);
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map(([, json]) => JSON.parse(json));
+    const descriptionTags = [...html.matchAll(/<meta name="description" content="([^"]*)"\s*\/?>/gi)];
+    if (descriptionTags.length !== 1) throw new Error(`${url} must have exactly one description`);
+    const description = decode(descriptionTags[0][1]);
+    validateDescription({ url, description, descriptions });
     validatePageMetadata({ url, title: actualTitle, schemas, titles });
     const breadcrumb = schemas.find(schema => schema['@type'] === 'BreadcrumbList');
     if (!breadcrumb || breadcrumb.itemListElement.at(-1)?.item !== url) throw new Error(`${url} has an incorrect breadcrumb`);
