@@ -1,14 +1,13 @@
-// The Quickstart page (`/`): hero (R1), agent tabs (R3), set up with your agent (R4), two ways to
+// The Quickstart page (`/`): hero (R1), agent tabs (R3) with the setup guide links (R4), two ways to
 // build, examples (R5), rollout (R6) and roadmap (R7). Commands come from the docs pages they
 // link to; test/developer-home.test.mjs checks that they still match.
 import { readFileSync } from 'node:fs';
 import { externalArrow, newTab } from './chrome.mjs';
 import { exampleCards, examples } from './examples.mjs';
-import { docsUrl, githubUrl, installLine } from './links.mjs';
+import { appLink, consoleUrl, docsUrl, githubUrl, installLine } from './links.mjs';
 import { codeBlock, escapeHtml } from './render.mjs';
 
 const guideUrl = `${docsUrl}/get-started.md`;
-const setupPrompt = `Read ${guideUrl} and follow it to install the kei CLI, connect this agent to my Kei workspace, and show me one allowed and one denied tool call. Ask me before you install anything or add a policy.`;
 
 // The brand package's EffectPill, as static markup. Its deny glyph (U+2298) is not in the docs'
 // font subset, so the same circled slash is drawn as an icon.
@@ -36,6 +35,10 @@ const shellResults = [
 ];
 const everyone = `These policies apply to every member of your organization. An owner or admin approves ${code('kei login')}.`;
 
+// A new person signs in to the console, names an organization, owns it and gets a workspace called
+// Default. Nothing after this works without that account.
+const accountLink = (cta) => `<a href="${escapeHtml(appLink(`${consoleUrl}/`, `docs-home-${cta}-account`))}" ${newTab} data-placement="docs-home-${cta}-account">create your account${externalArrow}</a>`;
+
 // `link(page, href, label)` renders nothing when the page does not exist.
 function agents(link) {
   const coding = (id, name, icon, { more }) => ({
@@ -44,7 +47,7 @@ function agents(link) {
       ['Install, sign in and connect', `${installLine}\nkei login\nkei connect ${id} --workspace Default`],
       ['Add two policies and sync them', [...policies, 'kei harness sync'].join('\n')],
     ],
-    note: everyone, results: shellResults, more,
+    account: true, note: everyone, results: shellResults, more,
   });
   const quickstart = (id) => link(`quickstart/${id}.md`, `/quickstart/${id}`, 'Open the quickstart');
   const setup = (page, label) => link(`kei/connect-your-harness/${page}.md`, `/kei/connect-your-harness/${page}`, label);
@@ -55,7 +58,7 @@ function agents(link) {
       more: [quickstart('opencode'), setup('where-policies-are-written', 'OpenCode setup details')],
     }),
     {
-      id: 'pi', name: 'Pi', icon: 'pi', ask: 'Ask Pi', prompt: connectPrompt('Pi'),
+      id: 'pi', name: 'Pi', icon: 'pi', account: true, ask: 'Ask Pi', prompt: connectPrompt('Pi'),
       steps: [
         ['Install, sign in and connect', `${installLine}\nkei login\nkei connect pi --workspace Default`],
         ['Add two policies', policies.join('\n')],
@@ -67,7 +70,7 @@ function agents(link) {
       note: everyone, results: shellResults, more: [quickstart('pi-in-sandbox')],
     },
     {
-      id: 'open-webui', name: 'Open WebUI', ask: 'Ask your coding agent',
+      id: 'open-webui', name: 'Open WebUI', account: true, ask: 'Ask your coding agent',
       prompt: `Read ${docsUrl}/kei/connect-your-harness/openwebui.md and help me deploy Open WebUI with Kei for my team. Ask me where it should run before you start.`,
       steps: [
         ['Create the installation', 'kei login\nkei bot init --platform openwebui --name <name> --agent <agent-id> --workspace <workspace>'],
@@ -88,9 +91,9 @@ function agents(link) {
   ];
 }
 
-function agentPanel({ id, name, meta, ask, prompt, steps, warning, note, results, more }, index) {
+function agentPanel({ id, name, meta, account, ask, prompt, steps, warning, note, results, more }, index) {
   const links = more.filter(Boolean);
-  return `<article class="agent-panel${index === 0 ? ' is-active' : ''}" id="agent-${id}" aria-labelledby="agent-${id}-name"><h3 id="agent-${id}-name">${name}${meta ? ` <span>${meta}</span>` : ''}</h3><div class="agent-ask">${promptBlock(ask, prompt)}</div><div class="agent-run"><p class="agent-label">Run it yourself</p>${steps.map(([title, commands]) => codeBlock(commands, { lang: 'sh', title })).join('')}</div><div class="agent-end">${warning ? `<p class="agent-warning">${warning}</p>` : ''}${results ? `<ul class="agent-results">${results.map(([effect, text]) => `<li>${pill(effect)}<span>${text}</span></li>`).join('')}</ul>` : ''}<p class="agent-note">${note}</p>${links.length ? `<p class="home-links">${links.join('')}</p>` : ''}</div></article>`;
+  return `<article class="agent-panel${account ? ' has-account' : ''}${index === 0 ? ' is-active' : ''}" id="agent-${id}" aria-labelledby="agent-${id}-name"><h3 id="agent-${id}-name">${name}${meta ? ` <span>${meta}</span>` : ''}</h3>${account ? `<p class="agent-account"><strong>First, ${accountLink(id)}.</strong> Sign in and name your organization. You own it, and it starts with a workspace called ${code('Default')}. Have an account? Skip this.</p>` : ''}<div class="agent-ask">${promptBlock(ask, prompt)}</div><div class="agent-run"><p class="agent-label">Run it yourself</p>${steps.map(([title, commands]) => codeBlock(commands, { lang: 'sh', title })).join('')}</div><div class="agent-end">${warning ? `<p class="agent-warning">${warning}</p>` : ''}${results ? `<ul class="agent-results">${results.map(([effect, text]) => `<li>${pill(effect)}<span>${text}</span></li>`).join('')}</ul>` : ''}<p class="agent-note">${note}</p>${links.length ? `<p class="home-links">${links.join('')}</p>` : ''}</div></article>`;
 }
 
 // Where the agent and kei-proxy run. Facts from content/kei/overview.md ("The main pieces"),
@@ -114,12 +117,12 @@ export function homeBody(links, exists) {
   const link = (page, href, label) => exists(page) ? `<a href="${href}">${escapeHtml(label)}</a>` : '';
   const list = agents(link);
 
-  const hero = `<section class="home-hero" id="start" aria-labelledby="start-title"><div><p class="eyebrow">Quickstart</p><h1 id="start-title">Deploy trusted agents where you run them</h1><p class="home-intro">Kei is the framework engineers use to run trusted agents on their own laptops, hardware and cloud. Bring the coding agent you already use, or build your own with Agentware.</p>${codeBlock(installLine, { lang: 'sh', title: 'Install the kei CLI' })}<p class="home-buttons"><a class="button-primary" href="#pick-your-agent" data-placement="docs-home-hero-deploy">Deploy your first agent</a><a class="button-secondary" href="${exists('kei/guides/roll-out-kei.md') ? '/kei/guides/roll-out-kei' : '#rollout'}" data-placement="docs-home-hero-rollout">Roll out to your company</a></p>${exists('kei/policies/policies-explained.md') ? '<p class="home-links"><a href="/kei/policies/policies-explained" data-placement="docs-home-hero-policies">Set what your agents may run: Policies</a></p>' : ''}</div>${whereItRuns(link)}</section>`;
+  const hero = `<section class="home-hero" id="start" aria-labelledby="start-title"><div><p class="eyebrow">Quickstart</p><h1 id="start-title">Deploy trusted agents where you run them</h1><p class="home-intro">Kei is the framework engineers use to run trusted agents on their own laptops, hardware and cloud. Bring the coding agent you already use, or build your own with Agentware.</p><p class="home-account"><strong>First, ${accountLink('hero')}.</strong> Then install the CLI and run ${code('kei login')}.</p>${codeBlock(installLine, { lang: 'sh', title: 'Install the kei CLI' })}<p class="home-buttons"><a class="button-primary" href="#pick-your-agent" data-placement="docs-home-hero-deploy">Deploy your first agent</a><a class="button-secondary" href="${exists('kei/guides/roll-out-kei.md') ? '/kei/guides/roll-out-kei' : '#rollout'}" data-placement="docs-home-hero-rollout">Roll out to your company</a></p>${exists('kei/policies/policies-explained.md') ? '<p class="home-links"><a href="/kei/policies/policies-explained" data-placement="docs-home-hero-policies">Set what your agents may run: Policies</a></p>' : ''}</div>${whereItRuns(link)}</section>`;
 
   const tabs = `<div class="agent-tabs" data-tabs aria-label="Agents">${list.map(({ id, name, meta, icon }) => `<a class="agent-tab" href="#agent-${id}">${icon ? mark(icon) : ''}${name}${meta ? ` <span>${meta}</span>` : ''}</a>`).join('')}</div>`;
-  const pick = section('pick-your-agent', 'Quickstarts', 'Pick your agent', `${tabs}${list.map(agentPanel).join('')}`);
-
-  const agentSetup = section('set-up-with-your-agent', 'Let your agent do it', 'Set up with your agent', `<div class="home-split"><div><p>Paste this into your coding agent. It reads a short setup guide and asks before it changes anything.</p><p class="home-links"><a href="/get-started.md">Read the guide</a><a href="/llms.txt">llms.txt</a></p><p class="home-fine">Every docs page has a Markdown copy: use View as Markdown at the top of the page.</p></div>${promptBlock('Ask your coding agent', setupPrompt)}</div>`);
+  // The id is the address of the section these links replaced.
+  const guide = '<p class="home-links" id="set-up-with-your-agent"><a href="/get-started.md">Read the guide your agent follows</a><a href="/llms.txt">llms.txt</a><span>Every docs page has a Markdown copy: use View as Markdown.</span></p>';
+  const pick = section('pick-your-agent', 'Quickstarts', 'Pick your agent', `${tabs}${list.map(agentPanel).join('')}${guide}`);
 
   const cards = [
     buildCard({
@@ -158,7 +161,7 @@ export function homeBody(links, exists) {
   ];
   const roadmap = section('roadmap', 'Roadmap', 'What you can see today, and what’s next', `<ul class="home-tiles roadmap">${capabilities.map(([title, text, available]) => `<li${available ? ' class="is-available"' : ''}><p class="roadmap-status">${available ? 'Available' : 'Coming soon'}</p><h3>${title}</h3><p>${text}</p></li>`).join('')}</ul>`);
 
-  return [hero, pick, agentSetup, ways, exampleSection, rollout, roadmap].join('');
+  return [hero, pick, ways, exampleSection, rollout, roadmap].join('');
 }
 
 // The home's Markdown copy.
@@ -166,7 +169,8 @@ export const homeMarkdown = `# Haikei documentation
 
 Deploy trusted agents where you run them. Kei is the framework engineers use to run trusted agents on their own laptops, hardware and cloud.
 
-Install the kei CLI:
+1. [Create your account](${consoleUrl}): sign in and name your organization. You own it, and it starts with a workspace called \`Default\`. An agent you build offline with Agentware needs no account.
+2. Install the kei CLI, then run \`kei login\`:
 
 \`\`\`sh
 ${installLine}

@@ -98,11 +98,52 @@ test('R3: the Pi panel says kei-proxy serve must run', () => {
   assert.match(pi, /href="\/kei\/connect-your-harness\/connect-pi"/);
 });
 
-test('R4: the copy prompt reads get-started.md, which exists with the install line, and llms.txt is linked', async () => {
-  const block = section('set-up-with-your-agent');
-  assert.ok(text(block).includes('Read https://docs.haikeilabs.com/get-started.md and follow it'));
-  assert.match(block, /href="\/llms\.txt"/);
-  assert.match(block, /href="\/get-started\.md"/);
+const accountLink = (source) => `href="https://app.haikeilabs.com/?source=${source}&amp;utm_source=docs&amp;utm_medium=docs&amp;utm_campaign=evergreen"`;
+// Highlighting splits a command into spans, so only links and copy buttons keep their tags.
+const plain = (html) => html.replace(/<(?!a\b|button\b)[^>]*>/g, '');
+const inOrder = (where, html, needles) => needles.reduce((from, needle) => {
+  const at = plain(html).indexOf(needle, from);
+  assert.ok(at >= from && at !== -1, `${where}: "${needle}" is missing or comes too early`);
+  return at;
+}, 0);
+
+test('the hero says to create an account before the install line, in the page and its Markdown copy', async () => {
+  inOrder('hero', section('start'), [accountLink('docs-home-hero-account'), installLine]);
+  inOrder('index.md', await read('index.md'), ['[Create your account](https://app.haikeilabs.com)', installLine]);
+});
+
+test('each agent that needs an account says so before its prompt and commands', () => {
+  for (const id of ['claude-code', 'codex', 'opencode', 'pi', 'open-webui']) inOrder(id, panel(id), [accountLink(`docs-home-${id}-account`), 'data-prompt=', 'kei login']);
+  const own = panel('your-own-agent');
+  assert.doesNotMatch(own, /app\.haikeilabs\.com/);
+  assert.match(text(own), /no Kei account/);
+});
+
+test('the setup guide and the quickstarts start with the account, then install, then sign in', async () => {
+  const install = '/kei/get-started/install-the-cli';
+  for (const [file, slug, rest] of [
+    ['get-started', 'get-started', [installLine, 'kei login']],
+    ...['claude-code', 'codex', 'opencode'].map((id) => [`quickstart/${id}`, id, [install, 'kei login']]),
+    ['quickstart/pi-in-sandbox', 'pi-in-sandbox', [install, './setup.sh']],
+  ]) {
+    const main = (await read(`${file}.html`)).match(/<main[\s\S]*?<\/main>/)[0];
+    inOrder(file, main, [accountLink(`docs-${slug}-console`), ...rest]);
+    const step = text(main).slice(0, text(main).indexOf(rest[0] === install ? 'Install the kei CLI' : installLine));
+    for (const fact of [/organization/, /owner/]) assert.match(step, fact, file);
+    assert.match(text(main), /Default/, `${file} names the first workspace`);
+  }
+});
+
+test('R4: the home shows each prompt once, and the tabs link the setup guide and llms.txt', async () => {
+  // The example cards have prompts of their own; the "Your own agent" tab opens with the first one.
+  const prompts = [...home.replace(section('examples'), '').matchAll(/data-prompt="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(prompts.filter((prompt, at) => prompts.indexOf(prompt) !== at), []);
+  assert.equal(prompts.filter((prompt) => prompt.includes('/get-started.md and follow it to install')).length, 0, 'no second setup prompt beside the tabs');
+  const pick = section('pick-your-agent');
+  assert.ok(text(panel('claude-code')).includes('Read https://docs.haikeilabs.com/get-started.md and follow it'));
+  assert.match(pick, /href="\/llms\.txt"/);
+  assert.match(pick, /href="\/get-started\.md"/);
+  assert.match(pick, /id="set-up-with-your-agent"/, 'old links to the section still land here');
   // R32: the guide is two files; the first one names the second.
   const guide = (await read('get-started.md')) + (await read('kei/get-started/add-policies-with-your-agent.md'));
   for (const step of [installLine, 'kei login', 'kei connect claude-code', 'kei policy create', 'kei harness sync --dry-run', 'kei-proxy serve', 'kei doctor']) assert.ok(guide.includes(step), step);

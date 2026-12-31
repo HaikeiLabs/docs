@@ -19,7 +19,9 @@ This page is for a coding agent to follow with a person. To do it yourself, [pic
 - Never print, read or ask for a credential. `kei connect` saves the runtime credential in `~/.config/kei.yaml` without showing it.
 - If a command fails, stop and show the error. Then check [Troubleshoot setup](/kei/get-started/troubleshooting).
 
-## 1. Install and sign in
+## 1. Create an account, install and sign in {#1-install-and-sign-in}
+
+No Kei account? The person signs in to the [Kei console](https://app.haikeilabs.com) and names an organization they then own, with a workspace called `Default`. In a team, an owner invites them.
 
 Run `kei --version`. If `kei` is missing, ask, then install it on macOS or Linux ([options](/kei/get-started/install-the-cli)):
 
@@ -27,7 +29,7 @@ Run `kei --version`. If `kei` is missing, ask, then install it on macOS or Linux
 curl -fsSL https://haikeilabs.com/install.sh | bash
 ```
 
-Then run `kei login`. The person approves the request in their browser, and must be an organization owner or admin.
+Then run `kei login`. An organization owner or admin approves it in their browser.
 
 ## 2. Connect the agent
 

@@ -14,6 +14,8 @@ The [Pi agent template](https://github.com/HaikeiLabs/pi-agent-template) runs Pi
 
 You need `openshell`, `podman` and `jq`, an OpenShell gateway, and a Kei workspace with a [model profile](/kei/runtime/model-profiles) that uses auth type `none`. An owner or admin has to approve the Kei sign-in.
 
+**First, create your account.** Sign in to the [Kei console](https://app.haikeilabs.com) and name your organization. You are its owner, with a workspace called `Default`. Joining a team? Ask an owner for an invite.
+
 ## 1. Install the kei CLI
 
 Run the one command on [Install the kei CLI](/kei/get-started/install-the-cli).
