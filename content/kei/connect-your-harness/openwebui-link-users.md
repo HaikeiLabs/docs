@@ -24,7 +24,7 @@ kei directory-sync report        # read the dry-run report
 
 Review the report and the [production limitation](/kei/connect-your-harness/apply-entra-sync). In the default subject mode, each user still needs to link their Open WebUI identity.
 
-In headless forwarded-token mode, application users do not need to sign in to the Kei console or receive email invitations. The connector reads the Entra identity from a token supplied by a trusted gateway. The gateway in front of Open WebUI must validate the token and discard any client-supplied copy of the token header; the connector does not verify the token signature. It does not create or show claim links; the application providing the subject is responsible for linking it. Directory sync does not currently create that application identity link.
+In headless forwarded-token mode, application users do not need to sign in to the Kei console or receive email invitations. The connector reads the Entra identity from a token supplied by a trusted gateway. The gateway in front of Open WebUI must validate the token and discard any client-supplied copy of the token header; the connector does not verify the token signature. The connector does not create or show claim links; the application providing the subject is responsible for linking it. Directory sync does not currently create that application identity link.
 
 Check a user's links with `kei users resolve --email <email>` and `kei users remote-identities list <user>`.
 
