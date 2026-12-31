@@ -22,4 +22,4 @@ You can:
 
 ## Access requests through the console
 
-When a chat identity requests access to a workspace, the request appears in the **Approvals** page under the user access section. An authorized reviewer can assign the user to a compatible workspace, optionally add them to groups, and approve or deny the access request. The outcome is recorded in the audit log.
+When a user requests access to a workspace from a chat app, the request appears in the **Approvals** page under the user access section. An authorized reviewer can assign the user to a compatible workspace, optionally add them to groups, and approve or deny the access request. The outcome is recorded in the audit log.

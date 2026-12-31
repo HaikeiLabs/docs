@@ -39,6 +39,6 @@ tools:
 `sync_mode` is optional. The only value this image accepts is `replace`. Every tool here uses a
 `harness_executor` route, so it has no `plan`.
 
-v0.5.0 and later refuse v3 files, so change the file and the image in the same deployment. The format's v2 and v3 were sunset on 2026-12-11; see [how to move a file to v4](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-v3.md).
+Kei accepts only v4 manifests, and v0.5.0 and later of the image refuse v3 files. Change the file and the image in the same deployment. The format's v2 and v3 were sunset on 2026-12-11; see [how to move a file to v4](https://github.com/HaikeiLabs/agentware/blob/main/docs/tool-manifest-v3.md).
 
 Next: [how the container loads tools](/kei/connect-your-harness/openwebui-tool-loading).
