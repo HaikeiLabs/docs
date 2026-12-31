@@ -10,9 +10,9 @@ You need to be a Kei owner or admin. Connect [your own coding agent](/kei/get-st
 
 ## 1. Sync directory groups
 
-Bring in the groups you already have, with the people in them. Follow the relevant sync guide and review its access and membership settings.
+Use [Sync Google Groups](/kei/connect-your-harness/sync-google-groups) to bring in selected groups and people. New people do not get access until they accept their invitation.
 
-Go to [Sync Google Groups](/kei/connect-your-harness/sync-google-groups). On Microsoft Entra, [sync a security group](/kei/connect-your-harness/directory-sync) instead.
+For Microsoft Entra, [preview a security group](/kei/connect-your-harness/directory-sync). Entra directory sync is in beta and report-only in production; it does not create users or group memberships.
 
 ## 2. Set policies by group
 

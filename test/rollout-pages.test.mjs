@@ -136,7 +136,7 @@ test('R16: the rollout guide has the four steps, each linked to its page', async
   const html = await built('kei/guides/roll-out-kei.html');
   assert.match(html, /<h1>Roll out Kei to your company<\/h1>/);
   const steps = sections(text);
-  assert.deepEqual(steps.map(({ heading }) => heading), ['1. Sync Google Groups', '2. Set policies by group', '3. Have users install', '4. Watch the audit log']);
+  assert.deepEqual(steps.map(({ heading }) => heading), ['1. Sync directory groups', '2. Set policies by group', '3. Have users install', '4. Watch the audit log']);
   for (const [index, href] of [`/${groupsPage}`, '/kei/policies/create-policies', `/${usersPage}`, '/kei/audit/logs'].entries()) assert.ok(steps[index].body.includes(`](${href})`), href);
 });
 

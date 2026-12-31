@@ -1,6 +1,6 @@
 ---
 title: Sync an Entra security group to Kei
-description: "Sync one Microsoft Entra security group and its direct user members into a Kei organization as a Kei group."
+description: "Preview one Microsoft Entra security group and its direct user members in a report-only beta."
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
@@ -22,7 +22,7 @@ Configure one Microsoft Entra security group and preview its direct user members
 
 ## What the report previews
 
-- **One group,** read by its Entra object ID. The Kei group uses the Entra group's display name.
+- **One group,** read by its Entra object ID. The proposed Kei group uses the Entra group's display name.
 - **Direct user members only.** Nested groups are not expanded, and devices, service principals, and other non-user members are ignored.
 - **Identity:** the proposed user identity has a source of `entra` and an identity value of `<tenant-id>/<user-object-id>`.
 

@@ -1,6 +1,6 @@
 ---
 title: Configure Entra directory sync
-description: "Point Kei directory sync at one Entra security group with a dry run, then review the report before anything changes."
+description: "Configure a report-only preview of one Entra security group and review its report."
 type: read-and-use
 product: kei
 nav_group: Roll out to your organization
@@ -32,6 +32,6 @@ kei directory-sync enable
 kei directory-sync report
 ```
 
-Review the proposed group and user changes, confirm the group name and membership, and resolve any reported errors before writing changes. The direct members returned by Entra can include other object types; only user objects are imported. The proposed user identity source is `entra`, with the value `<tenant-id>/<user-object-id>`.
+Review the proposed group and user changes, confirm the group name and membership, and resolve any reported errors. The direct members returned by Entra can include other object types; only user objects are included in the preview. The proposed user identity source is `entra`, with the value `<tenant-id>/<user-object-id>`.
 
 Next: [review the production limitation](/kei/connect-your-harness/apply-entra-sync).
