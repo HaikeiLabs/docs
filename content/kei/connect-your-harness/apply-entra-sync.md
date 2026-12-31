@@ -12,7 +12,7 @@ nav_parent: kei/connect-your-harness/directory-sync
 
 This is step 4 of [Sync an Entra security group to Kei](/kei/connect-your-harness/directory-sync). Do it after you approve the report from [step 3](/kei/connect-your-harness/configure-entra-sync).
 
-After approving the dry-run report, ask Haikei to enable live mode for your organization. Haikei enforces dry run for every organization until live mode is enabled, so turning off dry run alone does not make writes happen. Once live mode is enabled, turn off dry run and enable revocation so removals from Entra remove the corresponding Kei group memberships on a later sync:
+After approving the dry-run report, ask Haikei to enable live mode and revocation for your organization. Haikei enforces dry run for every organization until live mode is enabled, so turning off dry run alone does not make writes happen. Once live mode is enabled, turn off dry run and enable revocation so removals from Entra remove the corresponding Kei group memberships on a later sync:
 
 ```bash
 kei directory-sync set --dry-run=false --revoke=true
@@ -25,6 +25,6 @@ The bridge runs on its normal sync interval. Review reports after the first live
 kei directory-sync disable
 ```
 
-Revocation follows the configured group's current direct user membership. Removing a user from the Entra group removes their membership from the synced Kei group; it does not delete the Kei user account.
+Revocation follows the configured group's current direct user membership. When revocation is enabled, the sync removes memberships it added that are no longer justified by the configured group. It leaves manually granted memberships and memberships still granted another way in place, and does not delete the Kei user account. A removal limit can stop a run before changes are applied; check the report for errors.
 
 Next: [write a policy](/kei/policies/create-policies) for the synced group.

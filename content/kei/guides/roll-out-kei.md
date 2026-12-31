@@ -1,6 +1,6 @@
 ---
 title: Roll out Kei to your company
-description: "Four steps to apply policies to every coding agent in your company: sync Google Groups, set policies by group, have users install, watch the audit log."
+description: "Four steps to apply policies to every coding agent in your company: sync directory groups, set policies by group, have users install, watch the audit log."
 type: read-and-use
 product: kei
 nav_group: Guides
@@ -8,9 +8,9 @@ nav_group: Guides
 
 You need to be a Kei owner or admin. Connect [your own coding agent](/kei/get-started/bring-your-agent) first, then do these steps in order.
 
-## 1. Sync Google Groups
+## 1. Sync directory groups
 
-Bring in the groups you already have, with the people in them. Nobody gets access until they accept their invitation.
+Bring in the groups you already have, with the people in them. Follow the relevant sync guide and review its access and membership settings.
 
 Go to [Sync Google Groups](/kei/connect-your-harness/sync-google-groups). On Microsoft Entra, [sync a security group](/kei/connect-your-harness/directory-sync) instead.
 

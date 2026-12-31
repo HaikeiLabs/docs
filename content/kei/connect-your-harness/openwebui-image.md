@@ -26,7 +26,7 @@ az acr import --name <your-acr> \
 
 Then deploy `<your-acr>.azurecr.io/openwebui-kei@sha256:<digest>`. Other registries: any tool that copies a manifest by digest (for example `crane copy` or `skopeo copy`) works the same way.
 
-Plain-data tool declarations ([step 7](/kei/connect-your-harness/openwebui-tools-file)) need **v0.1.2 or later**. The boot tool sync needs v0.1.1 or later.
+Use **v0.6.1 or later** for the Open WebUI license files shipped in the image at `/licenses/open-webui/`. The tools file in [step 7](/kei/connect-your-harness/openwebui-tools-file) uses `kei.tool-manifest/v4`; Kei accepts only v4 manifests.
 
 ## Run as UID and GID 10001
 
