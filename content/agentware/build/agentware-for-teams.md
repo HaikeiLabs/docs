@@ -12,7 +12,7 @@ Part of [Policy and audit for Agentware SDK agents](/agentware/build/policy-and-
 
 ## Developer machines
 
-Use one runtime installation per developer environment. Each developer links their own chat identity and uses their own runtime credential, supplied to the agent through the environment or a secret manager. Keep separate socket paths and credentials for separate local environments. Do not share one developer's credential across the team.
+Use one runtime installation per developer environment. Each developer links their own external identity and uses their own runtime credential, supplied to the agent through the environment or a secret manager. Keep separate socket paths and credentials for separate local environments. Do not share one developer's credential across the team.
 
 ## Staging and production
 

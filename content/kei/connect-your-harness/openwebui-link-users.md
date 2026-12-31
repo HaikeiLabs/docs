@@ -10,7 +10,7 @@ nav_parent: kei/connect-your-harness/openwebui
 
 # Link Open WebUI users to Kei
 
-This is step 4 of [Set up Open WebUI with Kei](/kei/connect-your-harness/openwebui). In the default subject mode, each Open WebUI user is identified by Open WebUI's own user ID, whatever SSO you configured. Kei must link that identity to a Kei user before the user's calls are allowed. Until then the user is **unlinked** and every call Kei would check is refused.
+This is step 4 of [Set up Open WebUI with Kei](/kei/connect-your-harness/openwebui). In the default subject mode, each Open WebUI user is identified by Open WebUI's own user ID, whatever SSO you configured. Kei must link that external identity (the outside account) to a Kei user before the user's calls are allowed. Until then the user is **unlinked** and every call Kei would check is refused.
 
 - **Claim link (default subject mode, any SSO).** The first time an unlinked user triggers a tool Kei checks, the connector may show them a one-time claim link as an Open WebUI notification, to that user only. They open it, sign in to Kei, and ask again. If no link appears, ask a Kei administrator for help. The link is never in the chat, the model's context, or a log.
 - **Entra directory sync.** Entra directory sync is in beta and report-only in production. It cannot currently create users or group memberships. You can preview app-role assignments or one security group's direct user members. To sync a security group, use the [Entra security group runbook](/kei/connect-your-harness/directory-sync) and set its object ID with `--group-id`. To sync app-role assignments, use:

@@ -23,7 +23,7 @@ Access in Kei is granted through **policies** and **group membership**:
 
 1. [Check what you need](/kei/policies/request-access#check-what-you-need) {#1-check-what-you-need}.
 2. [Contact an owner or admin](/kei/policies/request-access#contact-an-owner-or-admin) {#2-contact-an-owner-or-admin}.
-3. The admin [grants access](/kei/policies/answer-an-access-request) {#3-admin-grants-access}. Requests from a chat identity [appear in the console](/kei/policies/answer-an-access-request#access-requests-through-the-console) {#access-requests-through-the-console}.
+3. The admin [grants access](/kei/policies/answer-an-access-request) {#3-admin-grants-access}. Requests from a chat app [appear in the console](/kei/policies/answer-an-access-request#access-requests-through-the-console) {#access-requests-through-the-console}.
 4. [Sync your coding agent](/kei/policies/request-access#sync-your-coding-agent) {#4-sync-your-harness}.
 
 ## Learn more
