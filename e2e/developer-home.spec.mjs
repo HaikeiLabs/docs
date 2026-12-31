@@ -35,7 +35,7 @@ test('copy buttons copy the prompt, the commands and the install line', async ({
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
   await page.locator('#start .copy').click();
   await expect.poll(clipboard).toBe('curl -fsSL https://haikeilabs.com/install.sh | bash');
-  const prompt = page.locator('#set-up-with-your-agent .copy');
+  const prompt = page.locator('#agent-claude-code .agent-ask .copy');
   await prompt.click();
   await expect(prompt).toHaveText('Copied');
   await expect.poll(clipboard).toContain('Read https://docs.haikeilabs.com/get-started.md and follow it');
