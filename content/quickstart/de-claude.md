@@ -24,6 +24,7 @@ Models are not part of the move. A [Kei model profile](/kei/runtime/model-profil
 Install the kei CLI ([the one command](/kei/get-started/install-the-cli)); sign in; add the Haikei skills:
 
 ```sh
+cd ~
 kei login
 npx skills add HaikeiLabs/skills --skill haikei --skill de-claude -a codex -y
 ```
@@ -32,7 +33,7 @@ Paste this into the coding agent you are moving to, or follow the steps yourself
 
 ```text
 Read https://docs.haikeilabs.com/quickstart/de-claude.md and follow it.
-Check Before you start first: the CLI is signed in and de-claude is installed.
+Check Before you start first: CLI signed in and de-claude in ~/.agents/skills.
 Stop when I need to approve the sign-in.
 Show me the scan inventory and each policy before you create it.
 ```
