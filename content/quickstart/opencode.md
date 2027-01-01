@@ -10,9 +10,11 @@ nav_order: 23
 nav_parent: kei/get-started/bring-your-agent
 ---
 
-You finish with one allowed call and one denied call in your audit log. You need OpenCode on macOS or Linux, and an owner or admin of your Kei organization to approve the sign-in.
+Connect OpenCode on macOS or Linux, and see one allowed and one denied call.
 
-Paste this into OpenCode, or follow the steps yourself:
+**First, create your account:** sign in to the [Kei console](https://app.haikeilabs.com) and name your organization, with you as owner. Joining a team? An owner or admin invites you and approves the sign-in.
+
+Then paste this into OpenCode, or follow the steps yourself:
 
 ```text
 Read https://docs.haikeilabs.com/quickstart/opencode.md and follow it.
