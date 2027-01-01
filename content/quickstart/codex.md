@@ -10,16 +10,14 @@ nav_order: 22
 nav_parent: kei/get-started/bring-your-agent
 ---
 
-Connect Codex on macOS or Linux, and see one allowed and one denied call.
-
 **First, create your account:** sign in to the [Kei console](https://app.haikeilabs.com) and name your organization, with you as owner. Joining a team? An owner or admin invites you and approves the sign-in.
 
-Then paste this into Codex, or follow the steps yourself:
+Then paste this into Codex on macOS or Linux, or follow the steps yourself:
 
 ```text
 Read https://docs.haikeilabs.com/quickstart/codex.md and follow it.
 Then follow https://docs.haikeilabs.com/quickstart/first-policies.md.
-Stop when I need to approve the sign-in.
+Stop when I need to approve the sign-in or the Kei hooks.
 Show me each policy before you create it.
 ```
 
@@ -41,6 +39,8 @@ Your browser opens. Check that the code matches your terminal, then approve.
 kei connect codex --workspace Default
 ```
 
-Use your own workspace name if it is not `Default`. Then run `kei doctor`: every line should start with `PASS`.
+Use your own workspace name. Then run `kei doctor`: each line should start with `PASS`.
+
+In a new Codex session, run `/hooks` and approve the Kei hooks. Codex asks before it runs new hooks, and Kei does not approve them. Until then they do not run. [Check it worked](/kei/get-started/fix-sync-and-hooks#approve-codex-hooks).
 
 Next: [Add two policies](/quickstart/first-policies#add-two-policies) {#4-add-two-policies}, then [run one allowed and one denied call](/quickstart/first-policies#run-one-allowed-and-one-denied-call) {#5-run-one-allowed-and-one-denied-call}.
