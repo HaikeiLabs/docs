@@ -11,7 +11,7 @@ nav_order: 40
 
 # Set up Kei with your coding agent
 
-This page is for a coding agent to follow with a person. To do it yourself, [pick your agent's quickstart](/kei/get-started/bring-your-agent).
+This page is for a coding agent to follow with a person. To do it yourself, [pick a quickstart](/kei/get-started/bring-your-agent).
 
 ## Rules for the agent
 
@@ -35,6 +35,7 @@ Then run `kei login`. An organization owner or admin approves it in their browse
 
 Run `kei workspaces list` and ask which workspace to use. These commands use `Default`. Run `kei connect claude-code --workspace Default`, or replace `claude-code` with `codex`, `opencode` or `pi`. It asks for confirmation. If you can't answer its prompt, add `--yes` after the person agrees.
 
+- **Codex:** ask the person to open a new session, run `/hooks` and approve the Kei hooks. Kei does not approve them, and they do not run until then. [Check it worked](/kei/get-started/fix-sync-and-hooks#approve-codex-hooks).
 - **Pi** also needs its adapter and a running `kei-proxy serve`. Follow [the Pi steps](/kei/connect-your-harness/connect-pi) first.
 - **Open WebUI** has [its own quickstart](/quickstart/open-webui). For an agent you build, use [Agentware](/agentware/build/overview).
 

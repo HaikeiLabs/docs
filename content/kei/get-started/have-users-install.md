@@ -19,7 +19,7 @@ For owners and admins. Skip step 1 for anyone you invited with [Sync Google Grou
 
 ## 2. Send them one prompt
 
-They paste this into Claude Code. For others, change `claude-code` to `codex` or `opencode`. Or they [install the kei CLI](/kei/get-started/install-the-cli) and follow their [quickstart](/kei/get-started/bring-your-agent).
+They paste this into Claude Code. For others, change `claude-code` to `codex` or `opencode`. In Codex, they also [approve the Kei hooks](/kei/get-started/fix-sync-and-hooks#approve-codex-hooks) themselves. Or they [install the kei CLI](/kei/get-started/install-the-cli) and follow their [quickstart](/kei/get-started/bring-your-agent).
 
 ```text
 Read https://docs.haikeilabs.com/quickstart/claude-code.md and do steps 1 to 3 only.

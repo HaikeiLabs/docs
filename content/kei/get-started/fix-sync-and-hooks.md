@@ -25,3 +25,19 @@ kei harness add --kind custom --installation <installation-id> --agent <agent-id
 ## Hooks are not active after `kei harness sync` {#hooks-not-active}
 
 The sync installs the hook files, but a running agent session keeps the configuration it started with. Close the session and start a new one after the sync.
+
+In Codex, you also approve the hooks yourself, as below.
+
+## Approve the Kei hooks in Codex {#approve-codex-hooks}
+
+Open a new Codex session, run `/hooks` and approve the Kei hooks. Codex asks before it runs new hooks, and Kei does not approve them for you.
+
+Until you do, Kei's hooks do not run in Codex, so your calls are missing from the audit log. Your allow and deny rules for commands still apply: Codex reads them from a separate file.
+
+To check, run the sync again:
+
+```sh
+kei harness sync --harness codex
+```
+
+The warning that the Kei hooks "are not trusted yet" should be gone. The reminder to run `/hooks` always prints, and `kei doctor` shows `PASS` once the hooks are installed, approved or not.
