@@ -20,7 +20,7 @@ This is step 4 of [Move off Claude to Kei](/quickstart/de-claude). Smoke is the 
 4. **Memory and skills.** Ask the new agent to list its Haikei Skills, and check it reads your `AGENTS.md`.
 5. **Model.** The model comes from the agent's [model profile](/kei/runtime/model-profiles) — a Claude model stays available through it.
 
-Not what you saw? See [Fix a missing deny](/kei/get-started/fix-a-missing-deny). Checking that a user-authored skill behaves the same in the new coding agent — eval parity — arrives with the de-claude skill's verify layer; until then, run each moved skill once in the new agent.
+Not what you saw? See [Fix a missing deny](/kei/get-started/fix-a-missing-deny). For a moved user skill, run the skill's parity command — `bash skills/de-claude/scripts/de-claude.sh parity <skill-dir> --baseline <profile> --target <profile>`; write its parity spec first (`--init` writes a starter). Parity fails on a policy-deny regression or a pass-rate drop beyond 2 points.
 
 ## 2. Retire the Claude side
 

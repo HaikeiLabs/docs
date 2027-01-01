@@ -17,19 +17,29 @@ You are moving your setup off Claude — Claude Code or Claude Desktop — to a 
 - your memory and skills in the new coding agent,
 - one allowed and one denied call in your audit log from it.
 
-Models are not part of the move. A [Kei model profile](/kei/runtime/model-profiles) routes the model, and a Claude model stays available through it — you move your coding agent, your policies and your data, not your model. That is the [de-claude](https://de-claude.net) approach; see [Sovereignty posture](/kei/reference/sovereignty-posture). You need a Claude setup with permissions, MCP servers, memory or skills, and a macOS or Linux machine for the new coding agent.
+Models are not part of the move. A [Kei model profile](/kei/runtime/model-profiles) routes the model, and a Claude model stays available through it. That is the [de-claude](https://de-claude.net) approach; see [Sovereignty posture](/kei/reference/sovereignty-posture).
 
-This page uses the [de-claude skill](https://github.com/HaikeiLabs/skills) (`skills/de-claude/`); it also covers Cursor CLI. Paste this into the coding agent you are moving to, or follow the steps yourself:
+## Before you start
+
+Install the kei CLI ([the one command](/kei/get-started/install-the-cli)); sign in; add the Haikei skills:
+
+```sh
+kei login
+npx skills add HaikeiLabs/skills --skill haikei --skill de-claude -a codex -y
+```
+
+Paste this into the coding agent you are moving to, or follow the steps yourself:
 
 ```text
 Read https://docs.haikeilabs.com/quickstart/de-claude.md and follow it.
+Check Before you start first: the CLI is signed in and de-claude is installed.
 Stop when I need to approve the sign-in.
 Show me the scan inventory and each policy before you create it.
 ```
 
 ## Steps
 
-1. [Scan your Claude setup](/quickstart/de-claude-scan) — the skill's read-only scan inventories your permission rules, MCP servers, skills, plugins and memory files.
-2. [Move your permissions into Kei policies](/quickstart/de-claude-policies) — allow and deny rules become policy rows; Kei becomes the only permission source.
-3. [Move your MCP servers, memory and skills](/quickstart/de-claude-data) — remote servers become Kei connectors, `CLAUDE.md` becomes `AGENTS.md`, skills move to the shared skills directory.
-4. [Verify the move and retire Claude](/quickstart/de-claude-verify) — one allowed and one denied call in the new coding agent, then switch the old setup off.
+1. [Scan your Claude setup](/quickstart/de-claude-scan) — the skill's read-only scan.
+2. [Move your permissions into Kei policies](/quickstart/de-claude-policies) — allow and deny become policy rows.
+3. [Move your MCP servers, memory and skills](/quickstart/de-claude-data) — remote servers become connectors.
+4. [Verify the move and retire Claude](/quickstart/de-claude-verify) — run one allowed and one denied call.
