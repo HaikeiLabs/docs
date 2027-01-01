@@ -18,6 +18,8 @@ Kei checks the tool calls your [coding agent](/kei/reference/glossary#harness) m
 - [Pi in a sandbox](/quickstart/pi-in-sandbox)
 - [Open WebUI](/quickstart/open-webui)
 
+Moving off Claude Code or Claude Desktop? [Move your setup off Claude](/quickstart/de-claude).
+
 [Installing skills](/skills/) {#what-setup-does-not-do} alone does not connect an agent.
 
 Building your own agent? Start with [Agentware](/agentware/build/overview).
