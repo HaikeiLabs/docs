@@ -39,3 +39,4 @@ Skills are matched by exact name. `skill:wiki` matches `wiki`, not `wiki-admin`.
 
 - `*` matches within one path segment.
 - `**` as a whole segment matches zero or more path segments.
+- To work in Claude Code, a target starts with `/`, `~/` or `**`. There, a deny for a folder also covers everything below it. See [Block files and folders](/kei/policies/block-file-paths).

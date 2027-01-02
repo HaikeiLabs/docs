@@ -30,6 +30,7 @@ Matching rules: [shell commands](/kei/reference/command-and-path-patterns#shell-
 
 - [How Kei writes command policies](/kei/policies/how-command-policies-are-written) {#how-policies-render-into-each-harness}: where each coding agent keeps them
 - [Check your command policies](/kei/policies/check-command-policies) {#check-it-worked}, and the [best practices](/kei/policies/check-command-policies#best-practices) {#best-practices}
+- [Block files and folders](/kei/policies/block-file-paths) {#block-files}: deny a path, and what each coding agent does with it
 - [What Codex enforces](/kei/policies/codex-policy-limits) {#codex-rendering-limits}: only `shell:` policies
 - [When a deny is skipped](/kei/policies/when-a-deny-is-skipped) {#skipped-deny-behavior}: why an agent asks instead
 

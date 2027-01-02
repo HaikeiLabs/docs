@@ -14,7 +14,7 @@ Part of [How policies render into coding agents](/kei/reference/harness-renderin
 
 ## Which policies render
 
-Only `shell:`, `skill:`, and `path:` policies with a matching source render into desktop coding agent native settings.
+Only `shell:`, `skill:`, and `path:` policies with a matching source render into desktop coding agent native settings. Codex takes only `shell:`, and Claude Code takes `path:` denies but [not `path:` allows](/kei/policies/block-file-paths#limits).
 
 - A `*` source renders for every coding agent.
 - A `harness:<kind>` source renders for the named coding agent kind.

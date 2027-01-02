@@ -32,7 +32,7 @@ Codex uses a rules-based permission model. Kei writes allow as permitted command
 
 ## OpenCode
 
-OpenCode uses a bash-permission configuration block. Kei writes each rendered shell-policy effect as a permission entry.
+OpenCode uses a bash-permission configuration block. Kei writes each rendered shell-policy effect as a permission entry. [File paths](/kei/policies/block-file-paths#limits) go under `external_directory`.
 
 | Policy effect | OpenCode representation |
 | ------------- | ----------------------- |

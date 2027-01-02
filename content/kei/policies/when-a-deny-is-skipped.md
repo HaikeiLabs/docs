@@ -35,3 +35,5 @@ When the person is in `admins`, both policies are written and Claude Code denies
 ```
 
 An allow that no skipped deny overlaps, such as `shell:npm test`, is written either way.
+
+A deny can also be missing because the coding agent has no setting for it. For Claude Code and Codex, sync then prints a `not enforceable in` line with its name. See [Block files and folders](/kei/policies/block-file-paths).
