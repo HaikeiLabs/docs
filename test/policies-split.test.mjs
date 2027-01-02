@@ -45,6 +45,7 @@ const sections = {
   },
   [`${p}govern-harness-commands`]: {
     'codex-rendering-limits': `${p}codex-policy-limits`,
+    'block-files': `${p}block-file-paths`,
     'command-policies': '',
     'shell-matching': `${r}command-and-path-patterns#shell-commands`,
     'skill-matching': `${r}command-and-path-patterns#skills`,

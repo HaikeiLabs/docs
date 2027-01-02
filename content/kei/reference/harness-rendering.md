@@ -19,6 +19,7 @@ Kei translates the policy bundle into native permissions for each connected codi
 ## Which policies apply {#which-policies-apply}
 
 - [Policies a desktop agent receives](/kei/reference/policies-a-desktop-agent-receives) {#which-policies-render-into-which-harness}{#desktop-harnesses-claude-code-codex-opencode}, and what happens when [a policy is skipped](/kei/reference/policies-a-desktop-agent-receives#skipped-deny-behavior) {#skipped-deny-behavior}
+- [Block files and folders](/kei/policies/block-file-paths#limits): what each coding agent does with a `path:` policy
 - [Sources a desktop agent matches](/kei/reference/sources-a-desktop-agent-matches) {#per-harness-source-matching-behavior}
 
 ## Pi
