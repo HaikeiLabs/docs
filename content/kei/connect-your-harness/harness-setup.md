@@ -29,6 +29,8 @@ Run `kei login`, then your agent's command. `--workspace` is optional.
 
 You confirm, then it saves a runtime credential in `~/.config/kei.yaml`, installs a [service that sends heartbeats](/kei/connect-your-harness/keep-your-runtime-online) and syncs your policies. If it stops, run it again. To add another agent, run its command too.
 
+**Codex only:** open a new Codex session, run `/hooks` and [approve the Kei hooks](/kei/get-started/fix-sync-and-hooks#approve-codex-hooks). Until you do, they do not run, and your calls are missing from the audit log.
+
 ## Check it worked
 
 It ends with a line such as `Connected claude-code to Kei.` Run `kei doctor`: each line should start with `PASS`.
